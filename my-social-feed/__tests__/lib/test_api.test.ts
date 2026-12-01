@@ -69,6 +69,18 @@ describe("api client", () => {
     expect(result.headers.Authorization).toBeUndefined();
   });
 
+  test.each([
+    ["/ledger", "ledger"],
+    ["/post/12", "post"],
+    ["/settings", undefined],
+  ])("on %s it sends X-Feed-Mode %s, so engagements count per mode", async (path, mode) => {
+    window.history.pushState({}, "", path);
+    const { reqCallback } = await loadApiModule();
+    const result = reqCallback({ headers: {} as Record<string, string> }) as { headers: Record<string, string> };
+    expect(result.headers["X-Feed-Mode"]).toBe(mode);
+    window.history.pushState({}, "", "/");
+  });
+
   test("response interceptor passes successful responses through", async () => {
     const { respSuccess } = await loadApiModule();
     const result = respSuccess({ data: "ok" });

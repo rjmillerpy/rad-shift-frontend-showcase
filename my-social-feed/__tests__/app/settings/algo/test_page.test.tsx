@@ -307,16 +307,79 @@ describe("AlgoSettingsPage", () => {
     expect((screen.getByTestId("slop-filter-hide") as HTMLInputElement).checked).toBe(false);
   });
 
-  it("adjusts slop threshold slider", async () => {
+  it("offers the slop threshold only for the slop-only feed, the one mode that uses it", async () => {
     localStorage.setItem("token", "test-token");
     mockedApi.get.mockResolvedValue({ data: {} });
 
     await act(async () => { render(<AlgoSettingsPage />); });
+    expect(screen.queryByTestId("slider-slop-threshold")).toBeNull();
 
+    fireEvent.click(screen.getByTestId("slop-filter-only"));
     const slider = screen.getByTestId("slider-slop-threshold") as HTMLInputElement;
-    expect(slider.value).toBe("0");
     fireEvent.change(slider, { target: { value: "5" } });
     expect(slider.value).toBe("5");
+  });
+
+  it("saves the sink toggle, offered only in the modes that sink slop", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({ data: {} });
+    mockedApi.put.mockResolvedValue({ data: {} });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    const toggle = screen.getByTestId("toggle-sink-community-slop") as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+    fireEvent.click(toggle);
+    await act(async () => { fireEvent.click(screen.getByText("Save Settings")); });
+    expect(mockedApi.put).toHaveBeenCalledWith(
+      expect.stringContaining("/profile/me/algo-settings"),
+      expect.objectContaining({ sink_community_slop: false })
+    );
+
+    for (const mode of ["show", "only", "all_slop"]) {
+      fireEvent.click(screen.getByTestId(`slop-filter-${mode}`));
+      expect(screen.queryByTestId("toggle-sink-community-slop")).toBeNull();
+    }
+    fireEvent.click(screen.getByTestId("slop-filter-dim"));
+    expect(screen.getByTestId("toggle-sink-community-slop")).toBeInTheDocument();
+  });
+
+  it("offers an all-slop feed for those who love pain", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({ data: { slop_filter: "all_slop" } });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    const radio = screen.getByTestId("slop-filter-all_slop") as HTMLInputElement;
+    expect(radio.checked).toBe(true);
+    expect(radio.closest("label")).toHaveTextContent("for those who love pain");
+  });
+
+  it("says what topics are and what the tuning sliders do", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({ data: {} });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    expect(screen.getByTestId("topics-note")).toHaveTextContent("tags and #hashtags");
+    expect(screen.getByTestId("tuning-note")).toHaveTextContent("Interest Adaptation lifts topics you react to");
+    expect(screen.getByText(/already reacted to/)).toBeInTheDocument();
+  });
+
+  it("explains how community slop sinking works", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({ data: {} });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    expect(screen.getByTestId("slop-ranking-note")).toHaveTextContent("share of reactions");
+  });
+
+  it("chooses how AI-generated posts are ranked, defaulting to show", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({ data: {} });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    expect((screen.getByTestId("ai-content-show") as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByTestId("ai-content-less"));
+    expect((screen.getByTestId("ai-content-less") as HTMLInputElement).checked).toBe(true);
   });
 
   it("ignores empty category input", async () => {

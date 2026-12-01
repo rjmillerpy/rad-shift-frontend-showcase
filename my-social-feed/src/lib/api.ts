@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_URL } from "./config";
+import { feedModeOf } from "./feedMode";
 
 /**
  * Centralized Axios instance with auth interceptor.
@@ -15,6 +16,11 @@ api.interceptors.request.use((config) => {
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    // Which feed mode the reader is in, so engagements are counted per mode.
+    const mode = feedModeOf(window.location.pathname);
+    if (mode) {
+      config.headers["X-Feed-Mode"] = mode;
     }
   }
   return config;

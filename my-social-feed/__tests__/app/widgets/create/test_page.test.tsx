@@ -18,7 +18,16 @@ jest.mock("next/navigation", () => ({
 
 import WidgetCreatePage from "@/app/widgets/create/page";
 
-beforeEach(() => jest.clearAllMocks());
+const STARTERS = [
+  { name: "Clicker", description: "Counts", category: "tool", language: "html", icon_emoji: "C", starter_css: "",
+    starter_code: '<style>b{color:red}</style><b id="n">0</b><script>var n = 1;</script>' },
+  { name: "React Component", description: "", category: "tool", language: "react", icon_emoji: "R", starter_css: "", starter_code: "module.exports = App;" },
+];
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  (api.get as jest.Mock).mockResolvedValue({ data: { templates: STARTERS } });
+});
 
 describe("WidgetCreatePage", () => {
   it("renders multi-panel editor with HTML, CSS, JS, and Compute panels", () => {
@@ -128,5 +137,43 @@ describe("WidgetCreatePage", () => {
     await act(async () => { fireEvent.click(screen.getByText("Run")); });
 
     expect(await screen.findByText("Server-side widget execution is disabled")).toBeInTheDocument();
+  });
+
+  // Regression: the page was saved as "javascript", so a published widget ran "<!DOCTYPE html>" as code.
+  it("saves the previewed page as html, with its CSS only once", async () => {
+    (api.post as jest.Mock).mockResolvedValue({ data: { id: 1 } });
+    render(<WidgetCreatePage />);
+    fireEvent.change(screen.getByPlaceholderText("Widget title..."), { target: { value: "W" } });
+    await act(async () => { fireEvent.click(screen.getByText("Save Draft")); });
+    const [, body] = (api.post as jest.Mock).mock.calls[0];
+    expect(body.language).toBe("html");
+    expect(body.code).toMatch(/^<!DOCTYPE html>/);
+    expect(body).not.toHaveProperty("css");
+  });
+
+  it("saves separate panels when there is a compute panel", async () => {
+    (api.post as jest.Mock).mockResolvedValue({ data: { id: 1 } });
+    render(<WidgetCreatePage />);
+    fireEvent.change(screen.getByPlaceholderText("Widget title..."), { target: { value: "W" } });
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent === "\u25B6")!);
+    fireEvent.change(screen.getByPlaceholderText(/Python or SQL/i), { target: { value: "print(1)" } });
+    await act(async () => { fireEvent.click(screen.getByText("Save Draft")); });
+    const [, body] = (api.post as jest.Mock).mock.calls[0];
+    expect(body).toMatchObject({ language: "javascript", compute_panel: "print(1)", compute_language: "python" });
+    expect(body.code).not.toContain("<!DOCTYPE");
+    expect(body.html_panel).toContain("Hello Widget");
+  });
+
+  it("opens a starter in the panels; ones the editor can't run aren't offered", async () => {
+    (api.post as jest.Mock).mockResolvedValue({ data: { id: 1 } });
+    render(<WidgetCreatePage />);
+    fireEvent.click(await screen.findByRole("button", { name: /Clicker/ }));
+    expect(screen.queryByRole("button", { name: /React Component/ })).toBeNull();
+    expect(screen.getByPlaceholderText("Widget title...")).toHaveValue("Clicker");
+    await act(async () => { fireEvent.click(screen.getByText("Save Draft")); });
+    const [, body] = (api.post as jest.Mock).mock.calls[0];
+    expect(body.category).toBe("tool");
+    expect(body.code).toContain('<b id="n">0</b>');
+    expect(body.code).toContain("<script>var n = 1;</script>");
   });
 });

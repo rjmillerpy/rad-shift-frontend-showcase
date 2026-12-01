@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import GlobalAudioProvider from "@/components/GlobalAudioProvider";
 import MiniPlayer from "@/components/MiniPlayer";
+import PageViewTracker from "@/components/PageViewTracker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,6 +33,7 @@ export default function RootLayout({
         <GlobalAudioProvider>
           {children}
           <MiniPlayer />
+          <PageViewTracker />
         </GlobalAudioProvider>
       </body>
     </html>

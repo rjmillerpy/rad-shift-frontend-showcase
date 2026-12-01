@@ -22,9 +22,11 @@ type ReportModalProps = {
   postId: number;
   onSubmit: (postId: number, reason: string) => Promise<void> | void;
   onClose: () => void;
+  // What's being reported, for the heading ("post", "blog post", "profile picture").
+  subject?: string;
 };
 
-export default function ReportModal({ postId, onSubmit, onClose }: ReportModalProps) {
+export default function ReportModal({ postId, onSubmit, onClose, subject = "post" }: ReportModalProps) {
   const [choice, setChoice] = useState<ReportOption>("Harassment or Bullying");
   const [details, setDetails] = useState("");
   const fieldId = useId();
@@ -38,7 +40,7 @@ export default function ReportModal({ postId, onSubmit, onClose }: ReportModalPr
 
   return (
     <Modal
-      label="Report post"
+      label={`Report ${subject}`}
       onClose={onClose}
       panelStyle={{
         background: "#fff",
@@ -48,7 +50,7 @@ export default function ReportModal({ postId, onSubmit, onClose }: ReportModalPr
         maxWidth: 380,
       }}
     >
-        <h4 style={{ marginTop: 0, color: "#c0392b" }}>Report Post</h4>
+        <h4 style={{ marginTop: 0, color: "#c0392b" }}>Report {titleCase(subject)}</h4>
         <p style={{ fontSize: 12, color: "#666", marginTop: 0 }}>
           Reports are reviewed by moderators. False reports may result in
           action against your account.
@@ -128,4 +130,8 @@ export default function ReportModal({ postId, onSubmit, onClose }: ReportModalPr
         </button>
     </Modal>
   );
+}
+
+function titleCase(words: string): string {
+  return words.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

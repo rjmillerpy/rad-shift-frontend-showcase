@@ -4,6 +4,8 @@ import React from "react";
 const TAB_LABELS: Record<string, string> = {
   algo: "Algo",
   following: "Following",
+  random: "Random",
+  branches: "Branches",
 };
 
 type Props = {

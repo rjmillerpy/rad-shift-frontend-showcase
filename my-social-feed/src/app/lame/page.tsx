@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import axios from "axios";
 import api from "@/lib/api";
 import Link from "next/link";
@@ -11,15 +11,31 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import type { Post } from "@/types/post";
 import EmailVerificationBanner from "./EmailVerificationBanner";
+import BranchChips, { type Branch } from "./BranchChips";
 import FeedTabs from "./FeedTabs";
 import FloatingActions from "./FloatingActions";
 import ComposerModal from "@/components/ComposerModal";
 import LoadMoreButton from "./LoadMoreButton";
 import ProfileAvatarButton from "./ProfileAvatarButton";
-import { SHARE_ANIMATION_MS } from "./constants";
+import { RANDOM_SEED_LIMIT, SHARE_ANIMATION_MS } from "./constants";
 import { useReplies } from "@/hooks/useReplies";
 
-type FeedTab = "algo" | "following";
+type FeedTab = "algo" | "following" | "random" | "branches";
+
+const FEED_ENDPOINTS: Record<FeedTab, string> = {
+  algo: "/posts/algo",
+  following: "/posts/following",
+  random: "/posts/random",
+  branches: "/posts/branches",
+};
+const FEED_HEADINGS: Record<FeedTab, string> = {
+  algo: "Algo Feed",
+  following: "Following",
+  random: "Random",
+  branches: "Branches",
+};
+
+const newSeed = () => Math.floor(Math.random() * RANDOM_SEED_LIMIT);
 
 export default function Home() {
   const router = useRouter();
@@ -33,6 +49,9 @@ export default function Home() {
   const { replyProps } = useReplies();
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  // Fixes the random feed's shuffle, so "Load more" continues it; Shuffle picks a new one.
+  const seed = useRef(newSeed());
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -59,14 +78,16 @@ export default function Home() {
 
   const fetchPosts = useCallback(async (tab: FeedTab, append = false, offset = 0) => {
     try {
-      const url = tab === "following" && token ? "/posts/following" : "/posts/algo";
-      const response = await api.get(url, { params: { offset, limit: PAGE_SIZE } });
+      const url = FEED_ENDPOINTS[tab === "following" && !token ? "algo" : tab];
+      const params = tab === "random" ? { offset, limit: PAGE_SIZE, seed: seed.current } : { offset, limit: PAGE_SIZE };
+      const response = await api.get(url, { params });
       const processedPosts: Post[] = response.data.posts.map((post: Post) => ({
         ...normalizePost(post),
         is_me: post.is_me ?? false,
       }));
       setPosts((prev) => (append ? [...prev, ...processedPosts] : processedPosts));
       setHasMore(response.data.has_more ?? false);
+      if (tab === "branches") setBranches(response.data.branches ?? []);
     } catch (error) {
       console.error("Error fetching posts:", error);
     }
@@ -113,6 +134,20 @@ export default function Home() {
     void fetchPosts(nextTab);
   };
 
+  const handleShuffle = () => {
+    seed.current = newSeed();
+    void fetchPosts("random");
+  };
+
+  const handleFollowBranch = async (topic: string) => {
+    try {
+      await api.post("/posts/topics/follow", { topic });
+      void fetchPosts("branches");
+    } catch (error) {
+      console.error("Error following topic:", error);
+    }
+  };
+
   const handleLogout = () => {
     logout();
     setProfilePic(null);
@@ -134,7 +169,7 @@ export default function Home() {
     void fetchPosts(activeTab);
   };
 
-  const tabs: FeedTab[] = token ? ["algo", "following"] : ["algo"];
+  const tabs: FeedTab[] = token ? ["algo", "following", "random", "branches"] : ["algo", "random"];
 
   return (
     <div style={{ padding: "20px", maxWidth: "600px", margin: "auto", position: "relative" }}>
@@ -156,7 +191,14 @@ export default function Home() {
 
       <FeedTabs tabs={tabs} activeTab={activeTab} onChange={handleTabChange} />
 
-      <h3>{activeTab === "algo" ? "Algo Feed" : "Following"}</h3>
+      <h3>{FEED_HEADINGS[activeTab]}</h3>
+      {activeTab === "branches" && <BranchChips branches={branches} onFollow={handleFollowBranch} />}
+      {activeTab === "random" && (
+        <p style={{ color: "#666", fontSize: 13 }}>
+          People&apos;s posts and posts from around the web, taking turns.{" "}
+          <button onClick={handleShuffle} data-testid="shuffle-random">Shuffle</button>
+        </p>
+      )}
       <div>
         {posts.map((post, index) => (
           <PostCard key={post.id} post={post} index={index} {...actions} onShare={handleShare} {...replyProps} />

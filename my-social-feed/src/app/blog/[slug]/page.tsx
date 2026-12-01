@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import api from "@/lib/api";
 import Link from "next/link";
+import ReportButton from "@/components/ReportButton";
 import FloatingButtons from "@/components/FloatingButtons";
 import { API_URL, DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
@@ -227,6 +228,10 @@ export default function BlogReaderPage() {
             </div>
           </div>
         </div>
+
+        <p style={{ marginTop: 16 }}>
+          <ReportButton endpoint={`/blog/${post.id}/report`} subject="blog post" />
+        </p>
       </article>
     </div>
   );

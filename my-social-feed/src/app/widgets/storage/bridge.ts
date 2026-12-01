@@ -101,7 +101,9 @@ export function storageListener(
     if (!source || event.source !== source || !isRequest(event.data)) return;
     const { id } = event.data;
     run(store, event.data).then(
+      // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration - a sandboxed frame's origin is opaque ("null"); only that frame's window is answered
       (value) => source.postMessage({ type: RESULT_TYPE, id, ok: true, value }, "*"),
+      // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration - a sandboxed frame's origin is opaque ("null"); only that frame's window is answered
       (error) => source.postMessage({ type: RESULT_TYPE, id, ok: false, error: errorText(error) }, "*"),
     );
   };

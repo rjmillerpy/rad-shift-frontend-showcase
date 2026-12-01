@@ -7,6 +7,8 @@ import SettingsActions from "../SettingsActions";
 import { RangeSetting } from "../SettingsControls";
 import { useSettings } from "../useSettings";
 
+type SlopFilter = "hide" | "dim" | "show" | "only" | "all_slop";
+
 interface AlgoSettings {
   engagement_enabled: boolean;
   like_weight: number;
@@ -23,8 +25,12 @@ interface AlgoSettings {
   hide_seen_posts: boolean;
   preferred_categories: string[];
   blocked_categories: string[];
-  slop_filter: string;
+  slop_filter: SlopFilter;
   slop_threshold: number;
+  // Sink community-flagged slop in ranked feeds; read only for "hide" and "dim" (backend app/posts/slop.py).
+  sink_community_slop: boolean;
+  // AI-labelled posts in ranked feeds (backend app/posts/slop.py).
+  ai_content: "show" | "less" | "hide";
 }
 
 const DEFAULTS: AlgoSettings = {
@@ -45,7 +51,24 @@ const DEFAULTS: AlgoSettings = {
   blocked_categories: [],
   slop_filter: "hide",
   slop_threshold: 0,
+  sink_community_slop: true,
+  ai_content: "show",
 };
+
+const SLOP_FILTER_CHOICES: { value: SlopFilter; label: string }[] = [
+  { value: "hide", label: "Hide slopped/reported posts (default)" },
+  { value: "dim", label: "Dim slopped posts but still show them" },
+  { value: "show", label: "Show everything, in the feed's normal order" },
+  { value: "only", label: "Show only heavily-slopped posts (dive into the slop feed)" },
+  { value: "all_slop", label: "All slop, all the time: the sloppiest posts rise to the top (for those who love pain)" },
+];
+const SINKING_FILTERS: SlopFilter[] = ["hide", "dim"];
+
+const AI_CONTENT_CHOICES: { value: AlgoSettings["ai_content"]; label: string }[] = [
+  { value: "show", label: "Show AI-generated posts like any other (default)" },
+  { value: "less", label: "Show less: rank them below other posts" },
+  { value: "hide", label: "Hide AI-generated posts" },
+];
 
 export default function AlgoSettingsPage() {
   const { token, settings, setSettings, loading, saving, saved, save, reset } = useSettings("algo", DEFAULTS);
@@ -109,7 +132,7 @@ export default function AlgoSettingsPage() {
           <RangeSetting label="Shares" display={settings.share_weight.toFixed(1)} value={settings.share_weight} min={0} max={2} step={0.1} onChange={(v) => setWeight("share_weight", v)} testId="slider-share_weight" />
           <RangeSetting label="Laughs" display={settings.laugh_weight.toFixed(1)} value={settings.laugh_weight} min={0} max={2} step={0.1} onChange={(v) => setWeight("laugh_weight", v)} testId="slider-laugh_weight" />
           <RangeSetting label="Saves" display={settings.save_weight.toFixed(1)} value={settings.save_weight} min={0} max={2} step={0.1} onChange={(v) => setWeight("save_weight", v)} testId="slider-save_weight" />
-          <RangeSetting label="Slop penalty (higher = hide slopped posts more)" display={settings.slop_weight.toFixed(1)} value={settings.slop_weight} min={0} max={2} step={0.1} onChange={(v) => setWeight("slop_weight", v)} testId="slider-slop_weight" />
+          <RangeSetting label="Slop flags (each flag lowers a post's score by this much)" display={settings.slop_weight.toFixed(1)} value={settings.slop_weight} min={0} max={2} step={0.1} onChange={(v) => setWeight("slop_weight", v)} testId="slider-slop_weight" />
         </>
       ) : (
         <p style={{ color: "#999", fontSize: 13, fontStyle: "italic" }}>
@@ -118,6 +141,10 @@ export default function AlgoSettingsPage() {
       )}
 
       <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>Feed Tuning</h3>
+      <p style={{ color: "#888", fontSize: 12, marginBottom: 12 }} data-testid="tuning-note">
+        Randomness shuffles your algo feed a little (a new shuffle each day). Interest Adaptation lifts topics you react
+        to. Category Diversity keeps one topic from filling a run of posts.
+      </p>
       <RangeSetting label="Recency Boost" display={settings.recency_weight.toFixed(1)} value={settings.recency_weight} min={0} max={1} step={0.05} onChange={(v) => setWeight("recency_weight", v)} testId="slider-recency_weight" />
       <RangeSetting label="Randomness" display={settings.randomness.toFixed(1)} value={settings.randomness} min={0} max={1} step={0.05} onChange={(v) => setWeight("randomness", v)} testId="slider-randomness" />
       <RangeSetting label="Interest Adaptation" display={settings.interest_adaptation.toFixed(1)} value={settings.interest_adaptation} min={0} max={1} step={0.05} onChange={(v) => setWeight("interest_adaptation", v)} testId="slider-interest_adaptation" />
@@ -136,50 +163,67 @@ export default function AlgoSettingsPage() {
           onChange={(e) => setSettings((prev) => ({ ...prev, hide_seen_posts: e.target.checked }))}
           data-testid="toggle-hide-seen"
         />
-        <span style={{ fontSize: 14 }}>Hide posts you have already seen</span>
+        <span style={{ fontSize: 14 }}>Hide posts you&apos;ve already reacted to (liked, laughed at, saved, reposted or shared)</span>
       </label>
 
       <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>Slop &amp; Report Filtering</h3>
       <p style={{ color: "#888", fontSize: 12, marginBottom: 12 }}>Control how posts you&apos;ve marked as slop or reported are handled</p>
 
       <div style={{ marginBottom: 16 }}>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <input type="radio" name="slop_filter" value="hide" checked={settings.slop_filter === "hide"}
-            onChange={() => setSettings((prev) => ({ ...prev, slop_filter: "hide" }))} data-testid="slop-filter-hide" />
-          <span style={{ fontSize: 14 }}>Hide slopped/reported posts (default)</span>
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <input type="radio" name="slop_filter" value="dim" checked={settings.slop_filter === "dim"}
-            onChange={() => setSettings((prev) => ({ ...prev, slop_filter: "dim" }))} data-testid="slop-filter-dim" />
-          <span style={{ fontSize: 14 }}>Dim slopped posts but still show them</span>
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <input type="radio" name="slop_filter" value="show" checked={settings.slop_filter === "show"}
-            onChange={() => setSettings((prev) => ({ ...prev, slop_filter: "show" }))} data-testid="slop-filter-show" />
-          <span style={{ fontSize: 14 }}>Show everything (no filtering)</span>
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <input type="radio" name="slop_filter" value="only" checked={settings.slop_filter === "only"}
-            onChange={() => setSettings((prev) => ({ ...prev, slop_filter: "only" }))} data-testid="slop-filter-only" />
-          <span style={{ fontSize: 14 }}>Show only heavily-slopped posts (dive into the slop feed)</span>
-        </label>
+        {SLOP_FILTER_CHOICES.map((choice) => (
+          <label key={choice.value} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <input type="radio" name="slop_filter" value={choice.value} checked={settings.slop_filter === choice.value}
+              onChange={() => setSettings((prev) => ({ ...prev, slop_filter: choice.value }))} data-testid={`slop-filter-${choice.value}`} />
+            <span style={{ fontSize: 14 }}>{choice.label}</span>
+          </label>
+        ))}
       </div>
 
-      <RangeSetting
-        label={settings.slop_filter === "only"
-          ? "Minimum slop marks required (only posts with at least this many will show)"
-          : "Community slop threshold (hide posts with this many slop marks from all users)"}
-        display={settings.slop_threshold}
-        value={settings.slop_threshold}
-        min={0}
-        max={20}
-        step={1}
-        onChange={(v) => setSettings((prev) => ({ ...prev, slop_threshold: v }))}
-        testId="slider-slop-threshold"
-        hints={[settings.slop_filter === "only" ? "1 (any slop)" : "0 (disabled)", "20"]}
-      />
+      {/* The backend reads the threshold only in "only" mode. */}
+      {settings.slop_filter === "only" && (
+        <RangeSetting
+          label="Minimum slop marks required (only posts with at least this many will show)"
+          display={settings.slop_threshold}
+          value={settings.slop_threshold}
+          min={0}
+          max={20}
+          step={1}
+          onChange={(v) => setSettings((prev) => ({ ...prev, slop_threshold: v }))}
+          testId="slider-slop-threshold"
+          hints={["1 (any slop)", "20"]}
+        />
+      )}
+      {SINKING_FILTERS.includes(settings.slop_filter) ? (
+        <>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+            <input type="checkbox" checked={settings.sink_community_slop}
+              onChange={(e) => setSettings((prev) => ({ ...prev, sink_community_slop: e.target.checked }))}
+              data-testid="toggle-sink-community-slop"
+            />
+            <span style={{ fontSize: 14 }}>Sink posts the community flags as slop</span>
+          </label>
+          <p style={{ color: "#888", fontSize: 12, marginBottom: 12 }} data-testid="slop-ranking-note">
+            They go below the rest of your ranked feeds, judged by the share of reactions that are slop flags, so a
+            few flags can&apos;t bury a popular post.
+          </p>
+        </>
+      ) : null}
 
-      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>Preferred Categories</h3>
+      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>AI-Generated Posts</h3>
+      <div style={{ marginBottom: 16 }}>
+        {AI_CONTENT_CHOICES.map((choice) => (
+          <label key={choice.value} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <input type="radio" name="ai_content" value={choice.value} checked={settings.ai_content === choice.value}
+              onChange={() => setSettings((prev) => ({ ...prev, ai_content: choice.value }))} data-testid={`ai-content-${choice.value}`} />
+            <span style={{ fontSize: 14 }}>{choice.label}</span>
+          </label>
+        ))}
+      </div>
+
+      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>Preferred Topics</h3>
+      <p style={{ color: "#888", fontSize: 12, marginBottom: 8 }} data-testid="topics-note">
+        A post&apos;s topics are its tags and #hashtags. Posts on these rank higher in your algo feed.
+      </p>
       <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
         <input type="text" value={categoryInput} onChange={(e) => setCategoryInput(e.target.value)}
           placeholder="Add category..." data-testid="preferred-input"
@@ -197,7 +241,10 @@ export default function AlgoSettingsPage() {
         ))}
       </div>
 
-      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4 }}>Blocked Categories</h3>
+      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4 }}>Blocked Topics</h3>
+      <p style={{ color: "#888", fontSize: 12, marginBottom: 8 }}>
+        Posts on these never show in your algo, trending or random feeds.
+      </p>
       <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
         <input type="text" value={blockInput} onChange={(e) => setBlockInput(e.target.value)}
           placeholder="Block category..." data-testid="blocked-input"

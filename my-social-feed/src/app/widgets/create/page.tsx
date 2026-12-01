@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import api from "@/lib/api";
 import { getTemplateForCategory, CATEGORY_MAP } from "@/lib/widgetTemplates";
+import { toPanels, type Starter } from "@/lib/widgetStarters";
 import CodePanel from "@/components/CodePanel";
+import StarterPicker from "./StarterPicker";
 import { WIDGET_THEME } from "../theme";
 import { memoryStore } from "../storage/bridge";
 import { withSdk } from "../storage/sdk";
@@ -13,7 +15,6 @@ import { useWidgetStorage } from "../storage/useWidgetStorage";
 type PanelId = "html" | "css" | "js" | "compute";
 
 const CATEGORIES = Object.keys(CATEGORY_MAP);
-const JS_LANGUAGES = ["javascript", "typescript", "react"];
 const COMPUTE_LANGUAGES = ["python", "sql"];
 
 // -- Starter code shown to a new widget author. Extracted so it's easy to
@@ -52,7 +53,6 @@ export default function WidgetCreatePage() {
   // Settings
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
-  const [jsLanguage, setJsLanguage] = useState('javascript');
   const [computeLanguage, setComputeLanguage] = useState('python');
   const [executionMode, setExecutionMode] = useState<'client' | 'server'>('client');
   const [showCompute, setShowCompute] = useState(false);
@@ -93,6 +93,19 @@ export default function WidgetCreatePage() {
     if (!title.trim()) setTitle(`${tpl.name} Widget`);
   }, [title]);
 
+  const loadStarter = useCallback((starter: Starter) => {
+    const panels = toPanels(starter);
+    setHtmlCode(panels.html);
+    setCssCode(panels.css);
+    setJsCode(panels.js);
+    setComputeCode('');
+    setShowCompute(false);
+    setPreviewHtml(null);
+    const label = CATEGORIES.find((c) => CATEGORY_MAP[c] === starter.category);
+    if (label) setCategory(label);
+    if (!title.trim()) setTitle(starter.name);
+  }, [title]);
+
   const handlePreview = useCallback(() => {
     setPreviewHtml(withSdk(buildWidgetDocument(htmlCode, cssCode, jsCode)));
   }, [htmlCode, cssCode, jsCode]);
@@ -120,17 +133,12 @@ export default function WidgetCreatePage() {
     if (!title.trim()) { alert("Title is required"); return; }
     setSaving(true);
     try {
-      const code = buildWidgetDocument(htmlCode, cssCode, jsCode);
-      const body = {
-        title: title.trim(),
-        category: CATEGORY_MAP[category] || category,
-        language: jsLanguage,
-        code,
-        css: cssCode || null,
-        execution_mode: executionMode,
-        compute_panel: computeCode || null,
-        compute_language: showCompute ? computeLanguage : null,
-      };
+      // Saved as the page the preview shows. A compute panel needs its own
+      // panels instead: the backend runs it first, then the JS.
+      const content = showCompute && computeCode.trim()
+        ? { language: "javascript", code: jsCode, html_panel: htmlCode, css_panel: cssCode, compute_panel: computeCode, compute_language: computeLanguage }
+        : { language: "html", code: buildWidgetDocument(htmlCode, cssCode, jsCode) };
+      const body = { title: title.trim(), category: CATEGORY_MAP[category] || category, execution_mode: executionMode, ...content };
       const res = await api.post("/widgets", body);
       const id = res.data.id ?? res.data.widget?.id;
       // Creating saves a draft; sending it to the admin review queue is its own step.
@@ -191,6 +199,7 @@ export default function WidgetCreatePage() {
             </button>
           ))}
         </div>
+        <StarterPicker onPick={loadStarter} />
       </div>
 
       {/* Main Editor Grid */}
@@ -214,11 +223,6 @@ export default function WidgetCreatePage() {
           label="JS" icon="{ }" value={jsCode} onChange={setJsCode}
           collapsed={collapsed.js} onToggleCollapse={() => toggleCollapse("js")}
           active={!collapsed.js}
-          actions={
-            <select value={jsLanguage} onChange={(e) => setJsLanguage(e.target.value)} style={{ ...inputStyle, padding: "2px 6px", fontSize: 11, width: "auto", background: "#0d0d15" }}>
-              {JS_LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-          }
         />
 
         {/* Compute Panel (bottom-right) */}

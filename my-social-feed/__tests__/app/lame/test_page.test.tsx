@@ -435,6 +435,69 @@ describe('Home Page', () => {
     );
   });
 
+  describe('branches tab', () => {
+    it('is for signed-in readers only', async () => {
+      await act(async () => { render(<Home />); });
+      expect(screen.queryByText('Branches')).toBeNull();
+    });
+
+    it('shows the branches, and following one reloads them', async () => {
+      mockLocalStorage._setStore({ token: 'my-token' });
+      mockedApi.get.mockImplementation((url: string) =>
+        Promise.resolve({
+          data: url === '/posts/branches'
+            ? { branches: [{ topic: 'go', via: 'chess', posts: 3 }], posts: [mockPost], has_more: false }
+            : { posts: [], profile_picture_url: null },
+        }),
+      );
+      await act(async () => { render(<Home />); });
+
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Branches' })); });
+      expect(screen.getByText('#go')).toBeInTheDocument();
+      expect(screen.getByText('Hello world')).toBeInTheDocument();
+
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Follow #go' })); });
+      expect(mockedApi.post).toHaveBeenCalledWith('/posts/topics/follow', { topic: 'go' });
+      expect(mockedApi.get.mock.calls.filter(([url]) => url === '/posts/branches')).toHaveLength(2);
+    });
+  });
+
+  describe('random tab', () => {
+    type RandomParams = { offset: number; limit: number; seed: number };
+    const randomCalls = (): RandomParams[] =>
+      mockedApi.get.mock.calls
+        .filter(([url]) => url === '/posts/random')
+        .map(([, opts]) => (opts as { params: RandomParams }).params);
+
+    it('is offered signed out too', async () => {
+      await act(async () => { render(<Home />); });
+      expect(screen.getByText('Random')).toBeInTheDocument();
+    });
+
+    it('loads more of the same shuffle, and Shuffle starts a new one', async () => {
+      mockedApi.get.mockImplementation((url: string) =>
+        Promise.resolve({ data: url === '/posts/random' ? { posts: [mockPost], has_more: true } : { posts: [] } }),
+      );
+      await act(async () => { render(<Home />); });
+
+      await act(async () => { fireEvent.click(screen.getByText('Random')); });
+      await act(async () => { fireEvent.click(screen.getByTitle('Load more')); });
+      await act(async () => { fireEvent.click(screen.getByTestId('shuffle-random')); });
+
+      const [first, more, shuffled] = randomCalls();
+      expect(more).toEqual({ offset: 1, limit: first.limit, seed: first.seed });
+      expect(shuffled.offset).toBe(0);
+      expect(Number.isInteger(first.seed)).toBe(true);
+      // Math.random picking the same 31-bit seed twice is a one-in-two-billion chance.
+      expect(shuffled.seed).not.toBe(first.seed);
+    });
+
+    it('sends no seed to the other feeds', async () => {
+      await act(async () => { render(<Home />); });
+      expect(mockedApi.get).toHaveBeenCalledWith('/posts/algo', { params: { offset: 0, limit: expect.any(Number) } });
+    });
+  });
+
   it('fetches profile and sets profile pic on load', async () => {
     mockLocalStorage._setStore({ token: 'my-token' });
     mockedApi.get.mockImplementation((url: string) => {

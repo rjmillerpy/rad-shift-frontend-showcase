@@ -4,6 +4,7 @@ import api from "@/lib/api";
 import { useParams } from "next/navigation";
 import PostCard from "@/components/PostCard";
 import FloatingButtons from "@/components/FloatingButtons";
+import ReportButton from "@/components/ReportButton";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { useReplies } from "@/hooks/useReplies";
 import type { Post } from "@/types/post";
@@ -54,6 +55,9 @@ export default function UserProfilePage() {
           <img src={profile.profile_picture_url} alt="Profile"
             style={{ width: "150px", height: "150px", objectFit: "cover",
               clipPath: "polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)" }} />
+          <div>
+            <ReportButton endpoint={`/profile/${profile.username}/report-picture`} subject="profile picture" />
+          </div>
         </div>
       )}
 
