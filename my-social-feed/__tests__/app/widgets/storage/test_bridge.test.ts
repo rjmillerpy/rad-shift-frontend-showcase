@@ -1,6 +1,7 @@
 /**
  * The page's half of widget storage. Only the HTTP client is mocked; the
- * iframe is a stand-in window whose postMessage records the answers.
+ * iframe is a stand-in window, and each request carries a stand-in port that
+ * records the answer, as the SDK's MessageChannel does.
  */
 import api from "@/lib/api";
 import {
@@ -22,10 +23,21 @@ function frame() {
   return { postMessage: jest.fn() } as unknown as Window & { postMessage: jest.Mock };
 }
 
-async function send(listener: (e: MessageEvent) => void, source: unknown, data: unknown) {
-  listener({ source, data } as MessageEvent);
+type Port = { postMessage: jest.Mock; close: jest.Mock };
+const newPort = (): Port => ({ postMessage: jest.fn(), close: jest.fn() });
+
+/** Sends one request and returns the port its answer (if any) went to. */
+async function send(
+  listener: (e: MessageEvent) => void,
+  source: unknown,
+  data: unknown,
+  ports: Port[] = [newPort()],
+): Promise<Port> {
+  listener({ source, data, ports } as unknown as MessageEvent);
   await new Promise((resolve) => setTimeout(resolve, 0));
+  return ports[0];
 }
+const answerOn = (port: Port) => port.postMessage.mock.calls[0]?.[0];
 
 const request = (op: string, key?: string, value?: unknown) => ({ type: REQUEST_TYPE, id: 7, op, key, value });
 
@@ -36,24 +48,37 @@ describe("storageListener", () => {
     const widget = frame();
     const listener = storageListener(() => widget, memoryStore());
 
-    await send(listener, widget, request("set", "best", { score: 9 }));
-    await send(listener, widget, request("get", "best"));
-    await send(listener, widget, request("keys"));
-    await send(listener, widget, request("remove", "best"));
+    const ports = [];
+    ports.push(await send(listener, widget, request("set", "best", { score: 9 })));
+    ports.push(await send(listener, widget, request("get", "best")));
+    ports.push(await send(listener, widget, request("keys")));
+    ports.push(await send(listener, widget, request("remove", "best")));
 
-    const answers = widget.postMessage.mock.calls.map(([message]) => message);
+    const answers = ports.map(answerOn);
     expect(answers.map((a) => a.ok)).toEqual([true, true, true, true]);
     expect(answers[1]).toEqual({ type: RESULT_TYPE, id: 7, ok: true, value: { score: 9 } });
     expect(answers[2].value).toEqual(["best"]);
-    expect(widget.postMessage).toHaveBeenCalledWith(expect.anything(), "*");
+    expect(ports.every((port) => port.close.mock.calls.length === 1)).toBe(true);
+  });
+
+  it("answers only on the request's own port, never by posting to a window", async () => {
+    const widget = frame();
+    const port = await send(storageListener(() => widget, memoryStore()), widget, request("keys"));
+    expect(port.postMessage).toHaveBeenCalledTimes(1);
+    expect(widget.postMessage).not.toHaveBeenCalled();
+  });
+
+  it("ignores a request that brings no port to answer on", async () => {
+    const widget = frame();
+    await send(storageListener(() => widget, memoryStore()), widget, request("keys"), []);
+    expect(widget.postMessage).not.toHaveBeenCalled();
   });
 
   it("ignores messages from any other window, so a widget reaches only its own keys", async () => {
     const widget = frame();
     const other = frame();
-    await send(storageListener(() => widget, memoryStore()), other, request("keys"));
-    expect(widget.postMessage).not.toHaveBeenCalled();
-    expect(other.postMessage).not.toHaveBeenCalled();
+    const port = await send(storageListener(() => widget, memoryStore()), other, request("keys"));
+    expect(port.postMessage).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -63,27 +88,27 @@ describe("storageListener", () => {
     ["no id", { type: REQUEST_TYPE, op: "keys" }],
   ])("ignores %s", async (_name, data) => {
     const widget = frame();
-    await send(storageListener(() => widget, memoryStore()), widget, data);
-    expect(widget.postMessage).not.toHaveBeenCalled();
+    const port = await send(storageListener(() => widget, memoryStore()), widget, data);
+    expect(port.postMessage).not.toHaveBeenCalled();
   });
 
   it("refuses a key outside the API's rules", async () => {
     const widget = frame();
-    await send(storageListener(() => widget, memoryStore()), widget, request("set", "has space", 1));
-    expect(widget.postMessage.mock.calls[0][0]).toMatchObject({ ok: false, error: expect.stringMatching(/Keys are/) });
+    const port = await send(storageListener(() => widget, memoryStore()), widget, request("set", "has space", 1));
+    expect(answerOn(port)).toMatchObject({ ok: false, error: expect.stringMatching(/Keys are/) });
   });
 
   it("tells a signed-out viewer's widget why it can't save", async () => {
     const widget = frame();
-    await send(storageListener(() => widget, signedOutStore()), widget, request("get", "k"));
-    expect(widget.postMessage.mock.calls[0][0]).toMatchObject({ ok: false, error: "Sign in to save widget data" });
+    const port = await send(storageListener(() => widget, signedOutStore()), widget, request("get", "k"));
+    expect(answerOn(port)).toMatchObject({ ok: false, error: "Sign in to save widget data" });
   });
 
   it("passes the API's reason through when a save is refused", async () => {
     const widget = frame();
     mockedApi.put.mockRejectedValue({ isAxiosError: true, response: { status: 413, data: { detail: "too big" } } });
-    await send(storageListener(() => widget, apiStore(3)), widget, request("set", "k", "x"));
-    expect(widget.postMessage.mock.calls[0][0]).toMatchObject({ ok: false, error: "too big" });
+    const port = await send(storageListener(() => widget, apiStore(3)), widget, request("set", "k", "x"));
+    expect(answerOn(port)).toMatchObject({ ok: false, error: "too big" });
   });
 });
 

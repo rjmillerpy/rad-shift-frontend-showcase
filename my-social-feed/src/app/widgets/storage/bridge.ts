@@ -91,20 +91,30 @@ async function run(store: WidgetStore, request: StorageRequest): Promise<unknown
   return store.remove(request.key);
 }
 
-/** The window "message" listener for one widget iframe; answers only that iframe. */
+/**
+ * The window "message" listener for one widget iframe; answers only that iframe.
+ *
+ * The SDK sends each request with a MessagePort and the answer goes back on
+ * that port, so it reaches only the call that asked. Replying with
+ * window.postMessage would need the frame's origin, which is opaque in the
+ * sandbox, so it could only be sent to "*".
+ */
 export function storageListener(
   frame: () => Window | null | undefined,
   store: WidgetStore,
 ): (event: MessageEvent) => void {
   return (event) => {
     const source = frame();
-    if (!source || event.source !== source || !isRequest(event.data)) return;
+    const [port] = event.ports ?? [];
+    if (!source || event.source !== source || !port || !isRequest(event.data)) return;
     const { id } = event.data;
+    const answer = (result: object) => {
+      port.postMessage({ type: RESULT_TYPE, id, ...result });
+      port.close();
+    };
     run(store, event.data).then(
-      // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration - a sandboxed frame's origin is opaque ("null"); only that frame's window is answered
-      (value) => source.postMessage({ type: RESULT_TYPE, id, ok: true, value }, "*"),
-      // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration - a sandboxed frame's origin is opaque ("null"); only that frame's window is answered
-      (error) => source.postMessage({ type: RESULT_TYPE, id, ok: false, error: errorText(error) }, "*"),
+      (value) => answer({ ok: true, value }),
+      (error) => answer({ ok: false, error: errorText(error) }),
     );
   };
 }
