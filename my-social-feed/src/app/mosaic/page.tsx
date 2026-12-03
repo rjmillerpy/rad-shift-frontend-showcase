@@ -1,18 +1,17 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import api from "@/lib/api";
-import FloatingButtons from "@/components/FloatingButtons";
+import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
-import { normalizePosts } from "@/lib/postUtils";
 import { MOSAIC_PAGE_SIZE } from "@/lib/constants";
-import { useAuth } from "@/hooks/useAuth";
-import type { Post } from "@/types/post";
+import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { GALLERY_CELL_SIZES, srcSetFor } from "@/lib/imageVariants";
 
-const MOSAIC_TABS = ["algo", "following"] as const;
-type MosaicTab = (typeof MOSAIC_TABS)[number];
+const THEME: ModeTheme = {
+  background: "#111", text: "#fff", muted: "#888", border: "#333",
+  activeBackground: "#fff", activeText: "#111",
+};
 
 // Text truncation caps for tile and hover overlay. Kept named so a designer
 // can tune wrapping without hunting through the render tree.
@@ -71,66 +70,25 @@ const totalRows = (n: number) => {
 };
 
 export default function MosaicPage() {
-  const { token } = useAuth();
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(false);
+  const [tab, setTab] = useState<FeedTab>("algo");
+  const feed = useFeed(tab, MOSAIC_PAGE_SIZE);
+  const { posts } = feed;
   const [hoveredPost, setHoveredPost] = useState<number | null>(null);
-  const [tab, setTab] = useState<MosaicTab>("algo");
-
-  const fetchPosts = useCallback(async (offset: number) => {
-    setLoading(offset === 0);
-    try {
-      const endpoint = tab === "following" ? "/posts/following" : "/posts/algo";
-      const res = await api.get(endpoint, {
-        params: { offset, limit: MOSAIC_PAGE_SIZE },
-      });
-      const fetched = normalizePosts(res.data.posts);
-      setPosts((prev) => offset === 0 ? fetched : [...prev, ...fetched]);
-      setHasMore(res.data.has_more ?? false);
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
-  }, [tab]);
-
-  useEffect(() => {
-    void fetchPosts(0);
-  }, [tab, token, fetchPosts]);
 
   const numRows = posts.length > 0 ? totalRows(posts.length) : 0;
   const gridHeight = numRows > 0 ? (numRows - 1) * (HEX_H * 0.75) + HEX_H : 0;
   const gridWidth = COLS * HEX_W;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#111" }}>
-      <FloatingButtons feedSettingsPath="/settings/mosaic" />
-
-      {/* Header */}
-      <div style={{ padding: "20px", maxWidth: 1200, margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h1 style={{ color: "#fff", margin: 0, fontSize: 28, fontWeight: "bold" }}>Mosaic</h1>
-          <div style={{ display: "flex", gap: 8 }}>
-            {MOSAIC_TABS.map((t) => (
-              <button key={t} data-testid={`tab-${t}`}
-                onClick={() => { setTab(t); setPosts([]); }}
-                style={{
-                  padding: "6px 16px", border: "1px solid #333", borderRadius: 20,
-                  background: tab === t ? "#fff" : "transparent", color: tab === t ? "#111" : "#888",
-                  cursor: "pointer", fontSize: 13, textTransform: "capitalize",
-                }}>
-                {t === "algo" ? "Discover" : "Following"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {loading && posts.length === 0 && (
-          <div style={{ color: "#555", textAlign: "center", padding: 40 }}>Loading mosaic...</div>
-        )}
-
-        {!loading && posts.length === 0 && (
-          <div style={{ color: "#555", textAlign: "center", padding: 40 }}>No posts to display.</div>
-        )}
-
+    <ModeShell
+      title="Mosaic"
+      theme={THEME}
+      tab={tab}
+      onTabChange={setTab}
+      feed={feed}
+      settingsPath="/settings/mosaic"
+      loadingText="Loading mosaic..."
+    >
         {/* Honeycomb grid */}
         <div
           data-testid="mosaic-grid"
@@ -144,7 +102,9 @@ export default function MosaicPage() {
           {posts.map((post, idx) => {
             const { x, y } = hexPosition(idx);
             const isHovered = hoveredPost === post.id;
-            const hasImage = !!(post.image_url || (post.image_urls && post.image_urls.length > 0));
+            // A post with a content warning shows only the warning; its page offers the reveal.
+            const covered = Boolean(post.content_warning);
+            const hasImage = !covered && !!(post.image_url || (post.image_urls && post.image_urls.length > 0));
             const mainImage = post.image_urls?.[0] || post.image_url;
 
             return (
@@ -191,19 +151,27 @@ export default function MosaicPage() {
                 )}
 
                 {/* Video indicator */}
-                {post.video_url && (
+                {post.video_url && !covered && (
                   <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", background: "rgba(0,0,0,0.5)", borderRadius: "50%", width: 48, height: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <div style={{ width: 0, height: 0, borderLeft: "16px solid #fff", borderTop: "10px solid transparent", borderBottom: "10px solid transparent", marginLeft: 4 }} />
                   </div>
                 )}
 
                 {/* Audio indicator */}
-                {post.audio_url && !hasImage && (
+                {post.audio_url && !hasImage && !covered && (
                   <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", fontSize: 36 }}>🎵</div>
                 )}
 
+                {covered && (
+                  <div data-testid={`warning-${post.id}`} style={{ position: "absolute", inset: "26% 10% 26% 10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <p style={{ color: "#fff", fontSize: 12, lineHeight: 1.3, textAlign: "center", margin: 0 }}>
+                      ⚠ Content warning: {post.content_warning}
+                    </p>
+                  </div>
+                )}
+
                 {/* Text for non-image posts */}
-                {!hasImage && (
+                {!hasImage && !covered && (
                   <div style={{ position: "absolute", inset: "26% 10% 26% 10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, lineHeight: 1.3, textAlign: "center", margin: 0, overflow: "hidden", maxHeight: "100%" }}>
                       {post.text.length > TILE_TEXT_CHARS ? post.text.slice(0, TILE_TEXT_CHARS) + "…" : post.text}
@@ -212,7 +180,7 @@ export default function MosaicPage() {
                 )}
 
                 {/* Hover overlay */}
-                {isHovered && (
+                {isHovered && !covered && (
                   <div data-testid={`hover-${post.id}`} style={{
                     position: "absolute", inset: 0,
                     background: "rgba(0,0,0,0.75)",
@@ -260,17 +228,6 @@ export default function MosaicPage() {
             );
           })}
         </div>
-
-        {/* Load more */}
-        {hasMore && (
-          <div style={{ textAlign: "center", padding: 24, marginTop: 16 }}>
-            <button data-testid="load-more" onClick={() => fetchPosts(posts.length)}
-              style={{ padding: "10px 24px", background: "#222", color: "#aaa", border: "1px solid #333", borderRadius: 8, cursor: "pointer", fontSize: 14 }}>
-              Load more
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    </ModeShell>
   );
 }

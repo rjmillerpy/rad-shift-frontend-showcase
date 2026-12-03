@@ -251,4 +251,14 @@ describe("MosaicPage", () => {
       expect(new Set(row1Tiles).size).toBe(1);
     });
   });
+
+  it("shows only the warning on a tile whose post has one", async () => {
+    mockedApi.get.mockResolvedValue({ data: { posts: [makePost(7, "Hidden words", { content_warning: "gore", image_url: "https://img.com/x.jpg" })], has_more: false } });
+    await act(async () => { render(<MosaicPage />); });
+    await waitFor(() => expect(screen.getByTestId("warning-7")).toHaveTextContent("Content warning: gore"));
+    expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
+    expect(screen.getByTestId("tile-7").querySelector("img")).toBeNull();
+    fireEvent.mouseEnter(screen.getByTestId("tile-7"));
+    expect(screen.queryByTestId("hover-7")).not.toBeInTheDocument();
+  });
 });
