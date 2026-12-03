@@ -121,6 +121,12 @@ export const AmblePostSchema = z.object({
   saves: z.number().int().default(0),
   liked_by_me: z.boolean().default(false),
   reposted_by_me: z.boolean().default(false),
+  // Phase 2's safety labels (backend app/amble/content/schema.py).
+  content_warning: z.string().nullish(),
+  ai_label: z.enum(["author", "content_credentials", "moderator"]).nullish(),
+  community_note: z
+    .object({ id: z.number().int(), text: z.string(), source_url: z.string().nullable() })
+    .nullish(),
 });
 export type AmblePost = z.infer<typeof AmblePostSchema>;
 

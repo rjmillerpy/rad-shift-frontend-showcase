@@ -226,3 +226,19 @@ describe("AgoraPage", () => {
     });
   });
 });
+
+describe("AgoraPage — safety labels in the list", () => {
+  it("lists a warned post by its warning, without its words or media marks", async () => {
+    mockedApi.get.mockResolvedValue({ data: { posts: [makePost(9, "Hidden words", { content_warning: "gore", image_url: "https://img.com/x.jpg" })], has_more: false } });
+    await act(async () => { render(<AgoraPage />); });
+    await waitFor(() => expect(screen.getByTestId("post-row-9")).toHaveTextContent("Content warning: gore"));
+    expect(screen.queryByText(/Hidden words/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("post-row-9")).not.toHaveTextContent("[img]");
+  });
+
+  it("tags a post labelled as made with AI", async () => {
+    mockedApi.get.mockResolvedValue({ data: { posts: [makePost(8, "Generated", { ai_label: "author" })], has_more: false } });
+    await act(async () => { render(<AgoraPage />); });
+    await waitFor(() => expect(screen.getByTestId("post-row-8")).toHaveTextContent("[AI-generated]"));
+  });
+});

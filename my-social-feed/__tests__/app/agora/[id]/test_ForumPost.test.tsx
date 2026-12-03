@@ -227,3 +227,24 @@ describe("ForumPost media", () => {
     expect(screen.getByText("the earlier take")).toBeInTheDocument();
   });
 });
+
+describe("ForumPost — safety labels", () => {
+  it("covers a post with a content warning, media included, until the reader asks", () => {
+    setup(makePost({ content_warning: "spiders", image_url: "https://img.test/x.jpg" }));
+    expect(screen.getByRole("note")).toHaveTextContent("Content warning: spiders");
+    expect(screen.queryByText("Original post content")).not.toBeInTheDocument();
+    expect(document.querySelector('img[src="https://img.test/x.jpg"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show post" }));
+    expect(screen.getByText("Original post content")).toBeInTheDocument();
+  });
+
+  it("labels a post made with AI", () => {
+    setup(makePost({ ai_label: "author" }));
+    expect(screen.getByText(/AI-generated/)).toBeInTheDocument();
+  });
+
+  it("shows the post's community note", () => {
+    setup(makePost({ community_note: { id: 3, text: "Missing context here.", source_url: null } }));
+    expect(screen.getByText(/Missing context here\./)).toBeInTheDocument();
+  });
+});

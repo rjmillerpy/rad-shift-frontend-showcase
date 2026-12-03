@@ -7,6 +7,7 @@
  * timers). `@/lib/api` is mocked only so the engagement bar has no network.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import api from "@/lib/api";
 import DialogueFrame from "@/app/amble/ui/DialogueFrame";
 import {
   DIALOGUE_CLOSE_EVENT,
@@ -229,5 +230,28 @@ describe("DialogueFrame", () => {
     expect(onOpen).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it("covers a post with a content warning until the reader asks, and labels AI posts", async () => {
+    (api.get as jest.Mock).mockResolvedValue({
+      data: {
+        entity_id: "warned-npc",
+        posts: [{
+          id: 77, author: "teller", text: "Hidden words", unix_timestamp: 1700000000,
+          content_warning: "spiders", ai_label: "author",
+          community_note: { id: 1, text: "Needs context.", source_url: null },
+        }],
+        next_cursor: null,
+        empty: false,
+      },
+    });
+    render(<DialogueFrame />);
+    await open(anchor("warned-npc"));
+    expect(screen.getByRole("note")).toHaveTextContent("Content warning: spiders");
+    expect(screen.queryByTestId("amble-dialogue-post-text")).not.toBeInTheDocument();
+    expect(screen.getByText(/AI-generated/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show post" }));
+    expect(screen.getByTestId("amble-dialogue-post-text")).toHaveTextContent("Hidden words");
+    expect(screen.getByText(/Needs context\./)).toBeInTheDocument();
   });
 });

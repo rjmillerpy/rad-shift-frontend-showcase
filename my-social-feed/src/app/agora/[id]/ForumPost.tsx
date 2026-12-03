@@ -2,6 +2,9 @@
 import Link from "next/link";
 
 import ImageGallery from "@/components/ImageGallery";
+import WarningCover from "@/components/feedMode/WarningCover";
+import AiLabelBadge from "@/components/AiLabelBadge";
+import CommunityNote from "@/components/CommunityNote";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
 import type { Post } from "@/types/post";
@@ -98,6 +101,8 @@ export default function ForumPost({
 
         {/* Post body */}
         <div style={{ padding: "12px", flex: 1 }}>
+          <AiLabelBadge label={p.ai_label} />
+          <WarningCover post={p} background="#f0ece0">
           <div style={{ fontSize: "13px", lineHeight: 1.7, color: "#333", whiteSpace: "pre-wrap", marginBottom: "12px" }}>
             {p.text}
           </div>
@@ -116,6 +121,8 @@ export default function ForumPost({
               <div style={{ color: "#555", marginTop: "2px" }}>{p.quoted_post.text}</div>
             </div>
           )}
+          <CommunityNote postId={p.id} note={p.community_note} canAddNote={canInteract && !p.is_me} />
+          </WarningCover>
         </div>
 
         {/* Footer with reactions */}

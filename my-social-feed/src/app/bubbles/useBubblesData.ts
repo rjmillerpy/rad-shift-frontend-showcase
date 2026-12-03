@@ -1,4 +1,5 @@
 "use client";
+import { briefPost } from "@/components/feedMode/postSafety";
 import { useCallback, useEffect, useState } from "react";
 import api from "@/lib/api";
 import { normalizePost } from "@/lib/postUtils";
@@ -75,7 +76,8 @@ export function useBubblesData(token: string | null) {
     try {
       const { url, params } = resolveTopicRequest(topic, offset);
       const res = await api.get(url, { params });
-      const newPosts: Post[] = (res.data.posts || []).map((p: Post) => ({
+      // Bubbles draws posts in many places with no reveal of its own: labelled once, here.
+      const newPosts: Post[] = (res.data.posts || []).map((p: Post) => briefPost({
         ...normalizePost(p),
         is_me: p.is_me ?? false,
       }));

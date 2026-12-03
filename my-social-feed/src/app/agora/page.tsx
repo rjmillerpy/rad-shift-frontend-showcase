@@ -1,4 +1,5 @@
 "use client";
+import { AI_TAG, briefText, isAiLabelled, showsMedia } from "@/components/feedMode/postSafety";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -173,11 +174,12 @@ export default function AgoraPage() {
                     {/* Post text */}
                     <td style={{ padding: "8px 10px", verticalAlign: "top" }}>
                       <div style={{ fontWeight: "bold", color: "#2d5f4a", fontSize: "13px", marginBottom: "2px" }}>
-                        {truncate(post.text, LIST_ROW_PREVIEW_CHARS)}
+                        {briefText(post, truncate(post.text, LIST_ROW_PREVIEW_CHARS))}
                       </div>
-                      {post.image_url && <span style={{ fontSize: "10px", color: "#888" }}>[img]</span>}
-                      {post.video_url && <span style={{ fontSize: "10px", color: "#888" }}>[video]</span>}
-                      {post.audio_url && <span style={{ fontSize: "10px", color: "#888" }}>[audio]</span>}
+                      {isAiLabelled(post) && <span style={{ fontSize: "10px", color: "#3730a3", marginRight: "6px" }}>[{AI_TAG}]</span>}
+                      {showsMedia(post) && post.image_url && <span style={{ fontSize: "10px", color: "#888" }}>[img]</span>}
+                      {showsMedia(post) && post.video_url && <span style={{ fontSize: "10px", color: "#888" }}>[video]</span>}
+                      {showsMedia(post) && post.audio_url && <span style={{ fontSize: "10px", color: "#888" }}>[audio]</span>}
                       {(post.replies_count ?? 0) > 0 && (
                         <span style={{ fontSize: "10px", color: "#666", marginLeft: "8px" }}>
                           💬 {post.replies_count} {post.replies_count === 1 ? "reply" : "replies"}

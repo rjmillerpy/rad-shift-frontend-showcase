@@ -1,6 +1,8 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import type { Post } from "@/types/post";
+import CommunityNote from "@/components/CommunityNote";
+import { AI_TAG, isAiLabelled, warningLabel } from "@/components/feedMode/postSafety";
 import type { ChapterData } from "./types";
 import { DropCap } from "./decorations";
 
@@ -20,6 +22,8 @@ export default function ChapterContent({
   chapter, generating, hoveredPostId, onPostHover, onPostLeave, onPostContextMenu,
 }: Props) {
   const hasContent = (chapter && chapter.segments.length > 0) || generating;
+  // Posts the reader chose to see past their content warning.
+  const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
 
   if (!hasContent) {
     return (
@@ -55,7 +59,8 @@ export default function ChapterContent({
 
         const post = chapter?.posts[seg.index];
         if (!post) return null;
-        const hasMedia = !!(post.image_url || post.video_url || post.audio_url);
+        const warning = revealed.has(post.id) ? null : warningLabel(post);
+        const hasMedia = !warning && !!(post.image_url || post.video_url || post.audio_url);
 
         return (
           <React.Fragment key={i}>
@@ -76,8 +81,27 @@ export default function ChapterContent({
                 borderBottom: "1px dotted rgba(139, 115, 85, 0.3)",
               }}
             >
-              &ldquo;{post.text}&rdquo;
+              {warning ? (
+                <>
+                  <span role="note">[{warning}]</span>{" "}
+                  <button type="button" onClick={() => setRevealed((prev) => new Set(prev).add(post.id))}
+                    style={{ font: "inherit", fontSize: "0.85em", background: "none", border: "1px solid #b0a08a", borderRadius: 3, cursor: "pointer", color: "#5c3d2e" }}>
+                    Show post
+                  </button>
+                </>
+              ) : (
+                <>&ldquo;{post.text}&rdquo;</>
+              )}
+              {isAiLabelled(post) && (
+                <span style={{ fontSize: "0.7em", color: "#3730a3", marginLeft: 4, verticalAlign: "super" }}>{AI_TAG}</span>
+              )}
             </span>{" "}
+
+            {!warning && post.community_note && (
+              <div style={{ margin: "8px 0", fontStyle: "normal" }}>
+                <CommunityNote postId={post.id} note={post.community_note} canAddNote={false} />
+              </div>
+            )}
 
             {hasMedia && (
               <div data-testid="media-segment" style={{ margin: "20px auto", maxWidth: "85%", position: "relative" }}>

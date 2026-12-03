@@ -1,4 +1,7 @@
 "use client";
+import AiLabelBadge from "@/components/AiLabelBadge";
+import CommunityNote from "@/components/CommunityNote";
+import WarningCover from "@/components/feedMode/WarningCover";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DIALOGUE_CLOSE_EVENT,
@@ -204,7 +207,13 @@ function PostBody({ post }: { post: AmblePost }) {
       >
         @{post.author}
       </div>
-      <div data-testid="amble-dialogue-post-text">{post.text}</div>
+      <AiLabelBadge label={post.ai_label} />
+      <WarningCover post={post} background="rgba(255,255,255,0.08)">
+        <div data-testid="amble-dialogue-post-text">{post.text}</div>
+        {post.community_note && (
+          <CommunityNote postId={post.id} note={post.community_note} canAddNote={false} />
+        )}
+      </WarningCover>
       <div
         data-testid="amble-dialogue-post-timestamp"
         style={{ color: META_COLOR, fontSize: 11, marginTop: 8 }}

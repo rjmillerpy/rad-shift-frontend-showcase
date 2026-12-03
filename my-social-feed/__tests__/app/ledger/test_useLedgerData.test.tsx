@@ -5,6 +5,7 @@ import {
   buildLedgerRow,
   classifyMedia,
   formatRelativeTime,
+  shownText,
   truncateForCell,
   useLedgerData,
 } from "@/app/ledger/useLedgerData";
@@ -188,5 +189,22 @@ describe("useLedgerData", () => {
     expect(result.current.rows.length).toBe(40);
     rerender({ sheet: "following" as Sheet });
     await waitFor(() => expect(result.current.rows.length).toBe(25));
+  });
+});
+
+describe("safety labels in the grid", () => {
+  it("shows a warned post's warning, never its words", () => {
+    const row = buildLedgerRow(makePost({ text: "hidden words", content_warning: "gore" }));
+    expect(row.rawText).toBe("Content warning: gore");
+    expect(row.displayText).toContain("Content warning");
+  });
+
+  it("tags a post made with AI", () => {
+    expect(shownText(makePost({ text: "generated", ai_label: "author" }))).toBe("[AI-generated] generated");
+  });
+
+  it("never finds a warned post by the words it hides", () => {
+    const posts = [makePost({ id: 1, text: "secret spiders", content_warning: "spiders" }), makePost({ id: 2, text: "secret cats" })];
+    expect(applyClientFilters(posts, "all", "secret").map((p) => p.id)).toEqual([2]);
   });
 });

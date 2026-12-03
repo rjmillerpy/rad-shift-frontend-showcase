@@ -183,3 +183,14 @@ describe("useBubblesData — fetchTopicPosts", () => {
     expect(result.current.subcategories).toEqual([]);
   });
 });
+
+describe("useBubblesData — safety labels", () => {
+  it("receives a warned post as its warning, with no media", async () => {
+    routeGet({ "/posts/algo": { posts: [rawPost(4, { content_warning: "gore", image_url: "https://img.test/x.jpg" })], has_more: false } });
+    const { result } = renderHook(() => useBubblesData(null));
+    await act(async () => { await result.current.fetchTopicPosts(algo, 0); });
+    await waitFor(() => expect(result.current.posts).toHaveLength(1));
+    expect(result.current.posts[0].text).toBe("Content warning: gore");
+    expect(result.current.posts[0].image_url).toBeNull();
+  });
+});

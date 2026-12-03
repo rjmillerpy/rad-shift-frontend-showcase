@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import type { Post } from "@/types/post";
 
 interface Props {
-  post: Post;
+  post: Pick<Post, "content_warning">;
   /** The cover's colours, to sit in the mode's look. */
   background?: string;
   color?: string;

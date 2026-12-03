@@ -1,4 +1,5 @@
 "use client";
+import { AI_TAG, briefText, isAiLabelled } from "@/components/feedMode/postSafety";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
@@ -46,12 +47,19 @@ export function truncateForCell(s: string, max: number): string {
   return s.length > max ? s.slice(0, max) + "…" : s;
 }
 
+/** What the grid may show of a post's words: SFW-filtered, its content
+    warning instead of them when it has one, tagged when labelled as AI. */
+export function shownText(post: Post): string {
+  const text = briefText(post, sanitize(post.text ?? ""));
+  return isAiLabelled(post) ? `[${AI_TAG}] ${text}` : text;
+}
+
 /** Build a LedgerRow value object from a raw Post. Kept pure so it's easy
     to test in isolation (rule 54). Runs the username + text through the SFW
     filter so downstream consumers never see the original profanity. */
 export function buildLedgerRow(post: Post): LedgerRow {
   const rawName = sanitize(post.username ?? "");
-  const rawText = sanitize(post.text ?? "");
+  const rawText = shownText(post);
   return {
     post,
     rawName,
@@ -81,7 +89,7 @@ export function applyClientFilters(
     if (typeFilter !== "all" && classifyMedia(p) !== typeFilter) return false;
     if (needle === "") return true;
     return (p.username ?? "").toLowerCase().includes(needle)
-      || (p.text ?? "").toLowerCase().includes(needle);
+      || shownText(p).toLowerCase().includes(needle); // never matches words hidden behind a warning
   });
 }
 

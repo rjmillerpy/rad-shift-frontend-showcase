@@ -160,3 +160,25 @@ describe("ChapterContent — post interactions", () => {
     expect(onPostContextMenu).toHaveBeenCalledWith(post, 12, 34);
   });
 });
+
+describe("ChapterContent — safety labels", () => {
+  const warned = makePost({ id: 5, text: "Hidden words", content_warning: "spiders", image_url: "https://img.test/x.jpg" });
+  const chapter = makeChapter([{ type: "post", index: 0 }], [warned]);
+
+  it("keeps a warned post and its picture covered until the reader asks", () => {
+    setup({ chapter });
+    expect(screen.getByRole("note")).toHaveTextContent("Content warning: spiders");
+    expect(screen.queryByText(/Hidden words/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("media-segment")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show post" }));
+    expect(screen.getByText(/Hidden words/)).toBeInTheDocument();
+    expect(screen.getByTestId("media-segment")).toBeInTheDocument();
+  });
+
+  it("tags a post made with AI and shows its community note", () => {
+    const post = makePost({ id: 6, ai_label: "author", community_note: { id: 1, text: "Needs context.", source_url: null } });
+    setup({ chapter: makeChapter([{ type: "post", index: 0 }], [post]) });
+    expect(screen.getByText("AI-generated")).toBeInTheDocument();
+    expect(screen.getByText(/Needs context\./)).toBeInTheDocument();
+  });
+});

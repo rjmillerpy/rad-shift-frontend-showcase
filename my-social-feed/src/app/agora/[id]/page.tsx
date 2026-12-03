@@ -1,4 +1,5 @@
 "use client";
+import { briefText } from "@/components/feedMode/postSafety";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -160,7 +161,7 @@ export default function AgoraThreadPage() {
           <Link href="/agora" style={{ color: "#555", textDecoration: "none" }}>Agora Forum</Link>
           {" > "}
           <span style={{ color: "#333", fontWeight: "bold" }}>
-            {truncate(post.text, BREADCRUMB_PREVIEW_CHARS)}
+            {briefText(post, truncate(post.text, BREADCRUMB_PREVIEW_CHARS))}
           </span>
         </div>
       </div>
@@ -168,7 +169,7 @@ export default function AgoraThreadPage() {
       <div style={{ maxWidth: "960px", margin: "0 auto", padding: "12px 20px" }}>
         {/* Thread title */}
         <div style={{ background: "#2d5f4a", color: "#fff", padding: "8px 14px", borderRadius: "4px 4px 0 0", fontSize: "14px", fontWeight: "bold" }}>
-          {truncate(post.text, THREAD_TITLE_PREVIEW_CHARS)}
+          {briefText(post, truncate(post.text, THREAD_TITLE_PREVIEW_CHARS))}
         </div>
 
         {/* Original post */}
