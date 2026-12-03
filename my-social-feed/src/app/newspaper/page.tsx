@@ -2,11 +2,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
-import WarningCover from "@/components/feedMode/WarningCover";
-import AiLabelBadge from "@/components/AiLabelBadge";
-import CommunityNote from "@/components/CommunityNote";
-import PostActions from "@/components/PostActions";
-import { postActionState } from "@/components/postActionState";
+import SafePost, { type Interactions } from "@/components/feedMode/SafePost";
 import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
@@ -30,7 +26,7 @@ function Article({ story, size, index, interactions }: {
   story: Story;
   size: Size;
   index: number;
-  interactions: ReturnType<typeof usePostInteractions>;
+  interactions: Interactions;
 }) {
   const { post, headline, body, section } = story;
   const picture = post.image_urls?.[0] || post.image_url;
@@ -40,11 +36,10 @@ function Article({ story, size, index, interactions }: {
       {section && (
         <div style={{ textTransform: "uppercase", letterSpacing: 1, fontSize: 11, color: THEME.muted, marginBottom: 4 }}>{section}</div>
       )}
-      <WarningCover post={post} background="#e8e0cc">
+      <SafePost post={post} index={index} interactions={interactions} coverBackground="#e8e0cc">
         <h2 style={{ fontSize: HEADLINE_SIZE[size], lineHeight: 1.15, margin: "0 0 6px" }}>
           <Link href={`/post/${post.id}`} style={{ color: INK, textDecoration: "none" }}>{headline}</Link>
         </h2>
-        <AiLabelBadge label={post.ai_label} />
         <div style={{ fontStyle: "italic", fontSize: 13, color: THEME.muted, marginBottom: 8 }}>
           By <Link href={`/profile/${post.username}`} style={{ color: THEME.muted }}>@{post.username}</Link> · {time}
         </div>
@@ -53,16 +48,7 @@ function Article({ story, size, index, interactions }: {
             style={{ width: "100%", maxHeight: size === "lead" ? 420 : 220, objectFit: "cover", filter: "grayscale(0.35)", marginBottom: 8 }} />
         )}
         {body && <p style={{ margin: "0 0 8px", lineHeight: 1.55, fontSize: size === "lead" ? 17 : 15, whiteSpace: "pre-wrap" }}>{body}</p>}
-        <CommunityNote postId={post.id} note={post.community_note} canAddNote={Boolean(interactions.token) && !post.is_me} />
-      </WarningCover>
-      <PostActions
-        {...postActionState(post)}
-        {...interactions}
-        index={index}
-        metadataExpanded={false}
-        onToggleMetadata={() => undefined}
-        variant="compact"
-      />
+      </SafePost>
     </article>
   );
 }

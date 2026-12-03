@@ -1,0 +1,30 @@
+import React from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import SafePost, { type Interactions } from "@/components/feedMode/SafePost";
+import type { Post } from "@/types/post";
+
+jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
+
+const interactions = {
+  token: "t", onToggleLike: jest.fn(), onRepost: jest.fn(), onToggleSave: jest.fn(), onToggleLaugh: jest.fn(),
+  onShare: jest.fn(), onMarkSlop: jest.fn(), onReport: jest.fn(), onFollowToggle: jest.fn(), onQuote: jest.fn(),
+} as unknown as Interactions;
+const post = (o: Partial<Post> = {}) => ({ id: 1, text: "t", username: "u", likes: 0, reposts: 0, shares: 0, saves: 0, laughs: 0, unix_timestamp: 0, ...o }) as Post;
+
+describe("SafePost", () => {
+  it("covers the mode's drawing and the note behind a warning, keeping the actions", () => {
+    render(<SafePost post={post({ content_warning: "gore", community_note: { id: 1, text: "Context.", source_url: null } })} index={0} interactions={interactions}><p>drawing</p></SafePost>);
+    expect(screen.queryByText("drawing")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Context\./)).not.toBeInTheDocument();
+    expect(screen.getByTitle("Like")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show post" }));
+    expect(screen.getByText("drawing")).toBeInTheDocument();
+    expect(screen.getByText(/Context\./)).toBeInTheDocument();
+  });
+
+  it("labels an AI post and can leave out the actions", () => {
+    render(<SafePost post={post({ ai_label: "author" })} index={0} interactions={interactions} hideActions><p>drawing</p></SafePost>);
+    expect(screen.getByText(/AI-generated/)).toBeInTheDocument();
+    expect(screen.queryByTitle("Like")).not.toBeInTheDocument();
+  });
+});

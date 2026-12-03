@@ -29,6 +29,8 @@ interface Props {
   maxWidth?: number;
   /** Under the title, before the tabs: a dateline, a subtitle. */
   subtitle?: React.ReactNode;
+  /** The mode asks for more posts itself (a deck, a radio queue): no Load more button. */
+  hideLoadMore?: boolean;
   /** The mode's own layout of feed.posts. */
   children: React.ReactNode;
 }
@@ -49,6 +51,7 @@ export default function ModeShell({
   emptyText = "No posts to display.",
   maxWidth = 1200,
   subtitle,
+  hideLoadMore = false,
   children,
 }: Props) {
   const { posts, loading, hasMore, error, loadMore } = feed;
@@ -94,7 +97,7 @@ export default function ModeShell({
 
         {posts.length > 0 && children}
 
-        {hasMore && posts.length > 0 && (
+        {hasMore && !hideLoadMore && posts.length > 0 && (
           <div style={{ textAlign: "center", padding: 24, marginTop: 16 }}>
             <button
               data-testid="load-more"

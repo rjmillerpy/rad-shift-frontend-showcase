@@ -1,0 +1,51 @@
+"use client";
+import React from "react";
+import AiLabelBadge from "@/components/AiLabelBadge";
+import CommunityNote from "@/components/CommunityNote";
+import PostActions from "@/components/PostActions";
+import { postActionState } from "@/components/postActionState";
+import WarningCover from "@/components/feedMode/WarningCover";
+import type { usePostInteractions } from "@/hooks/usePostInteractions";
+import type { Post } from "@/types/post";
+
+export type Interactions = ReturnType<typeof usePostInteractions>;
+
+interface Props {
+  post: Post;
+  index: number;
+  interactions: Interactions;
+  /** The warning cover's background, to sit in the mode's look. */
+  coverBackground?: string;
+  /** Leave out the like/repost/... row (a mode with controls of its own). */
+  hideActions?: boolean;
+  /** How the mode draws the post's words and media; covered while the post has a warning. */
+  children: React.ReactNode;
+}
+
+/**
+ * The parts of a post every mode must show the same way, around the mode's
+ * own drawing of it: the AI label, the content-warning cover (words, media
+ * and community note stay behind it until the reader asks), the community
+ * note, and the actions. Phase 2's rules, once, for every Phase 5 mode.
+ */
+export default function SafePost({ post, index, interactions, coverBackground, hideActions = false, children }: Props) {
+  return (
+    <>
+      <AiLabelBadge label={post.ai_label} />
+      <WarningCover post={post} background={coverBackground}>
+        {children}
+        <CommunityNote postId={post.id} note={post.community_note} canAddNote={Boolean(interactions.token) && !post.is_me} />
+      </WarningCover>
+      {!hideActions && (
+        <PostActions
+          {...postActionState(post)}
+          {...interactions}
+          index={index}
+          metadataExpanded={false}
+          onToggleMetadata={() => undefined}
+          variant="compact"
+        />
+      )}
+    </>
+  );
+}
