@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import SafePost, { type Interactions } from "@/components/feedMode/SafePost";
@@ -7,7 +7,9 @@ import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
 import type { Post } from "@/types/post";
-import { SIGN_KEY, SIGNS, bySign, isSign, type SignName } from "./signs";
+import SignPicker from "./SignPicker";
+import { SIGNS, bySign, glyphOf } from "./signs";
+import { useMySign } from "./useMySign";
 
 const THEME: ModeTheme = {
   background: "#0b1026", text: "#e8ecff", muted: "#9aa3cf", border: "#2a3366",
@@ -33,40 +35,18 @@ export default function AstrologyPage() {
   const feed = useFeed(tab, PAGE_SIZE * 2);
   const interactions = usePostInteractions(feed.setPosts);
   const groups = useMemo(() => bySign(feed.posts), [feed.posts]);
-  const [mine, setMine] = useState<SignName | null>(null);
+  const { mine, choose, saveError, signedIn } = useMySign();
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SIGN_KEY);
-      if (isSign(saved)) setMine(saved);
-    } catch { /* storage blocked: the reader just picks again */ }
-  }, []);
-
-  const choose = (value: string) => {
-    const sign = isSign(value) ? value : null;
-    setMine(sign);
-    try {
-      if (sign) localStorage.setItem(SIGN_KEY, sign);
-      else localStorage.removeItem(SIGN_KEY);
-    } catch { /* not remembered; still shown */ }
-  };
-
-  const others = SIGNS.filter((s) => s.name !== mine);
+  const others = SIGNS.filter((s) => s.name !== mine?.sign);
   return (
     <ModeShell title="Astrology" theme={THEME} tab={tab} onTabChange={setTab} feed={feed} settingsPath="/settings/algo"
       loadingText="Reading the stars…" emptyText="No stars out tonight."
-      subtitle={<div style={{ fontSize: 13, color: THEME.muted, marginTop: 6 }}>Posters are given signs at random. For fun, not fate.</div>}>
-      <label style={{ display: "block", marginBottom: 16, fontSize: 14 }}>
-        Your sign{" "}
-        <select value={mine ?? ""} onChange={(e) => choose(e.target.value)} style={{ marginLeft: 8, padding: "4px 8px", fontFamily: "inherit" }}>
-          <option value="">Choose…</option>
-          {SIGNS.map((s) => <option key={s.name} value={s.name}>{s.glyph} {s.name}</option>)}
-        </select>
-      </label>
+      subtitle={<div style={{ fontSize: 13, color: THEME.muted, marginTop: 6 }}>Posters who haven&apos;t chosen a sign are given one at random. For fun, not fate.</div>}>
+      {mine && <SignPicker mine={mine} signedIn={signedIn} saveError={saveError} onChoose={(sign) => void choose(sign)} muted={THEME.muted} />}
       {mine && (
-        <section data-testid="my-reading" aria-label={`Your reading, ${mine}`} style={{ ...PANEL, marginBottom: 24, borderColor: "#e8ecff" }}>
-          <h2 style={{ margin: "0 0 10px", fontSize: 24 }}>{SIGNS.find((s) => s.name === mine)!.glyph} {mine} — your reading</h2>
-          <Reading post={groups.get(mine)![0]} index={0} interactions={interactions} />
+        <section data-testid="my-reading" aria-label={`Your reading, ${mine.sign}`} style={{ ...PANEL, marginBottom: 24, borderColor: "#e8ecff" }}>
+          <h2 style={{ margin: "0 0 10px", fontSize: 24 }}>{glyphOf(mine.sign)} {mine.sign}: your reading</h2>
+          <Reading post={groups.get(mine.sign)![0]} index={0} interactions={interactions} />
         </section>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>

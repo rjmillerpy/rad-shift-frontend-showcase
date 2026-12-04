@@ -79,6 +79,8 @@ export interface Post {
   community_note?: CommunityNoteSummary | null;
   // Why the post is labelled AI-generated, or null (backend posts.ai_label).
   ai_label?: AiLabel | null;
+  // The sign the author chose to show in the Astrology mode, or null (backend users.zodiac_sign).
+  zodiac_sign?: string | null;
 }
 
 export type AiLabel = "author" | "content_credentials" | "moderator";
