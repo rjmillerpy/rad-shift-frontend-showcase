@@ -8,6 +8,7 @@ import api from "@/lib/api";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useInsideAmble } from "@/hooks/useInsideAmble";
 
 type FloatingButtonsProps = {
   hideComposer?: boolean;
@@ -18,6 +19,7 @@ type FloatingButtonsProps = {
 export default function FloatingButtons({ hideComposer = false, hideProfilePic = false, feedSettingsPath }: FloatingButtonsProps) {
   const router = useRouter();
   const { token } = useAuth();
+  const insideAmble = useInsideAmble();
   const [profilePic, setProfilePic] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const closeComposer = useCallback(() => setComposerOpen(false), []);
@@ -36,6 +38,9 @@ export default function FloatingButtons({ hideComposer = false, hideProfilePic =
       }
     })();
   }, [token]);
+
+  // Inside Amble the town is the frame: no corner buttons over it.
+  if (insideAmble) return null;
 
   return (
     <>

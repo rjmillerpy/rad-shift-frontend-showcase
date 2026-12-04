@@ -3,6 +3,7 @@ import React, { useCallback, useState } from "react";
 import AmbleGameView from "./AmbleGameView";
 import DialogueFrame from "./DialogueFrame";
 import HUD from "./HUD";
+import ModeOverlay from "./ModeOverlay";
 import CharacterCreator from "../character/CharacterCreator";
 import { useAvatar } from "../hooks/useAvatar";
 import type { Avatar } from "../data/schema";
@@ -62,6 +63,7 @@ export default function AmbleShell() {
       <AmbleGameView />
       <HUD onEditAvatar={openEditor} />
       <DialogueFrame />
+      <ModeOverlay />
     </div>
   );
 }

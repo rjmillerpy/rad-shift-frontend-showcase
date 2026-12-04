@@ -1,7 +1,8 @@
 /**
  * The demo town: what the public build walks around in. Two streets crossing,
- * a two-floor café you can enter, a pond, and four content anchors whose entity ids
- * match the backend's demo bindings (app/amble/content/demo-bindings.yaml).
+ * a two-floor café you can enter, a pond, four content anchors whose entity ids
+ * match the backend's demo bindings (app/amble/content/demo-bindings.yaml),
+ * and a few venues that open feed modes.
  * Built from the same helpers as any map, so every engine path (collision,
  * interiors, dialogue, roaming NPCs) runs on it.
  */
@@ -9,7 +10,7 @@ import type { InteriorMap, MapManifest } from "./schema";
 import { TILE_IDS, TILE_SIZE_PX } from "./tileset";
 import { deriveCollisionFromGround, fillRect, finalizeLayers, makeGrid } from "./maps/mapBuilder";
 import { assembleInterior, walledRoom } from "./maps/interiors/interiorBuilder";
-import { interiorsById, type StubPost, type Town } from "./townTypes";
+import { interiorsById, type StubPost, type Town, type Venue } from "./townTypes";
 
 const WIDTH = 40;
 const HEIGHT = 30;
@@ -50,6 +51,8 @@ function buildMap(): MapManifest {
       { id: "wanderer", type: "npc", position: { tileX: 9, tileY: 9 }, facingHint: "south" },
       { id: "welcome-sign", type: "sign", position: { tileX: 17, tileY: 12 } },
       { id: "noticeboard", type: "sign", position: { tileX: 23, tileY: 17 } },
+      { id: "newsstand", type: "object", position: { tileX: 14, tileY: 12 } },
+      { id: "pond-bubbles", type: "object", position: { tileX: 12, tileY: 23 } },
       { id: "building-cafe", type: "building", position: { tileX: CAFE.doorX, tileY: CAFE.y2 }, interiorMapId: CAFE_INTERIOR_ID },
     ],
   };
@@ -62,7 +65,10 @@ function buildCafe(): InteriorMap {
   ground[exit.tileY][exit.tileX] = TILE_IDS.SIDEWALK;
   return assembleInterior(ground, {
     id: CAFE_INTERIOR_ID,
-    entities: [{ id: "cafe-owner", type: "npc", position: { tileX: 5, tileY: 2 } }],
+    entities: [
+      { id: "cafe-owner", type: "npc", position: { tileX: 5, tileY: 2 } },
+      { id: "town-radio", type: "object", position: { tileX: 1, tileY: 3 } },
+    ],
     staircases: [{ ...CAFE_STAIRS, targetMapId: CAFE_LOFT_ID, targetTileX: CAFE_STAIRS.tileX, targetTileY: CAFE_STAIRS.tileY, targetFacing: "west", label: "Upstairs" }],
     exitTile: exit,
     entryFacing: "north",
@@ -73,7 +79,10 @@ function buildCafeLoft(): InteriorMap {
   const ground = walledRoom(CAFE_ROOM.width, CAFE_ROOM.height);
   return assembleInterior(ground, {
     id: CAFE_LOFT_ID,
-    entities: [{ id: "cafe-loft-window", type: "object", position: { tileX: 3, tileY: 1 } }],
+    entities: [
+      { id: "cafe-loft-window", type: "object", position: { tileX: 3, tileY: 1 } },
+      { id: "cafe-loft-bookshelf", type: "object", position: { tileX: 6, tileY: 1 } },
+    ],
     staircases: [{ ...CAFE_STAIRS, targetMapId: CAFE_INTERIOR_ID, targetTileX: CAFE_STAIRS.tileX, targetTileY: CAFE_STAIRS.tileY, targetFacing: "west", label: "Downstairs" }],
     // Upper floors use their down-staircase as the exit tile, so E never leaves from upstairs.
     exitTile: CAFE_STAIRS,
@@ -98,10 +107,19 @@ const STUB_POSTS: Record<string, ReadonlyArray<StubPost>> = {
   ],
 };
 
+// A few feed modes, each where it fits (townTypes.ts Venue).
+const VENUES: ReadonlyArray<Venue> = [
+  { entityId: "newsstand", mode: "newspaper", speaker: "Newsstand", line: "Today's paper, folded and stacked.", action: "Read the paper" },
+  { entityId: "town-radio", mode: "radio", speaker: "The café radio", line: "The local station, turned down low.", action: "Listen" },
+  { entityId: "cafe-loft-bookshelf", mode: "chronicle", speaker: "Bookshelf", line: "One book has this town's name on the spine.", action: "Read on" },
+  { entityId: "pond-bubbles", mode: "bubbles", speaker: "The pond", line: "Bubbles drift over the water in clusters.", action: "Follow the bubbles" },
+];
+
 export const TOWN: Town = {
   map: buildMap(),
   // The grass round the pond, south-west of the crossing.
   parkBounds: { minCol: 2, maxCol: 15, minRow: 18, maxRow: 28 },
   interiors: interiorsById([buildCafe(), buildCafeLoft()]),
   stubPosts: STUB_POSTS,
+  venues: VENUES,
 };

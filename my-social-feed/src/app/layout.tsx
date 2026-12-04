@@ -4,6 +4,7 @@ import "./globals.css";
 import GlobalAudioProvider from "@/components/GlobalAudioProvider";
 import MiniPlayer from "@/components/MiniPlayer";
 import PageViewTracker from "@/components/PageViewTracker";
+import AmbleEmbedBridge from "@/components/AmbleEmbedBridge";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +35,7 @@ export default function RootLayout({
           {children}
           <MiniPlayer />
           <PageViewTracker />
+          <AmbleEmbedBridge />
         </GlobalAudioProvider>
       </body>
     </html>

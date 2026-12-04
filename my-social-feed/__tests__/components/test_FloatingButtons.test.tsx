@@ -18,6 +18,7 @@ jest.mock("next/link", () => {
 });
 
 import FloatingButtons from "@/components/FloatingButtons";
+import { frameInsideAmble } from "../hooks/_insideAmble";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -228,5 +229,13 @@ describe("FloatingButtons", () => {
       fireEvent.click(screen.getByTestId("settings-gear-btn"));
       expect(screen.queryByTestId("settings-algo-btn")).not.toBeInTheDocument();
     });
+  });
+});
+
+describe("FloatingButtons inside Amble", () => {
+  it("shows nothing over the town", () => {
+    frameInsideAmble();
+    const { container } = render(<FloatingButtons feedSettingsPath="/settings/algo" />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

@@ -56,6 +56,7 @@ export const INTERACT_EVENT = "amble:interact" as const;         // scene → UI
 export const INTERACT_HINT_EVENT = "amble:interactHint" as const; // scene → UI: adjacent entity changed
 export const DIALOGUE_OPEN_EVENT = "amble:dialogueOpen" as const;  // UI → scene: pause movement
 export const DIALOGUE_CLOSE_EVENT = "amble:dialogueClose" as const; // UI → scene: resume movement
+export const MODE_OPEN_EVENT = "amble:openMode" as const;          // dialogue → overlay: open a feed mode (detail.mode)
 // Text shown in the HUD prompt when an interactable is adjacent. Keys that
 // trigger interact are handled inside AmbleScene (E, Enter).
 export const INTERACT_HINT_LABEL = "Press E to interact";

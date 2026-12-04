@@ -65,4 +65,13 @@ describe("resolveInteraction", () => {
     if (second.kind !== "posts") throw new Error("expected posts");
     expect(second.posts[0].author).toBe(WANDERER_POSTS[1].author);
   });
+
+  it("opens a venue's mode before any line or content, even with a handler for the same id", async () => {
+    const [venue] = TOWN.venues;
+    registerHandler(venue.entityId, () => ({ speaker: "x", text: "y" }));
+    const result = await resolveInteraction(anchor(venue.entityId, "object"), null);
+    if (result.kind !== "venue") throw new Error("expected a venue");
+    expect(result.venue).toBe(venue);
+    expect(result.mode.key).toBe(venue.mode);
+  });
 });

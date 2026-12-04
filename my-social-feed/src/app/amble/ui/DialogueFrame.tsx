@@ -7,6 +7,7 @@ import {
   DIALOGUE_CLOSE_EVENT,
   DIALOGUE_OPEN_EVENT,
   INTERACT_EVENT,
+  MODE_OPEN_EVENT,
 } from "../data/constants";
 import {
   resolveInteraction,
@@ -73,6 +74,13 @@ export default function DialogueFrame() {
     }
   }, []);
 
+  /** Step into a venue's mode: the overlay takes over, and keeps the avatar still until it closes. */
+  const enter = useCallback((mode: string) => {
+    setView(null);
+    currentEntity.current = null;
+    window.dispatchEvent(new CustomEvent(MODE_OPEN_EVENT, { detail: { mode } }));
+  }, []);
+
   const load = useCallback(async (entity: EntityAnchor, cursor: string | null) => {
     setView({ kind: "loading" });
     try {
@@ -107,6 +115,11 @@ export default function DialogueFrame() {
   useEffect(() => {
     if (!view || typeof window === "undefined") return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && view.kind === "result" && view.result.kind === "venue") {
+        e.preventDefault();
+        enter(view.result.mode.key);
+        return;
+      }
       if (e.key === "Enter" || e.key === "Escape") {
         e.preventDefault();
         close();
@@ -124,13 +137,13 @@ export default function DialogueFrame() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, close, load]);
+  }, [view, close, load, enter]);
 
   if (!view) return null;
 
   return (
     <div data-testid="amble-dialogue-frame" style={frameStyle}>
-      {renderBody(view)}
+      {renderBody(view, enter)}
       <div data-testid="amble-dialogue-hint" style={hintStyle}>
         {renderHint(view)}
       </div>
@@ -145,7 +158,7 @@ const hintStyle: React.CSSProperties = {
   textAlign: "right",
 };
 
-function renderBody(view: ViewState) {
+function renderBody(view: ViewState, enter: (mode: string) => void) {
   if (view.kind === "loading") {
     return (
       <div data-testid="amble-dialogue-loading" style={{ opacity: 0.7 }}>
@@ -174,6 +187,27 @@ function renderBody(view: ViewState) {
           {result.line.speaker}
         </div>
         <div data-testid="amble-dialogue-text">{result.line.text}</div>
+      </>
+    );
+  }
+  if (result.kind === "venue") {
+    return (
+      <>
+        <div
+          data-testid="amble-dialogue-speaker"
+          style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}
+        >
+          {result.venue.speaker}
+        </div>
+        <div data-testid="amble-dialogue-text">{result.venue.line}</div>
+        <button
+          type="button"
+          data-testid="amble-venue-enter"
+          onClick={() => enter(result.mode.key)}
+          style={{ marginTop: 10, padding: "6px 14px", background: ADVANCE_ACCENT, color: "#14210f", border: 0, borderRadius: 6, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
+        >
+          {result.mode.emoji} {result.venue.action}: {result.mode.name}
+        </button>
       </>
     );
   }
@@ -237,6 +271,9 @@ function formatTimestamp(unixSeconds: number): string {
 }
 
 function renderHint(view: ViewState): React.ReactNode {
+  if (view.kind === "result" && view.result.kind === "venue") {
+    return `Enter to ${view.result.venue.action.toLowerCase()} · Esc to leave`;
+  }
   if (view.kind !== "result" || view.result.kind !== "posts") {
     return "Enter / Esc to close";
   }

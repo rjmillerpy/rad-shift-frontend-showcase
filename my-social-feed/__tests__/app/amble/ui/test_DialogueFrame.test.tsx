@@ -13,6 +13,7 @@ import {
   DIALOGUE_CLOSE_EVENT,
   DIALOGUE_OPEN_EVENT,
   INTERACT_EVENT,
+  MODE_OPEN_EVENT,
 } from "@/app/amble/data/constants";
 import type { EntityAnchor } from "@/app/amble/data/schema";
 import { registerHandler } from "@/app/amble/systems/handlers";
@@ -253,5 +254,43 @@ describe("DialogueFrame", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show post" }));
     expect(screen.getByTestId("amble-dialogue-post-text")).toHaveTextContent("Hidden words");
     expect(screen.getByText(/Needs context\./)).toBeInTheDocument();
+  });
+
+  describe("at a venue", () => {
+    const [VENUE] = TOWN.venues;
+    const onMode = jest.fn();
+    beforeEach(() => { onMode.mockClear(); window.addEventListener(MODE_OPEN_EVENT, onMode); });
+    afterEach(() => window.removeEventListener(MODE_OPEN_EVENT, onMode));
+
+    it("says the venue's line and offers its mode", async () => {
+      render(<DialogueFrame />);
+      await open(anchor(VENUE.entityId, "object"));
+      expect(speaker()).toBe(VENUE.speaker);
+      expect(screen.getByTestId("amble-dialogue-text")).toHaveTextContent(VENUE.line);
+      expect(screen.getByTestId("amble-venue-enter")).toHaveTextContent(VENUE.action);
+      expect(hint()).toBe(`Enter to ${VENUE.action.toLowerCase()} · Esc to leave`);
+    });
+
+    it("opens the mode on Enter, leaving the avatar still for the overlay", async () => {
+      render(<DialogueFrame />);
+      await open(anchor(VENUE.entityId, "object"));
+      press("Enter");
+      expect(onMode).toHaveBeenCalledTimes(1);
+      expect((onMode.mock.calls[0][0] as CustomEvent).detail).toEqual({ mode: VENUE.mode });
+      expect(screen.queryByTestId("amble-dialogue-frame")).not.toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("opens the mode from the button too, and Escape just leaves", async () => {
+      render(<DialogueFrame />);
+      await open(anchor(VENUE.entityId, "object"));
+      fireEvent.click(screen.getByTestId("amble-venue-enter"));
+      expect(onMode).toHaveBeenCalledTimes(1);
+
+      await open(anchor(VENUE.entityId, "object"));
+      press("Escape");
+      expect(onMode).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 });

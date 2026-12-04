@@ -3,12 +3,20 @@
  * ships. Not a test of one source file: test_town.test.ts runs it on the
  * build's town, and the private repo also runs it on the public demo town.
  */
-import { MapManifestSchema } from "@/app/amble/data/schema";
+import { MapManifestSchema, type EntityAnchor, type MapLayers } from "@/app/amble/data/schema";
+import { FEED_MODE_LIST } from "@/lib/feedModes";
 import type { Town } from "@/app/amble/data/townTypes";
 import { inBounds, isWalkable } from "./maps/interiors/_mapAssertions";
 
+type Floor = { width: number; height: number; layers: MapLayers; entities: readonly EntityAnchor[] };
+
+function walkable(floor: Floor, x: number, y: number): boolean {
+  return x >= 0 && y >= 0 && x < floor.width && y < floor.height && floor.layers.collision[y]?.[x] === 0;
+}
+
 export function describeTown(name: string, town: Town): void {
-  const { map, interiors, stubPosts } = town;
+  const { map, interiors, stubPosts, venues } = town;
+  const floors: Floor[] = [map, ...Object.values(interiors)];
   const anchorIds = [
     ...map.entities.map((e) => e.id),
     ...Object.values(interiors).flatMap((interior) => interior.entities.map((e) => e.id)),
@@ -42,6 +50,26 @@ export function describeTown(name: string, town: Town): void {
         expect(inBounds(interior, interior.exitTile)).toBe(true);
         expect(isWalkable(interior, interior.exitTile)).toBe(true);
       }
+    });
+
+    it("puts every venue on a walkable anchor of its own, clear of other anchors, opening a mode that exists", () => {
+      const keys = FEED_MODE_LIST.map((m) => m.key);
+      const problems = venues.flatMap((v) => {
+        const floor = floors.find((f) => f.entities.some((e) => e.id === v.entityId));
+        const anchor = floor?.entities.find((e) => e.id === v.entityId);
+        if (!floor || !anchor) return [`${v.entityId}: no anchor`];
+        const { tileX: x, tileY: y } = anchor.position;
+        const crowded = floor.entities.filter((e) => e !== anchor && Math.abs(e.position.tileX - x) + Math.abs(e.position.tileY - y) <= 1);
+        const reachable = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => walkable(floor, x + dx, y + dy));
+        return [
+          ...(keys.includes(v.mode) && v.mode !== "amble" ? [] : [`${v.entityId}: mode ${v.mode}`]),
+          ...(walkable(floor, x, y) && reachable ? [] : [`${v.entityId}: not reachable`]),
+          ...crowded.map((e) => `${v.entityId}: next to ${e.id}`),
+          ...(v.entityId in stubPosts ? [`${v.entityId}: also has stub posts`] : []),
+        ];
+      });
+      expect(problems).toEqual([]);
+      expect(new Set(venues.map((v) => v.entityId)).size).toBe(venues.length);
     });
 
     it("only has stub posts for anchors that exist", () => {

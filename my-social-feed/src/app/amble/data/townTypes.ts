@@ -8,6 +8,23 @@ import type { AmblePost, InteriorMap, MapManifest } from "./schema";
 
 export type StubPost = Pick<AmblePost, "author" | "text" | "unix_timestamp">;
 
+/**
+ * A place in the town that opens a feed mode (product roadmap Phase 5): the
+ * radio in the barbershop opens Radio, the tarot table opens Tarot. The mode
+ * is the same one its own tab shows (ui/ModeOverlay.tsx).
+ */
+export type Venue = {
+  /** The anchor the reader walks up to. */
+  entityId: string;
+  /** The mode's key in src/lib/feedModes.ts. */
+  mode: string;
+  /** Who or what speaks when the reader walks up, and what they say. */
+  speaker: string;
+  line: string;
+  /** What Enter does there: "Listen", "Read the paper". */
+  action: string;
+};
+
 /** An inclusive rectangle of tiles. */
 export type TileBounds = { minCol: number; maxCol: number; minRow: number; maxRow: number };
 
@@ -17,6 +34,7 @@ export type Town = {
   parkBounds: TileBounds | null;
   interiors: Readonly<Record<string, InteriorMap>>;
   stubPosts: Readonly<Record<string, ReadonlyArray<StubPost>>>;
+  venues: ReadonlyArray<Venue>;
 };
 
 /** Interiors keyed by their own id (the `interiorMapId` anchors point at). */

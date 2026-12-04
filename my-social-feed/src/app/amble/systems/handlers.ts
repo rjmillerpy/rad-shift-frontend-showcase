@@ -15,6 +15,7 @@
  */
 import type { AmblePost, EntityAnchor, EntityType } from "../data/schema";
 import { fetchEntityContent } from "../services/content";
+import { venueFor, type OpenVenue } from "./venues";
 
 export type DialogueLine = {
   /** Who's talking / what the sign says / what the plaque reads. */
@@ -84,7 +85,10 @@ export type EmptyContent = {
   fallback: DialogueLine;
 };
 
-export type InteractionResult = PostContent | LineContent | EmptyContent;
+/** The anchor opens a feed mode: say the venue's line, then offer the mode. */
+export type VenueContent = { kind: "venue" } & OpenVenue;
+
+export type InteractionResult = PostContent | LineContent | EmptyContent | VenueContent;
 
 const EMPTY_FALLBACKS: Record<EntityType, DialogueLine> = {
   npc: { speaker: "…", text: "They give a small wave and keep to themselves today." },
@@ -96,6 +100,7 @@ const EMPTY_FALLBACKS: Record<EntityType, DialogueLine> = {
 /**
  * Resolve what the dialogue frame should show for an entity, given the
  * current cursor state. Precedence:
+ *   0. A venue (the town's place for a feed mode) → venue
  *   1. Sync id-specific handler (e.g. NAV-02 train station) → line
  *   2. INT-01 fetch → posts / empty
  *   3. Sync type handler as a final safety net → line
@@ -104,6 +109,8 @@ export async function resolveInteraction(
   entity: EntityAnchor,
   cursor: string | null,
 ): Promise<InteractionResult> {
+  const venue = venueFor(entity.id);
+  if (venue) return { kind: "venue", ...venue };
   const specific = byId.get(entity.id);
   if (specific) {
     return { kind: "line", line: specific(entity) };
