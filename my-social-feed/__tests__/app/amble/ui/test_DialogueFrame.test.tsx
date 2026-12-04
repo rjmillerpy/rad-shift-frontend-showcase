@@ -19,6 +19,10 @@ import type { EntityAnchor } from "@/app/amble/data/schema";
 import { registerHandler } from "@/app/amble/systems/handlers";
 import { TOWN } from "@/app/amble/data/town";
 import { serveStubContent } from "../_serveStubContent";
+import { todaysCase } from "@/app/detective/caseStore";
+import { localDay } from "@/components/feedMode/seeded";
+import { _resetReaderFeedForTests } from "@/app/amble/systems/feedSlots";
+import type { Post } from "@/types/post";
 
 // Canned posts come from the town (data/town.ts): read the expectations from it.
 const CORPUS = Object.entries(TOWN.stubPosts);
@@ -291,6 +295,62 @@ describe("DialogueFrame", () => {
       press("Escape");
       expect(onMode).toHaveBeenCalledTimes(1);
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // Detective in the town: the build's town may not have one (the demo town doesn't).
+  const DETECTIVE = TOWN.detective;
+  (DETECTIVE ? describe : describe.skip)("with today's case", () => {
+    const feedPost = (id: number, username: string) => ({ id, username, text: `said ${id}`, unix_timestamp: 1 }) as Post;
+    beforeEach(() => {
+      localStorage.clear();
+      todaysCase([feedPost(1, "a"), feedPost(2, "b"), feedPost(3, "c"), feedPost(4, "a"), feedPost(5, "b"), feedPost(6, "c")], localDay(new Date()));
+    });
+
+    it("lets a townsperson stand in for a suspect, and takes an accusation", async () => {
+      const state = todaysCase([], localDay(new Date()))!;
+      const witness = DETECTIVE!.witnesses[0].entityId;
+      const suspect = state.case.suspects[0];
+      render(<DialogueFrame />);
+      await open(anchor(witness, "npc"));
+      expect(speaker()).toBe(`@${suspect}, a suspect in ${state.case.title}`);
+      expect(screen.getByTestId("amble-case-verdict")).toHaveTextContent("Who wrote it?");
+      fireEvent.click(screen.getByTestId("amble-accuse"));
+      expect(screen.getByTestId("amble-case-verdict")).toHaveTextContent(
+        suspect === state.case.culprit ? `Case closed: it was @${suspect}.` : `Not @${suspect}. Keep looking.`,
+      );
+      expect(screen.getByTestId("amble-accuse")).toBeDisabled();
+    });
+
+    it("briefs the reader at the desk", async () => {
+      const state = todaysCase([], localDay(new Date()))!;
+      render(<DialogueFrame />);
+      await open(anchor(DETECTIVE!.deskId, "object"));
+      const brief = screen.getByTestId("amble-venue-brief");
+      expect(brief).toHaveTextContent(state.case.title);
+      expect(brief).toHaveTextContent(`@${state.case.suspects[0]} is ${DETECTIVE!.witnesses[0].where}.`);
+      expect(screen.getByTestId("amble-venue-enter")).toHaveTextContent("Detective");
+    });
+  });
+
+  const SLOT = Object.entries(TOWN.feedSlots)[0];
+  (SLOT ? describe : describe.skip)("at a feed slot", () => {
+    beforeEach(() => { _resetReaderFeedForTests(); jest.mocked(api.get).mockReset(); });
+
+    it("shows the reader's own post for that place in the feed", async () => {
+      const [id, place] = SLOT!;
+      const posts = Array.from({ length: place + 1 }, (_, i) => ({ id: i + 1, username: `p${i}`, text: `feed post ${i}`, unix_timestamp: 1 }));
+      jest.mocked(api.get).mockResolvedValue({ data: { posts } });
+      render(<DialogueFrame />);
+      await open(anchor(id, "object"));
+      expect(screen.getByTestId("amble-dialogue-post-text")).toHaveTextContent(`feed post ${place}`);
+    });
+
+    it("shows a blank wall past the end of the feed", async () => {
+      jest.mocked(api.get).mockResolvedValue({ data: { posts: [] } });
+      render(<DialogueFrame />);
+      await open(anchor(SLOT![0], "object"));
+      expect(screen.getByTestId("amble-dialogue-empty")).toHaveTextContent("Nothing scratched here yet.");
     });
   });
 });

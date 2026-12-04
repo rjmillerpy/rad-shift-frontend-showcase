@@ -126,4 +126,7 @@ export const TOWN: Town = {
   interiors: interiorsById([buildCafe(), buildCafeLoft()]),
   stubPosts: STUB_POSTS,
   venues: VENUES,
+  feedSlots: {},
+  // Too few townsfolk to hold three suspects; Detective opens as its tab only.
+  detective: null,
 };

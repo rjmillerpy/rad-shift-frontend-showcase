@@ -16,6 +16,7 @@ const FEED = [makePost(1, "one"), makePost(2, "two"), makePost(3, "three")];
 
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
   mockedApi.get.mockResolvedValue(feedOf(FEED));
 });
 
@@ -48,5 +49,16 @@ describe("DetectivePage", () => {
     mockedApi.get.mockResolvedValue(feedOf([makePost(1, "alone")]));
     await act(async () => { render(<DetectivePage />); });
     expect(await screen.findByTestId("no-case")).toBeInTheDocument();
+  });
+
+  it("works the case already drawn on this device, guesses and all", async () => {
+    const day = localDay(new Date());
+    const drawn = buildCase(FEED as unknown as Post[], day)!;
+    const wrong = drawn.suspects.find((s) => s !== drawn.culprit)!;
+    localStorage.setItem("detective_case", JSON.stringify({ day, case: drawn, cleared: [wrong], solved: false }));
+    mockedApi.get.mockResolvedValue(feedOf([makePost(9, "a different feed")]));
+    await act(async () => { render(<DetectivePage />); });
+    expect(await screen.findByTestId("evidence")).toHaveTextContent(drawn.mystery.text);
+    expect(screen.getByRole("status")).toHaveTextContent(`Not @${wrong}`);
   });
 });

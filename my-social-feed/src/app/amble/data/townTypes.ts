@@ -25,6 +25,17 @@ export type Venue = {
   action: string;
 };
 
+/**
+ * Detective, played in the town: today's suspects stand in for townsfolk at
+ * the witnesses' anchors (the first suspect at the first witness, and so on),
+ * and the desk briefs the reader on the case. Null for a town without one.
+ */
+export type TownDetective = {
+  /** The venue anchor whose line carries the case brief. */
+  deskId: string;
+  witnesses: ReadonlyArray<{ entityId: string; /** "behind the café counter" */ where: string }>;
+};
+
 /** An inclusive rectangle of tiles. */
 export type TileBounds = { minCol: number; maxCol: number; minRow: number; maxRow: number };
 
@@ -35,6 +46,9 @@ export type Town = {
   interiors: Readonly<Record<string, InteriorMap>>;
   stubPosts: Readonly<Record<string, ReadonlyArray<StubPost>>>;
   venues: ReadonlyArray<Venue>;
+  /** Anchors that show a post from the reader's own feed: anchor id → its place in the feed (0 is the top). */
+  feedSlots: Readonly<Record<string, number>>;
+  detective: TownDetective | null;
 };
 
 /** Interiors keyed by their own id (the `interiorMapId` anchors point at). */

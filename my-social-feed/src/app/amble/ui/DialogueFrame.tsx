@@ -15,6 +15,13 @@ import {
 } from "../systems/handlers";
 import type { AmblePost, EntityAnchor } from "../data/schema";
 import EngagementBar from "./EngagementBar";
+import { accuse, verdictLine, type CaseState } from "@/app/detective/caseStore";
+import { statementText } from "../systems/detective";
+
+type Actions = {
+  enter: (mode: string) => void;
+  accuse: (state: CaseState, suspect: string) => void;
+};
 
 const FRAME_BG = "rgba(20, 20, 22, 0.94)";
 const FRAME_BORDER = "rgba(255, 255, 255, 0.35)";
@@ -81,6 +88,12 @@ export default function DialogueFrame() {
     window.dispatchEvent(new CustomEvent(MODE_OPEN_EVENT, { detail: { mode } }));
   }, []);
 
+  /** Name a suspect in today's case; the town and the Detective tab share the outcome. */
+  const name = useCallback((state: CaseState, suspect: string) => {
+    const next = accuse(state, suspect);
+    setView((v) => (v?.kind === "result" && v.result.kind === "suspect" ? { ...v, result: { ...v.result, state: next } } : v));
+  }, []);
+
   const load = useCallback(async (entity: EntityAnchor, cursor: string | null) => {
     setView({ kind: "loading" });
     try {
@@ -143,7 +156,7 @@ export default function DialogueFrame() {
 
   return (
     <div data-testid="amble-dialogue-frame" style={frameStyle}>
-      {renderBody(view, enter)}
+      {renderBody(view, { enter, accuse: name })}
       <div data-testid="amble-dialogue-hint" style={hintStyle}>
         {renderHint(view)}
       </div>
@@ -158,7 +171,7 @@ const hintStyle: React.CSSProperties = {
   textAlign: "right",
 };
 
-function renderBody(view: ViewState, enter: (mode: string) => void) {
+function renderBody(view: ViewState, { enter, accuse: name }: Actions) {
   if (view.kind === "loading") {
     return (
       <div data-testid="amble-dialogue-loading" style={{ opacity: 0.7 }}>
@@ -200,6 +213,11 @@ function renderBody(view: ViewState, enter: (mode: string) => void) {
           {result.venue.speaker}
         </div>
         <div data-testid="amble-dialogue-text">{result.venue.line}</div>
+        {result.brief && (
+          <ul data-testid="amble-venue-brief" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+            {result.brief.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        )}
         <button
           type="button"
           data-testid="amble-venue-enter"
@@ -207,6 +225,33 @@ function renderBody(view: ViewState, enter: (mode: string) => void) {
           style={{ marginTop: 10, padding: "6px 14px", background: ADVANCE_ACCENT, color: "#14210f", border: 0, borderRadius: 6, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
         >
           {result.mode.emoji} {result.venue.action}: {result.mode.name}
+        </button>
+      </>
+    );
+  }
+  if (result.kind === "suspect") {
+    const { state, suspect } = result;
+    const statements = state.case.statements[suspect] ?? [];
+    const done = state.solved || state.cleared.includes(suspect);
+    return (
+      <>
+        <div data-testid="amble-dialogue-speaker" style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}>
+          @{suspect}, a suspect in {state.case.title}
+        </div>
+        <div data-testid="amble-suspect-statements">
+          {statements.length === 0
+            ? <em>&ldquo;I&apos;ve got nothing to say.&rdquo;</em>
+            : statements.map((p) => <div key={p.id} style={{ marginBottom: 4 }}>&ldquo;{statementText(p)}&rdquo;</div>)}
+        </div>
+        <div role="status" data-testid="amble-case-verdict" style={{ marginTop: 8, color: META_COLOR }}>{verdictLine(state)}</div>
+        <button
+          type="button"
+          data-testid="amble-accuse"
+          disabled={done}
+          onClick={() => name(state, suspect)}
+          style={{ marginTop: 8, padding: "6px 14px", background: done ? "#555" : "#c0392b", color: "#fff", border: 0, borderRadius: 6, fontWeight: 600, cursor: done ? "default" : "pointer", fontFamily: "inherit" }}
+        >
+          Accuse @{suspect}
         </button>
       </>
     );

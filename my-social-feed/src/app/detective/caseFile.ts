@@ -11,6 +11,8 @@ import { hashString, seededRandom } from "@/components/feedMode/seeded";
 import type { Post } from "@/types/post";
 
 export const SUSPECT_COUNT = 3;
+/** How many feed posts a case is drawn from (the tab and Amble's town alike). */
+export const CASE_FEED_SIZE = 30;
 export const STATEMENTS_EACH = 2;
 const NOUNS = ["Missing Teaspoon", "Midnight Post", "Borrowed Umbrella", "Quiet Neighbour", "Second Coffee", "Locked Mailbox", "Open Window", "Lost Glove"];
 

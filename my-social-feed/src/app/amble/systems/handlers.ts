@@ -16,6 +16,10 @@
 import type { AmblePost, EntityAnchor, EntityType } from "../data/schema";
 import { fetchEntityContent } from "../services/content";
 import { venueFor, type OpenVenue } from "./venues";
+import { caseForTown, deskBrief, suspectAt } from "./detective";
+import { readerFeed, slotsNeeded, toAmblePost } from "./feedSlots";
+import type { CaseState } from "@/app/detective/caseStore";
+import { TOWN } from "../data/town";
 
 export type DialogueLine = {
   /** Who's talking / what the sign says / what the plaque reads. */
@@ -85,10 +89,15 @@ export type EmptyContent = {
   fallback: DialogueLine;
 };
 
-/** The anchor opens a feed mode: say the venue's line, then offer the mode. */
-export type VenueContent = { kind: "venue" } & OpenVenue;
+/** The anchor opens a feed mode: say the venue's line (and any brief), then offer the mode. */
+export type VenueContent = { kind: "venue"; brief?: string[] } & OpenVenue;
 
-export type InteractionResult = PostContent | LineContent | EmptyContent | VenueContent;
+/** A townsperson standing in for one of today's Detective suspects. */
+export type SuspectContent = { kind: "suspect"; suspect: string; state: CaseState };
+
+export type InteractionResult = PostContent | LineContent | EmptyContent | VenueContent | SuspectContent;
+
+const BLANK_WALL: DialogueLine = { speaker: "The wall", text: "Nothing scratched here yet." };
 
 const EMPTY_FALLBACKS: Record<EntityType, DialogueLine> = {
   npc: { speaker: "…", text: "They give a small wave and keep to themselves today." },
@@ -110,7 +119,23 @@ export async function resolveInteraction(
   cursor: string | null,
 ): Promise<InteractionResult> {
   const venue = venueFor(entity.id);
+  const detective = TOWN.detective;
+  if (venue && detective?.deskId === entity.id) {
+    const state = await caseForTown().catch(() => null);
+    return { kind: "venue", ...venue, brief: deskBrief(detective, state) };
+  }
   if (venue) return { kind: "venue", ...venue };
+  const slot = TOWN.feedSlots[entity.id];
+  if (slot !== undefined) {
+    const posts = await readerFeed(slotsNeeded(TOWN.feedSlots)).catch(() => []);
+    const post = posts[slot];
+    return post ? { kind: "posts", posts: [toAmblePost(post)], nextCursor: null } : { kind: "empty", fallback: BLANK_WALL };
+  }
+  if (detective?.witnesses.some((w) => w.entityId === entity.id)) {
+    const state = await caseForTown().catch(() => null);
+    const suspect = state && suspectAt(detective, state, entity.id);
+    if (state && suspect) return { kind: "suspect", suspect, state };
+  }
   const specific = byId.get(entity.id);
   if (specific) {
     return { kind: "line", line: specific(entity) };

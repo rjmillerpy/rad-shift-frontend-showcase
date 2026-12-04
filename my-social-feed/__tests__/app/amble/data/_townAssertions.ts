@@ -5,6 +5,7 @@
  */
 import { MapManifestSchema, type EntityAnchor, type MapLayers } from "@/app/amble/data/schema";
 import { FEED_MODE_LIST } from "@/lib/feedModes";
+import { SUSPECT_COUNT } from "@/app/detective/caseFile";
 import type { Town } from "@/app/amble/data/townTypes";
 import { inBounds, isWalkable } from "./maps/interiors/_mapAssertions";
 
@@ -15,7 +16,7 @@ function walkable(floor: Floor, x: number, y: number): boolean {
 }
 
 export function describeTown(name: string, town: Town): void {
-  const { map, interiors, stubPosts, venues } = town;
+  const { map, interiors, stubPosts, venues, feedSlots, detective } = town;
   const floors: Floor[] = [map, ...Object.values(interiors)];
   const anchorIds = [
     ...map.entities.map((e) => e.id),
@@ -70,6 +71,22 @@ export function describeTown(name: string, town: Town): void {
       });
       expect(problems).toEqual([]);
       expect(new Set(venues.map((v) => v.entityId)).size).toBe(venues.length);
+    });
+
+    it("only gives feed slots to anchors that exist, each a different place in the feed", () => {
+      expect(Object.keys(feedSlots).filter((id) => !anchorIds.includes(id))).toEqual([]);
+      const places = Object.values(feedSlots);
+      expect(new Set(places).size).toBe(places.length);
+      expect(places.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
+    });
+
+    it("gives Detective a desk that opens it and enough townsfolk to hold every suspect", () => {
+      if (!detective) return;
+      expect(venues.find((v) => v.entityId === detective.deskId)?.mode).toBe("detective");
+      expect(detective.witnesses.length).toBeGreaterThanOrEqual(SUSPECT_COUNT);
+      const ids = detective.witnesses.map((w) => w.entityId);
+      expect(ids.filter((id) => !anchorIds.includes(id))).toEqual([]);
+      expect(new Set(ids).size).toBe(ids.length);
     });
 
     it("only has stub posts for anchors that exist", () => {

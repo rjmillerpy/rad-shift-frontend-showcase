@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import SafePost from "@/components/feedMode/SafePost";
@@ -7,8 +7,8 @@ import { AI_TAG, isAiLabelled } from "@/components/feedMode/postSafety";
 import { localDay } from "@/components/feedMode/seeded";
 import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
-import { PAGE_SIZE } from "@/lib/constants";
-import { buildCase } from "./caseFile";
+import { CASE_FEED_SIZE } from "./caseFile";
+import { accuse, todaysCase, verdictLine, type CaseState } from "./caseStore";
 
 const PAPER = "#efe6cf";
 const INK = "#2a2418";
@@ -21,25 +21,25 @@ const FILE: React.CSSProperties = { background: PAPER, color: INK, borderRadius:
 /** The feed as a daily whodunit: name who wrote the post (product roadmap Phase 5). */
 export default function DetectivePage() {
   const [tab, setTab] = useState<FeedTab>("algo");
-  const feed = useFeed(tab, PAGE_SIZE * 3);
+  const feed = useFeed(tab, CASE_FEED_SIZE);
   const interactions = usePostInteractions(feed.setPosts);
   const today = useMemo(() => localDay(new Date()), []);
-  const theCase = useMemo(() => buildCase(feed.posts, today), [feed.posts, today]);
-  const [cleared, setCleared] = useState<ReadonlySet<string>>(new Set());
-  const [solved, setSolved] = useState(false);
-
-  const changeTab = (t: FeedTab) => { setTab(t); setCleared(new Set()); setSolved(false); };
-  const accuse = (suspect: string) => {
-    if (!theCase) return;
-    if (suspect === theCase.culprit) setSolved(true);
-    else setCleared((prev) => new Set(prev).add(suspect));
-  };
+  // undefined until the feed has been read; null when there is no case to draw.
+  const [state, setState] = useState<CaseState | null | undefined>(undefined);
+  // Today's case is the one already drawn on this device (maybe in Amble's town), else one from this feed.
+  useEffect(() => {
+    if (feed.posts.length > 0) setState(todaysCase(feed.posts, today));
+  }, [feed.posts, today]);
+  const theCase = state?.case ?? null;
+  const solved = state?.solved ?? false;
+  const cleared = useMemo(() => new Set(state?.cleared ?? []), [state]);
+  const name = (suspect: string) => { if (state) setState(accuse(state, suspect)); };
 
   return (
-    <ModeShell title="Detective" theme={THEME} tab={tab} onTabChange={changeTab} feed={feed} settingsPath="/settings/algo"
+    <ModeShell title="Detective" theme={THEME} tab={tab} onTabChange={setTab} feed={feed} settingsPath="/settings/algo"
       loadingText="Dusting for prints…" emptyText="No cases open." hideLoadMore maxWidth={980}
       subtitle={<div style={{ fontSize: 13, color: THEME.muted, marginTop: 6 }}>Someone posted this. Read the statements and name them.</div>}>
-      {!theCase ? (
+      {state === undefined ? null : !theCase ? (
         <p data-testid="no-case" style={{ ...FILE, textAlign: "center" }}>Too quiet for a case today: it takes three people posting. Check back later.</p>
       ) : (
         <div data-testid="case-file" style={{ display: "grid", gap: 18 }}>
@@ -52,7 +52,7 @@ export default function DetectivePage() {
             <p role="status" style={{ margin: "12px 0 0", fontWeight: "bold" }}>
               {solved
                 ? <>Case closed: it was <Link href={`/profile/${theCase.culprit}`} style={{ color: "#7a2a1a" }}>@{theCase.culprit}</Link>.</>
-                : cleared.size > 0 ? `Not ${[...cleared].map((u) => `@${u}`).join(" or ")}. Keep looking.` : "Who wrote it?"}
+                : verdictLine(state!)}
             </p>
           </section>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
@@ -63,7 +63,7 @@ export default function DetectivePage() {
                 {theCase.statements[suspect].length === 0
                   ? <p style={{ fontStyle: "italic", margin: "0 0 10px" }}>Refused to comment.</p>
                   : theCase.statements[suspect].map((p) => <blockquote key={p.id} style={{ margin: "0 0 8px", paddingLeft: 10, borderLeft: `3px solid ${INK}`, whiteSpace: "pre-wrap" }}>{isAiLabelled(p) ? `[${AI_TAG}] ` : ""}{p.text}</blockquote>)}
-                <button type="button" onClick={() => accuse(suspect)} disabled={solved || cleared.has(suspect)}
+                <button type="button" onClick={() => name(suspect)} disabled={solved || cleared.has(suspect)}
                   style={{ marginTop: 6, padding: "6px 14px", background: INK, color: PAPER, border: 0, borderRadius: 4, cursor: "pointer", fontFamily: "inherit" }}>
                   Accuse @{suspect}
                 </button>
