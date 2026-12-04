@@ -1,8 +1,10 @@
 "use client";
+import { quotedBrief } from "@/components/feedMode/postSafety";
 import Link from "next/link";
 
 import ImageGallery from "@/components/ImageGallery";
 import WarningCover from "@/components/feedMode/WarningCover";
+import WidgetEmbed from "@/components/WidgetEmbed";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import CommunityNote from "@/components/CommunityNote";
 import { DEFAULT_AVATAR } from "@/lib/config";
@@ -114,11 +116,12 @@ export default function ForumPost({
           ) : null}
           {p.video_url && <video src={p.video_url} controls playsInline preload="metadata" style={{ maxWidth: "100%", maxHeight: "400px", marginBottom: "8px" }} />}
           {p.audio_url && <audio src={p.audio_url} controls preload="metadata" style={{ width: "100%", marginBottom: "8px" }} />}
+          {p.widget && <WidgetEmbed widget={p.widget} />}
 
           {p.quoted_post && (
             <div style={{ padding: "8px", borderLeft: "3px solid #8faa70", background: "#f8f6f0", marginBottom: "8px", fontSize: "12px" }}>
               <span style={{ fontWeight: "bold" }}>Quoting @{p.quoted_post.username}:</span>
-              <div style={{ color: "#555", marginTop: "2px" }}>{p.quoted_post.text}</div>
+              <div style={{ color: "#555", marginTop: "2px" }}>{quotedBrief(p.quoted_post)}</div>
             </div>
           )}
           <CommunityNote postId={p.id} note={p.community_note} canAddNote={canInteract && !p.is_me} />

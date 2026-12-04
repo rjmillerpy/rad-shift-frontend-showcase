@@ -33,6 +33,16 @@ export function isAiLabelled(post: Labelled): boolean {
 }
 
 /**
+ * What a quote of another post shows (a brief view everywhere it appears):
+ * a warned post's warning in place of its words, an AI-labelled post's tag.
+ * Opening the quoted post (its own page) offers the reveal.
+ */
+export function quotedBrief(quoted: Labelled & Pick<Post, "text">): string {
+  const tagged = isAiLabelled(quoted) ? `[${AI_TAG}] ` : "";
+  return tagged + briefText(quoted, quoted.text);
+}
+
+/**
  * The post as a mode with no reveal of its own may draw it: a warned post's
  * words become its warning and its media is dropped; an AI-labelled post's
  * words carry the tag. Opening the post (its own page) offers the reveal.

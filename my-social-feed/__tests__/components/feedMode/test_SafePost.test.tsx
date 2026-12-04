@@ -27,4 +27,13 @@ describe("SafePost", () => {
     expect(screen.getByText(/AI-generated/)).toBeInTheDocument();
     expect(screen.queryByTitle("Like")).not.toBeInTheDocument();
   });
+
+  it("plays a shared widget in every mode, behind the warning when there is one", () => {
+    const widget = { id: 9, title: "Tidepool", icon_emoji: null, width: 400, height: 300 };
+    const { unmount } = render(<SafePost post={post({ widget })} index={0} interactions={interactions}><p>drawing</p></SafePost>);
+    expect(screen.getByRole("button", { name: "Play Tidepool" })).toBeInTheDocument();
+    unmount();
+    render(<SafePost post={post({ widget, content_warning: "flashing" })} index={0} interactions={interactions}><p>drawing</p></SafePost>);
+    expect(screen.queryByRole("button", { name: "Play Tidepool" })).not.toBeInTheDocument();
+  });
 });

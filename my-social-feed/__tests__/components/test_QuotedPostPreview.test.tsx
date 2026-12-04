@@ -44,4 +44,10 @@ describe("QuotedPostPreview", () => {
     fireEvent.click(screen.getByText("Quoting @x"));
     expect(parentClick).not.toHaveBeenCalled();
   });
+
+  it("shows a warned quote's warning, never its words, and tags AI", () => {
+    render(<QuotedPostPreview quotedPost={{ id: 7, username: "bob", text: "Hidden words", content_warning: "spiders", ai_label: "author" as const }} />);
+    expect(screen.getByText("❝[AI-generated] Content warning: spiders❞")).toBeInTheDocument();
+    expect(screen.queryByText(/Hidden words/)).not.toBeInTheDocument();
+  });
 });

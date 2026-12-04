@@ -29,6 +29,9 @@ export interface QuotedPost {
   id: number;
   username: string;
   text: string;
+  // The quoted post's own safety labels (backend serializer.build_quoted_post).
+  content_warning?: string | null;
+  ai_label?: AiLabel | null;
 }
 
 export interface MediaMetadata {
@@ -81,6 +84,16 @@ export interface Post {
   ai_label?: AiLabel | null;
   // The sign the author chose to show in the Astrology mode, or null (backend users.zodiac_sign).
   zodiac_sign?: string | null;
+  // A store widget shared in the post, played inside it (backend posts.widget_id).
+  widget?: SharedWidget | null;
+}
+
+export interface SharedWidget {
+  id: number;
+  title: string;
+  icon_emoji: string | null;
+  width: number;
+  height: number;
 }
 
 export type AiLabel = "author" | "content_credentials" | "moderator";

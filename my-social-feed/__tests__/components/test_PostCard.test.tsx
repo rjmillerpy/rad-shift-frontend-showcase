@@ -109,6 +109,15 @@ describe('PostCard', () => {
     expect(audio).toBeInTheDocument();
   });
 
+  it('plays a shared widget, unless the post is covered', () => {
+    const widget = { id: 9, title: 'Tidepool', icon_emoji: null, width: 400, height: 300 };
+    const { unmount } = render(<PostCard post={makePost({ widget })} {...defaultProps} />);
+    expect(screen.getByRole('button', { name: 'Play Tidepool' })).toBeInTheDocument();
+    unmount();
+    render(<PostCard post={makePost({ widget, content_warning: 'flashing' })} {...defaultProps} />);
+    expect(screen.queryByRole('button', { name: 'Play Tidepool' })).not.toBeInTheDocument();
+  });
+
   it('renders quoted post', () => {
     const post = makePost({
       quoted_post: { id: 2, username: 'bob', text: 'Original post text' },

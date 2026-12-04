@@ -7,6 +7,7 @@ import { API_URL } from "@/lib/config";
 import Modal from "@/components/Modal";
 import type { WidgetInfo } from "@/types/post";
 import { useAuth } from "@/hooks/useAuth";
+import ShareAsPost from "./ShareAsPost";
 import { WIDGET_THEME } from "../theme";
 import { apiStore, signedOutStore } from "../storage/bridge";
 import { useWidgetStorage } from "../storage/useWidgetStorage";
@@ -152,6 +153,10 @@ export default function WidgetDetailPage() {
           <button onClick={() => setReportOpen(true)} style={{ padding: "8px 16px", borderRadius: 8, border: `1px solid #3a1a1a`, background: "transparent", color: "#c0392b", cursor: "pointer", fontSize: 14, fontFamily: "inherit" }}>
             Report
           </button>
+        </div>
+
+        <div style={{ marginBottom: 20 }}>
+          <ShareAsPost widgetId={Number(id)} title={widget.title} signedIn={Boolean(token)} accent={accent} border={border} />
         </div>
 
         {/* Rating */}

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import type { QuotedPost } from "@/types/post";
+import { quotedBrief } from "@/components/feedMode/postSafety";
 
 type Props = {
   quotedPost: QuotedPost;
@@ -44,7 +45,7 @@ export default function QuotedPostPreview({ quotedPost }: Props) {
         }}
       >
         <div style={{ fontWeight: "bold" }}>Quoting @{quotedPost.username}</div>
-        <div style={{ whiteSpace: "pre-wrap" }}>{renderQuoteBody(quotedPost.text)}</div>
+        <div style={{ whiteSpace: "pre-wrap" }}>{renderQuoteBody(quotedBrief(quotedPost))}</div>
       </div>
     </Link>
   );

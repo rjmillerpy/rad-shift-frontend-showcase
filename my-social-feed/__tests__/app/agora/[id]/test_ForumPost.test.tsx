@@ -81,6 +81,14 @@ describe("ForumPost header and author", () => {
   });
 });
 
+describe("ForumPost quote", () => {
+  it("shows a warned quote's warning, never its words", () => {
+    setup(makePost({ quoted_post: { id: 7, username: "bob", text: "Hidden words", content_warning: "spiders", ai_label: "author" as const } }));
+    expect(screen.getByText("[AI-generated] Content warning: spiders")).toBeInTheDocument();
+    expect(screen.queryByText(/Hidden words/)).not.toBeInTheDocument();
+  });
+});
+
 describe("ForumPost reactions", () => {
   test.each<[ReactionAction, Partial<Post>, string]>([
     ["like", { likes: 11 }, "11"],

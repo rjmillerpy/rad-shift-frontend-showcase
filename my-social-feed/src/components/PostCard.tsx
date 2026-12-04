@@ -8,6 +8,7 @@ import ReplyThread from "@/components/ReplyThread";
 import AudioPlayer from "@/components/AudioPlayer";
 import VideoPlayer from "@/components/VideoPlayer";
 import QuotedPostPreview from "@/components/QuotedPostPreview";
+import WidgetEmbed from "@/components/WidgetEmbed";
 import PostMetadataExpansion from "@/components/PostMetadataExpansion";
 import PostSourceBadge from "@/components/PostSourceBadge";
 import LinkCard from "@/components/LinkCard";
@@ -207,6 +208,8 @@ function PostCard({
             {post.quoted_post && (
               <QuotedPostPreview quotedPost={post.quoted_post} />
             )}
+
+            {post.widget && <WidgetEmbed widget={post.widget} />}
 
             {post.image_urls && post.image_urls.length > 1 ? (
               <ImageGallery

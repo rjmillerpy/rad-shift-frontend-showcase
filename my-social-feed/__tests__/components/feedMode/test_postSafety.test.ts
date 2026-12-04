@@ -1,4 +1,4 @@
-import { AI_TAG, briefPost, briefText, isAiLabelled, showsMedia, warningLabel } from "@/components/feedMode/postSafety";
+import { AI_TAG, briefPost, briefText, isAiLabelled, quotedBrief, showsMedia, warningLabel } from "@/components/feedMode/postSafety";
 import type { Post } from "@/types/post";
 
 const post = (overrides: Partial<Post> = {}) =>
@@ -41,5 +41,13 @@ describe("briefPost", () => {
   it("leaves an unlabelled post untouched", () => {
     const plain = post();
     expect(briefPost(plain)).toBe(plain);
+  });
+});
+
+describe("quotedBrief", () => {
+  it("shows a quoted post's words, its warning in their place, and its AI tag", () => {
+    expect(quotedBrief({ text: "fine", content_warning: null, ai_label: null })).toBe("fine");
+    expect(quotedBrief({ text: "Hidden words", content_warning: "spiders", ai_label: null })).toBe("Content warning: spiders");
+    expect(quotedBrief({ text: "made", content_warning: null, ai_label: "author" })).toBe(`[${AI_TAG}] made`);
   });
 });

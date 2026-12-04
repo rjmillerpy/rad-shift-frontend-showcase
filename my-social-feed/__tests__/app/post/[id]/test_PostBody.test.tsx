@@ -94,6 +94,28 @@ describe("PostBody content", () => {
     expect(quote).toHaveTextContent("❝the earlier take❞");
   });
 
+  it("shows a warned quote's warning, never its words", () => {
+    setup(makePost({ quoted_post: { id: 7, username: "bob", text: "Hidden words", content_warning: "spiders", ai_label: "author" as const } }));
+    const quote = screen.getByText("Quoting @bob").closest("a");
+    expect(quote).toHaveTextContent("❝[AI-generated] Content warning: spiders❞");
+    expect(quote).not.toHaveTextContent("Hidden words");
+  });
+
+  it("covers a warned post's words and media until the reader asks, and labels AI", () => {
+    setup(makePost({ text: "Hidden words", content_warning: "spiders", ai_label: "author", image_url: "https://img.test/a.jpg" }));
+    expect(screen.getByText("Content warning: spiders")).toBeInTheDocument();
+    expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
+    expect(document.querySelector('img[alt="Post"]')).toBeNull();
+    expect(screen.getByText(/Made with AI|AI-generated/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show post" }));
+    expect(screen.getByText("Hidden words")).toBeInTheDocument();
+  });
+
+  it("plays a shared widget", () => {
+    setup(makePost({ widget: { id: 9, title: "Tidepool", icon_emoji: null, width: 400, height: 300 } }));
+    expect(screen.getByRole("button", { name: "Play Tidepool" })).toBeInTheDocument();
+  });
+
   it("renders no quote or media for a plain text post", () => {
     const { container } = setup();
     expect(screen.queryByText(/^Quoting @/)).not.toBeInTheDocument();
