@@ -53,6 +53,8 @@ function buildMap(): MapManifest {
       { id: "noticeboard", type: "sign", position: { tileX: 23, tileY: 17 } },
       { id: "newsstand", type: "object", position: { tileX: 14, tileY: 12 } },
       { id: "pond-bubbles", type: "object", position: { tileX: 12, tileY: 23 } },
+      { id: "shop-windows", type: "object", position: { tileX: 30, tileY: 12 } },
+      { id: "garden-bed", type: "object", position: { tileX: 3, tileY: 20 } },
       { id: "building-cafe", type: "building", position: { tileX: CAFE.doorX, tileY: CAFE.y2 }, interiorMapId: CAFE_INTERIOR_ID },
     ],
   };
@@ -113,6 +115,8 @@ const VENUES: ReadonlyArray<Venue> = [
   { entityId: "town-radio", mode: "radio", speaker: "The café radio", line: "The local station, turned down low.", action: "Listen" },
   { entityId: "cafe-loft-bookshelf", mode: "chronicle", speaker: "Bookshelf", line: "One book has this town's name on the spine.", action: "Read on" },
   { entityId: "pond-bubbles", mode: "bubbles", speaker: "The pond", line: "Bubbles drift over the water in clusters.", action: "Follow the bubbles" },
+  { entityId: "shop-windows", mode: "window-shopping", speaker: "Shop windows", line: "The café's neighbours have dressed their windows.", action: "Stroll" },
+  { entityId: "garden-bed", mode: "garden", speaker: "Garden bed", line: "A raised bed with hand-lettered tags.", action: "Walk the bed" },
 ];
 
 export const TOWN: Town = {

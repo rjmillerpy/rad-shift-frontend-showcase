@@ -1,0 +1,52 @@
+import React from "react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import api from "@/lib/api";
+import { feedOf, makePost } from "../_feedModeKit";
+
+jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
+const mockedApi = api as jest.Mocked<typeof api>;
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/" }));
+jest.mock("next/link", () => ({ children, href, ...props }: { children: React.ReactNode; href: string }) => React.createElement("a", { href, ...props }, children));
+import DetectivePage from "@/app/detective/page";
+import { buildCase } from "@/app/detective/caseFile";
+import { localDay } from "@/components/feedMode/seeded";
+import type { Post } from "@/types/post";
+
+const FEED = [makePost(1, "one"), makePost(2, "two"), makePost(3, "three")];
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockedApi.get.mockResolvedValue(feedOf(FEED));
+});
+
+describe("DetectivePage", () => {
+  it("shows the evidence, clears a wrong suspect, and closes the case on the right one", async () => {
+    await act(async () => { render(<DetectivePage />); });
+    const theCase = buildCase(FEED as unknown as Post[], localDay(new Date()))!;
+    expect(await screen.findByTestId("evidence")).toHaveTextContent(theCase.mystery.text);
+    const wrong = theCase.suspects.find((s) => s !== theCase.culprit)!;
+
+    fireEvent.click(screen.getByRole("button", { name: `Accuse @${wrong}` }));
+    expect(screen.getByRole("status")).toHaveTextContent(`Not @${wrong}`);
+    expect(screen.getByRole("button", { name: `Accuse @${wrong}` })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: `Accuse @${theCase.culprit}` }));
+    expect(screen.getByRole("status")).toHaveTextContent(`Case closed: it was @${theCase.culprit}`);
+  });
+
+  it("tags every AI-labelled statement", async () => {
+    const ai = { ai_label: "author" };
+    mockedApi.get.mockResolvedValue(feedOf([1, 2, 3, 4, 5, 6].map((id) => makePost(id, `said ${id}`, { ...ai, username: `user${id % 3}` }))));
+    await act(async () => { render(<DetectivePage />); });
+    await screen.findByTestId("case-file");
+    const statements = document.querySelectorAll("blockquote");
+    expect(statements.length).toBeGreaterThan(0);
+    statements.forEach((q) => expect(q.textContent).toMatch(/^\[AI-generated\] said \d$/));
+  });
+
+  it("says so when the town is too quiet for a case", async () => {
+    mockedApi.get.mockResolvedValue(feedOf([makePost(1, "alone")]));
+    await act(async () => { render(<DetectivePage />); });
+    expect(await screen.findByTestId("no-case")).toBeInTheDocument();
+  });
+});
