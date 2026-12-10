@@ -5,52 +5,15 @@ import Link from "next/link";
 import api from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { WIDGET_THEME } from "../../theme";
+import {
+  logColors, riskColors, type AnalysisResult, type BrowserConfig, type NetworkEntry, type TelemetryData,
+} from "./sandboxTypes";
+import TimeLimitControl, { DEFAULT_TIME_LIMIT, loadTimeLimit, saveTimeLimit } from "./TimeLimitControl";
 
 /** The origin a sandbox="allow-scripts" iframe (no allow-same-origin) reports. */
 const SANDBOX_ORIGIN = "null";
 
-interface NetworkEntry {
-  type: string;
-  url?: string;
-  method?: string;
-  headers?: Record<string, string>;
-  message?: string;
-  ts: number;
-}
-
-interface BrowserConfig {
-  browser: string;
-  os: string;
-  user_agent: string;
-}
-
-interface TelemetryData {
-  log: NetworkEntry[];
-  timers: number;
-  mutations: number;
-  websockets: number;
-  service_workers: number;
-}
-
-interface AnalysisResult {
-  total_requests: number;
-  external_domains: string[];
-  suspicious_domains: string[];
-  websocket_connections: number;
-  service_workers: number;
-  timer_count: number;
-  risk_level: "low" | "medium" | "high";
-  risk_reasons: string[];
-  warnings: string[];
-}
-
 const { bg, card, border, accent, textPrimary, textSecondary } = WIDGET_THEME;
-
-const riskColors: Record<string, string> = {
-  low: "#27ae60",
-  medium: "#f39c12",
-  high: "#c0392b",
-};
 
 export default function WidgetSandboxPage() {
   const { id } = useParams<{ id: string }>();
@@ -61,11 +24,13 @@ export default function WidgetSandboxPage() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [scanning, setScanning] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
+  const [timeLimit, setTimeLimit] = useState(DEFAULT_TIME_LIMIT); // seconds; 0 = unlimited
   const logEndRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  // Fetch sandbox configs
+  // Fetch sandbox configs; restore the reviewer's last time limit
   useEffect(() => {
+    setTimeLimit(loadTimeLimit());
     api
       .get("/widgets/sandbox/configs")
       .then((r) => setConfigs(r.data.configs ?? []))
@@ -100,8 +65,10 @@ export default function WidgetSandboxPage() {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [networkLog]);
 
-  const handleConfigChange = useCallback((idx: number) => {
+  /** Start a fresh run: new iframe, empty telemetry. */
+  const handleConfigChange = useCallback((idx: number, seconds?: number) => {
     setSelectedIdx(idx);
+    if (seconds !== undefined) { setTimeLimit(seconds); saveTimeLimit(seconds); }
     setNetworkLog([]);
     setTelemetry(null);
     setAnalysis(null);
@@ -123,7 +90,7 @@ export default function WidgetSandboxPage() {
     }
   }, [id, telemetry]);
 
-  const iframeSrc = `${API_URL}/widgets/${id}/sandbox?config_idx=${selectedIdx}`;
+  const iframeSrc = `${API_URL}/widgets/${id}/sandbox?config_idx=${selectedIdx}&time_limit=${timeLimit}`;
 
   return (
     <div style={{ minHeight: "100vh", background: bg, color: textPrimary, fontFamily: "system-ui, sans-serif" }}>
@@ -152,6 +119,8 @@ export default function WidgetSandboxPage() {
               </option>
             ))}
           </select>
+
+          <TimeLimitControl seconds={timeLimit} onChange={(s) => handleConfigChange(selectedIdx, s)} />
 
           <button
             onClick={runFullScan}
@@ -208,14 +177,7 @@ export default function WidgetSandboxPage() {
                 <p style={{ color: textSecondary, margin: 0 }}>Waiting for network activity...</p>
               ) : (
                 networkLog.map((entry, i) => {
-                  const typeColor =
-                    entry.type === "fetch" ? "#3498db"
-                    : entry.type === "xhr" ? "#2ecc71"
-                    : entry.type === "websocket" ? "#e74c3c"
-                    : entry.type === "warning" ? "#f39c12"
-                    : entry.type === "kill_switch" ? "#c0392b"
-                    : entry.type === "service_worker" ? "#e74c3c"
-                    : textSecondary;
+                  const typeColor = logColors[entry.type] ?? textSecondary;
 
                   return (
                     <div key={i} style={{ padding: "3px 0", borderBottom: `1px solid ${border}`, lineHeight: 1.5 }}>

@@ -70,6 +70,34 @@ describe("SandboxPage", () => {
     expect(iframe?.getAttribute("sandbox")).toBe("allow-scripts");
   });
 
+  test("runs with the 30-second limit by default", async () => {
+    window.localStorage.clear();
+    render(<SandboxPage />);
+    await waitFor(() => expect(mockApi.get).toHaveBeenCalled());
+    expect(document.querySelector("iframe")?.getAttribute("src")).toContain("time_limit=30");
+  });
+
+  test("restarts the run with a new time limit and remembers it", async () => {
+    window.localStorage.clear();
+    render(<SandboxPage />);
+    await waitFor(() => expect(mockApi.get).toHaveBeenCalled());
+    const before = document.querySelector("iframe");
+    act(() => { screen.getByRole("checkbox", { name: /unlimited/i }).click(); });
+    const iframe = document.querySelector("iframe");
+    expect(iframe?.getAttribute("src")).toContain("time_limit=0");
+    expect(iframe).not.toBe(before); // a fresh iframe, so a fresh run
+    expect(window.localStorage.getItem("radshift.sandbox.timeLimit")).toBe("0");
+  });
+
+  test("uses the limit remembered from the last visit", async () => {
+    window.localStorage.setItem("radshift.sandbox.timeLimit", "1800");
+    render(<SandboxPage />);
+    await waitFor(() =>
+      expect(document.querySelector("iframe")?.getAttribute("src")).toContain("time_limit=1800"),
+    );
+    window.localStorage.clear();
+  });
+
   test("ignores telemetry posted by any window other than its iframe", async () => {
     render(<SandboxPage />);
     await waitFor(() => expect(mockApi.get).toHaveBeenCalled());

@@ -45,6 +45,7 @@ export default function ModeOverlay() {
   useEffect(() => {
     if (!mode) return;
     const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return; // only this site's own pages
       if (isCloseRequest(event, window.location.origin, frameRef.current?.contentWindow ?? null)) close();
     };
     const onKey = (event: KeyboardEvent) => {
