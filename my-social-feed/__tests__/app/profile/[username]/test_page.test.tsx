@@ -69,7 +69,7 @@ describe('UserProfilePage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/alice.*Profile/)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'alice' })).toBeInTheDocument();
       expect(screen.getByText('Alice bio')).toBeInTheDocument();
     });
   });
@@ -82,13 +82,13 @@ describe('UserProfilePage', () => {
     });
 
     await waitFor(() => {
-      const imgs = screen.getAllByAltText('Profile');
+      const imgs = screen.getAllByAltText("alice's picture");
       // The first Profile image is the large profile pic
       expect(imgs[0]).toHaveAttribute('src', 'http://img.com/alice.jpg');
     });
   });
 
-  it('renders "No bio available." when bio is empty', async () => {
+  it('renders "No bio yet." when bio is empty', async () => {
     mockedApi.get.mockResolvedValue({ data: { ...mockProfile, bio: '' } });
 
     await act(async () => {
@@ -96,7 +96,7 @@ describe('UserProfilePage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('No bio available.')).toBeInTheDocument();
+      expect(screen.getByText('No bio yet.')).toBeInTheDocument();
     });
   });
 
@@ -193,9 +193,28 @@ describe('UserProfilePage', () => {
 
     await waitFor(() => {
       // No large profile pic at top (150x150), only PostCard avatars may exist
-      const imgs = screen.queryAllByAltText('Profile');
-      const largePic = imgs.find((img) => img.getAttribute('style')?.includes('150px'));
-      expect(largePic).toBeUndefined();
+      expect(screen.getByRole('heading', { name: 'alice' })).toBeInTheDocument();
+      expect(screen.queryByAltText("alice's picture")).toBeNull();
     });
+  });
+
+  it('shows the banner, the theme and Top Friends', async () => {
+    mockedApi.get.mockResolvedValue({
+      data: {
+        ...mockProfile,
+        posts: [],
+        banner_url: 'http://img.com/banner.jpg',
+        theme: { background: '#102030', card: '#fffff0', text: '#111111', accent: '#8a1c1c', font: 'serif' },
+        top_friends: [{ username: 'bob', profile_picture_url: null }],
+      },
+    });
+    await act(async () => {
+      render(<UserProfilePage />);
+    });
+    await waitFor(() => expect(screen.getByAltText("alice's banner")).toHaveAttribute('src', 'http://img.com/banner.jpg'));
+    const showcase = screen.getByTestId('profile-showcase');
+    expect(showcase.style.getPropertyValue('--profile-bg')).toBe('#102030');
+    expect(showcase.style.getPropertyValue('--profile-font')).toContain('Georgia');
+    expect(screen.getByRole('link', { name: /bob/ })).toHaveAttribute('href', '/profile/bob');
   });
 });

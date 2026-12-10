@@ -1,0 +1,56 @@
+"use client";
+import React from "react";
+import ReportButton from "@/components/ReportButton";
+import { themeVariables } from "@/lib/profileTheme";
+import type { Profile } from "@/types/profile";
+import TopFriendsGrid from "./TopFriendsGrid";
+
+// Hex-shaped avatar clip used across the profile pages.
+const HEX_CLIP = "polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)";
+
+type Props = Readonly<{
+  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends">;
+  /** The editor's live preview: no report buttons, friends not linked. */
+  preview?: boolean;
+  children?: React.ReactNode;
+}>;
+
+/**
+ * The top of a profile in its owner's theme: banner, picture, name, bio and
+ * Top Friends on a card over the page colour. The theme arrives as CSS
+ * variables built only from checked "#RRGGBB" values and named fonts.
+ */
+export default function ProfileShowcase({ profile, preview = false, children }: Props) {
+  return (
+    <div data-testid="profile-showcase" style={{ ...themeVariables(profile.theme), background: "var(--profile-bg)", padding: 12, borderRadius: 12, fontFamily: "var(--profile-font)" }}>
+      <div style={{ background: "var(--profile-card)", color: "var(--profile-text)", borderRadius: 10, overflow: "hidden", border: "2px solid var(--profile-accent)" }}>
+        {profile.banner_url && (
+          <img src={profile.banner_url} alt={`${profile.username}'s banner`}
+            style={{ display: "block", width: "100%", aspectRatio: "3 / 1", objectFit: "cover" }} />
+        )}
+        <div style={{ padding: 16 }}>
+          <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            {profile.profile_picture_url && (
+              <img src={profile.profile_picture_url} alt={`${profile.username}'s picture`} width={120} height={120}
+                style={{ width: 120, height: 120, objectFit: "cover", clipPath: HEX_CLIP, marginTop: profile.banner_url ? -48 : 0 }} />
+            )}
+            <h2 style={{ margin: 0, color: "var(--profile-accent)", overflowWrap: "anywhere" }}>{profile.username}</h2>
+          </div>
+          <p style={{ whiteSpace: "pre-wrap", margin: "12px 0 0" }}>{profile.bio || "No bio yet."}</p>
+          <TopFriendsGrid friends={profile.top_friends ?? []} linked={!preview} />
+          {!preview && (profile.profile_picture_url || profile.banner_url) && (
+            <div style={{ display: "flex", gap: 12, marginTop: 12, flexWrap: "wrap" }}>
+              {profile.profile_picture_url && (
+                <ReportButton endpoint={`/profile/${encodeURIComponent(profile.username)}/report-picture`} subject="profile picture" />
+              )}
+              {profile.banner_url && (
+                <ReportButton endpoint={`/profile/${encodeURIComponent(profile.username)}/report-banner`} subject="profile banner" />
+              )}
+            </div>
+          )}
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

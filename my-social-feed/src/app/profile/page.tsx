@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import api from "@/lib/api";
 import PostCard from "@/components/PostCard";
 import FloatingButtons from "@/components/FloatingButtons";
@@ -135,6 +136,9 @@ export default function ProfilePage() {
     <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
       <FloatingButtons />
       <h2>Your Profile</h2>
+      <p style={{ margin: "0 0 12px" }}>
+        <Link href="/profile/customize">Customize your profile</Link>: colours, font, banner and Top Friends.
+      </p>
 
       <ProfileHeader
         profile={profile}

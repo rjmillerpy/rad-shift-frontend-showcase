@@ -190,7 +190,7 @@ describe("Public profile page integration", () => {
     render(<UserProfilePage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/otheruser.*Profile/)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "otheruser" })).toBeInTheDocument();
       expect(screen.getByText("Other user bio")).toBeInTheDocument();
       expect(screen.getByText("Their post")).toBeInTheDocument();
     });
