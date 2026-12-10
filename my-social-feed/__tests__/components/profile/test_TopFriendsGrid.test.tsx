@@ -23,7 +23,9 @@ test("lists friends in order, linked to their profiles", () => {
 
 test("a friend without a picture shows their initial", () => {
   render(<TopFriendsGrid friends={FRIENDS} />);
-  expect(screen.getByText("C")).toBeInTheDocument();
+  const initial = screen.getByText("C");
+  expect(initial.style.background).toBe("var(--profile-accent)");
+  expect(initial.style.color).toBe("var(--profile-card)");
   expect(document.querySelector('img[src="https://img.example/bob.jpg"]')).not.toBeNull();
 });
 

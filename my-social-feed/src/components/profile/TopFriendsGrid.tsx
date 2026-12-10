@@ -3,7 +3,11 @@ import React from "react";
 import Link from "next/link";
 import type { TopFriend } from "@/types/profile";
 
-/** Up to eight friends, each a picture and name linking to their profile. */
+/**
+ * Up to eight friends, each a picture and name linking to their profile. A
+ * missing picture shows the initial in the card colour on the accent, a pair
+ * every saved theme keeps at 3:1 contrast or more.
+ */
 function TopFriendsGrid({ friends, linked = true }: Readonly<{ friends: TopFriend[]; linked?: boolean }>) {
   if (friends.length === 0) return null;
   return (
@@ -17,7 +21,7 @@ function TopFriendsGrid({ friends, linked = true }: Readonly<{ friends: TopFrien
                 <img src={friend.profile_picture_url} alt="" width={64} height={64}
                   style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8, display: "block", margin: "0 auto" }} />
               ) : (
-                <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", background: "var(--profile-bg)", fontSize: 28 }}>
+                <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", background: "var(--profile-accent)", color: "var(--profile-card)", fontSize: 28, fontWeight: 700 }}>
                   {friend.username.charAt(0).toUpperCase()}
                 </span>
               )}

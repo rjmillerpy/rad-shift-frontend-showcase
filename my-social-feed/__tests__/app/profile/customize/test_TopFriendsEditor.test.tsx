@@ -37,7 +37,8 @@ test("add, reorder, remove and save in that order", async () => {
   mockApi.put.mockResolvedValue({ data: { top_friends: [person("bob"), person("dave")] } });
   const onSaved = await renderEditor();
   fireEvent.click(screen.getByRole("button", { name: "Add bob" }));
-  expect(screen.getByRole("button", { name: "Add bob" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Add bob" })).toBeNull();
+  expect(screen.getByText("✓ bob (added)")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Move bob up" }));
   expect(chosenNames()).toEqual(["bob", "dave"]);
   fireEvent.click(screen.getByRole("button", { name: "Add carol" }));

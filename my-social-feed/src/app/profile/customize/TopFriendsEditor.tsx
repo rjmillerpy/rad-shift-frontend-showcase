@@ -87,10 +87,13 @@ export default function TopFriendsEditor({ friends, onSaved }: Props) {
       <ul aria-label="People you follow" style={{ listStyle: "none", margin: "8px 0 0", padding: 0, maxHeight: 180, overflowY: "auto" }}>
         {results.map((person) => (
           <li key={person.username} style={{ padding: "2px 0" }}>
-            <button type="button" disabled={full || chosenNames.has(person.username)}
-              onClick={() => setChosen([...chosen, person])} aria-label={`Add ${person.username}`}>
-              + {person.username}
-            </button>
+            {chosenNames.has(person.username) ? (
+              <span style={{ fontSize: 14, color: "#556" }}>✓ {person.username} (added)</span>
+            ) : (
+              <button type="button" disabled={full} onClick={() => setChosen([...chosen, person])} aria-label={`Add ${person.username}`}>
+                + {person.username}
+              </button>
+            )}
           </li>
         ))}
         {results.length === 0 && <li style={{ fontSize: 13, color: "#556" }}>{query ? "Nobody you follow starts with that." : "You don't follow anyone yet."}</li>}
