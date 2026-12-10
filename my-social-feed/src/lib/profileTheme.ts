@@ -45,7 +45,7 @@ export function isHexColour(value: unknown): value is string {
 }
 
 function channel(hex: string, offset: number): number {
-  const srgb = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+  const srgb = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
   return srgb <= SRGB_LINEAR_LIMIT ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
 }
 
