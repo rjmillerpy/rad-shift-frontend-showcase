@@ -29,7 +29,7 @@ export default function WidgetEmbed({ widget }: Props) {
         <strong style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</strong>
         <Link href={`/widgets/${widget.id}`} onClick={keepClick} style={{ fontSize: 12, color: "#3557c4" }}>In the store</Link>
         {playing && (
-          <button type="button" onClick={(e) => { keepClick(e); setPlaying(false); }} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, border: "1px solid #99a", background: "#fff", cursor: "pointer" }}>
+          <button type="button" onClick={(e) => { keepClick(e); setPlaying(false); }} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, border: "1px solid #99a", background: "#fff", color: "#222", cursor: "pointer" }}>
             Stop
           </button>
         )}

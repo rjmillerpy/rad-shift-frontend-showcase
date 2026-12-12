@@ -106,7 +106,7 @@ export default function StoryViewer({ username, onClose }: Props) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`${username}'s stories`}
-      style={{ position: "fixed", inset: 0, zIndex: 9_000, background: "rgba(5,5,15,.92)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+      style={{ position: "fixed", inset: 0, zIndex: 9_000, background: "rgba(5,5,15,.97)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
       <style>{`@keyframes story-fill { from { width: 0 } to { width: 100% } } @media (prefers-reduced-motion: reduce) { .story-fill { animation: none !important; width: 100% } }`}</style>
       <button type="button" aria-label="Previous story" onClick={() => go(-1)} disabled={index === 0} style={sideButton}>‹</button>
       <div style={{ width: "min(420px, 100%)", maxHeight: "100%", display: "flex", flexDirection: "column", gap: 8, margin: "0 10px" }}>
