@@ -133,13 +133,15 @@ describe("WidgetDetailPage", () => {
     await waitFor(() => expect(screen.getByText("Expand")).toBeInTheDocument());
 
     const iframe = screen.getByTitle("Test Widget");
-    const initialWidth = iframe.style.width;
+    const box = () => (iframe.parentElement?.parentElement as HTMLElement).style;
+    const initialWidth = box().width;
+    const initialHeight = iframe.style.height;
 
     fireEvent.click(screen.getByText("Expand"));
     expect(screen.getByText("Collapse")).toBeInTheDocument();
 
-    const expandedWidth = iframe.style.width;
-    expect(expandedWidth).not.toEqual(initialWidth);
+    expect(box().width).not.toEqual(initialWidth);
+    expect(iframe.style.height).not.toEqual(initialHeight);
   });
 
   it("shows widget not found when API rejects", async () => {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import api from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import Modal from "@/components/Modal";
+import ResizableFrame from "@/components/ResizableFrame";
 import type { WidgetInfo } from "@/types/post";
 import { useAuth } from "@/hooks/useAuth";
 import ShareAsPost from "./ShareAsPost";
@@ -127,13 +128,16 @@ export default function WidgetDetailPage() {
               {expanded ? "Collapse" : "Expand"}
             </button>
           </div>
-          <iframe
-            ref={frameRef}
-            src={`${API_URL}/widgets/${id}/render`}
-            sandbox="allow-scripts allow-forms"
-            style={{ width: iframeW, height: iframeH, border: `1px solid ${border}`, borderRadius: 8, background: "#fff", display: "block", margin: "0 auto", transition: "all 0.2s" }}
-            title={widget.title}
-          />
+          <div style={{ width: iframeW, maxWidth: "100%", margin: "0 auto", transition: "width 0.2s" }}>
+            <ResizableFrame
+              frameRef={frameRef}
+              src={`${API_URL}/widgets/${id}/render`}
+              sandbox="allow-scripts allow-forms"
+              initialHeight={iframeH}
+              frameStyle={{ border: `1px solid ${border}`, borderRadius: 8 }}
+              title={widget.title}
+            />
+          </div>
         </div>
 
         {/* Action buttons */}

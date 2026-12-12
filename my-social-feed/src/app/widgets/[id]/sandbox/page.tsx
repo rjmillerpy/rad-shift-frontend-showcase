@@ -9,9 +9,12 @@ import {
   logColors, riskColors, type AnalysisResult, type BrowserConfig, type NetworkEntry, type TelemetryData,
 } from "./sandboxTypes";
 import TimeLimitControl, { DEFAULT_TIME_LIMIT, loadTimeLimit, saveTimeLimit } from "./TimeLimitControl";
+import ResizableFrame, { SANDBOX_ORIGIN } from "@/components/ResizableFrame";
+
+/** The review window starts this tall and grows to fit what the widget shows. */
+const PREVIEW_HEIGHT = 400;
 
 /** The origin a sandbox="allow-scripts" iframe (no allow-same-origin) reports. */
-const SANDBOX_ORIGIN = "null";
 
 const { bg, card, border, accent, textPrimary, textSecondary } = WIDGET_THEME;
 
@@ -148,12 +151,13 @@ export default function WidgetSandboxPage() {
           {/* Quarantined iframe */}
           <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16 }}>
             <h3 style={{ margin: "0 0 8px", fontSize: 14 }}>Quarantined Preview</h3>
-            <iframe
-              ref={iframeRef}
+            <ResizableFrame
+              frameRef={iframeRef}
               key={iframeKey}
               src={iframeSrc}
               sandbox="allow-scripts"
-              style={{ width: "100%", height: 400, border: `1px solid ${border}`, borderRadius: 8, background: "#fff" }}
+              initialHeight={PREVIEW_HEIGHT}
+              frameStyle={{ border: `1px solid ${border}`, borderRadius: 8 }}
               title="Sandbox preview"
             />
             {telemetry && (

@@ -1,7 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { API_URL } from "@/lib/config";
+import ResizableFrame from "@/components/ResizableFrame";
 import type { SharedWidget } from "@/types/post";
 
 type Props = { widget: SharedWidget };
@@ -13,10 +14,12 @@ const keepClick = (e: React.MouseEvent) => e.stopPropagation();
  * A store widget shared in a post, played inside it. It loads only when the
  * reader presses Play, so a feed of shared games doesn't start them all, and
  * it runs in the same sandbox as the store's own page (scripts and forms, no
- * same-origin access). The store only renders approved widgets.
+ * same-origin access). The store only renders approved widgets. The frame
+ * grows to fit the widget and the reader can drag it taller.
  */
 export default function WidgetEmbed({ widget }: Props) {
   const [playing, setPlaying] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const label = `${widget.icon_emoji ?? "🧩"} ${widget.title}`;
 
   return (
@@ -32,12 +35,10 @@ export default function WidgetEmbed({ widget }: Props) {
         )}
       </div>
       {playing ? (
-        <iframe
-          src={`${API_URL}/widgets/${widget.id}/render`}
-          sandbox="allow-scripts allow-forms"
-          title={widget.title}
-          style={{ display: "block", width: "100%", maxWidth: widget.width, height: widget.height, border: 0, background: "#fff", margin: "0 auto" }}
-        />
+        <div style={{ maxWidth: widget.width, margin: "0 auto" }}>
+          <ResizableFrame frameRef={frameRef} src={`${API_URL}/widgets/${widget.id}/render`}
+            sandbox="allow-scripts allow-forms" title={widget.title} initialHeight={widget.height} />
+        </div>
       ) : (
         <button type="button" onClick={(e) => { keepClick(e); setPlaying(true); }} aria-label={`Play ${widget.title}`}
           style={{ display: "block", width: "100%", padding: "22px 0", border: 0, borderTop: "1px solid #ccd", background: "#eef0fa", cursor: "pointer", fontSize: 16, color: "#2a2f55" }}>

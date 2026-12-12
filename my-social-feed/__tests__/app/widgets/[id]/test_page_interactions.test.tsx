@@ -71,7 +71,8 @@ describe("WidgetDetailPage", () => {
     const frame = screen.getByTitle("Pomodoro");
     expect(frame.getAttribute("src")).toMatch(/\/widgets\/7\/render$/);
     expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
-    expect(frame).toHaveStyle({ width: "400px", height: "300px" });
+    expect(frame).toHaveStyle({ height: "300px" });
+    expect(frame.parentElement?.parentElement).toHaveStyle({ width: "400px" });
   });
 
   it("falls back to a default icon and description and hides the average when the widget has none", async () => {

@@ -19,7 +19,8 @@ describe("WidgetEmbed", () => {
     const frame = screen.getByTitle("Tidepool");
     expect(frame).toHaveAttribute("src", expect.stringMatching(/\/widgets\/9\/render$/));
     expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-forms");
-    expect(frame).toHaveStyle({ height: "360px", maxWidth: "480px" });
+    expect(frame).toHaveStyle({ height: "360px" });
+    expect(frame.parentElement?.parentElement).toHaveStyle({ maxWidth: "480px" });
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(screen.queryByTitle("Tidepool")).not.toBeInTheDocument();
   });
