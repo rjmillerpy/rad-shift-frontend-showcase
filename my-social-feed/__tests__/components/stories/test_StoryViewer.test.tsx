@@ -87,3 +87,9 @@ test("no stories", async () => {
   await open([]);
   expect(screen.getByText("No stories right now.")).toBeInTheDocument();
 });
+
+test("the header keeps the time and position on one line, and Report reads on the dark backdrop", async () => {
+  await open([story(1), story(2)]);
+  expect(screen.getByText("2m ago · 1 of 2")).toHaveStyle({ whiteSpace: "nowrap" });
+  expect(screen.getByRole("button", { name: "Report story" })).toHaveStyle({ color: "#ffb3a7" });
+});

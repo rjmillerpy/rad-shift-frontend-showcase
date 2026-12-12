@@ -120,10 +120,14 @@ export default function StoryViewer({ username, onClose }: Props) {
           ))}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#fff", fontSize: 14 }}>
-          <strong>@{username}</strong>
-          {story && <span style={{ opacity: 0.8 }}>{ago(story.created_at)}</span>}
-          {stories && stories.length > 0 && <span style={{ opacity: 0.8 }}>{index + 1} of {stories.length}</span>}
-          <span style={{ flex: 1 }} />
+          <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
+            <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>@{username}</strong>
+            {story && stories && (
+              <span style={{ display: "block", fontSize: 12, color: "#d8d8e8", whiteSpace: "nowrap" }}>
+                {ago(story.created_at)} · {index + 1} of {stories.length}
+              </span>
+            )}
+          </div>
           {story && !story.widget && (
             <button type="button" onClick={() => setPaused((p) => !p)} style={smallButton}>{paused ? "Play" : "Pause"}</button>
           )}
@@ -168,7 +172,7 @@ export default function StoryViewer({ username, onClose }: Props) {
         )}
         {story && !story.is_mine && (
           <div onClickCapture={() => setPaused(true)} style={{ color: "#fff" }}>
-            <ReportButton endpoint={`/stories/${story.id}/report`} subject="story" />
+            <ReportButton endpoint={`/stories/${story.id}/report`} subject="story" onDark />
           </div>
         )}
       </div>

@@ -9,6 +9,8 @@ type ReportButtonProps = {
   endpoint: string;
   // What's being reported: "blog post", "profile picture".
   subject: string;
+  /** On a dark backdrop (the story viewer): light text that stays readable. */
+  onDark?: boolean;
 };
 
 /**
@@ -16,7 +18,7 @@ type ReportButtonProps = {
  * bar). Shown to signed-in readers; the server refuses your own content and
  * says why, which is shown here.
  */
-export default function ReportButton({ endpoint, subject }: ReportButtonProps) {
+export default function ReportButton({ endpoint, subject, onDark = false }: ReportButtonProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const signedIn = typeof window !== "undefined" && Boolean(localStorage.getItem("token"));
@@ -39,11 +41,11 @@ export default function ReportButton({ endpoint, subject }: ReportButtonProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        style={{ border: "none", background: "none", color: "#c0392b", cursor: "pointer", fontSize: 12, padding: 0 }}
+        style={{ border: "none", background: "none", color: onDark ? "#ffb3a7" : "#c0392b", cursor: "pointer", fontSize: 12, padding: 0, textDecoration: onDark ? "underline" : undefined }}
       >
         Report {subject}
       </button>
-      {message && <span role="status" style={{ fontSize: 12, marginLeft: 8, color: "#555" }}>{message}</span>}
+      {message && <span role="status" style={{ fontSize: 12, marginLeft: 8, color: onDark ? "#e6e6f0" : "#555" }}>{message}</span>}
       {open && <ReportModal postId={0} subject={subject} onSubmit={submit} onClose={() => setOpen(false)} />}
     </>
   );
