@@ -1,3 +1,4 @@
+import type { MusicLink } from "./music";
 import { Post } from "./post";
 
 /** Font names a theme may use (app/profile/constants.PROFILE_FONTS). */
@@ -45,5 +46,10 @@ export interface Profile {
   has_canvas?: boolean;
   posting_streak?: Streak;
   badges?: Badge[];
+  music_links?: MusicLink[];
+  profile_song?: MusicLink | null;
+  /** Stories up now, and whether the viewer has seen every one. */
+  story_count?: number;
+  stories_seen?: boolean;
   posts: Post[];
 }

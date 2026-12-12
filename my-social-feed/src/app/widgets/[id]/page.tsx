@@ -9,6 +9,7 @@ import ResizableFrame from "@/components/ResizableFrame";
 import type { WidgetInfo } from "@/types/post";
 import { useAuth } from "@/hooks/useAuth";
 import ShareAsPost from "./ShareAsPost";
+import AddToStory from "./AddToStory";
 import { WIDGET_THEME } from "../theme";
 import { apiStore, signedOutStore } from "../storage/bridge";
 import { useWidgetStorage } from "../storage/useWidgetStorage";
@@ -159,8 +160,9 @@ export default function WidgetDetailPage() {
           </button>
         </div>
 
-        <div style={{ marginBottom: 20 }}>
+        <div style={{ marginBottom: 20, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
           <ShareAsPost widgetId={Number(id)} title={widget.title} signedIn={Boolean(token)} accent={accent} border={border} />
+          {token && <AddToStory widgetId={Number(id)} accent={accent} />}
         </div>
 
         {/* Rating */}

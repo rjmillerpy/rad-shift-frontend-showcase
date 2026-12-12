@@ -10,6 +10,8 @@ import ThemeEditor from "./ThemeEditor";
 import BannerEditor from "./BannerEditor";
 import CanvasEditor from "./CanvasEditor";
 import DunkModeToggle from "./DunkModeToggle";
+import MusicEditor from "./MusicEditor";
+import StoryComposer from "@/components/stories/StoryComposer";
 import TopFriendsEditor from "./TopFriendsEditor";
 
 /**
@@ -75,6 +77,8 @@ export default function CustomizeProfilePage() {
           </div>
           <BannerEditor bannerUrl={profile.banner_url ?? null} onChange={setBanner} />
           <TopFriendsEditor friends={profile.top_friends ?? []} onSaved={setFriends} />
+          <MusicEditor onSaved={(links, song) => setProfile({ ...profile, music_links: links, profile_song: song })} />
+          <StoryComposer username={profile.username} />
           <DunkModeToggle />
         </div>
         <section aria-label="Preview" style={{ position: "sticky", top: 12 }}>
