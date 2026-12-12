@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import GlobalAudioProvider from "@/components/GlobalAudioProvider";
+import DunkWatcher from "@/components/dunk/DunkWatcher";
 import MiniPlayer from "@/components/MiniPlayer";
 import PageViewTracker from "@/components/PageViewTracker";
 import AmbleEmbedBridge from "@/components/AmbleEmbedBridge";
@@ -36,6 +37,7 @@ export default function RootLayout({
           <MiniPlayer />
           <PageViewTracker />
           <AmbleEmbedBridge />
+          <DunkWatcher />
         </GlobalAudioProvider>
       </body>
     </html>

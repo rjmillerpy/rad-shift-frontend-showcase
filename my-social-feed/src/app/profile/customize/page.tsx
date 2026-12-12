@@ -9,6 +9,7 @@ import ProfileShowcase from "@/components/profile/ProfileShowcase";
 import ThemeEditor from "./ThemeEditor";
 import BannerEditor from "./BannerEditor";
 import CanvasEditor from "./CanvasEditor";
+import DunkModeToggle from "./DunkModeToggle";
 import TopFriendsEditor from "./TopFriendsEditor";
 
 /**
@@ -74,6 +75,7 @@ export default function CustomizeProfilePage() {
           </div>
           <BannerEditor bannerUrl={profile.banner_url ?? null} onChange={setBanner} />
           <TopFriendsEditor friends={profile.top_friends ?? []} onSaved={setFriends} />
+          <DunkModeToggle />
         </div>
         <section aria-label="Preview" style={{ position: "sticky", top: 12 }}>
           <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>Preview</h2>
