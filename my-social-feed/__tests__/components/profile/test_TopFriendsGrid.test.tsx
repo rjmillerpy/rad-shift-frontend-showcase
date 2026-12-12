@@ -39,3 +39,14 @@ test("nothing at all when there are none", () => {
   const { container } = render(<TopFriendsGrid friends={[]} />);
   expect(container).toBeEmptyDOMElement();
 });
+
+test("a streak with the owner shows under the friend's name", () => {
+  render(<TopFriendsGrid friends={[
+    { username: "bo", profile_picture_url: null, streak_days: 5, streak_at_risk: false },
+    { username: "cy", profile_picture_url: null, streak_days: 2, streak_at_risk: true },
+    { username: "di", profile_picture_url: null, streak_days: 0, streak_at_risk: false },
+  ]} />);
+  expect(screen.getByLabelText("5-day streak")).toHaveTextContent("🔥5");
+  expect(screen.getByLabelText("2-day streak, not kept up today yet")).toHaveTextContent("🔥2⏳");
+  expect(screen.queryByText(/🔥0/)).toBeNull();
+});

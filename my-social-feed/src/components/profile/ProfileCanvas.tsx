@@ -31,7 +31,7 @@ export default function ProfileCanvas({ username }: Props) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13, marginBottom: 6, padding: "6px 10px", borderRadius: 8, background: "var(--profile-card)", color: "var(--profile-text)" }}>
         <span style={{ flex: 1 }}>Made by @{username}</span>
         <button type="button" onClick={() => setHidden(!hidden)} aria-pressed={hidden}
-          style={{ fontSize: 13, padding: "3px 10px", borderRadius: 6, border: "1px solid #99a", background: "#fff", cursor: "pointer" }}>
+          style={{ fontSize: 13, padding: "3px 10px", borderRadius: 6, border: "1px solid var(--profile-accent)", background: "var(--profile-card)", color: "var(--profile-text)", cursor: "pointer" }}>
           {hidden ? "Show their page" : "Plain profile"}
         </button>
         <ReportButton endpoint={`${path}/report-canvas`} subject="profile layout" />

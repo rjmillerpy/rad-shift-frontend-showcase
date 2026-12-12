@@ -3,6 +3,7 @@ import React from "react";
 import ReportButton from "@/components/ReportButton";
 import { themeVariables } from "@/lib/profileTheme";
 import type { Profile } from "@/types/profile";
+import BadgeRow from "./BadgeRow";
 import ProfileCanvas from "./ProfileCanvas";
 import TopFriendsGrid from "./TopFriendsGrid";
 
@@ -10,7 +11,7 @@ import TopFriendsGrid from "./TopFriendsGrid";
 const HEX_CLIP = "polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)";
 
 type Props = Readonly<{
-  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends" | "has_canvas">;
+  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends" | "has_canvas" | "posting_streak" | "badges">;
   /** The editor's live preview: no report buttons, friends not linked. */
   preview?: boolean;
   children?: React.ReactNode;
@@ -39,6 +40,7 @@ export default function ProfileShowcase({ profile, preview = false, children }: 
             <h2 style={{ margin: 0, color: "var(--profile-accent)", overflowWrap: "anywhere" }}>{profile.username}</h2>
           </div>
           <p style={{ whiteSpace: "pre-wrap", margin: "12px 0 0" }}>{profile.bio || "No bio yet."}</p>
+          <BadgeRow badges={profile.badges ?? []} postingStreak={profile.posting_streak} />
           <TopFriendsGrid friends={profile.top_friends ?? []} linked={!preview} />
           {!preview && (profile.profile_picture_url || profile.banner_url) && (
             <div style={{ display: "flex", gap: 12, marginTop: 12, flexWrap: "wrap" }}>

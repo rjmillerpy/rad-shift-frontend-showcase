@@ -6,7 +6,8 @@ import type { TopFriend } from "@/types/profile";
 /**
  * Up to eight friends, each a picture and name linking to their profile. A
  * missing picture shows the initial in the card colour on the accent, a pair
- * every saved theme keeps at 3:1 contrast or more.
+ * every saved theme keeps at 3:1 contrast or more. A streak with the owner
+ * shows as 🔥 and its days, with ⏳ while today's part isn't done yet.
  */
 function TopFriendsGrid({ friends, linked = true }: Readonly<{ friends: TopFriend[]; linked?: boolean }>) {
   if (friends.length === 0) return null;
@@ -28,6 +29,12 @@ function TopFriendsGrid({ friends, linked = true }: Readonly<{ friends: TopFrien
               <span style={{ display: "block", marginTop: 4, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {friend.username}
               </span>
+              {(friend.streak_days ?? 0) > 0 && (
+                <span style={{ display: "block", fontSize: 12 }}
+                  aria-label={`${friend.streak_days}-day streak${friend.streak_at_risk ? ", not kept up today yet" : ""}`}>
+                  🔥{friend.streak_days}{friend.streak_at_risk ? "⏳" : ""}
+                </span>
+              )}
             </>
           );
           return (

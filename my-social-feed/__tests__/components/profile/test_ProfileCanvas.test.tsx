@@ -30,3 +30,10 @@ test("a visitor can switch to the plain profile and back", () => {
   fireEvent.click(screen.getByRole("button", { name: "Show their page" }));
   expect(screen.getByTitle("ann's page")).toBeInTheDocument();
 });
+
+test("the switch is drawn in the profile's own colours, so it's always readable", () => {
+  render(<ProfileCanvas username="ann" />);
+  const button = screen.getByRole("button", { name: "Plain profile" });
+  expect(button.style.color).toBe("var(--profile-text)");
+  expect(button.style.background).toBe("var(--profile-card)");
+});
