@@ -14,7 +14,9 @@ export const clampHeight = (height: number) => Math.round(Math.min(MAX_FRAME_HEI
 
 type Props = {
   frameRef: RefObject<HTMLIFrameElement | null>;
-  src: string;
+  /** Where the widget lives; or `srcDoc`, the document itself (an editor's preview). */
+  src?: string;
+  srcDoc?: string;
   sandbox: string;
   title: string;
   /** The widget's own size: the frame never fits itself smaller than this. */
@@ -30,7 +32,7 @@ type Props = {
  * viewer resizes by hand the content no longer moves it; a double-click on
  * the bar hands control back.
  */
-export default function ResizableFrame({ frameRef, src, sandbox, title, initialHeight, frameStyle }: Props) {
+export default function ResizableFrame({ frameRef, src, srcDoc, sandbox, title, initialHeight, frameStyle }: Props) {
   const [height, setHeight] = useState(() => clampHeight(initialHeight));
   const manual = useRef(false);
   const drag = useRef<{ startY: number; startHeight: number } | null>(null);
@@ -76,7 +78,7 @@ export default function ResizableFrame({ frameRef, src, sandbox, title, initialH
 
   return (
     <div>
-      <iframe ref={frameRef} src={src} sandbox={sandbox} title={title}
+      <iframe ref={frameRef} src={src} srcDoc={srcDoc} sandbox={sandbox} title={title}
         style={{ display: "block", width: "100%", border: 0, background: "#fff", ...frameStyle, height }} />
       <div role="separator" aria-orientation="horizontal" aria-label={`Resize ${title}`} tabIndex={0}
         aria-valuenow={height} aria-valuemin={MIN_FRAME_HEIGHT} aria-valuemax={MAX_FRAME_HEIGHT}

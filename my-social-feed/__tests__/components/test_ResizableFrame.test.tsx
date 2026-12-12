@@ -105,3 +105,10 @@ test("heights stay within the limits", () => {
   expect(clampHeight(5)).toBe(MIN_FRAME_HEIGHT);
   expect(clampHeight(400.6)).toBe(401);
 });
+
+test("can show a document it's given instead of a URL", () => {
+  const ref = createRef<HTMLIFrameElement>();
+  render(<ResizableFrame frameRef={ref} srcDoc="<p>x</p>" sandbox="allow-scripts" title="Doc" initialHeight={200} />);
+  expect(screen.getByTitle("Doc")).toHaveAttribute("srcdoc", "<p>x</p>");
+  expect(screen.getByTitle("Doc")).not.toHaveAttribute("src");
+});

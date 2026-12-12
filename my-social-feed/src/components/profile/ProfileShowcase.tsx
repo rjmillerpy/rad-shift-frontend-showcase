@@ -3,13 +3,14 @@ import React from "react";
 import ReportButton from "@/components/ReportButton";
 import { themeVariables } from "@/lib/profileTheme";
 import type { Profile } from "@/types/profile";
+import ProfileCanvas from "./ProfileCanvas";
 import TopFriendsGrid from "./TopFriendsGrid";
 
 // Hex-shaped avatar clip used across the profile pages.
 const HEX_CLIP = "polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)";
 
 type Props = Readonly<{
-  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends">;
+  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends" | "has_canvas">;
   /** The editor's live preview: no report buttons, friends not linked. */
   preview?: boolean;
   children?: React.ReactNode;
@@ -18,7 +19,8 @@ type Props = Readonly<{
 /**
  * The top of a profile in its owner's theme: banner, picture, name, bio and
  * Top Friends on a card over the page colour. The theme arrives as CSS
- * variables built only from checked "#RRGGBB" values and named fonts.
+ * variables built only from checked "#RRGGBB" values and named fonts. Under
+ * the card, the owner's own page if they made one (ProfileCanvas).
  */
 export default function ProfileShowcase({ profile, preview = false, children }: Props) {
   return (
@@ -51,6 +53,7 @@ export default function ProfileShowcase({ profile, preview = false, children }: 
           {children}
         </div>
       </div>
+      {!preview && profile.has_canvas && <ProfileCanvas username={profile.username} />}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type { Profile, ProfileTheme, TopFriend } from "@/types/profile";
 import ProfileShowcase from "@/components/profile/ProfileShowcase";
 import ThemeEditor from "./ThemeEditor";
 import BannerEditor from "./BannerEditor";
+import CanvasEditor from "./CanvasEditor";
 import TopFriendsEditor from "./TopFriendsEditor";
 
 /**
@@ -78,6 +79,9 @@ export default function CustomizeProfilePage() {
           <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>Preview</h2>
           <ProfileShowcase profile={{ ...profile, theme }} preview />
         </section>
+      </div>
+      <div style={{ marginTop: 20 }}>
+        <CanvasEditor onSaved={(hasCanvas) => setProfile({ ...profile, has_canvas: hasCanvas })} />
       </div>
     </main>
   );

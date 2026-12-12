@@ -24,5 +24,7 @@ export interface Profile {
   banner_url?: string | null;
   theme?: ProfileTheme | null;
   top_friends?: TopFriend[];
+  /** The owner wrote their own page (HTML and CSS), shown in a locked frame. */
+  has_canvas?: boolean;
   posts: Post[];
 }

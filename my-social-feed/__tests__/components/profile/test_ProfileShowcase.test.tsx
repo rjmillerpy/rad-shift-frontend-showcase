@@ -59,3 +59,12 @@ test("usernames are escaped in report paths", () => {
   render(<ProfileShowcase profile={{ ...PROFILE, username: "a/b" }} />);
   expect(screen.getAllByRole("button")[0].getAttribute("data-endpoint")).toBe("/profile/a%2Fb/report-picture");
 });
+
+test("the owner's own page goes under the card, but not in the editor's preview", () => {
+  const { rerender } = render(<ProfileShowcase profile={{ ...PROFILE, has_canvas: true }} />);
+  expect(screen.getByTitle("alice's page")).toBeInTheDocument();
+  rerender(<ProfileShowcase profile={{ ...PROFILE, has_canvas: true }} preview />);
+  expect(screen.queryByTitle("alice's page")).toBeNull();
+  rerender(<ProfileShowcase profile={{ ...PROFILE, has_canvas: false }} />);
+  expect(screen.queryByTitle("alice's page")).toBeNull();
+});
