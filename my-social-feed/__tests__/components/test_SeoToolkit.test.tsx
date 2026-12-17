@@ -102,7 +102,7 @@ describe("SeoToolkit", () => {
     });
 
     it("flags AI clichés when present", () => {
-      render(<SeoToolkit {...defaultProps} contentHtml="<p>We need to delve into this and leverage our synergy.</p>" />);
+      render(<SeoToolkit {...defaultProps} contentHtml="<p>We need to delve into this groundbreaking idea.</p>" />);
       fireEvent.click(screen.getByTestId("seo-tab-content"));
       const cliches = screen.getAllByTestId("ai-cliche");
       expect(cliches.length).toBeGreaterThanOrEqual(2);

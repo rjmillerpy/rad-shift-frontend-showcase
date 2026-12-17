@@ -10,6 +10,7 @@ import ThemeEditor from "./ThemeEditor";
 import BannerEditor from "./BannerEditor";
 import CanvasEditor from "./CanvasEditor";
 import DunkModeToggle from "./DunkModeToggle";
+import BirthdateSetting from "./BirthdateSetting";
 import MusicEditor from "./MusicEditor";
 import StoryComposer from "@/components/stories/StoryComposer";
 import TopFriendsEditor from "./TopFriendsEditor";
@@ -80,6 +81,7 @@ export default function CustomizeProfilePage() {
           <MusicEditor onSaved={(links, song) => setProfile({ ...profile, music_links: links, profile_song: song })} />
           <StoryComposer username={profile.username} />
           <DunkModeToggle />
+          <BirthdateSetting />
         </div>
         <section aria-label="Preview" style={{ position: "sticky", top: 12 }}>
           <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>Preview</h2>

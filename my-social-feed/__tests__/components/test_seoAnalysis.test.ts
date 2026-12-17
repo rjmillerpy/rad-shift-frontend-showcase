@@ -6,7 +6,6 @@ import {
   computeSeoScore,
   extractExternalLinks,
   filterAuthorityLinks,
-  findAiCliches,
   findClickbaitWarnings,
   generateKeywordSuggestions,
   htmlToPlainText,
@@ -29,26 +28,6 @@ describe("htmlToPlainText", () => {
     const started = Date.now();
     expect(htmlToPlainText(hostile)).toBe(hostile);
     expect(Date.now() - started).toBeLessThan(500); // the old /<[^>]+>/ took seconds here
-  });
-});
-
-describe("findAiCliches", () => {
-  it("finds a single cliché phrase", () => {
-    const result = findAiCliches("we need to delve into this");
-    expect(result).toContain("delve");
-  });
-
-  it("finds multiple clichés", () => {
-    const found = findAiCliches("delve into synergy and robust cutting-edge");
-    expect(found).toEqual(expect.arrayContaining(["delve", "synergy", "robust", "cutting-edge"]));
-  });
-
-  it("is case-insensitive", () => {
-    expect(findAiCliches("UTILIZE this")).toContain("utilize");
-  });
-
-  it("returns [] for clean text", () => {
-    expect(findAiCliches("this is a normal sentence about cats")).toEqual([]);
   });
 });
 

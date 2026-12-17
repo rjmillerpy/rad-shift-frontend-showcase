@@ -1,5 +1,4 @@
 import {
-  AI_BANNED,
   OG_DESCRIPTION_MAX_CHARS,
   OG_TITLE_MAX_CHARS,
   OPTIMAL_TIMES,
@@ -14,24 +13,6 @@ import {
 const customButton: ToolbarButton = {
   label: "Underline", cmd: "u", icon: "U", style: { textDecoration: "underline" },
 };
-
-describe("AI_BANNED", () => {
-  it("is a non-empty list with no repeats", () => {
-    expect(AI_BANNED.length).toBeGreaterThan(0);
-    expect(new Set(AI_BANNED).size).toBe(AI_BANNED.length);
-  });
-
-  it("holds trimmed, lowercase phrases so they match lowercased post text", () => {
-    for (const phrase of AI_BANNED) {
-      expect(phrase).toBe(phrase.trim().toLowerCase());
-      expect(phrase).not.toBe("");
-    }
-  });
-
-  test.each(["delve", "leverage", "paradigm shift", "seamless"])("bans '%s'", (phrase) => {
-    expect(AI_BANNED).toContain(phrase);
-  });
-});
 
 describe("OPTIMAL_TIMES", () => {
   const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

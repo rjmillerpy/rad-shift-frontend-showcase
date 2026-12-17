@@ -3,7 +3,6 @@
 // This keeps the toolkit's render file focused on layout (rule 7).
 
 import {
-  AI_BANNED_PHRASES,
   CLICKBAIT_PATTERNS,
   HIGH_AUTHORITY_DOMAINS,
   LSI_SYNONYMS,
@@ -30,12 +29,6 @@ export function htmlToPlainText(html: string): string {
   // [^<>], not [^>]: on "<<<<…" with no ">" each attempt stops at the next
   // "<" instead of scanning to the end, so a hostile paste stays linear.
   return html.replace(/<[^<>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-
-/** Return every AI-cliché phrase present in `plainText`. */
-export function findAiCliches(plainText: string): string[] {
-  const lower = plainText.toLowerCase();
-  return AI_BANNED_PHRASES.filter((phrase) => lower.includes(phrase.toLowerCase()));
 }
 
 /** `text` as a literal regex pattern: every metacharacter escaped, so a

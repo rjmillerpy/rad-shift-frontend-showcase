@@ -26,6 +26,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
+  const [birthdate, setBirthdate] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect");
@@ -37,7 +38,14 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const handleSubmit = async () => {
     try {
       const body: Record<string, string> = { username, password };
-      if (!isLogin) body.email = email;
+      if (!isLogin) {
+        body.email = email;
+        if (!birthdate) {
+          alert("Enter your birthdate: RadShift is for people 13 and over.");
+          return;
+        }
+        body.birthdate = birthdate;
+      }
 
       const res = await api.post(endpoint, body);
       if (isLogin) {
@@ -76,6 +84,21 @@ export default function AuthForm({ mode }: AuthFormProps) {
           onChange={(e) => setEmail(e.target.value)}
           style={{ width: "100%", padding: "10px", marginBottom: "10px" }}
         />
+      )}
+      {!isLogin && (
+        <label style={{ display: "block", marginBottom: "10px" }}>
+          Birthdate{" "}
+          <input
+            type="date"
+            value={birthdate}
+            max={new Date().toISOString().slice(0, 10)}
+            onChange={(e) => setBirthdate(e.target.value)}
+            style={{ padding: "8px" }}
+          />
+          <span style={{ display: "block", color: "#555", fontSize: "13px" }}>
+            Others see only an age range, never this date. You must be 13 or older; 18+ for anything with strangers.
+          </span>
+        </label>
       )}
       <input
         type="password"

@@ -3,6 +3,7 @@ import { useCallback, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ComposerModal from "@/components/ComposerModal";
+import TopIcons from "@/components/notifications/TopIcons";
 import { NewPostFab, SearchFab } from "@/components/Fabs";
 import api from "@/lib/api";
 import { DEFAULT_AVATAR } from "@/lib/config";
@@ -81,6 +82,8 @@ export default function FloatingButtons({ hideComposer = false, hideProfilePic =
           Log in
         </Link>
       ) : null}
+
+      {!hideProfilePic && token && <TopIcons />}
 
       <SearchFab bottom="30px" />
       {token && !hideComposer && <NewPostFab bottom="100px" onClick={() => setComposerOpen(true)} />}

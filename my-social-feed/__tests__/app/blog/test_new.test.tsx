@@ -224,6 +224,30 @@ describe("BlogEditorPage", () => {
     expect(mockedApi.post).not.toHaveBeenCalled();
   });
 
+  it("blocks publish for phrases only the toolkit used to flag, and for the title", async () => {
+    localStorage.setItem("token", "t");
+    render(<BlogEditorPage />);
+    fireEvent.change(screen.getByTestId("blog-title"), { target: { value: "Delving into jazz" } });
+    fireEvent.change(screen.getByTestId("blog-content"), { target: { value: "<p>The hall is a testament to him.</p>" } });
+
+    await act(async () => { fireEvent.click(screen.getByTestId("publish-btn")); });
+
+    expect(screen.getByTestId("error-msg")).toHaveTextContent("delving, testament to");
+    expect(mockedApi.post).not.toHaveBeenCalled();
+  });
+
+  it("publishes a post whose only clichés are quoted", async () => {
+    localStorage.setItem("token", "t");
+    mockedApi.post.mockResolvedValue({ data: { blog_post: { slug: "jazz" } } });
+    render(<BlogEditorPage />);
+    fireEvent.change(screen.getByTestId("blog-title"), { target: { value: "Jazz" } });
+    fireEvent.change(screen.getByTestId("blog-content"), { target: { value: "<p>He wrote:</p><blockquote>We delve into synergy.</blockquote>" } });
+
+    await act(async () => { fireEvent.click(screen.getByTestId("publish-btn")); });
+
+    expect(mockedApi.post).toHaveBeenCalled();
+  });
+
   it("allows draft save even with AI clichés", async () => {
     localStorage.setItem("token", "t");
     mockedApi.post.mockResolvedValue({ data: { blog_post: { slug: "test" } } });

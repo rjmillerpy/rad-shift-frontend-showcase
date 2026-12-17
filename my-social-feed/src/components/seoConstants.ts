@@ -1,22 +1,6 @@
 // Shared constants for the SEO toolkit — kept out of the JSX file so the
 // long word lists don't drown out the component's structure (rule 15/60).
 
-// AI-writing cliché ban list. If any of these appear in the plain text of a
-// blog post, the toolkit warns the author to rewrite. Also used by the blog
-// editor to gate publish (see src/app/blog/new/constants.ts::AI_BANNED for
-// the smaller subset applied at publish-time).
-export const AI_BANNED_PHRASES = [
-  "delve", "utilize", "leverage", "pivotal", "groundbreaking", "game-changer",
-  "in a world where", "it's worth noting", "at the end of the day",
-  "when all is said and done", "needless to say", "it goes without saying",
-  "in today's fast-paced", "in this day and age", "a testament to",
-  "the landscape of", "navigate the complexities", "harness the power",
-  "shed light on", "pave the way", "foster a sense of", "a myriad of",
-  "cutting-edge", "state-of-the-art", "paradigm shift", "synergy",
-  "holistic approach", "deep dive", "unlock the potential",
-  "robust", "seamless", "streamline", "empower", "revolutionize",
-];
-
 // Domains treated as high-authority for link scoring. Substring match, so
 // gov / edu automatically covers all .gov and .edu subdomains.
 export const HIGH_AUTHORITY_DOMAINS = [

@@ -1,15 +1,5 @@
 // Shared constants for the blog editor.
 
-/** Overused AI-writing phrases. Publish is blocked if any of these are found
-    in the post body. Draft-save is still allowed so authors can fix the copy. */
-export const AI_BANNED = [
-  "delve", "utilize", "leverage", "pivotal", "groundbreaking", "game-changer",
-  "in a world where", "it's worth noting", "at the end of the day",
-  "when all is said and done", "needless to say", "navigate the complexities",
-  "harness the power", "paradigm shift", "synergy", "holistic approach",
-  "unlock the potential", "robust", "seamless", "streamline", "empower",
-] as const;
-
 export const OPTIMAL_TIMES = [
   { day: "Tuesday", time: "10:00 AM", reason: "Highest engagement" },
   { day: "Thursday", time: "2:00 PM", reason: "Strong afternoon traffic" },

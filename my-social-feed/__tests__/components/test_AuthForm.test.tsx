@@ -105,6 +105,7 @@ describe('AuthForm', () => {
 
       await userEvent.type(screen.getByPlaceholderText('Username'), 'newuser');
       await userEvent.type(screen.getByPlaceholderText('Email'), 'newuser@test.com');
+      fireEvent.change(screen.getByLabelText(/Birthdate/), { target: { value: '2000-05-01' } });
       await userEvent.type(screen.getByPlaceholderText('Password'), 'newpass');
 
       fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
@@ -112,12 +113,22 @@ describe('AuthForm', () => {
       await waitFor(() => {
         expect(mockedApi.post).toHaveBeenCalledWith(
           expect.stringContaining('/auth/signup'),
-          { username: 'newuser', password: 'newpass', email: 'newuser@test.com' }
+          { username: 'newuser', password: 'newpass', email: 'newuser@test.com', birthdate: '2000-05-01' }
         );
         expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('check your email'));
         expect(mockPush).toHaveBeenCalledWith('/login');
       });
 
+      alertSpy.mockRestore();
+    });
+
+    it('asks for a birthdate before signing up', async () => {
+      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+      render(<AuthForm mode="signup" />);
+      await userEvent.type(screen.getByPlaceholderText('Username'), 'newuser');
+      fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('13 and over')));
+      expect(mockedApi.post).not.toHaveBeenCalled();
       alertSpy.mockRestore();
     });
 
@@ -130,6 +141,7 @@ describe('AuthForm', () => {
 
       await userEvent.type(screen.getByPlaceholderText('Username'), 'existinguser');
       await userEvent.type(screen.getByPlaceholderText('Email'), 'existing@test.com');
+      fireEvent.change(screen.getByLabelText(/Birthdate/), { target: { value: '2000-05-01' } });
       await userEvent.type(screen.getByPlaceholderText('Password'), 'pass');
 
       fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
@@ -213,6 +225,7 @@ describe('AuthForm', () => {
       await userEvent.type(screen.getByPlaceholderText('Username'), 'u');
       if (mode === 'signup') {
         await userEvent.type(screen.getByPlaceholderText('Email'), 'u@x.com');
+        fireEvent.change(screen.getByLabelText(/Birthdate/), { target: { value: '2000-05-01' } });
       }
       await userEvent.type(screen.getByPlaceholderText('Password'), 'p');
 

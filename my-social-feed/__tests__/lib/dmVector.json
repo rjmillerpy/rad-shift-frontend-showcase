@@ -1,0 +1,19 @@
+{
+  "conversation_id": 42,
+  "device_id": 7,
+  "private_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tD9p6ICahRANCAARJoO8pyuj/ieMIpVufLTTwJOFFA97Mynt0vcf4X2A0+0tTiGB6+FfUknHzi2rsso10fIV6rhCNuTUnG/GO0hfC",
+  "public_key": "BEmg7ynK6P+J4wilW58tNPAk4UUD3szKe3S9x/hfYDT7S1OIYHr4V9SScfOLauyyjXR8hXquEI25NScb8Y7SF8I=",
+  "message": {
+    "id": 1,
+    "sender_id": 3,
+    "ciphertext": "1ZCgjvkvH6VbwvoSVRbIGnc9zAAdql5ONECJhtoUQunMp92WnOnQmDNTUL1ebg/+AQ==",
+    "iv": "MEZDxMbSJXfas5TH",
+    "commitment": "wBynz483mhelOhK/97wsl5UAAfXYsp4ZXvrVZfng8zE=",
+    "key": {
+      "epk": "BNhZOspyltTLgVomYlj2a7jGZycA6kkWKaMY4zNiTB/JuwAKCcqZL7Eu6JhD8Beiu7RTntrHeOlnMx//PGSSeoI=",
+      "iv": "7qUSVwmfcz87bVte",
+      "wk": "CPlguRES2vtwDJ6eyTC9i58Gv9mlWeD+PT0UD8N7/VCGQVmvQFJfcsXewqMU936X"
+    }
+  },
+  "text": "hello from python ☕"
+}

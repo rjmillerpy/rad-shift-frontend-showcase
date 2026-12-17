@@ -44,6 +44,7 @@ describe("Auth flow integration", () => {
 
     await userEvent.type(screen.getByPlaceholderText("Username"), "newuser");
     await userEvent.type(screen.getByPlaceholderText("Email"), "newuser@test.com");
+    fireEvent.change(screen.getByLabelText(/Birthdate/), { target: { value: "2000-05-01" } });
     await userEvent.type(screen.getByPlaceholderText("Password"), "securepass123");
     fireEvent.click(screen.getByRole("button", { name: "Sign Up" }));
 
@@ -79,6 +80,7 @@ describe("Auth flow integration", () => {
 
     await userEvent.type(screen.getByPlaceholderText("Username"), "existing");
     await userEvent.type(screen.getByPlaceholderText("Email"), "existing@test.com");
+    fireEvent.change(screen.getByLabelText(/Birthdate/), { target: { value: "2000-05-01" } });
     await userEvent.type(screen.getByPlaceholderText("Password"), "password123");
     fireEvent.click(screen.getByRole("button", { name: "Sign Up" }));
 

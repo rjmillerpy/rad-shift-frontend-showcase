@@ -10,7 +10,8 @@ import OgPanel from "./OgPanel";
 import SeoPanel from "./SeoPanel";
 import PreviewColumn from "./PreviewColumn";
 import { MonetizationPanel, SocialSharingPanel, SchedulerPanel } from "./PublishingPanels";
-import { AI_BANNED, WORDS_PER_MINUTE } from "./constants";
+import { WORDS_PER_MINUTE } from "./constants";
+import { findAiClichesInPost } from "@/components/aiCliches";
 import { htmlToPlainText } from "@/components/seoAnalysis";
 
 // axios error shape narrowed to the response.data.detail field the backend uses.
@@ -81,10 +82,10 @@ export default function BlogEditorPage() {
   const plainText = useMemo(() => htmlToPlainText(contentHtml), [contentHtml]);
   const wordCount = plainText.split(/\s+/).filter(Boolean).length;
   const readingTime = Math.max(1, Math.round(wordCount / WORDS_PER_MINUTE));
-  const aiClichesFound = useMemo(() => {
-    const lower = plainText.toLowerCase();
-    return AI_BANNED.filter((p) => lower.includes(p.toLowerCase()));
-  }, [plainText]);
+  const aiClichesFound = useMemo(
+    () => findAiClichesInPost(title, contentHtml),
+    [title, contentHtml],
+  );
 
   const insertContent = (text: string, wrap: boolean) => {
     setContentHtml((p) => (wrap ? p + `<${text}></${text}>` : p + text));
@@ -95,7 +96,7 @@ export default function BlogEditorPage() {
     if (!title.trim()) { setError("Title is required"); return; }
     if (!contentHtml.trim()) { setError("Content is required"); return; }
     if (!isDraft && aiClichesFound.length > 0) {
-      setError(`Cannot publish: ${aiClichesFound.length} AI cliché(s) found. Remove them first: ${aiClichesFound.join(", ")}`);
+      setError(`Cannot publish: ${aiClichesFound.length} AI cliché(s) found. Remove them first: ${aiClichesFound.join(", ")}. Quoting someone? Put it in quotation marks or a blockquote.`);
       return;
     }
     setError("");

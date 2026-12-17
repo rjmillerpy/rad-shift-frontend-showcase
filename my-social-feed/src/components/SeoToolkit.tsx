@@ -1,5 +1,6 @@
 "use client";
 import { useState, useMemo, useId } from "react";
+import { findAiClichesInPost } from "./aiCliches";
 import {
   computeHeadlineScore,
   computeKeywordDensity,
@@ -7,7 +8,6 @@ import {
   computeSeoScore,
   extractExternalLinks,
   filterAuthorityLinks,
-  findAiCliches,
   findClickbaitWarnings,
   generateKeywordSuggestions,
   htmlToPlainText,
@@ -59,7 +59,10 @@ export default function SeoToolkit({
   const wordCount = words.length;
   const keyword = targetKeyword.toLowerCase().trim();
 
-  const aiCheck = useMemo(() => findAiCliches(plainText), [plainText]);
+  const aiCheck = useMemo(
+    () => findAiClichesInPost(title, contentHtml),
+    [title, contentHtml],
+  );
   const keywordDensity = useMemo(
     () => computeKeywordDensity(plainText, keyword, wordCount),
     [keyword, plainText, wordCount],

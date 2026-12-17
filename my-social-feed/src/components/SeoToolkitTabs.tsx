@@ -135,7 +135,8 @@ export function KeywordsTab(p: KeywordsProps) {
 export function ContentTab({ aiCliches, clickbaits, wordCount }: { aiCliches: string[]; clickbaits: string[]; wordCount: number }) {
   return (
     <div data-testid="seo-content">
-      <h4 style={{ margin: "0 0 8px 0", fontSize: 13 }}>AI Cliché Check</h4>
+      <h4 style={{ margin: "0 0 4px 0", fontSize: 13 }}>AI Cliché Check</h4>
+      <p style={{ fontSize: 11, color: "#666", margin: "0 0 8px 0" }}>Your own words only: quotes, code and reference lists are left out.</p>
       {aiCliches.length === 0 ? (
         <p style={{ fontSize: 12, color: "#28a745" }}>✓ No AI clichés detected</p>
       ) : (

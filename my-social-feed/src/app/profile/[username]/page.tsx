@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import PostCard from "@/components/PostCard";
 import FloatingButtons from "@/components/FloatingButtons";
 import ProfileShowcase from "@/components/profile/ProfileShowcase";
+import PersonActions from "@/components/profile/PersonActions";
+import { useAuth } from "@/hooks/useAuth";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { useReplies } from "@/hooks/useReplies";
 import type { Post } from "@/types/post";
@@ -13,6 +15,8 @@ import type { Profile } from "@/types/profile";
 export default function UserProfilePage() {
   const { username } = useParams();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [me, setMe] = useState<string | null>(null);
+  const { token } = useAuth();
 
   const fetchProfile = useCallback(async (user: string) => {
     try {
@@ -29,6 +33,18 @@ export default function UserProfilePage() {
   useEffect(() => {
     if (username) void fetchProfile(username as string);
   }, [username, fetchProfile]);
+
+  useEffect(() => {
+    if (!token) return;
+    void (async () => {
+      try {
+        const res = await api.get("/profile/me");
+        setMe(res?.data?.username ?? null);
+      } catch {
+        setMe(null);
+      }
+    })();
+  }, [token]);
 
   // ── Interaction handlers ───────────────────────────────────────────────
   const setPosts = useCallback((fn: (prev: Post[]) => Post[]) => {
@@ -49,6 +65,7 @@ export default function UserProfilePage() {
     <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
       <FloatingButtons />
       <ProfileShowcase profile={profile} />
+      {token && me && me !== profile.username && <PersonActions username={profile.username} />}
 
       <h3>{profile.username}&apos;s Posts</h3>
       {profile.posts?.length > 0 ? (
