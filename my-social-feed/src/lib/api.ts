@@ -2,10 +2,14 @@ import axios from "axios";
 import { API_URL } from "./config";
 import { feedModeOf } from "./feedMode";
 
+// What the API tells a banned or suspended account, on everything but its own
+// decisions and appeals (backend app/common/constants.py).
+export const SUSPENDED_DETAIL = "This account is suspended.";
+
 /**
  * Centralized Axios instance with auth interceptor.
  * Automatically attaches Bearer token from localStorage
- * and redirects to /login on 401 responses.
+ * and redirects to /login on 401 responses, and a suspended account to /standing.
  */
 const api = axios.create({
   baseURL: API_URL,
@@ -37,6 +41,14 @@ api.interceptors.response.use(
       localStorage.removeItem("token");
       localStorage.removeItem("email_verified");
       window.location.href = "/login";
+    }
+    if (
+      error.response?.status === 403 &&
+      error.response.data?.detail === SUSPENDED_DETAIL &&
+      typeof window !== "undefined" &&
+      window.location.pathname !== "/standing"
+    ) {
+      window.location.href = "/standing"; // what happened, why, and how to appeal
     }
     return Promise.reject(error);
   }

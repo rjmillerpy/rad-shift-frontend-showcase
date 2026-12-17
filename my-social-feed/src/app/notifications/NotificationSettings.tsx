@@ -9,6 +9,8 @@ const LABELS: Record<NotificationKind, string> = {
   reply: "Replies",
   follow: "New followers",
   message_request: "Message requests",
+  chat_invite: "Group chat invitations",
+  chat_mention: "Mentions in group chats",
 };
 
 /** Turn each kind of notification on or off. */

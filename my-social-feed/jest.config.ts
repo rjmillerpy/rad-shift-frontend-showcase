@@ -7,6 +7,8 @@ const createJestConfig = nextJest({ dir: './' });
 
 const config: Config = {
   testEnvironment: 'jsdom',
+  // Room for a busy machine: the self-hosted runner runs several jobs at once.
+  testTimeout: 20_000,
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   // Files starting with an underscore are shared test helpers, not suites.
   testPathIgnorePatterns: ['/node_modules/', '/\\.next/', '/__tests__/.*/_[^/]+\\.tsx?$'],

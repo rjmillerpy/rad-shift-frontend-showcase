@@ -73,7 +73,7 @@ export default function MessagesApp() {
 
   return (
     <main style={{ padding: 20, maxWidth: 720, margin: "auto" }}>
-      <FloatingButtons />
+      <FloatingButtons topOnly={openId !== null} />
       <h1>Messages</h1>
       <p style={{ color: "#555", marginTop: 0 }}>🔒 End-to-end encrypted. Only you and the other person can read these.</p>
       {error && <p role="alert">{error}</p>}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import api from "@/lib/api";
 import { useLiveEvents } from "@/hooks/useLiveEvents";
 import type { Conversation } from "@/types/dm";
+import type { ChatSummary } from "@/types/group";
 
 const iconStyle: React.CSSProperties = {
   position: "relative",
@@ -41,10 +42,11 @@ function Badge({ count }: { count: number }) {
   return <span style={badgeStyle} aria-hidden="true">{count > 99 ? "99+" : count}</span>;
 }
 
-/** The bell and the messages icon beside your profile picture, kept current live. */
+/** The bell, the messages and the group chats icon beside your profile picture, kept current live. */
 export default function TopIcons() {
   const [notes, setNotes] = useState(0);
   const [dms, setDms] = useState(0);
+  const [groups, setGroups] = useState(0);
 
   const refreshNotes = useCallback(async () => {
     try {
@@ -65,20 +67,37 @@ export default function TopIcons() {
     }
   }, []);
 
+  // Chats set to "every message" with something new, and invitations waiting.
+  const refreshGroups = useCallback(async () => {
+    try {
+      const res = await api.get("/groups");
+      const chats: ChatSummary[] = res?.data?.chats ?? [];
+      setGroups(chats.filter((c) => c.unread > 0 && c.notify === "all").length + (res?.data?.invitations?.length ?? 0));
+    } catch {
+      /* as above */
+    }
+  }, []);
+
   useEffect(() => {
     void refreshNotes();
     void refreshDms();
-  }, [refreshNotes, refreshDms]);
+    void refreshGroups();
+  }, [refreshNotes, refreshDms, refreshGroups]);
 
-  useLiveEvents(["notification", "dm"], (event) => {
+  useLiveEvents(["notification", "dm", "group", "group_read"], (event) => {
+    if (event.type === "dm") void refreshDms();
     if (event.type === "notification") void refreshNotes();
-    else void refreshDms();
+    if (event.type.startsWith("group") || event.kind === "chat_invite") void refreshGroups();
   });
 
   const notesLabel = notes ? `Notifications, ${notes} unread` : "Notifications";
   const dmsLabel = dms ? `Messages, ${dms} unread` : "Messages";
+  const groupsLabel = groups ? `Group chats, ${groups} with something new` : "Group chats";
   return (
     <div style={{ position: "fixed", top: 20, right: 72, display: "flex", gap: 8, zIndex: 1001 }}>
+      <Link href="/groups" aria-label={groupsLabel} title={groupsLabel} style={iconStyle}>
+        👥<Badge count={groups} />
+      </Link>
       <Link href="/messages" aria-label={dmsLabel} title={dmsLabel} style={iconStyle}>
         ✉️<Badge count={dms} />
       </Link>

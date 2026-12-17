@@ -15,9 +15,11 @@ type FloatingButtonsProps = {
   hideComposer?: boolean;
   hideProfilePic?: boolean;
   feedSettingsPath?: string;
+  /** Only the top corner. For pages with a message box at the bottom, which the stack would cover on a phone. */
+  topOnly?: boolean;
 };
 
-export default function FloatingButtons({ hideComposer = false, hideProfilePic = false, feedSettingsPath }: FloatingButtonsProps) {
+export default function FloatingButtons({ hideComposer = false, hideProfilePic = false, feedSettingsPath, topOnly = false }: FloatingButtonsProps) {
   const router = useRouter();
   const { token } = useAuth();
   const insideAmble = useInsideAmble();
@@ -43,9 +45,9 @@ export default function FloatingButtons({ hideComposer = false, hideProfilePic =
   // Inside Amble the town is the frame: no corner buttons over it.
   if (insideAmble) return null;
 
-  return (
+  const corner = (
     <>
-      {/* Corner: profile pic or login link */}
+      {/* Profile pic or login link */}
       {!hideProfilePic && token ? (
         <img
           src={proxyIfNeeded(profilePic || DEFAULT_AVATAR)}
@@ -84,6 +86,13 @@ export default function FloatingButtons({ hideComposer = false, hideProfilePic =
       ) : null}
 
       {!hideProfilePic && token && <TopIcons />}
+    </>
+  );
+  if (topOnly) return corner;
+
+  return (
+    <>
+      {corner}
 
       <SearchFab bottom="30px" />
       {token && !hideComposer && <NewPostFab bottom="100px" onClick={() => setComposerOpen(true)} />}

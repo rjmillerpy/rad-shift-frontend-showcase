@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import {
   sanitizeFilename,
   extensionFromUrl,
@@ -185,6 +186,7 @@ export default function PostActions(props: PostActionsProps) {
               onClick={() => onShare(postId)}
             />
             {countSpan(counts.shares || 0)}
+            <Link href={`/groups?share=${postId}`} title="Send to a group chat" aria-label="Send to a group chat" style={{ textDecoration: "none", fontSize: ICON * 0.4 }}>👥</Link>
           </>
         )}
 

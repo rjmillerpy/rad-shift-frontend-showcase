@@ -49,6 +49,19 @@ test("refreshes when a live event arrives", async () => {
   expect(screen.getByRole("link", { name: "Messages, 1 unread" })).toBeInTheDocument();
 });
 
+test("group chats: new messages and invitations count, muted ones don't", async () => {
+  mockApi.get.mockImplementation((url: string) => Promise.resolve({
+    data: url === "/groups"
+      ? { chats: [{ unread: 4, notify: "all" }, { unread: 9, notify: "mentions" }, { unread: 0, notify: "all" }], invitations: [{}] }
+      : {},
+  }));
+  await act(async () => { render(<TopIcons />); });
+  expect(screen.getByRole("link", { name: "Group chats, 2 with something new" })).toHaveAttribute("href", "/groups");
+  mockApi.get.mockResolvedValue({ data: { chats: [], invitations: [] } });
+  await act(async () => { live?.({ type: "group_read", chat_id: 1 }); });
+  expect(screen.getByRole("link", { name: "Group chats" })).toBeInTheDocument();
+});
+
 test("survives the API being down", async () => {
   mockApi.get.mockRejectedValue(new Error("down"));
   await act(async () => { render(<TopIcons />); });

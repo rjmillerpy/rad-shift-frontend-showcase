@@ -43,6 +43,18 @@ test("groups read naturally and link to the right place", async () => {
   expect(screen.getByText("dee").closest("li")).toHaveTextContent("dee followed you · 2h");
 });
 
+test("chat news names the chat, and notices name no moderator", async () => {
+  const line = (kind: string, extra = {}) => ({ kind, post_id: null, actors: ["ben"], actor_count: 1, latest_at: now, unread: true, group_chat_id: 7, group_chat_name: "pier", ...extra });
+  mockApi.get.mockResolvedValue({ data: { unread: 0, off: [], groups: [line("chat_invite"), line("chat_mention"), line("chat_action"), line("moderation", { group_chat_id: null, group_chat_name: null })] } });
+  await act(async () => { render(<NotificationsPage />); });
+  expect(screen.getByText("invited you to pier")).toHaveAttribute("href", "/groups");
+  expect(screen.getByText("mentioned you in pier")).toHaveAttribute("href", "/groups/7");
+  expect(screen.getByText(/An admin of pier made a decision/)).toHaveAttribute("href", "/groups/7");
+  const notice = screen.getByText(/See why, and appeal/);
+  expect(notice).toHaveAttribute("href", "/standing");
+  expect(notice.closest("li")).not.toHaveTextContent("ben");
+});
+
 test("opening the page marks everything read", async () => {
   await act(async () => { render(<NotificationsPage />); });
   expect(mockApi.post).toHaveBeenCalledWith("/notifications/read");

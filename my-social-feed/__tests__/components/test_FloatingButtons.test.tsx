@@ -123,6 +123,12 @@ describe("FloatingButtons", () => {
       });
     });
 
+    it("topOnly keeps the corner and leaves the bottom clear for a message box", async () => {
+      render(<FloatingButtons topOnly />);
+      expect(await screen.findByAltText("Your profile")).toBeInTheDocument();
+      for (const name of ["New post", "Search", "Settings"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    });
+
     it("profile picture uses polygon clip-path", async () => {
       render(<FloatingButtons />);
       await waitFor(() => {
