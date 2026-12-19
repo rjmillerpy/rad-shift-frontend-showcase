@@ -1,124 +1,88 @@
 "use client";
-import { useEffect, useRef, useState, useCallback } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import api from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PostCard from "@/components/PostCard";
-import { normalizePost } from "@/lib/postUtils";
-import { PAGE_SIZE } from "@/lib/constants";
+import api from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
+import { useReplies } from "@/hooks/useReplies";
 import type { Post } from "@/types/post";
-import EmailVerificationBanner from "./EmailVerificationBanner";
-import BranchChips, { type Branch } from "./BranchChips";
-import FeedTabs from "./FeedTabs";
+import PostCard from "@/components/PostCard";
 import FloatingButtons from "@/components/FloatingButtons";
 import ComposerModal from "@/components/ComposerModal";
+import { Panel } from "@/components/softtouch/Panel";
+import FeedState from "@/components/social/FeedState";
+import SocialButton from "@/components/social/SocialButton";
+import EmailVerificationBanner from "./EmailVerificationBanner";
+import BranchChips from "./BranchChips";
+import FeedTabs from "./FeedTabs";
 import LoadMoreButton from "./LoadMoreButton";
 import ProfileAvatarButton from "./ProfileAvatarButton";
-import { RANDOM_SEED_LIMIT, SHARE_ANIMATION_MS } from "./constants";
-import { useReplies } from "@/hooks/useReplies";
+import { SHARE_ANIMATION_MS } from "./constants";
+import { usePlainFeed, type FeedTab } from "./usePlainFeed";
 
-type FeedTab = "algo" | "following" | "random" | "branches";
-
-const FEED_ENDPOINTS: Record<FeedTab, string> = {
-  algo: "/posts/algo",
-  following: "/posts/following",
-  random: "/posts/random",
-  branches: "/posts/branches",
-};
-const FEED_HEADINGS: Record<FeedTab, string> = {
+const headings: Record<FeedTab, string> = {
   algo: "Algo Feed",
   following: "Following",
   random: "Random",
   branches: "Branches",
 };
 
-const newSeed = () => Math.floor(Math.random() * RANDOM_SEED_LIMIT);
+const emptyCopy: Record<FeedTab, string> = {
+  algo: "New posts will appear here. You can also try the Random feed.",
+  following: "Follow people to see their posts here.",
+  random: "Try another shuffle to look for posts.",
+  branches: "Follow a branch to see more posts about that topic.",
+};
 
 export default function Home() {
   const router = useRouter();
   const { token, emailVerified, logout } = useAuth();
-  const [posts, setPosts] = useState<Post[]>([]);
+  const feed = usePlainFeed(token);
+  const { posts, setPosts, activeTab, status } = feed;
   const [profilePic, setProfilePic] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<FeedTab>("algo");
-  const [quotePostId, setQuotePostId] = useState<number | null>(null);
   const [quotePreview, setQuotePreview] = useState<Post | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const { replyProps } = useReplies();
-  const [hasMore, setHasMore] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [branches, setBranches] = useState<Branch[]>([]);
-  // Fixes the random feed's shuffle, so "Load more" continues it; Shuffle picks a new one.
-  const seed = useRef(newSeed());
 
-  const fetchProfile = useCallback(async () => {
-    try {
-      const res = await api.get("/profile/me");
-      if (res.data.profile_picture_url) {
-        setProfilePic(res.data.profile_picture_url);
-      }
-    } catch (error: unknown) {
-      // Defense in depth: the api response interceptor also handles 401 with a
-      // hard redirect, but we clear + soft-nav here for a smoother UX and so
-      // stale tokens fail cleanly even when the interceptor is stubbed (tests).
-      if (axios.isAxiosError(error) && error.response) {
-        const status = error.response.status;
-        if (status === 401 || status === 422) {
-          logout();
-          setProfilePic(null);
-          router.push("/login");
-          return;
+  useEffect(() => {
+    if (!token) return;
+
+    let current = true;
+    async function fetchProfile() {
+      try {
+        const response = await api.get("/profile/me");
+        if (current) setProfilePic(response.data.profile_picture_url || null);
+      } catch (error: unknown) {
+        if (!current) return;
+        if (axios.isAxiosError(error) && error.response) {
+          const statusCode = error.response.status;
+          if (statusCode === 401 || statusCode === 422) {
+            logout();
+            setProfilePic(null);
+            router.push("/login");
+            return;
+          }
         }
+        console.error("Error fetching profile picture:", error);
       }
-      console.error("Error fetching profile picture:", error);
     }
-  }, [logout, router]);
 
-  const fetchPosts = useCallback(async (tab: FeedTab, append = false, offset = 0) => {
-    try {
-      const url = FEED_ENDPOINTS[tab === "following" && !token ? "algo" : tab];
-      const params = tab === "random" ? { offset, limit: PAGE_SIZE, seed: seed.current } : { offset, limit: PAGE_SIZE };
-      const response = await api.get(url, { params });
-      const processedPosts: Post[] = response.data.posts.map((post: Post) => ({
-        ...normalizePost(post),
-        is_me: post.is_me ?? false,
-      }));
-      setPosts((prev) => (append ? [...prev, ...processedPosts] : processedPosts));
-      setHasMore(response.data.has_more ?? false);
-      if (tab === "branches") setBranches(response.data.branches ?? []);
-    } catch (error) {
-      console.error("Error fetching posts:", error);
-    }
-  }, [token]);
+    void fetchProfile();
+    return () => { current = false; };
+  }, [token, logout, router]);
 
-  useEffect(() => {
-    void fetchPosts("algo");
-  }, [fetchPosts]);
-
-  useEffect(() => {
-    if (token) void fetchProfile();
-  }, [token, fetchProfile]);
-
-  const loadMore = async () => {
-    setLoadingMore(true);
-    await fetchPosts(activeTab, true, posts.length);
-    setLoadingMore(false);
-  };
-
-  // The feed quotes into its own composer instead of opening the post page.
   const handleQuote = useCallback((postId: number) => {
-    const quoted = posts.find((p) => p.id === postId);
+    const quoted = posts.find((post) => post.id === postId);
     if (!quoted) return;
-    setQuotePostId(quoted.id);
     setQuotePreview(quoted);
     setComposerOpen(true);
   }, [posts]);
 
   const actions = usePostInteractions(setPosts, { onQuote: handleQuote });
 
-  // The share button flashes before the clipboard write resolves.
   const handleShare = useCallback((postId: number) => {
     const button = document.getElementById(`share-btn-${postId}`);
     if (button) {
@@ -128,98 +92,125 @@ export default function Home() {
     return actions.onShare(postId);
   }, [actions]);
 
-  const handleTabChange = (tab: string) => {
-    const nextTab = tab as FeedTab;
-    setActiveTab(nextTab);
-    void fetchPosts(nextTab);
-  };
-
-  const handleShuffle = () => {
-    seed.current = newSeed();
-    void fetchPosts("random");
-  };
-
-  const handleFollowBranch = async (topic: string) => {
-    try {
-      await api.post("/posts/topics/follow", { topic });
-      void fetchPosts("branches");
-    } catch (error) {
-      console.error("Error following topic:", error);
-    }
-  };
-
-  const handleLogout = () => {
-    logout();
-    setProfilePic(null);
-  };
-
-  const clearQuote = () => {
-    setQuotePostId(null);
+  function closeComposer() {
+    setComposerOpen(false);
     setQuotePreview(null);
-  };
+  }
 
-  const handleCloseComposer = () => {
-    setComposerOpen(false);
-    clearQuote();
-  };
-
-  const handlePostCreated = () => {
-    setComposerOpen(false);
-    clearQuote();
-    void fetchPosts(activeTab);
-  };
-
-  const tabs: FeedTab[] = token ? ["algo", "following", "random", "branches"] : ["algo", "random"];
+  const tabs: FeedTab[] = token
+    ? ["algo", "following", "random", "branches"]
+    : ["algo", "random"];
+  const loaded = status !== "loading" && status !== "error";
+  const noBranches = activeTab === "branches" && !feed.branches.length;
 
   return (
-    <div style={{ padding: "20px", maxWidth: "600px", margin: "auto", position: "relative" }}>
-      {token && (
-        <ProfileAvatarButton profilePic={profilePic} onClick={() => router.push("/profile")} />
-      )}
-
-      <h2>Welcome to the Feed</h2>
-      {!token ? (
-        <div style={{ marginBottom: "20px" }}>
-          <Link href="/signup" style={{ marginRight: "10px" }}>Signup</Link>
-          <Link href="/login">Login</Link>
+    <main className="rs-page rs-stack">
+      <Panel className="rs-header rs-stack">
+        <div className="rs-header-main">
+          <h2>Welcome to the Feed</h2>
+          <div className="rs-account">
+            {token ? (
+              <>
+                <SocialButton
+                  treatment="flat"
+                  className="rs-quiet"
+                  onClick={() => { logout(); setProfilePic(null); }}
+                >
+                  Logout
+                </SocialButton>
+                <ProfileAvatarButton
+                  profilePic={profilePic}
+                  onClick={() => router.push("/profile")}
+                />
+              </>
+            ) : (
+              <>
+                <Link className="rs-link" href="/signup">Signup</Link>
+                <Link className="rs-link" href="/login">Login</Link>
+              </>
+            )}
+          </div>
         </div>
-      ) : (
-        <button onClick={handleLogout}>Logout</button>
-      )}
+        <FeedTabs tabs={tabs} activeTab={activeTab} onChange={feed.changeTab} />
+      </Panel>
 
       {token && !emailVerified && <EmailVerificationBanner />}
 
-      <FeedTabs tabs={tabs} activeTab={activeTab} onChange={handleTabChange} />
+      <h3 className="rs-section-title">{headings[activeTab]}</h3>
 
-      <h3>{FEED_HEADINGS[activeTab]}</h3>
-      {activeTab === "branches" && <BranchChips branches={branches} onFollow={handleFollowBranch} />}
       {activeTab === "random" && (
-        <p style={{ color: "var(--muted)", fontSize: 13 }}>
-          People&apos;s posts and posts from around the web, taking turns.{" "}
-          <button onClick={handleShuffle} data-testid="shuffle-random">Shuffle</button>
+        <Panel className="rs-random rs-row rs-between">
+          <p className="rs-grow">
+            People&apos;s posts and posts from around the web, taking turns.
+          </p>
+          <SocialButton icon="shuffle" onClick={feed.shuffle} data-testid="shuffle-random">
+            Shuffle
+          </SocialButton>
+        </Panel>
+      )}
+
+      {activeTab === "branches" && loaded && (
+        <>
+          <BranchChips branches={feed.branches} onFollow={feed.followBranch} />
+          {feed.branchError && (
+            <p className="rs-error" role="alert">
+              Couldn&apos;t follow that topic. Please try again.
+            </p>
+          )}
+        </>
+      )}
+
+      {status === "loading" && <FeedState state="loading" title="Loading posts..." />}
+
+      {status === "error" && (
+        <FeedState state="error" title="Couldn’t load posts." onRetry={feed.reload}>
+          <p>Your feed is still here. Check your connection and try again.</p>
+        </FeedState>
+      )}
+
+      {loaded && !posts.length && !noBranches && (
+        <FeedState state="empty" title="No posts yet.">
+          <p>{emptyCopy[activeTab]}</p>
+        </FeedState>
+      )}
+
+      {loaded && (
+        <div className="rs-feed-list" aria-busy={status === "more"}>
+          {posts.map((post, index) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              index={index}
+              {...actions}
+              onShare={handleShare}
+              {...replyProps}
+            />
+          ))}
+        </div>
+      )}
+
+      {status === "more-error" && (
+        <p role="alert" className="rs-error">
+          Couldn&apos;t load more posts. Your place is saved. Try Load more again.
         </p>
       )}
-      <div>
-        {posts.map((post, index) => (
-          <PostCard key={post.id} post={post} index={index} {...actions} onShare={handleShare} {...replyProps} />
-        ))}
-      </div>
 
-      {hasMore && <LoadMoreButton loading={loadingMore} onLoadMore={loadMore} />}
+      {loaded && feed.hasMore && (
+        <LoadMoreButton loading={status === "more"} onLoadMore={feed.loadMore} />
+      )}
 
-      {/* The app shell; its Post key opens this feed's own composer (quotes, new post in place). */}
       <FloatingButtons onCompose={() => setComposerOpen(true)} />
 
       {composerOpen && token && (
         <ComposerModal
           token={token}
           quotePreview={quotePreview}
-          quotePostId={quotePostId}
-          onClearQuote={clearQuote}
-          onPostCreated={handlePostCreated}
-          onClose={handleCloseComposer}
+          quotePostId={quotePreview?.id ?? null}
+          onClearQuote={() => setQuotePreview(null)}
+          onPostCreated={() => { closeComposer(); feed.reload(); }}
+          onClose={closeComposer}
         />
       )}
-    </div>
+    </main>
   );
 }

@@ -8,7 +8,7 @@ describe("AiLabelBadge", () => {
     ["moderator", "A moderator labelled"],
   ] as const)("labels a %s-labelled post and says why", (label, why) => {
     render(<AiLabelBadge label={label} />);
-    expect(screen.getByText(/AI-generated/)).toHaveTextContent(why);
+    expect(screen.getByText(/AI-generated/).closest("p")).toHaveTextContent(why);
   });
 
   it.each([null, undefined])("shows nothing for %s", (label) => {

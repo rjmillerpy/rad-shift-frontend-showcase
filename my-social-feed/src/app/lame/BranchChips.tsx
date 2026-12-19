@@ -1,5 +1,8 @@
 "use client";
-import React from "react";
+
+import { Panel } from "@/components/softtouch/Panel";
+import SocialButton from "@/components/social/SocialButton";
+import FeedState from "@/components/social/FeedState";
 
 export type Branch = { topic: string; via: string; posts: number };
 
@@ -8,28 +11,34 @@ type Props = {
   onFollow: (topic: string) => void;
 };
 
-/** The reader's content branches (backend app/posts/branches.py): topics next to
-    the ones they follow. Following one makes it a root, so new branches grow from it. */
 export default function BranchChips({ branches, onFollow }: Readonly<Props>) {
-  if (branches.length === 0) {
+  if (!branches.length) {
     return (
-      <p style={{ color: "#666", fontSize: 13 }} data-testid="branches-empty">
-        No branches yet. Follow a few topics in Bubbles, or react to some posts, and topics next to them show up here.
-      </p>
+      <FeedState state="empty" title="No branches yet.">
+        <p data-testid="branches-empty">
+          Follow a few topics in Bubbles, or react to some posts, and topics next to them show up here.
+        </p>
+      </FeedState>
     );
   }
+
   return (
-    <ul style={{ listStyle: "none", padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
-      {branches.map((branch) => (
-        <li
-          key={branch.topic}
-          style={{ border: "1px solid #ccc", borderRadius: 16, padding: "4px 10px", fontSize: 13 }}
-        >
-          <strong>#{branch.topic}</strong>
-          <span style={{ color: "#666" }}> via #{branch.via} · {branch.posts} posts </span>
-          <button onClick={() => onFollow(branch.topic)} aria-label={`Follow #${branch.topic}`}>
-            Follow
-          </button>
+    <ul className="rs-branches">
+      {branches.map(({ topic, via, posts }) => (
+        <li key={topic}>
+          <Panel className="rs-branch rs-row rs-between">
+            <div className="rs-grow">
+              <strong>#{topic}</strong>
+              <span className="rs-small">via #{via} · {posts} posts</span>
+            </div>
+            <SocialButton
+              icon="plus"
+              aria-label={`Follow #${topic}`}
+              onClick={() => onFollow(topic)}
+            >
+              Follow
+            </SocialButton>
+          </Panel>
         </li>
       ))}
     </ul>

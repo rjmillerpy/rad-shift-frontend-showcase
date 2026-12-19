@@ -1,8 +1,16 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PostActions from "@/components/PostActions";
+import PostMetadataExpansion from "@/components/PostMetadataExpansion";
 import { postActionState } from "@/components/postActionState";
+import { Panel } from "@/components/softtouch/Panel";
+import { Well } from "@/components/softtouch/Well";
+import { Icon } from "@/components/softtouch/Icon";
+import SocialButton from "@/components/social/SocialButton";
+import PostCover from "@/components/social/PostCover";
+import AiLabelBadge from "@/components/AiLabelBadge";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
 
@@ -22,223 +30,207 @@ type ReplyThreadProps = {
   onReport: (postId: number, reason: string) => Promise<void> | void;
   onQuote: (postId: number) => void;
   depth?: number;
+  parentUsername?: string;
 };
 
-export default function ReplyThread(props: ReplyThreadProps) {
-  const {
-    parentId,
-    token,
-    openReplies,
-    repliesByPost,
-    onToggleReplies,
-    onFetchReplies,
-    onToggleLike,
-    onRepost,
-    onShare,
-    onToggleSave,
-    onToggleLaugh,
-    onMarkSlop,
-    onReport,
-    onQuote,
-    depth = 0,
-  } = props;
+type ReplyInputProps = Pick<ReplyThreadProps, "token" | "onFetchReplies"> & {
+  replyToId: number;
+  nested?: boolean;
+  onSent?: () => void;
+};
+
+function ReplyInput({
+  token,
+  onFetchReplies,
+  replyToId,
+  nested,
+  onSent,
+}: ReplyInputProps) {
   const router = useRouter();
-  const [replyText, setReplyText] = useState<Record<number, string>>({});
-  const [openActionTray, setOpenActionTray] = useState<Record<number, boolean>>({});
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  if (!openReplies[parentId]) return null;
-
-  const replies = repliesByPost[parentId] || [];
-
-  const handleSendReply = async (replyToId: number) => {
-    const activeToken = token || localStorage.getItem("token");
-    if (!activeToken) {
+  async function send() {
+    if (!token && !localStorage.getItem("token")) {
       router.push("/login");
       return;
     }
+    if (!text.trim() || busy) return;
 
-    const text = (replyText[replyToId] || "").trim();
-    if (!text) return;
+    const data = new FormData();
+    data.append("text", text.trim());
+    data.append("post_metadata", "{}");
+    data.append("is_draft", "false");
+    data.append("is_reply", "true");
+    data.append("parent_post_id", String(replyToId));
 
-    const formData = new FormData();
-    formData.append("text", text);
-    formData.append("post_metadata", "{}");
-    formData.append("is_draft", "false");
-    formData.append("is_reply", "true");
-    formData.append("parent_post_id", String(replyToId));
-
+    setBusy(true);
+    setFailed(false);
     try {
-      await api.post("/posts/add", formData);
-      setReplyText((prev) => ({ ...prev, [replyToId]: "" }));
+      await api.post("/posts/add", data);
+      setText("");
       await onFetchReplies(replyToId);
+      onSent?.();
     } catch (error) {
       console.error("Error sending reply:", error);
+      setFailed(true);
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
-  const toggleActionTray = (postId: number) => {
-    setOpenActionTray((prev) => ({ ...prev, [postId]: !prev[postId] }));
-  };
+  const placeholder = nested ? "Reply to this reply..." : "Write a reply...";
 
   return (
-    <div
-      style={{
-        marginTop: depth === 0 ? 8 : 4,
-        marginLeft: depth === 0 ? 5 : 16,
-        paddingLeft: 8,
-        borderLeft: depth === 0 ? "2px solid #eee" : "1px solid #f0f0f0",
-        fontSize: "12px",
-      }}
+    <form
+      className="rs-reply-form"
+      onSubmit={(event) => { event.preventDefault(); void send(); }}
     >
-      <div style={{ marginBottom: 6 }}>
-        {replies.length ? (
-          replies.map((reply) => (
-            <div
-              key={reply.id}
-              style={{
-                marginBottom: 6,
-                paddingBottom: 4,
-                borderBottom: "1px solid #f0f0f0",
-              }}
-            >
-              <strong>@{reply.username}</strong>{" "}
-              <span style={{ whiteSpace: "pre-wrap" }}>{reply.text}</span>
+      <Well
+        type="text"
+        aria-label={placeholder}
+        placeholder={placeholder}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        disabled={busy}
+        autoFocus={nested}
+      />
+      <SocialButton type="submit" disabled={busy} aria-busy={busy}>Reply</SocialButton>
+      {failed && (
+        <p role="alert" className="rs-error">Couldn&apos;t send your reply. Please try again.</p>
+      )}
+    </form>
+  );
+}
 
-              <div style={{ marginTop: 4, display: "flex", gap: 6 }}>
-                <button
-                  type="button"
-                  onClick={() => onToggleReplies(reply.id)}
-                  style={{
-                    border: "none",
-                    background: "none",
-                    color: "#007bff",
-                    cursor: "pointer",
-                    padding: 0,
-                    fontSize: "11px",
-                  }}
-                >
-                  {openReplies[reply.id] ? "Hide replies" : "View replies"}
-                </button>
+export default function ReplyThread(props: ReplyThreadProps) {
+  const {
+    parentId, token, openReplies, repliesByPost, onToggleReplies,
+    onFetchReplies, depth = 0, parentUsername, ...actions
+  } = props;
+  const [trays, setTrays] = useState<Record<number, boolean>>({});
+  const [metadata, setMetadata] = useState<Record<number, boolean>>({});
+  const [writing, setWriting] = useState<Record<number, boolean>>({});
+
+  if (!openReplies[parentId]) return null;
+  const replies = repliesByPost[parentId] ?? [];
+
+  return (
+    <div className="rs-thread" data-level={depth >= 3 ? "deep" : depth}>
+      {depth === 0 && replies.length === 0 && (
+        <p className="rs-thread-empty">No replies yet.</p>
+      )}
+
+      {replies.map((reply) => {
+        const open = Boolean(openReplies[reply.id]);
+        const showActions = Boolean(trays[reply.id]);
+        const expanded = Boolean(metadata[reply.id]);
+        const composing = Boolean(writing[reply.id]);
+        const children = repliesByPost[reply.id];
+        const mayHaveReplies =
+          children === undefined ||
+          children.length > 0 ||
+          (reply.replies_count ?? 0) > 0;
+
+        return (
+          <div className="rs-reply-unit" key={reply.id}>
+            <Panel as="article" className="rs-reply" id={`post-${reply.id}`}>
+              <div className="rs-reply-author">
+                <Icon name="reply" />
+                <strong>@{reply.username}</strong>
+                {parentUsername && <span>in reply to @{parentUsername}</span>}
               </div>
 
-              {token && openReplies[reply.id] && (
-                <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-                  <input
-                    type="text"
-                    placeholder="Reply to this reply..."
-                    value={replyText[reply.id] || ""}
-                    onChange={(e) =>
-                      setReplyText((prev) => ({
-                        ...prev,
-                        [reply.id]: e.target.value,
-                      }))
-                    }
-                    style={{
-                      flex: 1,
-                      padding: "4px 8px",
-                      fontSize: "12px",
-                      borderRadius: 4,
-                      border: "1px solid #ccc",
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleSendReply(reply.id)}
-                    style={{
-                      padding: "4px 10px",
-                      fontSize: "12px",
-                      borderRadius: 4,
-                      border: "1px solid #007bff",
-                      backgroundColor: "#007bff",
-                      color: "#fff",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Reply
-                  </button>
+              <AiLabelBadge label={reply.ai_label} />
+              <PostCover warning={reply.content_warning}>
+                <p className="rs-words">{reply.text}</p>
+              </PostCover>
+
+              {expanded && reply.post_metadata && (
+                <div className="rs-meta">
+                  <PostMetadataExpansion metadata={reply.post_metadata} />
                 </div>
               )}
 
-              <ReplyThread {...props} parentId={reply.id} depth={depth + 1} />
+              <div className="rs-row">
+                {token && (
+                  <SocialButton
+                    treatment="flat"
+                    className="rs-quiet"
+                    aria-expanded={composing}
+                    onClick={() => setWriting((prev) => ({
+                      ...prev, [reply.id]: !prev[reply.id],
+                    }))}
+                  >
+                    {composing ? "Cancel" : "Reply"}
+                  </SocialButton>
+                )}
 
-              <button
-                type="button"
-                onClick={() => toggleActionTray(reply.id)}
-                style={{
-                  border: "none",
-                  background: "none",
-                  cursor: "pointer",
-                  padding: "2px 0",
-                  fontSize: "11px",
-                  color: "#007bff",
-                  marginTop: "2px",
-                }}
-              >
-                {openActionTray[reply.id] ? "Hide interactions" : "Show interactions"}
-              </button>
+                {mayHaveReplies && (
+                  <SocialButton
+                    treatment="flat"
+                    className="rs-quiet"
+                    aria-expanded={open}
+                    onClick={() => onToggleReplies(reply.id)}
+                  >
+                    {open ? "Hide replies" : "View replies"}
+                  </SocialButton>
+                )}
 
-              {openActionTray[reply.id] && (
+                <SocialButton
+                  treatment="flat"
+                  className="rs-quiet"
+                  aria-expanded={showActions}
+                  onClick={() => setTrays((prev) => ({
+                    ...prev, [reply.id]: !prev[reply.id],
+                  }))}
+                >
+                  {showActions ? "Hide interactions" : "Show interactions"}
+                </SocialButton>
+              </div>
+
+              {showActions && (
                 <PostActions
                   {...postActionState(reply)}
+                  {...actions}
                   index={reply.id}
-                  metadataExpanded={false}
-                  onToggleMetadata={() => {}}
-                  onToggleLike={onToggleLike}
-                  onRepost={onRepost}
-                  onShare={onShare}
-                  onToggleSave={onToggleSave}
-                  onToggleLaugh={onToggleLaugh}
-                  onMarkSlop={onMarkSlop}
-                  onReport={onReport}
-                  onQuote={onQuote}
+                  metadataExpanded={expanded}
+                  onToggleMetadata={() => setMetadata((prev) => ({
+                    ...prev, [reply.id]: !prev[reply.id],
+                  }))}
                   onToggleReplies={onToggleReplies}
                   variant="compact"
                   iconSize={28}
                 />
               )}
-            </div>
-          ))
-        ) : (
-          <div>No replies yet.</div>
-        )}
-      </div>
+
+              {token && composing && (
+                <ReplyInput
+                  token={token}
+                  replyToId={reply.id}
+                  onFetchReplies={onFetchReplies}
+                  nested
+                  onSent={() => {
+                    setWriting((prev) => ({ ...prev, [reply.id]: false }));
+                    if (!open) onToggleReplies(reply.id);
+                  }}
+                />
+              )}
+            </Panel>
+
+            <ReplyThread
+              {...props}
+              parentId={reply.id}
+              parentUsername={reply.username}
+              depth={depth + 1}
+            />
+          </div>
+        );
+      })}
 
       {depth === 0 && token && (
-        <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-          <input
-            type="text"
-            placeholder="Write a reply..."
-            value={replyText[parentId] || ""}
-            onChange={(e) =>
-              setReplyText((prev) => ({
-                ...prev,
-                [parentId]: e.target.value,
-              }))
-            }
-            style={{
-              flex: 1,
-              padding: "4px 8px",
-              fontSize: "12px",
-              borderRadius: 4,
-              border: "1px solid #ccc",
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => handleSendReply(parentId)}
-            style={{
-              padding: "4px 10px",
-              fontSize: "12px",
-              borderRadius: 4,
-              border: "1px solid #007bff",
-              backgroundColor: "#007bff",
-              color: "#fff",
-              cursor: "pointer",
-            }}
-          >
-            Reply
-          </button>
-        </div>
+        <ReplyInput token={token} replyToId={parentId} onFetchReplies={onFetchReplies} />
       )}
     </div>
   );

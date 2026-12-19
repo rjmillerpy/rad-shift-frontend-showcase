@@ -1,8 +1,15 @@
 "use client";
+
 import { useState } from "react";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
-import FileUploader, { UploadFile, getFileCategory } from "./FileUploader";
+import FileUploader, { type UploadFile, getFileCategory } from "./FileUploader";
+import { Well } from "./softtouch/Well";
+import { Surface } from "./softtouch/Surface";
+import { Icon } from "./softtouch/Icon";
+import SocialButton from "./social/SocialButton";
+import SocialCheckbox from "./social/SocialCheckbox";
+import { quotedBrief } from "./feedMode/postSafety";
 
 type PostComposerProps = {
   token: string;
@@ -12,16 +19,34 @@ type PostComposerProps = {
   quotePostId: number | null;
 };
 
-function getExtension(name: string): string {
-  const parts = name.split(".");
-  return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : "";
+function addAttachments(data: FormData, files: UploadFile[]) {
+  const images: File[] = [];
+  const documents: File[] = [];
+  let video: File | null = null;
+  let audio: File | null = null;
+
+  for (const { file, error } of files) {
+    if (error) continue;
+    const parts = file.name.split(".");
+    const extension = parts.length > 1 ? parts[parts.length - 1].toLowerCase() : "";
+    const category = getFileCategory(extension);
+
+    if (category === "image") images.push(file);
+    else if (category === "video" && !video) video = file;
+    else if (category === "audio" && !audio) audio = file;
+    else documents.push(file);
+  }
+
+  if (images.length === 1) data.append("image", images[0]);
+  else images.forEach((image) => data.append("images", image));
+
+  if (video) data.append("video", video);
+  if (audio) data.append("audio", audio);
+  documents.forEach((document) => data.append("documents", document));
 }
 
 export default function PostComposer({
-  quotePreview,
-  onClearQuote,
-  onPostCreated,
-  quotePostId,
+  quotePreview, onClearQuote, onPostCreated, quotePostId,
 }: PostComposerProps) {
   const [newPost, setNewPost] = useState("");
   const [uploadFiles, setUploadFiles] = useState<UploadFile[]>([]);
@@ -31,63 +56,31 @@ export default function PostComposer({
   const [location, setLocation] = useState("");
   const [contentWarning, setContentWarning] = useState("");
   const [madeWithAi, setMadeWithAi] = useState(false);
+  const [busy, setBusy] = useState<"post" | "draft" | null>(null);
+  const [error, setError] = useState("");
 
-  const submitPost = async (isDraft: boolean) => {
-    if (!newPost.trim()) return;
+  async function submitPost(isDraft: boolean) {
+    if (!newPost.trim() || busy) return;
 
-    const validFiles = uploadFiles.filter((uf) => !uf.error);
-
-    const formData = new FormData();
-    formData.append("text", newPost);
-
-    const images: File[] = [];
-    const documents: File[] = [];
-    let video: File | null = null;
-    let audio: File | null = null;
-
-    for (const uf of validFiles) {
-      const ext = getExtension(uf.file.name);
-      const cat = getFileCategory(ext);
-      if (cat === "image") images.push(uf.file);
-      else if (cat === "video" && !video) video = uf.file;
-      else if (cat === "audio" && !audio) audio = uf.file;
-      else documents.push(uf.file);
-    }
-
-    if (images.length === 1) {
-      formData.append("image", images[0]);
-    } else if (images.length > 1) {
-      images.forEach((img) => formData.append("images", img));
-    }
-    if (video) formData.append("video", video);
-    if (audio) formData.append("audio", audio);
-    documents.forEach((doc) => formData.append("documents", doc));
-
-    const postMetadata = JSON.stringify({
+    const data = new FormData();
+    data.append("text", newPost);
+    addAttachments(data, uploadFiles);
+    data.append("post_metadata", JSON.stringify({
       tags,
-      tagged_users: taggedUsers
-        .split(",")
-        .map((u) => u.trim())
-        .filter(Boolean),
+      tagged_users: taggedUsers.split(",").map((user) => user.trim()).filter(Boolean),
       location,
-    });
-    formData.append("post_metadata", postMetadata);
-    formData.append("is_draft", String(isDraft));
-    if (contentWarning.trim()) {
-      formData.append("content_warning", contentWarning.trim());
-    }
-    if (madeWithAi) {
-      formData.append("ai_generated", "true");
-    }
-    if (quotePostId !== null) {
-      formData.append("parent_post_id", String(quotePostId));
-    }
+    }));
+    data.append("is_draft", String(isDraft));
+    if (contentWarning.trim()) data.append("content_warning", contentWarning.trim());
+    if (madeWithAi) data.append("ai_generated", "true");
+    if (quotePostId !== null) data.append("parent_post_id", String(quotePostId));
+
+    setBusy(isDraft ? "draft" : "post");
+    setError("");
 
     try {
-      await api.post("/posts/add", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      await api.post("/posts/add", data, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       setNewPost("");
@@ -100,148 +93,138 @@ export default function PostComposer({
       setShowMetadata(false);
       onClearQuote();
 
-      if (!isDraft) {
-        onPostCreated();
-      } else {
-        alert("Draft saved");
-      }
-    } catch (error) {
-      console.error("Error adding post:", error);
+      if (isDraft) alert("Draft saved");
+      else onPostCreated();
+    } catch (cause) {
+      console.error("Error adding post:", cause);
+      setError(isDraft
+        ? "Couldn’t save your draft. Please try again."
+        : "Couldn’t publish your post. Your text and files are still here.");
+    } finally {
+      setBusy(null);
     }
-  };
+  }
+
+  const preview = quotePreview ? quotedBrief(quotePreview) : "";
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} encType="multipart/form-data">
-      <input
-        type="text"
-        placeholder="Write a post..."
-        value={newPost}
-        onChange={(e) => setNewPost(e.target.value)}
-        style={{ width: "100%", padding: "10px", marginBottom: "10px" }}
-      />
-      <input
-        type="text"
-        placeholder="Content warning (optional, e.g. spoilers)"
-        aria-label="Content warning"
-        maxLength={100}
-        value={contentWarning}
-        onChange={(e) => setContentWarning(e.target.value)}
-        style={{
-          width: "100%",
-          padding: "6px 10px",
-          marginBottom: "10px",
-          fontSize: "13px",
-        }}
-      />
-      <label style={{ display: "block", fontSize: "13px", marginBottom: "10px" }}>
-        <input
-          type="checkbox"
+    <form
+      className="rs-compose"
+      onSubmit={(event) => event.preventDefault()}
+      encType="multipart/form-data"
+    >
+      <div className="rs-compose-fields">
+        <Well
+          as="textarea"
+          className="rs-new-post"
+          aria-label="Write a post..."
+          placeholder="Write a post..."
+          rows={5}
+          value={newPost}
+          onChange={(event) => setNewPost(event.target.value)}
+          disabled={Boolean(busy)}
+        />
+
+        {quotePreview && (
+          <Surface surfaceRole="well" className="rs-inset">
+            <strong>Quoting @{quotePreview.username}</strong>
+            <div className="rs-quote-copy">
+              {preview.length > 200 ? `${preview.slice(0, 200)}…` : preview}
+            </div>
+            <div className="rs-row">
+              <SocialButton treatment="flat" onClick={onClearQuote} disabled={Boolean(busy)}>
+                Clear quote
+              </SocialButton>
+            </div>
+          </Surface>
+        )}
+
+        <FileUploader files={uploadFiles} onFilesChange={setUploadFiles} disabled={Boolean(busy)} />
+
+        <Well
+          type="text"
+          label="Content warning"
+          placeholder="Content warning (optional, e.g. spoilers)"
+          aria-label="Content warning"
+          maxLength={100}
+          value={contentWarning}
+          onChange={(event) => setContentWarning(event.target.value)}
+          disabled={Boolean(busy)}
+        />
+
+        <SocialCheckbox
           checked={madeWithAi}
-          onChange={(e) => setMadeWithAi(e.target.checked)}
-        />{" "}
-        Made with AI (adds an &quot;AI-generated&quot; label)
-      </label>
-
-      {quotePreview && (
-        <div
-          style={{
-            border: "1px solid #ccc",
-            borderRadius: 8,
-            padding: 8,
-            marginBottom: 10,
-            fontSize: 12,
-            background: "#fafafa",
-            color: "#222",
-          }}
+          onChange={(event) => setMadeWithAi(event.target.checked)}
+          disabled={Boolean(busy)}
         >
-          <div style={{ fontWeight: "bold" }}>
-            Quoting @{quotePreview.username}
-          </div>
-          <div style={{ whiteSpace: "pre-wrap" }}>
-            {quotePreview.text.length > 200
-              ? quotePreview.text.slice(0, 200) + "\u2026"
-              : quotePreview.text}
-          </div>
-          <button
-            type="button"
-            onClick={onClearQuote}
-            style={{
-              marginTop: 4,
-              fontSize: 11,
-              border: "none",
-              background: "none",
-              cursor: "pointer",
-              color: "#666",
-            }}
+          Made with AI (adds an &quot;AI-generated&quot; label)
+        </SocialCheckbox>
+
+        <div className="rs-row">
+          <SocialButton
+            icon="tag"
+            title="Toggle Metadata"
+            aria-label="Toggle Metadata"
+            pressed={showMetadata}
+            aria-expanded={showMetadata}
+            onClick={() => setShowMetadata((previous) => !previous)}
           >
-            Clear quote
-          </button>
+            Tags, people and location
+          </SocialButton>
         </div>
-      )}
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          marginBottom: "10px",
-          gap: "10px",
-        }}
-      >
-        <div style={{ flex: 1 }}>
-          <FileUploader files={uploadFiles} onFilesChange={setUploadFiles} />
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowMetadata(!showMetadata)}
-          title="Toggle Metadata"
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            padding: 0,
-            alignSelf: "flex-start",
-          }}
-        >
-          <img src="/tags.png" alt="Toggle Metadata" width={70} height={70} />
-        </button>
+        {showMetadata && (
+          <div className="rs-stack">
+            <Well
+              type="text"
+              label="Tags"
+              placeholder="Tags (pipe-separated)"
+              value={tags}
+              onChange={(event) => setTags(event.target.value)}
+              disabled={Boolean(busy)}
+            />
+            <Well
+              type="text"
+              label="Tag users"
+              placeholder="Tag users (comma-separated usernames)"
+              value={taggedUsers}
+              onChange={(event) => setTaggedUsers(event.target.value)}
+              disabled={Boolean(busy)}
+            />
+            <Well
+              type="text"
+              label="Location"
+              placeholder="Location"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              disabled={Boolean(busy)}
+            />
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="rs-error"><Icon name="warning" />{error}</p>
+        )}
       </div>
 
-      {showMetadata && (
-        <div style={{ marginBottom: "10px" }}>
-          <input
-            type="text"
-            placeholder="Tags (pipe-separated)"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-            style={{ width: "100%", padding: "8px", marginBottom: "8px" }}
-          />
-          <input
-            type="text"
-            placeholder="Tag users (comma-separated usernames)"
-            value={taggedUsers}
-            onChange={(e) => setTaggedUsers(e.target.value)}
-            style={{ width: "100%", padding: "8px", marginBottom: "8px" }}
-          />
-          <input
-            type="text"
-            placeholder="Location"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            style={{ width: "100%", padding: "8px", marginBottom: "8px" }}
-          />
-        </div>
-      )}
-
-      <button
-        type="button"
-        onClick={() => submitPost(false)}
-        style={{ marginRight: "8px" }}
-      >
-        Post
-      </button>
-      <button type="button" onClick={() => submitPost(true)}>
-        Save Draft
-      </button>
+      <div className="rs-row rs-compose-footer">
+        <SocialButton
+          className="rs-main"
+          treatment="pill"
+          disabled={Boolean(busy)}
+          aria-busy={busy === "post"}
+          onClick={() => submitPost(false)}
+        >
+          Post
+        </SocialButton>
+        <SocialButton
+          disabled={Boolean(busy)}
+          aria-busy={busy === "draft"}
+          onClick={() => submitPost(true)}
+        >
+          Save Draft
+        </SocialButton>
+      </div>
     </form>
   );
 }

@@ -1,7 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import ProfileAvatarButton from "@/app/lame/ProfileAvatarButton";
-import { HEX_AVATAR_CLIP } from "@/app/lame/constants";
 import { DEFAULT_AVATAR } from "@/lib/config";
 
 const proxied = (url: string) => `/api/image-proxy?url=${encodeURIComponent(url)}`;
@@ -24,11 +23,12 @@ describe("ProfileAvatarButton", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("is clipped to the shared hexagon and loads cross-origin safely", () => {
+  it("uses the shared polygon class and loads cross-origin safely", () => {
     render(<ProfileAvatarButton profilePic={null} onClick={jest.fn()} />);
     const avatar = screen.getByAltText("Profile");
-    expect(avatar.style.clipPath).toBe(HEX_AVATAR_CLIP);
+    expect(avatar).toHaveClass("rs-avatar");
     expect(avatar).toHaveAttribute("crossorigin", "anonymous");
-    expect(avatar).toHaveStyle({ cursor: "pointer" });
+    expect(avatar.closest("button")).toBe(screen.getByRole("button", { name: "Profile" }));
+    expect(avatar.closest(".icon-cap")).toBeInTheDocument();
   });
 });

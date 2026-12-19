@@ -175,7 +175,7 @@ describe("LinkCard", () => {
       expect(screen.getByText("T")).toBeInTheDocument();
     });
 
-    it("preserves line breaks via white-space: pre-wrap", () => {
+    it("keeps the text's line breaks, styled as post words (pre-wrap in social.css)", () => {
       render(
         <LinkCard
           linkCard={{ url: "https://example.com/x", title: "T", hostname: "ex" }}
@@ -183,7 +183,8 @@ describe("LinkCard", () => {
         />,
       );
       const desc = screen.getByText(/line one[\s\S]*line two/);
-      expect(desc).toHaveStyle({ whiteSpace: "pre-wrap" });
+      expect(desc.textContent).toBe("line one\nline two");
+      expect(desc).toHaveClass("rs-words");
     });
   });
 

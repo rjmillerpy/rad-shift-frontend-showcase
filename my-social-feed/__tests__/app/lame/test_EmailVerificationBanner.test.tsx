@@ -7,6 +7,7 @@ jest.mock("@/lib/api", () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
+
 const mockedApi = api as jest.Mocked<typeof api>;
 
 let alertSpy: jest.SpyInstance;
@@ -26,7 +27,7 @@ afterEach(() => {
 const resendButton = () => screen.getByRole("button");
 
 describe("EmailVerificationBanner", () => {
-  it("asks the user to verify and offers to resend, without calling the API", () => {
+  it("asks for verification without calling the API", () => {
     render(<EmailVerificationBanner />);
     expect(screen.getByText("Please verify your email to post, like, and interact.")).toBeInTheDocument();
     expect(resendButton()).toHaveTextContent("Resend verification email");
@@ -38,7 +39,6 @@ describe("EmailVerificationBanner", () => {
     mockedApi.post.mockResolvedValue({ data: {} });
     render(<EmailVerificationBanner />);
     await act(async () => { fireEvent.click(resendButton()); });
-
     expect(mockedApi.post).toHaveBeenCalledTimes(1);
     expect(mockedApi.post).toHaveBeenCalledWith("/auth/resend-verification");
     expect(alertSpy).toHaveBeenCalledTimes(1);
@@ -47,13 +47,11 @@ describe("EmailVerificationBanner", () => {
     expect(resendButton()).toHaveTextContent("Resend verification email");
   });
 
-  it("tells the user when resending fails and lets them retry", async () => {
+  it("reports a failed request and allows retry", async () => {
     const failure = new Error("rate limited");
     mockedApi.post.mockRejectedValue(failure);
     render(<EmailVerificationBanner />);
     await act(async () => { fireEvent.click(resendButton()); });
-
-    expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(alertSpy).toHaveBeenCalledWith("Failed to resend verification email.");
     expect(errorSpy).toHaveBeenCalledWith("Error resending verification:", failure);
     expect(resendButton()).toBeEnabled();
@@ -64,21 +62,23 @@ describe("EmailVerificationBanner", () => {
     expect(alertSpy).toHaveBeenLastCalledWith("Verification email sent! Please check your inbox.");
   });
 
-  it("shows 'Sending...' and blocks a second request while one is in flight", async () => {
+  it("marks the key busy and blocks a second request while sending", async () => {
     let resolve!: (value: unknown) => void;
-    mockedApi.post.mockReturnValue(new Promise((r) => { resolve = r; }));
+    mockedApi.post.mockReturnValue(new Promise((done) => { resolve = done; }));
     render(<EmailVerificationBanner />);
 
     fireEvent.click(resendButton());
     await waitFor(() => expect(resendButton()).toBeDisabled());
     expect(resendButton()).toHaveTextContent("Sending...");
-    expect(resendButton()).toHaveStyle({ cursor: "wait" });
+    expect(resendButton()).toHaveAttribute("aria-busy", "true");
+    expect(resendButton()).toHaveClass("rs-button");
     fireEvent.click(resendButton());
     expect(mockedApi.post).toHaveBeenCalledTimes(1);
     expect(alertSpy).not.toHaveBeenCalled();
 
     await act(async () => { resolve({ data: {} }); });
     expect(resendButton()).toBeEnabled();
+    expect(resendButton()).toHaveAttribute("aria-busy", "false");
     expect(resendButton()).toHaveTextContent("Resend verification email");
     expect(alertSpy).toHaveBeenCalledTimes(1);
   });

@@ -1,14 +1,20 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { FEED_MODE_LIST } from "@/lib/feedModes";
+import FeedChooserPage from "@/app/page";
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
+
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
-jest.mock("next/link", () => ({ children, href, ...props }: any) => React.createElement("a", { href, ...props }, children));
 
-import FeedChooserPage from "@/app/page";
+jest.mock("next/link", () => {
+  return function Link(props: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+    return <a {...props} />;
+  };
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -16,174 +22,118 @@ beforeEach(() => {
 });
 
 describe("FeedChooserPage", () => {
-  describe("Rendering", () => {
-    it("shows RadShift title", () => {
-      render(<FeedChooserPage />);
-      expect(screen.getByText("RadShift")).toBeInTheDocument();
-    });
-
-    it("shows choose your experience subtitle", () => {
-      render(<FeedChooserPage />);
-      expect(screen.getByText("Choose your experience")).toBeInTheDocument();
-    });
-
-    it("shows all six feed options", () => {
-      render(<FeedChooserPage />);
-      expect(screen.getByTestId("feed-bubbles")).toBeInTheDocument();
-      expect(screen.getByTestId("feed-chronicle")).toBeInTheDocument();
-      expect(screen.getByTestId("feed-agora")).toBeInTheDocument();
-      expect(screen.getByTestId("feed-mosaic")).toBeInTheDocument();
-      expect(screen.getByTestId("feed-ledger")).toBeInTheDocument();
-      expect(screen.getByTestId("feed-amble")).toBeInTheDocument();
-    });
-
-    it("shows feed names and descriptions", () => {
-      render(<FeedChooserPage />);
-      expect(screen.getByText("Bubbles")).toBeInTheDocument();
-      expect(screen.getByText("Chronicle")).toBeInTheDocument();
-      expect(screen.getByText("Agora")).toBeInTheDocument();
-      expect(screen.getByText("Mosaic")).toBeInTheDocument();
-      expect(screen.getByText("Ledger")).toBeInTheDocument();
-      expect(screen.getByText("Amble")).toBeInTheDocument();
-      expect(screen.getByText(/Floating topic bubbles/)).toBeInTheDocument();
-      expect(screen.getByText(/narrated as a story/)).toBeInTheDocument();
-      expect(screen.getByText(/Classic forum-style/)).toBeInTheDocument();
-      expect(screen.getByText(/visual moodboard/)).toBeInTheDocument();
-      expect(screen.getByText(/disguised as a spreadsheet/)).toBeInTheDocument();
-      expect(screen.getByText(/Wander a top-down town/)).toBeInTheDocument();
-    });
-
-    it("shows remember choice checkbox", () => {
-      render(<FeedChooserPage />);
-      expect(screen.getByTestId("remember-choice")).toBeInTheDocument();
-      expect(screen.getByText("Remember my choice")).toBeInTheDocument();
-    });
-
-    it("shows login/signup links when not authenticated", () => {
-      render(<FeedChooserPage />);
-      expect(screen.getByText("Log In")).toBeInTheDocument();
-      expect(screen.getByText("Sign Up")).toBeInTheDocument();
-    });
-
-    it("shows profile/blog/search links when authenticated", () => {
-      localStorage.setItem("token", "test-token");
-      render(<FeedChooserPage />);
-      expect(screen.getByText("Profile")).toBeInTheDocument();
-      expect(screen.getByText("Blog")).toBeInTheDocument();
-      expect(screen.getByText("Search")).toBeInTheDocument();
-      expect(screen.getByText("Classic Feed")).toBeInTheDocument();
-    });
+  it("shows the name, explanation and choice heading", () => {
+    render(<FeedChooserPage />);
+    expect(screen.getByText("RadShift")).toBeInTheDocument();
+    expect(screen.getByText("Choose your experience")).toBeInTheDocument();
+    expect(screen.getByText(/same posts, many ways to read them/i)).toBeInTheDocument();
   });
 
-  describe("Navigation", () => {
-    it("navigates to bubbles when clicked (authenticated)", () => {
-      localStorage.setItem("token", "test-token");
-      render(<FeedChooserPage />);
-      fireEvent.click(screen.getByTestId("feed-bubbles"));
-      expect(mockPush).toHaveBeenCalledWith("/bubbles");
-    });
-
-    it("navigates to chronicle when clicked (authenticated)", () => {
-      localStorage.setItem("token", "test-token");
-      render(<FeedChooserPage />);
-      fireEvent.click(screen.getByTestId("feed-chronicle"));
-      expect(mockPush).toHaveBeenCalledWith("/chronicle");
-    });
-
-    it("navigates to agora when clicked (authenticated)", () => {
-      localStorage.setItem("token", "test-token");
-      render(<FeedChooserPage />);
-      fireEvent.click(screen.getByTestId("feed-agora"));
-      expect(mockPush).toHaveBeenCalledWith("/agora");
-    });
-
-    it("redirects to login with redirect param when not authenticated", () => {
-      render(<FeedChooserPage />);
-      fireEvent.click(screen.getByTestId("feed-bubbles"));
-      expect(mockPush).toHaveBeenCalledWith("/login?redirect=%2Fbubbles");
-    });
-
-    it("redirects to login with chronicle redirect when not authenticated", () => {
-      render(<FeedChooserPage />);
-      fireEvent.click(screen.getByTestId("feed-chronicle"));
-      expect(mockPush).toHaveBeenCalledWith("/login?redirect=%2Fchronicle");
-    });
+  it.each(FEED_MODE_LIST)("offers $name with its original description", (feed) => {
+    render(<FeedChooserPage />);
+    const button = screen.getByTestId(`feed-${feed.key}`);
+    expect(button).toHaveTextContent(feed.name);
+    expect(button).toHaveTextContent(feed.description);
+    expect(button.querySelector(".icon-cap svg")).toBeInTheDocument();
   });
 
-  describe("Remember choice", () => {
-    it("saves preferred feed to localStorage when remember is checked", () => {
-      localStorage.setItem("token", "test-token");
-      render(<FeedChooserPage />);
-
-      fireEvent.click(screen.getByTestId("remember-choice"));
-      fireEvent.click(screen.getByTestId("feed-agora"));
-
-      expect(localStorage.getItem("preferred_feed")).toBe("agora");
-    });
-
-    it("does not save preference when remember is unchecked", () => {
-      localStorage.setItem("token", "test-token");
-      render(<FeedChooserPage />);
-
-      fireEvent.click(screen.getByTestId("feed-agora"));
-
-      expect(localStorage.getItem("preferred_feed")).toBeNull();
-    });
-
-    it("auto-redirects when preferred feed is saved", () => {
-      localStorage.setItem("token", "test-token");
-      localStorage.setItem("preferred_feed", "chronicle");
-
-      render(<FeedChooserPage />);
-
-      expect(mockReplace).toHaveBeenCalledWith("/chronicle");
-    });
-
-    it("does not auto-redirect without token even with preference", () => {
-      localStorage.setItem("preferred_feed", "chronicle");
-
-      render(<FeedChooserPage />);
-
-      expect(mockReplace).not.toHaveBeenCalled();
-    });
-
-    it("does not auto-redirect with invalid preference", () => {
-      localStorage.setItem("token", "test-token");
-      localStorage.setItem("preferred_feed", "nonexistent");
-
-      render(<FeedChooserPage />);
-
-      expect(mockReplace).not.toHaveBeenCalled();
-    });
+  it("keeps the original six choices and descriptions", () => {
+    render(<FeedChooserPage />);
+    for (const name of ["Bubbles", "Chronicle", "Agora", "Mosaic", "Ledger", "Amble"]) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    for (const description of [
+      /Floating topic bubbles/, /narrated as a story/, /Classic forum-style/,
+      /visual moodboard/, /disguised as a spreadsheet/, /Wander a top-down town/,
+    ]) {
+      expect(screen.getByText(description)).toBeInTheDocument();
+    }
   });
 
-  describe("Hover effects", () => {
-    it("applies hover state on mouse enter", () => {
-      render(<FeedChooserPage />);
-      const card = screen.getByTestId("feed-bubbles");
-
-      fireEvent.mouseEnter(card);
-      expect(card.style.transform).toContain("translateY");
-
-      fireEvent.mouseLeave(card);
-    });
+  it("offers the remember checkbox", () => {
+    render(<FeedChooserPage />);
+    expect(screen.getByTestId("remember-choice")).toBeInTheDocument();
+    expect(screen.getByText("Remember my choice")).toBeInTheDocument();
   });
 
-  describe("Security", () => {
-    it("unauthenticated users cannot bypass to feeds", () => {
-      render(<FeedChooserPage />);
+  it("shows login and signup links to visitors", () => {
+    render(<FeedChooserPage />);
+    expect(screen.getByText("Log In")).toHaveAttribute("href", "/login");
+    expect(screen.getByText("Sign Up")).toHaveAttribute("href", "/signup");
+  });
 
-      // All feeds should redirect to login
-      FEEDS_KEYS.forEach((key) => {
-        fireEvent.click(screen.getByTestId(`feed-${key}`));
-      });
+  it("shows authenticated links", () => {
+    localStorage.setItem("token", "test-token");
+    render(<FeedChooserPage />);
+    expect(screen.getByText("Profile")).toHaveAttribute("href", "/profile");
+    expect(screen.getByText("Blog")).toHaveAttribute("href", "/blog");
+    expect(screen.getByText("Search")).toHaveAttribute("href", "/search");
+    expect(screen.getByText("Classic Feed")).toHaveAttribute("href", "/lame");
+  });
 
-      expect(mockPush).toHaveBeenCalledTimes(6);
-      mockPush.mock.calls.forEach((call: string[]) => {
-        expect(call[0]).toContain("/login?redirect=");
-      });
+  it.each(FEED_MODE_LIST)("opens $name directly when signed in", (feed) => {
+    localStorage.setItem("token", "test-token");
+    render(<FeedChooserPage />);
+    fireEvent.click(screen.getByTestId(`feed-${feed.key}`));
+    expect(mockPush).toHaveBeenCalledWith(feed.path);
+  });
+
+  it("redirects every signed-out choice through login", () => {
+    render(<FeedChooserPage />);
+    FEED_MODE_LIST.forEach((feed) => {
+      fireEvent.click(screen.getByTestId(`feed-${feed.key}`));
+      expect(mockPush).toHaveBeenCalledWith(`/login?redirect=${encodeURIComponent(feed.path)}`);
     });
+    expect(mockPush).toHaveBeenCalledTimes(FEED_MODE_LIST.length);
+    expect(mockPush).toHaveBeenCalledWith("/login?redirect=%2Fbubbles");
+    expect(mockPush).toHaveBeenCalledWith("/login?redirect=%2Fchronicle");
+  });
+
+  it("saves a preferred feed when checked", () => {
+    localStorage.setItem("token", "test-token");
+    render(<FeedChooserPage />);
+    fireEvent.click(screen.getByTestId("remember-choice"));
+    fireEvent.click(screen.getByTestId("feed-agora"));
+    expect(localStorage.getItem("preferred_feed")).toBe("agora");
+  });
+
+  it("does not save a preference when unchecked", () => {
+    localStorage.setItem("token", "test-token");
+    render(<FeedChooserPage />);
+    fireEvent.click(screen.getByTestId("feed-agora"));
+    expect(localStorage.getItem("preferred_feed")).toBeNull();
+  });
+
+  it("redirects a remembered signed-in reader", () => {
+    localStorage.setItem("token", "test-token");
+    localStorage.setItem("preferred_feed", "chronicle");
+    render(<FeedChooserPage />);
+    expect(mockReplace).toHaveBeenCalledWith("/chronicle");
+  });
+
+  it("does not redirect a signed-out reader with a preference", () => {
+    localStorage.setItem("preferred_feed", "chronicle");
+    render(<FeedChooserPage />);
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("ignores an invalid preference", () => {
+    localStorage.setItem("token", "test-token");
+    localStorage.setItem("preferred_feed", "nonexistent");
+    render(<FeedChooserPage />);
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("uses a hoverable material key and keeps its cap raised after selection", () => {
+    render(<FeedChooserPage />);
+    const button = screen.getByTestId("feed-bubbles");
+    fireEvent.mouseEnter(button);
+    expect(button).toHaveClass("surface", "key", "rs-mode");
+    fireEvent.mouseLeave(button);
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(button);
+    expect(button).toHaveClass("is-down");
+    expect(button.querySelector(".icon-cap")).not.toHaveClass("is-down");
+    expect(button.querySelector(".icon-cap")).toHaveClass("pluscap");
   });
 });
-
-const FEEDS_KEYS = ["bubbles", "chronicle", "agora", "mosaic", "ledger", "amble"];

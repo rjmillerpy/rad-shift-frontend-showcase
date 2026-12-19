@@ -28,7 +28,8 @@ export async function ensureImagesLoad(root: HTMLElement): Promise<void> {
   await Promise.all(
     imgs.map((img) => {
       if (!img.crossOrigin) img.crossOrigin = "anonymous";
-      if (img.complete && img.naturalWidth) return Promise.resolve();
+      // "complete" is also true for an image that failed: no event would follow.
+      if (img.complete) return Promise.resolve();
       return new Promise<void>((resolve) => {
         img.onload = () => resolve();
         img.onerror = () => resolve();
@@ -38,7 +39,7 @@ export async function ensureImagesLoad(root: HTMLElement): Promise<void> {
 }
 
 async function waitForImageLoad(img: HTMLImageElement): Promise<void> {
-  if (img.complete && img.naturalWidth) return;
+  if (img.complete) return;
   await new Promise<void>((resolve) => {
     img.onload = () => resolve();
     img.onerror = () => resolve();
@@ -134,7 +135,7 @@ export async function capturePostScreenshot(
   const restoreAvatars = await replaceAvatarsForCapture(node);
 
   try {
-    const { default: html2canvas } = await import("html2canvas");
+    const { default: html2canvas } = await import("html2canvas-pro");
     const canvas = await html2canvas(node, {
       backgroundColor: "#ffffff",
       useCORS: true,

@@ -96,3 +96,16 @@ describe("downloadMedia", () => {
     jest.restoreAllMocks();
   });
 });
+
+describe("ensureImagesLoad with an image that already failed", () => {
+  it("doesn't wait for an event that will never come", async () => {
+    const { ensureImagesLoad } = await import("@/lib/postCapture");
+    const root = document.createElement("div");
+    const img = document.createElement("img");
+    // What a browser reports after a failed load: complete, with no size.
+    Object.defineProperty(img, "complete", { value: true });
+    Object.defineProperty(img, "naturalWidth", { value: 0 });
+    root.appendChild(img);
+    await expect(ensureImagesLoad(root)).resolves.toBeUndefined();
+  });
+});

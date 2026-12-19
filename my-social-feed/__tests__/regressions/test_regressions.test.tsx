@@ -198,7 +198,7 @@ describe("Regression #13: Tag button visibility", () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe("Regression #14: Tag button hover state", () => {
-  it("tag button hover works with postId not index", () => {
+  it("tag button toggles metadata by index and shows its pressed state", () => {
     const actionsProps = {
       postId: 42, index: 0, posterUsername: "testuser",
       likedByMe: false, repostedByMe: false, savedByMe: false,
@@ -210,15 +210,15 @@ describe("Regression #14: Tag button hover state", () => {
       captureElementId: "post-42", onMarkSlop: jest.fn(), onReport: jest.fn(),
     };
 
-    render(<PostActions {...actionsProps} />);
-    const tagImg = screen.getByAltText("Tag");
+    const { rerender } = render(<PostActions {...actionsProps} />);
+    const tag = screen.getByRole("button", { name: "Tag" });
+    expect(tag).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(tag);
+    expect(actionsProps.onToggleMetadata).toHaveBeenCalledWith(0);
 
-    // Hover should change filter style
-    fireEvent.mouseEnter(tagImg);
-    expect(tagImg.style.filter).toContain("sepia");
-
-    fireEvent.mouseLeave(tagImg);
-    expect(tagImg.style.filter).toBe("none");
+    // Hover is CSS now, so nothing is looked up by index or post id.
+    rerender(<PostActions {...actionsProps} metadataExpanded />);
+    expect(screen.getByRole("button", { name: "Tag" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 
@@ -359,7 +359,7 @@ describe("Regression #21: Icon paths are absolute", () => {
     });
   });
 
-  it("PostCard follow icon uses absolute path", () => {
+  it("PostCard follow icon is drawn inline, so it has no path to break", () => {
     const post = { ...basePost, is_me: false, is_followed_by_me: false };
     render(
       <PostCard post={post} index={0} token="t"
@@ -367,9 +367,9 @@ describe("Regression #21: Icon paths are absolute", () => {
     );
 
     // "Show interactions" reveals PostActions, but the follow icon is always visible
-    const followImg = screen.getByAltText("Follow");
-    expect(followImg).toBeInTheDocument();
-    expect(followImg.getAttribute("src")).toBe("/follow.png");
+    const follow = screen.getByRole("button", { name: "Follow" });
+    expect(follow.querySelector("svg")).toBeInTheDocument();
+    expect(follow.querySelector("img")).toBeNull();
   });
 });
 
@@ -515,7 +515,7 @@ describe("Regression #19: proxyIfNeeded location", () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 describe("Regression #20: Profile picture polygon", () => {
-  it("home page profile icon uses polygon clip-path", async () => {
+  it("home page profile icon keeps the polygon shape", async () => {
     localStorage.setItem("token", "test-token");
     mockedApi.get.mockResolvedValue({
       data: { posts: [], profile_picture_url: "https://example.com/pic.jpg" },
@@ -525,11 +525,11 @@ describe("Regression #20: Profile picture polygon", () => {
 
     await waitFor(() => {
       const profileImg = screen.getByAltText("Profile");
-      const style = profileImg.style;
-      expect(style.clipPath || (style as any).webkitClipPath).toContain("polygon");
-      // Should NOT have borderRadius: "50%"
-      expect(style.borderRadius).not.toBe("50%");
+      expect(profileImg).toHaveClass("rs-avatar");
     });
+    // The shape lives in the stylesheet, which jsdom doesn't load.
+    const css = require("fs").readFileSync("src/styles/softtouch/social.css", "utf-8");
+    expect(css).toMatch(/\.rs-avatar \{[^}]*clip-path:\s*polygon/);
   });
 });
 
@@ -787,14 +787,13 @@ describe("Algo tab and pagination", () => {
     });
   });
 
-  it("load more button uses paginate.png icon", async () => {
+  it("load more button shows when there are more posts", async () => {
     mockedApi.get.mockResolvedValue({ data: { posts: [{ ...basePost }], has_more: true } });
 
     render(<Home />);
 
     await waitFor(() => {
-      const img = screen.getByAltText("Load more");
-      expect(img.getAttribute("src")).toBe("/paginate.png");
+      expect(screen.getByRole("button", { name: /load more/i })).toBeEnabled();
     });
   });
 

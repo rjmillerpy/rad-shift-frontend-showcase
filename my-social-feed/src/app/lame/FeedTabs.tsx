@@ -1,11 +1,14 @@
 "use client";
-import React from "react";
 
-const TAB_LABELS: Record<string, string> = {
-  algo: "Algo",
-  following: "Following",
-  random: "Random",
-  branches: "Branches",
+import { Key } from "@/components/softtouch/Key";
+import { Icon, type IconName } from "@/components/softtouch/Icon";
+import { IconCap } from "@/components/softtouch/IconCap";
+
+const tabsByKey: Record<string, { label: string; icon: IconName }> = {
+  algo: { label: "Algo", icon: "sliders" },
+  following: { label: "Following", icon: "people" },
+  random: { label: "Random", icon: "shuffle" },
+  branches: { label: "Branches", icon: "branches" },
 };
 
 type Props = {
@@ -16,24 +19,24 @@ type Props = {
 
 export default function FeedTabs({ tabs, activeTab, onChange }: Props) {
   return (
-    <div style={{ marginBottom: "20px", display: "flex", justifyContent: "center" }}>
-      {tabs.map((tab) => (
-        <button
-          key={tab}
-          onClick={() => onChange(tab)}
-          style={{
-            marginRight: "10px",
-            padding: "10px",
-            backgroundColor: activeTab === tab ? "#ccc" : "#fff",
-            border: "1px solid #ccc",
-            color: activeTab === tab ? "#000" : "#333",
-            cursor: "pointer",
-            textTransform: "capitalize",
-          }}
-        >
-          {TAB_LABELS[tab] ?? tab}
-        </button>
-      ))}
+    <div className="rs-tabs" role="group" aria-label="Feed">
+      {tabs.map((tab) => {
+        const active = activeTab === tab;
+        const info = tabsByKey[tab];
+        return (
+          <Key
+            key={tab}
+            className="rs-tab"
+            pressed={active}
+            onClick={() => onChange(tab)}
+          >
+            <IconCap accent={active}>
+              <Icon name={info?.icon ?? "grid"} />
+            </IconCap>
+            <span>{info?.label ?? tab}</span>
+          </Key>
+        );
+      })}
     </div>
   );
 }

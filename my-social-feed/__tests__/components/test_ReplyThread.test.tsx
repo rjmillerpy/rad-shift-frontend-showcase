@@ -215,7 +215,7 @@ describe('ReplyThread', () => {
     expect(screen.getByText('@eve')).toBeInTheDocument();
   });
 
-  it('renders nested reply input when token exists and replies are open', async () => {
+  it('shows the nested reply input once the reader asks for it', async () => {
     const replies = [makeReply({ id: 100 })];
     render(
       <ReplyThread
@@ -225,7 +225,8 @@ describe('ReplyThread', () => {
       />
     );
 
-    // Should have "Reply to this reply..." placeholder for the nested reply
+    expect(screen.queryByPlaceholderText('Reply to this reply...')).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]);
     expect(screen.getByPlaceholderText('Reply to this reply...')).toBeInTheDocument();
   });
 
@@ -241,17 +242,21 @@ describe('ReplyThread', () => {
       />
     );
 
+    // Open the reply's own input; its opener then reads "Cancel", so the first
+    // Reply button left is the one that sends it.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]);
     await userEvent.type(screen.getByPlaceholderText('Reply to this reply...'), 'Nested reply');
-
-    // There are multiple Reply buttons - the nested one
-    const replyButtons = screen.getAllByRole('button', { name: 'Reply' });
-    // The first Reply button is for the nested reply, the second for the parent
-    fireEvent.click(replyButtons[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]);
 
     await waitFor(() => {
       expect(mockedApi.post).toHaveBeenCalled();
       expect(defaultProps.onFetchReplies).toHaveBeenCalledWith(100);
     });
+    const sent = mockedApi.post.mock.calls.at(-1)?.[1] as FormData;
+    expect(sent.get('parent_post_id')).toBe('100');
+    await waitFor(() =>
+      expect(screen.queryByPlaceholderText('Reply to this reply...')).not.toBeInTheDocument(),
+    );
   });
 
   it('handles reply API error gracefully', async () => {

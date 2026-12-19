@@ -1,57 +1,38 @@
 "use client";
-import React, { useState } from "react";
+
+import { useState } from "react";
 import api from "@/lib/api";
+import { Panel } from "@/components/softtouch/Panel";
+import { Icon } from "@/components/softtouch/Icon";
+import SocialButton from "@/components/social/SocialButton";
 
 export default function EmailVerificationBanner() {
   const [resending, setResending] = useState(false);
 
-  const handleResend = async () => {
+  async function handleResend() {
     setResending(true);
     try {
       await api.post("/auth/resend-verification");
       alert("Verification email sent! Please check your inbox.");
-    } catch (e) {
-      console.error("Error resending verification:", e);
+    } catch (error) {
+      console.error("Error resending verification:", error);
       alert("Failed to resend verification email.");
     } finally {
       setResending(false);
     }
-  };
+  }
 
   return (
-    <div
-      style={{
-        backgroundColor: "#fff3cd",
-        border: "1px solid #ffc107",
-        borderRadius: "8px",
-        padding: "12px 16px",
-        marginBottom: "16px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: "8px",
-      }}
-    >
-      <span style={{ fontSize: "14px", color: "#856404" }}>
-        Please verify your email to post, like, and interact.
-      </span>
-      <button
-        onClick={handleResend}
+    <Panel className="rs-banner rs-row">
+      <Icon name="mail" />
+      <span className="rs-grow">Please verify your email to post, like, and interact.</span>
+      <SocialButton
         disabled={resending}
-        style={{
-          padding: "6px 12px",
-          backgroundColor: "#ffc107",
-          color: "#856404",
-          border: "none",
-          borderRadius: "4px",
-          cursor: resending ? "wait" : "pointer",
-          fontWeight: "bold",
-          fontSize: "13px",
-        }}
+        aria-busy={resending}
+        onClick={handleResend}
       >
         {resending ? "Sending..." : "Resend verification email"}
-      </button>
-    </div>
+      </SocialButton>
+    </Panel>
   );
 }

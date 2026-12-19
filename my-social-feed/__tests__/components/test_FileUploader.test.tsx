@@ -141,16 +141,19 @@ describe("FileUploader", () => {
 
   it("revokes object URL when removing an image file", () => {
     const revokeSpy = global.URL.revokeObjectURL as jest.Mock;
+    function Uploader() {
+      const [files, setFiles] = React.useState<UploadFile[]>([]);
+      return <FileUploader files={files} onFilesChange={setFiles} />;
+    }
+    render(<Uploader />);
+    fireEvent.change(screen.getByTestId("file-input"), {
+      target: { files: [new File(["img"], "photo.png", { type: "image/png" })] },
+    });
+    const preview = (global.URL.createObjectURL as jest.Mock).mock.results.at(-1)?.value;
+    expect(preview).toBeTruthy();
     revokeSpy.mockClear();
-    const imgFile: UploadFile = {
-      file: new File(["img"], "photo.png", { type: "image/png" }),
-      id: "revoke-test",
-      preview: "blob:xxxxx",
-      error: null,
-    };
-    const onChange = jest.fn();
-    render(<FileUploader files={[imgFile]} onFilesChange={onChange} />);
+
     fireEvent.click(screen.getByTitle("Remove file"));
-    expect(revokeSpy).toHaveBeenCalledWith("blob:xxxxx");
+    expect(revokeSpy).toHaveBeenCalledWith(preview);
   });
 });

@@ -1,7 +1,10 @@
 "use client";
-import React, { useState } from "react";
+
+import { useState } from "react";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
+import { Surface } from "@/components/softtouch/Surface";
+import { quotedBrief } from "@/components/feedMode/postSafety";
 import { QUOTED_TEXT_PREVIEW_CHARS } from "./constants";
 import ComposerBox from "./ComposerBox";
 
@@ -12,9 +15,14 @@ type Props = {
 
 export default function QuoteComposer({ post, onClose }: Props) {
   const [quoteText, setQuoteText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async () => {
-    if (!quoteText.trim()) return;
+  async function handleSubmit() {
+    if (!quoteText.trim() || busy) return;
+    setBusy(true);
+    setError("");
+
     try {
       await api.post("/posts/add", new URLSearchParams({
         text: quoteText,
@@ -24,31 +32,37 @@ export default function QuoteComposer({ post, onClose }: Props) {
       }));
       alert("Quote posted!");
       onClose();
-    } catch (e) {
-      console.error("Error posting quote:", e);
+    } catch (cause) {
+      console.error("Error posting quote:", cause);
+      setError("Couldn’t post your quote. Your text is still here.");
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
-  const preview = post.text.length > QUOTED_TEXT_PREVIEW_CHARS
-    ? post.text.slice(0, QUOTED_TEXT_PREVIEW_CHARS) + "…"
-    : post.text;
+  const text = quotedBrief(post);
+  const preview = text.length > QUOTED_TEXT_PREVIEW_CHARS
+    ? `${text.slice(0, QUOTED_TEXT_PREVIEW_CHARS)}…`
+    : text;
 
   return (
     <ComposerBox
       kind="quote"
       title={`Quoting @${post.username}`}
-      accent="#007bff"
-      tint="#f0f8ff"
+      accent="var(--accent)"
+      tint="var(--mat-panel)"
       value={quoteText}
       onChange={setQuoteText}
       placeholder="Add your thoughts..."
       submitLabel="Post Quote"
       onSubmit={handleSubmit}
       onClose={onClose}
+      busy={busy}
+      error={error}
     >
-      <div style={{ padding: "8px", background: "#fff", borderLeft: "3px solid #ccc", borderRadius: "4px", marginBottom: "8px", fontSize: "13px", color: "#555" }}>
-        {preview}
-      </div>
+      <Surface surfaceRole="well" className="rs-inset">
+        <p className="rs-quote-copy">{preview}</p>
+      </Surface>
     </ComposerBox>
   );
 }
