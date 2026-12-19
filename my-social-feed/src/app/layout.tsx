@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Audiowide, DM_Sans, Orbitron } from "next/font/google";
+import localFont from "next/font/local";
+import { BRAND_NAME } from "@/lib/brand";
 import "./globals.css";
 
 import GlobalAudioProvider from "@/components/GlobalAudioProvider";
@@ -23,19 +25,37 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const orbitron = Orbitron({
+  variable: "--font-orbitron",
   subsets: ["latin"],
+  weight: "variable",
   display: "swap",
-  // Only the /design heading uses it today: download it where it is used,
-  // not on every page.
   preload: false,
-  axes: ["opsz"],
+  adjustFontFallback: false,
+});
+
+const audiowide = Audiowide({
+  variable: "--font-audiowide",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+});
+
+const neuropol = localFont({
+  src: "./fonts/Neuropol.woff2",
+  variable: "--font-neuropol",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
-  title: "RadShift",
-  description: "RadShift",
+  title: BRAND_NAME,
+  description: BRAND_NAME,
 };
 
 export default function RootLayout({
@@ -46,7 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${fraunces.variable}`}
+      className={`${dmSans.variable} ${orbitron.variable} ${audiowide.variable} ${neuropol.variable}`}
       data-material={DEFAULT_MATERIAL}
       data-theme={DEFAULT_THEME}
       data-mood={getTheme(DEFAULT_THEME).mood}

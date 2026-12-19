@@ -4,7 +4,7 @@
   padding:clamp(12px,3vw,36px);
   padding-bottom:40px;
   color:var(--ink);
-  font-family:var(--font-dm-sans),Arial,sans-serif;
+  font-family:var(--st-body-font);
   overflow-wrap:anywhere;
 }
 
@@ -21,7 +21,8 @@
   color:var(--st-ink);
 }
 
-:root[data-material="obsidian"][data-mood="light"] .rs-chooser .rs-console.surface[data-role="frame"]>.depth>.skin {
+/* The stone's brightest band would cross the headings. */
+:root[data-material="obsidian"] .rs-chooser .rs-console.surface[data-role="frame"]>.depth>.skin {
   --light:var(--panel-light);
 }
 
@@ -47,13 +48,16 @@
   min-width:0;
 }
 
-.rs-console-copy h1 {
+.rs-chooser .rs-console-copy h1 {
   margin:0;
   color:inherit;
-  font-size:clamp(34px,6vw,56px);
-  font-weight:850;
-  letter-spacing:-.055em;
-  line-height:1.08;
+  font-family:var(--st-brand-font);
+  font-size:clamp(28px,8.5vw,48px);
+  font-weight:var(--st-brand-weight);
+  font-synthesis:none;
+  letter-spacing:var(--st-brand-tracking);
+  line-height:var(--st-brand-leading);
+  overflow-wrap:anywhere;
 }
 
 .rs-console-copy p {
@@ -74,10 +78,18 @@
 }
 
 .rs-console-settings h2 {
-  font-size:18px;
+  min-width:0;
+  max-width:100%;
   margin:0;
   color:inherit;
-  font-weight:750;
+  font-family:var(--st-heading-font);
+  font-size:clamp(17px,4.5vw,18px);
+  font-weight:var(--st-heading-weight);
+  font-synthesis:none;
+  letter-spacing:var(--st-heading-tracking);
+  line-height:var(--st-heading-leading);
+  text-wrap:balance;
+  overflow-wrap:anywhere;
 }
 
 .rs-mode-bank {
@@ -124,6 +136,7 @@
 }
 
 .rs-mode-heading strong {
+  font-family:var(--st-body-font);
   font-size:20px;
   font-weight:800;
   line-height:1.2;

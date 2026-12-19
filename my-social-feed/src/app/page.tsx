@@ -9,6 +9,7 @@ import { Key } from "@/components/softtouch/Key";
 import { IconCap } from "@/components/softtouch/IconCap";
 import { Icon, type IconName } from "@/components/softtouch/Icon";
 import SocialCheckbox from "@/components/social/SocialCheckbox";
+import { BRAND_NAME } from "@/lib/brand";
 
 const modeIcons: Record<string, IconName> = {
   bubbles: "bubbles",
@@ -60,7 +61,7 @@ export default function FeedChooserPage() {
         <header className="rs-console-head">
           <IconCap accent><Icon name="logo" /></IconCap>
           <div className="rs-console-copy">
-            <h1>RadShift</h1>
+            <h1>{BRAND_NAME}</h1>
             <p>One social network. The same posts, many ways to read them.</p>
           </div>
         </header>

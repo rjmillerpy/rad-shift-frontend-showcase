@@ -3,7 +3,12 @@ import { render } from "@testing-library/react";
 
 jest.mock("next/font/google", () => ({
   DM_Sans: () => ({ variable: "--font-dm-sans" }),
-  Fraunces: () => ({ variable: "--font-fraunces" }),
+  Orbitron: () => ({ variable: "--font-orbitron" }),
+  Audiowide: () => ({ variable: "--font-audiowide" }),
+  // next/jest maps next/font/google and next/font/local to one module: this
+  // is the local font (Neuropol).
+  __esModule: true,
+  default: () => ({ variable: "--font-neuropol" }),
 }));
 
 // The app shell needs Next's router; it has its own tests (test_AppShell).

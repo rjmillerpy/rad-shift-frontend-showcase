@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Frame } from "@/components/softtouch/Frame";
 import { IconCap } from "@/components/softtouch/IconCap";
 import { Icon } from "@/components/softtouch/Icon";
+import { BRAND_NAME } from "@/lib/brand";
 
 type Props = {
   title: string;
@@ -24,12 +25,12 @@ export default function AccountFrame({
           <div className="rs-console-copy">
             {entrance ? (
               <>
-                <strong className="rs-access-brand">RadShift</strong>
+                <strong className="rs-access-brand">{BRAND_NAME}</strong>
                 <p>One social network. The same posts, many ways to read them.</p>
               </>
             ) : (
               <>
-                <span className="rs-access-wordmark">RadShift</span>
+                <span className="rs-access-wordmark">{BRAND_NAME}</span>
                 <h1>{title}</h1>
               </>
             )}
