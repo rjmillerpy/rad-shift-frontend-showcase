@@ -1,0 +1,281 @@
+@layer softtouch {
+:root[data-material="carbon"]{
+ --mat-ground:color-mix(in srgb,#101216 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#1d2025 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#272b31 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#0c0f13 90%,var(--well));
+
+ --shape-key:4px;
+ --shape-pill:5px;
+ --shape-panel:6px;
+ --shape-frame:10px;
+ --shape-avatar:5px;
+ --shape-input:3px;
+
+ --carbon-twill:url("/textures/baked/carbon-dark.webp");
+ --carbon-scale:512px 512px;
+ --carbon-panel-grade:color-mix(in srgb,var(--mat-panel) 12%,transparent);
+ --carbon-key-grade:color-mix(in srgb,var(--mat-raised) 14%,transparent);
+ --carbon-well-grade:#05080d29;
+ --carbon-frame-grade:#080b101f;
+ --carbon-side:#090b0e;
+ --carbon-bevel:#edf5ff70;
+ --carbon-rim:#c3ddff38;
+ --carbon-under:#02050bbd;
+ --carbon-edge:#02050b40;
+ --carbon-coat:#e4efff0e;
+ --carbon-glint:#f0f7ff40;
+ --carbon-return:#b3d5ff13;
+ --carbon-pocket:#02050b6b;
+ --carbon-contact:#03060b85;
+
+ --carbon-ink:#fbfdff;
+ --carbon-secondary:color-mix(in srgb,var(--muted) 48%,#f3f7ff);
+ --carbon-accent:color-mix(in srgb,var(--accent) 78%,white);
+ --carbon-mint:color-mix(in srgb,var(--mint) 81%,white);
+ --carbon-iris:color-mix(in srgb,var(--iris) 78%,white);
+ --carbon-gold:color-mix(in srgb,var(--gold) 81%,white);
+
+ --surface-tex:var(--carbon-twill);
+ --surface-tex-size:var(--carbon-scale);
+ --surface-tex-blend:normal;
+ --surface-tex-position:0 0,-31px -47px;
+ --frame-tex:linear-gradient(var(--carbon-frame-grade) 0 0),var(--carbon-twill);
+ --frame-tex-size:100% 100%,var(--carbon-scale);
+ --panel-tex:linear-gradient(var(--carbon-panel-grade) 0 0),var(--carbon-twill);
+ --panel-tex-size:100% 100%,var(--carbon-scale);
+ --key-tex:linear-gradient(var(--carbon-key-grade) 0 0),var(--carbon-twill);
+ --key-tex-size:100% 100%,var(--carbon-scale);
+ --well-tex:linear-gradient(var(--carbon-well-grade) 0 0),var(--carbon-twill);
+ --well-tex-size:100% 100%,var(--carbon-scale);
+ --sample:none;
+ --sample-opacity:0;
+ --sample-blend:normal;
+ --frame-grain:0;
+
+ --field:radial-gradient(ellipse 99% 83% at 18% -16%,var(--carbon-coat),transparent 89%);
+ --field-opacity:1;
+ --key-light:
+  radial-gradient(ellipse 75% 4px at 25% 0,var(--carbon-glint),transparent 98%),
+  radial-gradient(ellipse 93% 122% at 18% -19%,var(--carbon-coat),transparent 88%);
+ --panel-light:
+  radial-gradient(ellipse 67% 5px at 23% 0,var(--carbon-glint),transparent 98%),
+  radial-gradient(ellipse 98% 129% at 17% -25%,var(--carbon-coat),transparent 89%);
+ --key-reflect:
+  inset 0 1px 0 var(--carbon-bevel),
+  inset 1px 0 0 var(--carbon-rim),
+  inset -1px -1px 0 var(--carbon-under),
+  inset 0 -3px 4px -2px var(--carbon-edge);
+ --panel-reflect:
+  inset 0 1px 0 var(--carbon-bevel),
+  inset 1px 0 0 var(--carbon-rim),
+  inset -1px -1px 0 var(--carbon-under),
+  inset 0 -5px 6px -4px var(--carbon-edge);
+ --well-light:
+  linear-gradient(180deg,var(--carbon-pocket),transparent 5px,transparent calc(100% - 3px),var(--carbon-return));
+ --pressed-light:
+  linear-gradient(180deg,var(--carbon-pocket),transparent 6px,transparent calc(100% - 4px),var(--carbon-return)),
+  radial-gradient(ellipse 70% 3px at 69% 100%,var(--carbon-rim),transparent);
+ --lift:
+  0 2px 0 var(--carbon-side),
+  1px 3px 3px var(--carbon-contact),
+  2px 5px 7px -2px var(--ambient);
+ --plate:
+  0 2px 0 var(--carbon-side),
+  1px 4px 4px var(--carbon-contact),
+  3px 8px 10px -3px var(--ambient);
+ --sink:
+  inset 1px 1px 0 var(--carbon-under),
+  inset 2px 3px 4px -1px var(--carbon-contact),
+  inset -1px -1px 0 var(--carbon-rim);
+ --hover-shadow:
+  0 3px 0 var(--carbon-side),
+  1px 5px 5px var(--carbon-contact),
+  3px 9px 10px -3px var(--ambient);
+ --drop-key:drop-shadow(0 2px 0 var(--carbon-side)) drop-shadow(1px 3px 2px var(--carbon-contact));
+ --drop-panel:drop-shadow(0 2px 0 var(--carbon-side)) drop-shadow(2px 5px 4px var(--carbon-contact));
+ --drop-hover:drop-shadow(0 3px 0 var(--carbon-side)) drop-shadow(2px 6px 4px var(--carbon-contact));
+
+ --fx-1:url("/textures/parts/fx-carbon-1.png");
+ --fx-2:url("/textures/parts/fx-carbon-2.png");
+ --fx-3:url("/textures/parts/fx-carbon-3.png");
+ --fx-sh-1:url("/textures/parts/fx-carbon-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-carbon-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-carbon-3-shadow.png");
+ --fx-size:16px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="carbon"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#949aa1 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#a9afb6 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#b4bac0 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#8d949b 90%,var(--well));
+ --carbon-twill:url("/textures/baked/carbon-light.webp");
+ --carbon-panel-grade:#edf1f529;
+ --carbon-key-grade:#f2f5f82e;
+ --carbon-well-grade:#dce2e91c;
+ --carbon-frame-grade:#e7edf322;
+ --carbon-side:#53595f;
+ --carbon-bevel:#ffffffce;
+ --carbon-rim:#f2f8ff91;
+ --carbon-under:#17232f82;
+ --carbon-edge:#27374621;
+ --carbon-coat:#f4f8ff19;
+ --carbon-glint:#ffffff75;
+ --carbon-return:#e6f4ff24;
+ --carbon-pocket:#202d3a43;
+ --carbon-contact:#19253153;
+ --carbon-ink:#0b0e12;
+ --carbon-secondary:#11151a;
+ --carbon-accent:color-mix(in srgb,var(--accent) 36%,#100b13);
+ --carbon-mint:color-mix(in srgb,var(--mint) 30%,#071619);
+ --carbon-iris:color-mix(in srgb,var(--iris) 36%,#130e1e);
+ --carbon-gold:color-mix(in srgb,var(--gold) 38%,#171109);
+}
+:root[data-material="carbon"] .housing{
+ --surface-tex-position:0 0,-24px -33px;
+ --light:
+  radial-gradient(ellipse 78% 6px at 23% 0,var(--carbon-glint),transparent),
+  radial-gradient(ellipse 98% 115% at 17% -21%,var(--carbon-coat),transparent 89%);
+}
+:root[data-material="carbon"] .screen{
+ background-position:0 0,0 0;
+}
+:root[data-material="carbon"] :is(.plate,.mode,.key,.bubble):nth-child(even){
+ --surface-tex-position:0 0,-153px -79px;
+}
+:root[data-material="carbon"] :is(.plate,.mode,.key,.bubble):nth-child(3n){
+ --surface-tex-position:0 0,-284px -191px;
+}
+:root[data-material="carbon"] :is(.bar,.rail,.tabbar,.chat-top,.chat-compose,.modes-head,.profile-tabs){
+ --plate:0 2px 0 var(--carbon-side),1px 4px 5px -1px var(--carbon-contact);
+}
+:root[data-material="carbon"] .surface[data-role="row"]:not(.is-down,:hover,:active){
+ --paint-tex:none;
+ --alpha:0%;
+ --local-grain:0;
+ --light:none;
+ --reflection:none;
+}
+:root[data-material="carbon"] .surface:is([data-role="input"],.is-down){
+ --face:var(--mat-well);
+ --alpha:100%;
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+ --surface-tex-position:0 0,-87px -123px;
+ --relief:var(--sink);
+ --reflection:none;
+}
+:root[data-material="carbon"] .surface[data-role="input"]{
+ --light:var(--well-light);
+}
+:root[data-material="carbon"] .surface.is-down{
+ --light:var(--pressed-light);
+ color:var(--carbon-accent);
+}
+:root[data-material="carbon"] .write.surface{
+ --surface-tex-position:0 0,-197px -63px;
+}
+:root[data-material="carbon"] .chat-entry.surface{
+ --surface-tex-position:0 0,-43px -217px;
+}
+:root[data-material="carbon"] :is(button,a).surface:not([data-role="pill"]):active{
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="carbon"] .surface[data-role="pill"]{
+ --face:var(--accent);
+ --alpha:100%;
+ --paint-tex:var(--carbon-twill);
+ --paint-size:var(--carbon-scale);
+ --surface-tex-position:-113px -67px;
+ --surface-tex-blend:screen;
+ --local-grain:0;
+ --light:
+  radial-gradient(ellipse 78% 4px at 28% 0,#ffffff75,transparent),
+  radial-gradient(ellipse 95% 115% at 18% -20%,#ffffff12,transparent 88%);
+ --reflection:
+  inset 0 1px 0 #ffffff87,
+  inset 1px 0 0 #ffffff30,
+  inset -1px -1px 0 #080d164d;
+ color:var(--on-accent);
+}
+:root[data-material="carbon"][data-mood="light"] .surface[data-role="pill"]{
+ --surface-tex-blend:multiply;
+}
+:root[data-material="carbon"] .surface[data-role="pill"]:active{
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+ color:var(--on-accent);
+}
+:root[data-material="carbon"] :is(.profile-body,.messages,.sidefoot,.empty,.count,.stats>div:nth-child(2)){
+ background:transparent;
+}
+:root[data-material="carbon"] :is(.screen,.preview,.preview-menu,.mode,.message-meta,.post-body,.post-author strong,.share-author,.bio,.bubble,.question h3,.preview-copy strong){
+ color:var(--carbon-ink);
+}
+:root[data-material="carbon"] :is(.search,.write,.chat-entry) input{
+ background:none;
+ color:var(--carbon-ink);
+}
+:root[data-material="carbon"] input::placeholder{
+ color:var(--carbon-secondary);
+ opacity:1;
+}
+:root[data-material="carbon"] :is(.muted,.eyebrow,.preview-id small,.preview-copy small,.preview-menu h3,.preview-menu .coming,.post-author span,.post time,.more,.actions,.trend>.trend-total,.chatlink small,.sidefoot,.handle,.stats span,.friend,.chat-top p,.day,.message-meta time,.mine time,.removed,.modes-title p,.mode-description,.mode>.i,.empty,.search,.reaction-face){
+ color:var(--carbon-secondary);
+}
+:root[data-material="carbon"] #mode-newspaper .mode-description{
+ color:var(--carbon-secondary);
+}
+:root[data-material="carbon"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab,:hover){
+ color:var(--carbon-secondary);
+}
+:root[data-material="carbon"] :is(.post-author span,.post time,.handle,.message-meta time,.mine time,.mode-description,.trend-total,.chattext small){
+ font-weight:600;
+}
+:root[data-material="carbon"] :is(.tag,.mention,.peach,.count,.trend .rank,.question .eyebrow,.question .key,.warning button,.tab.posttab,.surface.is-down,.mode[aria-pressed="true"] .mode-name,.mode[aria-pressed="true"] .emblem,.mode[aria-pressed="true"]>.i,.reaction[aria-pressed="true"]>.reaction-face,.widget h2 .i,.stats .i,.preview-trigger>.i,.modes-title .key,.groupbadge){
+ color:var(--carbon-accent);
+}
+:root[data-material="carbon"] :is(.own,.mint,.note strong,.note .i,.groupbadge.blue,.mine time .i){
+ color:var(--carbon-mint);
+}
+:root[data-material="carbon"] :is(.label,.iris,.write button){
+ color:var(--carbon-iris);
+}
+:root[data-material="carbon"] .warning{
+ color:var(--carbon-gold);
+}
+:root[data-material="carbon"] .mode:not(.is-down) .emblem{
+ color:color-mix(in srgb,var(--mode-colour) 65%,var(--carbon-ink));
+}
+:root[data-material="carbon"][data-mood="light"] .mode:not(.is-down) .emblem{
+ color:color-mix(in srgb,var(--mode-colour) 42%,var(--carbon-ink));
+}
+:root[data-material="carbon"] :is(.action-count,.reaction-count){
+ color:var(--carbon-ink);
+ font-weight:700;
+}
+:root[data-material="carbon"] :is(.action[data-like][aria-pressed="true"],.action[aria-label="Save"][aria-pressed="true"],.reaction[aria-pressed="true"]) .i{
+ fill:var(--carbon-accent);
+}
+:root[data-material="carbon"] :is(button,a).surface:not(.primary,.mode,.is-down):hover,
+:root[data-material="carbon"] :is(.brand,.user,.reaction):hover{
+ color:var(--carbon-accent);
+}
+:root[data-material="carbon"] .led{
+ background:var(--carbon-mint);
+}
+:root[data-material="carbon"] .led.coral{
+ background:var(--carbon-accent);
+}
+:root[data-material="carbon"] .avatar{
+ filter:drop-shadow(0 1px 0 var(--carbon-side)) drop-shadow(1px 3px 2px var(--carbon-contact));
+}
+}

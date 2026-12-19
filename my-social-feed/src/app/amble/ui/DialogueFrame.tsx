@@ -2,7 +2,7 @@
 import AiLabelBadge from "@/components/AiLabelBadge";
 import CommunityNote from "@/components/CommunityNote";
 import WarningCover from "@/components/feedMode/WarningCover";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
 import {
   DIALOGUE_CLOSE_EVENT,
   DIALOGUE_OPEN_EVENT,
@@ -125,7 +125,10 @@ export default function DialogueFrame() {
     return () => window.removeEventListener(INTERACT_EVENT, onInteract);
   }, [load]);
 
-  useEffect(() => {
+  // A layout effect, so the keys work from the moment the prompt ("Enter to
+  // listen") is on screen: with a plain effect an Enter pressed right after
+  // it appears could arrive before anything listened for it.
+  useLayoutEffect(() => {
     if (!view || typeof window === "undefined") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" && view.kind === "result" && view.result.kind === "venue") {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Home from '@/app/lame/page';
 import api from '@/lib/api';
@@ -926,7 +926,7 @@ describe('Home Page', () => {
     await userEvent.type(screen.getByPlaceholderText('Write a post...'), 'New post text');
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Post'));
+      fireEvent.click(within(screen.getByRole('dialog', { name: 'New post' })).getByRole('button', { name: 'Post' })); // the composer's, not the shell's caption
     });
 
     await waitFor(() => {

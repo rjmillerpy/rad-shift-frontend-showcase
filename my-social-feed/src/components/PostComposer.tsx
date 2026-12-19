@@ -151,6 +151,7 @@ export default function PostComposer({
             marginBottom: 10,
             fontSize: 12,
             background: "#fafafa",
+            color: "#222",
           }}
         >
           <div style={{ fontWeight: "bold" }}>
@@ -170,7 +171,7 @@ export default function PostComposer({
               border: "none",
               background: "none",
               cursor: "pointer",
-              color: "#888",
+              color: "#666",
             }}
           >
             Clear quote

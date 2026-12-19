@@ -50,7 +50,7 @@ export default function BlogListPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8f9fa" }}>
+    <div style={{ minHeight: "100vh", background: "#f8f9fa", color: "#222" }}>
       <FloatingButtons />
 
       <div style={{ maxWidth: 960, margin: "0 auto", padding: "20px" }}>
@@ -64,10 +64,10 @@ export default function BlogListPage() {
           )}
         </div>
 
-        {loading && <p style={{ color: "#888" }}>Loading...</p>}
+        {loading && <p style={{ color: "#666" }}>Loading...</p>}
 
         {!loading && posts.length === 0 && (
-          <p style={{ color: "#888", textAlign: "center", padding: 40 }}>No blog posts yet. Be the first to write one!</p>
+          <p style={{ color: "#666", textAlign: "center", padding: 40 }}>No blog posts yet. Be the first to write one!</p>
         )}
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
@@ -85,7 +85,7 @@ export default function BlogListPage() {
                   <p style={{ color: "#666", fontSize: 14, margin: "0 0 12px 0", lineHeight: 1.5 }}>
                     {post.preview}...
                   </p>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#999" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#666" }}>
                     <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
                       style={{ width: 24, height: 24, borderRadius: "50%", objectFit: "cover" }} />
                     <span>{post.username}</span>
@@ -104,7 +104,7 @@ export default function BlogListPage() {
         {hasMore && (
           <div style={{ textAlign: "center", padding: 20 }}>
             <button onClick={() => fetchPosts(posts.length)}
-              style={{ padding: "8px 20px", background: "#fff", border: "1px solid #ddd", borderRadius: 6, cursor: "pointer" }}>
+              style={{ padding: "8px 20px", background: "#fff", color: "#222", border: "1px solid #ddd", borderRadius: 6, cursor: "pointer" }}>
               Load More
             </button>
           </div>

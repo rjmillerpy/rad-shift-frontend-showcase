@@ -21,13 +21,21 @@ const ZOOMED_ANIMATION_MULT = 0.05;
 const NORMAL_ANIMATION_MULT = 0.4;
 const FOCUS_TIMER_TICK_MS = 1000;
 
+/** The window minus the space the app shell reserves beside the page (its rail,
+    on wide screens, is the body's side padding). */
+function stageSize(): ViewportSize {
+  const { paddingLeft, paddingRight } = getComputedStyle(document.body);
+  const reserved = (parseFloat(paddingLeft) || 0) + (parseFloat(paddingRight) || 0);
+  return { w: window.innerWidth - reserved, h: window.innerHeight };
+}
+
 /** Hook for the resize listener. Kept separate so consumers that only need
     dimensions don't have to pull in the whole animation hook. */
 export function useViewportDimensions(): ViewportSize {
   const [dimensions, setDimensions] = useState<ViewportSize>({ w: 800, h: 600 });
   useEffect(() => {
-    setDimensions({ w: window.innerWidth, h: window.innerHeight });
-    const handleResize = () => setDimensions({ w: window.innerWidth, h: window.innerHeight });
+    const handleResize = () => setDimensions(stageSize());
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);

@@ -63,7 +63,7 @@ export default function CustomizeProfilePage() {
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 20 }}>
       <p style={{ margin: "0 0 8px" }}><Link href="/profile">← Back to your profile</Link></p>
       <h1 style={{ margin: "0 0 4px", fontSize: 24 }}>Customize your profile</h1>
-      <p style={{ margin: "0 0 16px", color: "#556" }}>
+      <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
         Visitors see your profile <Link href={`/profile/${encodeURIComponent(profile.username)}`}>like this</Link>. Colours must stay readable.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20, alignItems: "start" }}>

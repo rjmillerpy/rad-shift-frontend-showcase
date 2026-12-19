@@ -30,7 +30,7 @@ export default function ThemeEditor({ theme, onChange }: Props) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
         {COLOUR_FIELDS.map(({ key, label, hint }) => (
           <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 14 }}>
-            <span>{label} <span style={{ color: "#667", fontSize: 12 }}>({hint})</span></span>
+            <span>{label} <span style={{ color: "var(--muted)", fontSize: 12 }}>({hint})</span></span>
             <input type="color" value={theme[key]} onChange={(e) => set(key, e.target.value)}
               aria-label={`${label} colour`} style={{ width: "100%", height: 36, padding: 0, border: "1px solid #99a", borderRadius: 6 }} />
           </label>
@@ -45,11 +45,11 @@ export default function ThemeEditor({ theme, onChange }: Props) {
           ))}
         </select>
       </label>
-      <p style={{ fontSize: 12, color: "#556", margin: "10px 0 0" }}>
+      <p style={{ fontSize: 12, color: "var(--muted)", margin: "10px 0 0" }}>
         Text on card: {contrastRatio(theme.text, theme.card).toFixed(1)}:1 · Accent on card: {contrastRatio(theme.accent, theme.card).toFixed(1)}:1
       </p>
       {problems.length > 0 && (
-        <ul role="alert" style={{ color: "#a11", fontSize: 13, margin: "6px 0 0", paddingLeft: 18 }}>
+        <ul role="alert" style={{ color: "var(--ink)", fontSize: 13, margin: "6px 0 0", paddingLeft: 18 }}>
           {problems.map((problem) => <li key={problem}>{problem}.</li>)}
         </ul>
       )}

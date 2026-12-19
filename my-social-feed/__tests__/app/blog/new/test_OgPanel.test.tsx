@@ -113,7 +113,7 @@ describe("OgPanel", () => {
   });
 
   test.each([
-    ["the OG title at the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS) }, OG_TITLE_MAX_CHARS, "#888"],
+    ["the OG title at the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS) }, OG_TITLE_MAX_CHARS, "#666"],
     ["the OG title one over the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS + 1) }, OG_TITLE_MAX_CHARS + 1, "#c00"],
     ["the post title as a fallback, over the limit", { title: "p".repeat(OG_TITLE_MAX_CHARS + 5) }, OG_TITLE_MAX_CHARS + 5, "#c00"],
   ])("the title counter counts %s", (_name, values, length, color) => {
@@ -122,7 +122,7 @@ describe("OgPanel", () => {
   });
 
   test.each([
-    ["at the limit", OG_DESCRIPTION_MAX_CHARS, "#888"],
+    ["at the limit", OG_DESCRIPTION_MAX_CHARS, "#666"],
     ["one over the limit", OG_DESCRIPTION_MAX_CHARS + 1, "#c00"],
   ])("colours the description counter %s", (_name, length, color) => {
     setup({ ogDescription: "d".repeat(length) });

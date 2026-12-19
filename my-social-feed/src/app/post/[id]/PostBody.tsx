@@ -59,6 +59,7 @@ export default function PostBody({
         borderRadius: "12px",
         position: "relative",
         background: "#fff",
+        color: "#222",
       }}
     >
       {/* Large avatar */}
@@ -115,7 +116,7 @@ export default function PostBody({
         </div>
 
         {post.reposted_by && post.reposted_by.length > 0 && (
-          <div style={{ fontSize: "13px", color: "gray", marginTop: "4px" }}>
+          <div style={{ fontSize: "13px", color: "#666", marginTop: "4px" }}>
             Reposted by {post.reposted_by.join(", ")}
           </div>
         )}

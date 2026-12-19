@@ -2,9 +2,12 @@ import React from "react";
 import { render } from "@testing-library/react";
 
 jest.mock("next/font/google", () => ({
-  Geist: () => ({ variable: "--font-geist-sans" }),
-  Geist_Mono: () => ({ variable: "--font-geist-mono" }),
+  DM_Sans: () => ({ variable: "--font-dm-sans" }),
+  Fraunces: () => ({ variable: "--font-fraunces" }),
 }));
+
+// The app shell needs Next's router; it has its own tests (test_AppShell).
+jest.mock("@/components/softtouch/AppShell", () => ({ __esModule: true, default: () => null }));
 
 import RootLayout from "@/app/layout";
 

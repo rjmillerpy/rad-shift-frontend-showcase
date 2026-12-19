@@ -38,9 +38,9 @@ export default function AgoraSettingsPage() {
   return (
     <div style={{ padding: 20, maxWidth: 600, margin: "auto", fontFamily: "'Verdana', sans-serif", fontSize: 13 }}>
       <FloatingButtons hideComposer />
-      <Link href="/agora" style={{ color: "#2d5f4a", textDecoration: "none", fontSize: 12 }}>&larr; Back to Agora</Link>
+      <Link href="/agora" style={{ color: "var(--accent)", textDecoration: "none", fontSize: 12 }}>&larr; Back to Agora</Link>
 
-      <h2 style={{ marginTop: 16, color: "#2d5f4a" }}>Agora Settings</h2>
+      <h2 style={{ marginTop: 16, color: "var(--ink)" }}>Agora Settings</h2>
 
       <h3 style={{ fontSize: 14, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4 }}>Layout</h3>
 

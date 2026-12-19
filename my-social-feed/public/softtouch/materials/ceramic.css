@@ -1,0 +1,190 @@
+@layer softtouch {
+:root[data-material="ceramic"]{
+ --mat-ground:var(--ground);
+ --mat-panel:var(--panel);
+ --mat-raised:var(--raised);
+ --mat-well:var(--well);
+
+ --shape-key:12px;
+ --shape-pill:12px;
+ --shape-panel:19px;
+ --shape-frame:30px;
+ --shape-avatar:50%;
+ --shape-input:12px;
+
+ --sample:var(--speckle);
+ --sample-size:210px 210px;
+ --sample-opacity:var(--fleck-strength);
+ --sample-blend:soft-light;
+ --frame-grain:calc(var(--fleck-strength) * .66);
+
+ --ceramic-well-flecks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='210' viewBox='0 0 210 210'%3E%3Cfilter id='ceramic-flecks' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.31' numOctaves='2' seed='68' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 0 .15 .5 .5 .5 .5 .85 1 1'/%3E%3CfeFuncG type='discrete' tableValues='0 0 .15 .5 .5 .5 .5 .85 1 1'/%3E%3CfeFuncB type='discrete' tableValues='0 0 .15 .5 .5 .5 .5 .85 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='210' height='210' filter='url(%23ceramic-flecks)'/%3E%3C/svg%3E");
+ --ceramic-well-fleck-opacity:.16;
+ --ceramic-well-sheen:color-mix(in srgb,var(--glaze-light) 14%,transparent);
+ --ceramic-well-pool:color-mix(in srgb,var(--glaze-pool) 38%,transparent);
+ --ceramic-well-return:color-mix(in srgb,var(--glaze-light) 20%,transparent);
+ --ceramic-well-face:color-mix(in srgb,var(--mat-well) 91%,var(--shade));
+
+ --field:linear-gradient(157deg,
+  color-mix(in srgb,var(--raised) 72%,var(--ground)),
+  var(--ground) 47%,
+  color-mix(in srgb,var(--ground) 83%,var(--shade)));
+
+ --lift:0 4px 2px -1px var(--shadow),2px 6px 8px var(--ambient);
+ --plate:0 5px 3px -2px var(--shadow),3px 9px 12px var(--ambient);
+ --sink:inset 2px 5px 5px var(--shadow),inset -2px -4px 4px var(--highlight);
+ --hover-shadow:0 5px 3px -1px var(--shadow),3px 10px 13px var(--ambient);
+
+ --key-light:
+  radial-gradient(ellipse 38% 34% at 30% 14%,
+   color-mix(in srgb,var(--glaze-light) 70%,transparent) 0%,
+   color-mix(in srgb,var(--glaze-light) 22%,transparent) 45%,
+   transparent 100%),
+  linear-gradient(171deg,#ffffff21 0%,#ffffff09 23%,transparent 24% 68%,var(--glaze-pool) 106%);
+ --key-reflect:
+  inset -3px -5px 5px -2px var(--glaze-pool),
+  inset 3px 5px 6px -4px #ffffff66;
+
+ --panel-light:
+  radial-gradient(ellipse 34% 30px at 24% 0,
+   color-mix(in srgb,var(--glaze-light) 42%,transparent),
+   color-mix(in srgb,var(--glaze-light) 12%,transparent) 50%,
+   transparent 100%),
+  radial-gradient(ellipse 16% 18px at 62% 0,
+   color-mix(in srgb,var(--glaze-light) 22%,transparent),transparent 100%),
+  linear-gradient(173deg,#ffffff1f,transparent 22% 72%,var(--glaze-pool) 108%);
+ --panel-reflect:
+  inset -4px -7px 7px -4px var(--glaze-pool),
+  inset 5px 6px 7px -5px #ffffff70;
+ --well-light:
+  radial-gradient(ellipse 44% 115% at 23% 78%,
+   var(--ceramic-well-sheen),transparent 100%),
+  radial-gradient(ellipse 53% 125% at 85% 24%,
+   var(--ceramic-well-pool),transparent 100%),
+  radial-gradient(ellipse 65% 9px at 63% 100%,
+   var(--ceramic-well-return),transparent 98%),
+  linear-gradient(176deg,var(--ceramic-well-pool),transparent 48%),
+  linear-gradient(180deg,var(--glaze-pool),transparent 9px,
+   transparent calc(100% - 7px),#ffffff10);
+ --pressed-light:
+  radial-gradient(ellipse 43% 5px at 36% 97%,var(--glaze-light),transparent 86%),
+  linear-gradient(180deg,color-mix(in srgb,var(--glaze-pool) 62%,transparent),transparent 7px);
+
+ --ceramic-caption:color-mix(in srgb,var(--muted) 42%,var(--ink));
+ --ceramic-accent:color-mix(in srgb,var(--accent) 78%,var(--ink));
+ --ceramic-preview-face:color-mix(in srgb,var(--raised) 72%,var(--well));
+ --ceramic-preview-light:
+  radial-gradient(ellipse 39% 5px at 27% 0,
+   color-mix(in srgb,var(--glaze-light) 77%,transparent),transparent 98%),
+  radial-gradient(ellipse 15% 3px at 65% 0,
+   color-mix(in srgb,var(--glaze-light) 46%,transparent),transparent 98%),
+  linear-gradient(180deg,#ffffff14,transparent 7px,
+   transparent calc(100% - 8px),var(--glaze-pool));
+ --ceramic-preview-reflect:
+  inset 2px 4px 4px -3px #ffffff80,
+  inset -3px -5px 5px -3px var(--glaze-pool);
+
+ --fx-1:url("/textures/parts/fx-ceramic-1.png");
+ --fx-2:url("/textures/parts/fx-ceramic-2.png");
+ --fx-3:url("/textures/parts/fx-ceramic-3.png");
+ --fx-sh-1:url("/textures/parts/fx-ceramic-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-ceramic-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-ceramic-3-shadow.png");
+ --fx-size:10px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="ceramic"][data-mood="light"]{
+ --ceramic-caption:color-mix(in srgb,var(--muted) 74%,var(--ink));
+ --ceramic-accent:color-mix(in srgb,var(--accent) 87%,var(--ink));
+ --ceramic-preview-face:var(--mat-raised);
+ --ceramic-well-fleck-opacity:.15;
+ --ceramic-well-sheen:color-mix(in srgb,var(--glaze-light) 23%,transparent);
+ --ceramic-well-pool:color-mix(in srgb,var(--glaze-pool) 60%,transparent);
+ --ceramic-well-return:color-mix(in srgb,var(--glaze-light) 24%,transparent);
+ --ceramic-well-face:color-mix(in srgb,var(--mat-well) 96%,var(--shade));
+}
+:root[data-material="ceramic"] :is(.key,.primary,.bubble,.glass){
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="ceramic"] .surface:is([data-role="input"],.is-down){
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="ceramic"] .surface[data-role="input"]{
+ --face:var(--ceramic-well-face);
+ --alpha:100%;
+ --light:var(--well-light);
+ --reflection:none;
+ --relief:
+  inset 2px 4px 8px -2px var(--shadow),
+  inset -2px -3px 5px -2px var(--ceramic-well-return);
+ --local-grain:var(--ceramic-well-fleck-opacity);
+}
+:root[data-material="ceramic"] .surface[data-role="input"]>.depth>.skin::after{
+ background-image:var(--ceramic-well-flecks);
+ background-size:210px 210px;
+ mix-blend-mode:hard-light;
+ opacity:var(--ceramic-well-fleck-opacity);
+}
+:root[data-material="ceramic"] .search>.depth>.skin::after{
+ background-position:-83px -54px;
+}
+:root[data-material="ceramic"] .write>.depth>.skin::after{
+ background-position:-193px -112px;
+}
+:root[data-material="ceramic"] .chat-entry>.depth>.skin::after{
+ background-position:-41px -153px;
+}
+:root[data-material="ceramic"] .surface.round:not(.clipped){
+ border-radius:50%;
+}
+:root[data-material="ceramic"][data-mood="dark"] .preview-trigger:not(.is-down,:active){
+ --face:var(--ceramic-preview-face);
+ --light:var(--ceramic-preview-light);
+ --reflection:var(--ceramic-preview-reflect);
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="ceramic"][data-mood="dark"] :is(.preview,.preview-menu){
+ --panel-light:
+  radial-gradient(ellipse 38% 8px at 24% 0,
+   color-mix(in srgb,var(--glaze-light) 57%,transparent),transparent),
+  radial-gradient(ellipse 16% 5px at 62% 0,
+   color-mix(in srgb,var(--glaze-light) 32%,transparent),transparent),
+  linear-gradient(180deg,#ffffff16,transparent 10px,
+   transparent calc(100% - 12px),var(--glaze-pool));
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="ceramic"] :is(.preview-copy small,.preview-id small,.preview-menu h3,.preview-menu .coming,.search,.stats span,.surface.is-down .mode-description){
+ color:var(--ceramic-caption);
+}
+:root[data-material="ceramic"] input::placeholder{
+ color:var(--ceramic-caption);
+ opacity:1;
+}
+:root[data-material="ceramic"] :is(.surface.is-down,.mode[aria-pressed="true"] .mode-name,.warning button){
+ color:var(--ceramic-accent);
+}
+:root[data-material="ceramic"][data-mood="dark"] .preview-menu button:not(.is-down,:active):hover{
+ --light:var(--ceramic-preview-light);
+ --reflection:var(--ceramic-preview-reflect);
+}
+:root[data-material="ceramic"][data-mood="dark"] :is(.label,.own,.day,.reaction-face,.count){
+ color:color-mix(in srgb,var(--muted) 38%,var(--ink));
+}
+:root[data-material="ceramic"][data-mood="dark"] .label{
+ color:color-mix(in srgb,var(--iris) 73%,var(--ink));
+}
+:root[data-material="ceramic"][data-mood="dark"] .own{
+ color:color-mix(in srgb,var(--mint) 76%,var(--ink));
+}
+:root[data-material="ceramic"][data-mood="dark"] :is(.count,.reaction[aria-pressed="true"]>.reaction-face){
+ color:var(--ceramic-accent);
+}
+:root[data-material="ceramic"][data-mood="dark"] :is(.post-author span,.post time,.actions,.more,.trend-total,.chattext small,.friend,.mode-description){
+ color:var(--ceramic-caption);
+}
+:root[data-material="ceramic"][data-mood="dark"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab,:hover){
+ color:var(--ceramic-caption);
+}
+}

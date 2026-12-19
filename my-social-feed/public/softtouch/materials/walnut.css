@@ -1,0 +1,169 @@
+@layer softtouch {
+:root[data-material="walnut"]{
+ --mat-ground:color-mix(in srgb,#241411 86%,var(--ground));
+ --mat-panel:color-mix(in srgb,#34201b 86%,var(--panel));
+ --mat-raised:color-mix(in srgb,#432a21 86%,var(--raised));
+ --mat-well:color-mix(in srgb,#2b1813 86%,var(--well));
+ --walnut-side:color-mix(in srgb,#190b08 85%,var(--shade));
+ --walnut-oil:#ffd6ae36;
+ --walnut-lustre:#ffe3bc50;
+ --walnut-turn:#1d08065c;
+ --walnut-secondary:color-mix(in srgb,var(--muted) 57%,#fff7ec);
+ --walnut-accent:color-mix(in srgb,var(--accent) 80%,#fff8ec);
+ --walnut-mint:color-mix(in srgb,var(--mint) 82%,white);
+ --walnut-iris:color-mix(in srgb,var(--iris) 82%,white);
+ --walnut-figure:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240' viewBox='0 0 480 240'%3E%3Cdefs%3E%3Cfilter id='walnut-fibre' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .19' seed='61' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='2.1 0 0 0 -.55 2.1 0 0 0 -.55 2.1 0 0 0 -.55 0 0 0 0 1'/%3E%3C/filter%3E%3Cfilter id='walnut-wave' x='0' y='0' width='480' height='240' filterUnits='userSpaceOnUse' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00625 .0125' seed='24' numOctaves='2' stitchTiles='stitch' result='walnut-noise'/%3E%3CfeColorMatrix in='walnut-noise' type='matrix' values='0 0 0 0 .5 0 1 0 0 0 0 0 0 0 .5 0 0 0 0 1' result='walnut-map'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='walnut-map' scale='46' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpattern id='walnut-board' width='480' height='240' patternUnits='userSpaceOnUse'%3E%3Crect width='480' height='240' fill='%23808080'/%3E%3Crect width='480' height='240' opacity='.66' filter='url(%23walnut-fibre)'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath stroke='%2333261e' stroke-width='9' opacity='.35' d='M0 13C70 13 102 39 165 23S250 3 315 17S406 13 480 13M0 57C79 57 126 17 207 49S333 84 395 63Q435 57 480 57M0 117C92 117 126 143 204 113S334 81 391 105Q432 117 480 117M0 180C66 180 95 154 158 172S225 203 301 178S413 180 480 180M0 219C87 219 122 194 188 211S290 238 354 218Q417 219 480 219'/%3E%3Cpath stroke='%23efcda8' stroke-width='5' opacity='.38' d='M0 22C70 22 102 48 165 32S250 12 315 26S406 22 480 22M0 68C79 68 126 28 207 60S333 95 395 74Q435 68 480 68M0 128C92 128 126 154 204 124S334 92 391 116Q432 128 480 128M0 190C66 190 95 164 158 182S225 213 301 188S413 190 480 190'/%3E%3Cg stroke='%23231612' opacity='.68'%3E%3Cpath stroke-width='1.6' d='M0 10C70 10 102 36 165 20S250 0 315 14S406 10 480 10M0 53C79 53 126 13 207 45S333 80 395 59Q435 53 480 53M0 114C92 114 126 140 204 110S334 78 391 102Q432 114 480 114M0 177C66 177 95 151 158 169S225 200 301 175S413 177 480 177M0 216C87 216 122 191 188 208S290 235 354 215Q417 216 480 216'/%3E%3Cpath stroke-width='.8' d='M0 15C70 15 102 41 165 25S250 5 315 19S406 15 480 15M0 47C79 47 126 8 207 39S333 74 395 53Q435 47 480 47M0 60C79 60 126 20 207 52S333 87 395 66Q435 60 480 60M0 104C92 104 126 130 204 100S334 68 391 92Q432 104 480 104M0 121C92 121 126 147 204 117S334 85 391 109Q432 121 480 121M0 168C66 168 95 142 158 160S225 191 301 166S413 168 480 168M0 183C66 183 95 157 158 175S225 206 301 181S413 183 480 183M0 221C87 221 122 196 188 213S290 240 354 220Q417 221 480 221'/%3E%3C/g%3E%3Cpath stroke='%23f7d9b5' stroke-width='1.4' opacity='.69' d='M0 19C70 19 102 45 165 29S250 9 315 23S406 19 480 19M0 64C79 64 126 24 207 56S333 91 395 70Q435 64 480 64M0 125C92 125 126 151 204 121S334 89 391 113Q432 125 480 125M0 187C66 187 95 161 158 179S225 210 301 185S413 187 480 187'/%3E%3Cg stroke='%23281a14' opacity='.5' stroke-width='1.1'%3E%3Cpath d='M38 89C112 48 153 48 224 84C154 63 117 65 38 89ZM64 84Q130 48 198 78M86 81Q133 60 178 74M249 149C320 109 369 113 440 148C360 128 329 124 249 149ZM270 144Q340 112 413 141M299 138Q341 122 388 137'/%3E%3C/g%3E%3C/g%3E%3C/pattern%3E%3C/defs%3E%3Crect x='-24' y='-24' width='528' height='288' fill='url(%23walnut-board)' filter='url(%23walnut-wave)'/%3E%3C/svg%3E");
+ --shape-key:16px / 15px;
+ --shape-pill:20px / 18px;
+ --shape-panel:23px / 21px;
+ --shape-frame:35px / 32px;
+ --shape-avatar:20px / 19px;
+ --shape-input:14px / 13px;
+ --sample:var(--walnut-figure);
+ --sample-size:432px 216px;
+ --sample-opacity:.68;
+ --sample-blend:soft-light;
+ --frame-grain:.72;
+ --field:linear-gradient(143deg,var(--mat-panel),var(--mat-ground) 47%,color-mix(in srgb,var(--mat-ground) 83%,var(--walnut-side)));
+ --key-light:
+  radial-gradient(ellipse 91% 61% at 30% 2%,var(--walnut-oil),transparent 90%),
+  linear-gradient(175deg,transparent 61%,#1f080519);
+ --panel-light:
+  radial-gradient(ellipse 78% 46px at 27% 0%,var(--walnut-oil),transparent 100%),
+  linear-gradient(139deg,#ffddaf0d,transparent 43%,#1606030d 88%);
+ --key-reflect:inset 2px 4px 7px -2px var(--walnut-lustre),inset -2px -6px 7px -3px var(--walnut-turn);
+ --panel-reflect:inset 3px 6px 10px -3px var(--walnut-lustre),inset -3px -8px 10px -4px var(--walnut-turn);
+ --well-light:
+  linear-gradient(180deg,#11030029,transparent 9px,transparent calc(100% - 7px),var(--walnut-oil));
+ --pressed-light:
+  linear-gradient(180deg,#17060232,transparent 10px,transparent calc(100% - 8px),var(--walnut-oil));
+ --lift:0 3px 1px var(--walnut-side),1px 6px 6px var(--shadow),2px 9px 11px -3px var(--ambient);
+ --plate:0 4px 2px var(--walnut-side),2px 8px 8px var(--shadow),3px 13px 17px -3px var(--ambient);
+ --sink:inset 2px 5px 8px -1px var(--shadow),inset -2px -4px 6px -2px var(--walnut-oil);
+ --hover-shadow:0 4px 1px var(--walnut-side),2px 8px 7px var(--shadow),3px 13px 15px -2px var(--ambient);
+ --fx-1:url("/textures/parts/fx-walnut-1.png");
+ --fx-2:url("/textures/parts/fx-walnut-2.png");
+ --fx-3:url("/textures/parts/fx-walnut-3.png");
+ --fx-sh-1:url("/textures/parts/fx-walnut-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-walnut-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-walnut-3-shadow.png");
+ --fx-size:12px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="walnut"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#d6b69d 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#ecd3bc 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#e2c4aa 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#e3cab5 84%,var(--well));
+ --walnut-side:color-mix(in srgb,#8d624a 84%,var(--shade));
+ --walnut-oil:#fff2d65c;
+ --walnut-lustre:#fff4da99;
+ --walnut-turn:#61321e48;
+ --walnut-secondary:color-mix(in srgb,var(--muted) 23%,var(--ink));
+ --walnut-accent:color-mix(in srgb,var(--accent) 67%,#190c0b);
+ --walnut-mint:color-mix(in srgb,var(--mint) 60%,#071b16);
+ --walnut-iris:color-mix(in srgb,var(--iris) 65%,#20112a);
+ --sample-opacity:.58;
+ --frame-grain:.64;
+ --well-light:linear-gradient(180deg,#61321e20,transparent 8px,transparent calc(100% - 6px),#fff2d63c);
+ --pressed-light:linear-gradient(180deg,#61321e28,transparent 9px,transparent calc(100% - 7px),#fff2d63e);
+ --sink:inset 2px 4px 7px -1px #60351e40,inset -2px -4px 6px -2px var(--walnut-oil);
+}
+:root[data-material="walnut"] :is(.plate,.mode,.key):nth-child(even)>.depth>.skin::after{
+ background-position:-137px -63px;
+}
+:root[data-material="walnut"] :is(.plate,.mode,.key):nth-child(3n)>.depth>.skin::after{
+ background-position:-283px -127px;
+}
+:root[data-material="walnut"] .surface:is([data-role="input"],.is-down){
+ --local-grain:var(--sample-opacity);
+ --face:var(--mat-well);
+ --alpha:100%;
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="walnut"] .surface[data-role="input"]{
+ --light:var(--well-light);
+}
+:root[data-material="walnut"] .surface.is-down{
+ --light:var(--pressed-light);
+ color:var(--walnut-accent);
+}
+:root[data-material="walnut"] :is(.search,.write,.chat-entry)>.depth>.skin::after{
+ background-position:-83px -54px;
+}
+:root[data-material="walnut"] .write>.depth>.skin::after{
+ background-position:-193px -112px;
+}
+:root[data-material="walnut"] .chat-entry>.depth>.skin::after{
+ background-position:-41px -153px;
+}
+:root[data-material="walnut"] :is(.navkey,.tab,.profile-tabs button).is-down>.depth>.skin::after{
+ background-position:-116px -47px;
+}
+:root[data-material="walnut"] .surface[data-role="row"]:not(.is-down):not(:hover){
+ --alpha:0%;
+ --local-grain:0;
+}
+:root[data-material="walnut"] .surface:is([data-role="flat"],[data-role="row"]):is(:hover,:active){
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="walnut"] :is(button,a).surface:is([data-role="flat"],[data-role="row"]):active{
+ --face:var(--mat-well);
+ --alpha:100%;
+ --light:var(--pressed-light);
+ --relief:var(--sink);
+ --reflection:none;
+}
+:root[data-material="walnut"] :is(.primary,.pluscap){
+ --local-grain:.31;
+ --lift:0 3px 1px color-mix(in srgb,var(--accent) 65%,var(--walnut-side)),1px 6px 6px var(--shadow);
+}
+:root[data-material="walnut"] :is(.label,.own,.day,.mark)>.depth{
+ visibility:hidden;
+}
+:root[data-material="walnut"] :is(.search,.write,.chat-entry) input{
+ background:none;
+}
+:root[data-material="walnut"] :is(.surface.is-down .i,.mark svg,.count,.led){
+ filter:none;
+ box-shadow:none;
+}
+:root[data-material="walnut"] .count{
+ background:none;
+ color:var(--walnut-accent);
+}
+:root[data-material="walnut"] .stats>div:nth-child(2){
+ background:none;
+}
+:root[data-material="walnut"] :is(.preview-copy small,.preview-id small,.preview-menu h3,.search){
+ color:var(--walnut-secondary);
+}
+:root[data-material="walnut"] input::placeholder{
+ color:var(--walnut-secondary);
+ opacity:1;
+}
+:root[data-material="walnut"] .mode[aria-pressed="true"] :is(.mode-name,.emblem,.mode-state){
+ color:var(--walnut-accent);
+}
+:root[data-material="walnut"][data-mood="light"] :is(.handle,.friend,.muted,.removed,.day,.post-author span,.post time,.message-meta time,.mine time,.chat-top p,.modes-title p,.mode-description,.stats span,.chattext small,.trend-total,.actions,.more,.search){
+ color:var(--walnut-secondary);
+}
+:root[data-material="walnut"][data-mood="light"] .sidefoot{
+ color:color-mix(in srgb,var(--ink) 70%,#170e0b);
+}
+:root[data-material="walnut"][data-mood="light"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab):not(:hover){
+ color:var(--walnut-secondary);
+}
+:root[data-material="walnut"][data-mood="light"] :is(.trend .rank,.tab.posttab,.tag,.mention,.question .eyebrow,.question .key,.warning button,.surface.is-down,.mode[aria-pressed="true"] .mode-name,.reaction[aria-pressed="true"]>.reaction-face){
+ color:var(--walnut-accent);
+}
+:root[data-material="walnut"] :is(.own,.note strong,.note .i){
+ color:var(--walnut-mint);
+}
+:root[data-material="walnut"] .label{
+ color:var(--walnut-iris);
+}
+}

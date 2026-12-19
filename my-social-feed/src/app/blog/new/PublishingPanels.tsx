@@ -62,9 +62,9 @@ export function SocialSharingPanel({ autoShare, onAutoShareChange, shareLinks }:
       {autoShare && (
         <div data-testid="share-links" style={{ fontSize: 12, color: "#666" }}>
           <p style={{ margin: "0 0 4px 0" }}>Share links (generated on publish):</p>
-          <div>Twitter: <a href={shareLinks.twitter} target="_blank" rel="noopener" style={{ color: "#007bff" }}>Share</a></div>
-          <div>Facebook: <a href={shareLinks.facebook} target="_blank" rel="noopener" style={{ color: "#007bff" }}>Share</a></div>
-          <div>LinkedIn: <a href={shareLinks.linkedin} target="_blank" rel="noopener" style={{ color: "#007bff" }}>Share</a></div>
+          <div>Twitter: <a href={shareLinks.twitter} target="_blank" rel="noopener" style={{ color: "#0056b3" }}>Share</a></div>
+          <div>Facebook: <a href={shareLinks.facebook} target="_blank" rel="noopener" style={{ color: "#0056b3" }}>Share</a></div>
+          <div>LinkedIn: <a href={shareLinks.linkedin} target="_blank" rel="noopener" style={{ color: "#0056b3" }}>Share</a></div>
         </div>
       )}
     </div>
@@ -102,7 +102,7 @@ export function SchedulerPanel({
               onChange={(e) => onScheduleTimeChange(e.target.value)}
               style={{ padding: "6px 10px", border: "1px solid #ddd", borderRadius: 4 }} />
           </div>
-          <p style={{ fontSize: 12, color: "#888", margin: "8px 0 4px 0" }}>Optimal posting times:</p>
+          <p style={{ fontSize: 12, color: "#666", margin: "8px 0 4px 0" }}>Optimal posting times:</p>
           {OPTIMAL_TIMES.map((t) => (
             <div key={t.day} style={{ fontSize: 12, color: "#555", marginBottom: 2 }}>
               <strong>{t.day} {t.time}</strong> — {t.reason}

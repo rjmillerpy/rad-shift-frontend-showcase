@@ -13,7 +13,7 @@ import type { Post } from "@/types/post";
 import EmailVerificationBanner from "./EmailVerificationBanner";
 import BranchChips, { type Branch } from "./BranchChips";
 import FeedTabs from "./FeedTabs";
-import FloatingActions from "./FloatingActions";
+import FloatingButtons from "@/components/FloatingButtons";
 import ComposerModal from "@/components/ComposerModal";
 import LoadMoreButton from "./LoadMoreButton";
 import ProfileAvatarButton from "./ProfileAvatarButton";
@@ -194,7 +194,7 @@ export default function Home() {
       <h3>{FEED_HEADINGS[activeTab]}</h3>
       {activeTab === "branches" && <BranchChips branches={branches} onFollow={handleFollowBranch} />}
       {activeTab === "random" && (
-        <p style={{ color: "#666", fontSize: 13 }}>
+        <p style={{ color: "var(--muted)", fontSize: 13 }}>
           People&apos;s posts and posts from around the web, taking turns.{" "}
           <button onClick={handleShuffle} data-testid="shuffle-random">Shuffle</button>
         </p>
@@ -207,7 +207,8 @@ export default function Home() {
 
       {hasMore && <LoadMoreButton loading={loadingMore} onLoadMore={loadMore} />}
 
-      <FloatingActions showNewPost={!!token} onNewPost={() => setComposerOpen(true)} />
+      {/* The app shell; its Post key opens this feed's own composer (quotes, new post in place). */}
+      <FloatingButtons onCompose={() => setComposerOpen(true)} />
 
       {composerOpen && token && (
         <ComposerModal

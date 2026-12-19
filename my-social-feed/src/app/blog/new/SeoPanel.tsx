@@ -26,7 +26,7 @@ export default function SeoPanel({
       <button
         data-testid="toggle-seo"
         onClick={onToggle}
-        style={{ width: "100%", padding: "10px 16px", background: "#f0f0f0", border: "none", textAlign: "left", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}
+        style={{ width: "100%", padding: "10px 16px", background: "#f0f0f0", color: "#222", border: "none", textAlign: "left", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}
       >
         {open ? "▼" : "▶"} SEO Settings
       </button>
@@ -38,7 +38,7 @@ export default function SeoPanel({
               onChange={(e) => onSeoTitleChange(e.target.value)}
               placeholder={title || "Auto-generated from title"}
               style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4 }} />
-            <span style={{ fontSize: 11, color: seoTitleForCounter.length > SEO_TITLE_MAX_CHARS ? "#c00" : "#888" }}>
+            <span style={{ fontSize: 11, color: seoTitleForCounter.length > SEO_TITLE_MAX_CHARS ? "#c00" : "#666" }}>
               {seoTitleForCounter.length}/{SEO_TITLE_MAX_CHARS}
             </span>
           </div>
@@ -48,14 +48,14 @@ export default function SeoPanel({
               onChange={(e) => onSeoDescriptionChange(e.target.value)}
               placeholder="Auto-generated from content..."
               style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4, minHeight: 60 }} />
-            <span style={{ fontSize: 11, color: seoDescription.length > SEO_DESCRIPTION_MAX_CHARS ? "#c00" : "#888" }}>
+            <span style={{ fontSize: 11, color: seoDescription.length > SEO_DESCRIPTION_MAX_CHARS ? "#c00" : "#666" }}>
               {seoDescription.length}/{SEO_DESCRIPTION_MAX_CHARS}
             </span>
           </div>
           <div>
             <label htmlFor={`${fieldId}-url-slug`} style={{ fontSize: 13, fontWeight: "bold", display: "block", marginBottom: 4 }}>URL Slug</label>
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <span style={{ fontSize: 13, color: "#888" }}>/blog/</span>
+              <span style={{ fontSize: 13, color: "#666" }}>/blog/</span>
               <input id={`${fieldId}-url-slug`} data-testid="seo-slug" type="text" value={slug}
                 onChange={(e) => onSlugChange(e.target.value)}
                 style={{ flex: 1, padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4 }} />

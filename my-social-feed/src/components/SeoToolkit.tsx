@@ -102,8 +102,8 @@ export default function SeoToolkit({
   ]);
 
   return (
-    <div data-testid="seo-toolkit" style={{ border: "1px solid #ddd", borderRadius: 6, background: "#fff" }}>
-      <div style={{ display: "flex", borderBottom: "1px solid #ddd" }}>
+    <div data-testid="seo-toolkit" style={{ border: "1px solid #ddd", borderRadius: 6, background: "#fff", color: "#222" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", borderBottom: "1px solid #ddd" }}>
         {TABS.map((t) => (
           <button key={t.key} data-testid={`seo-tab-${t.key}`}
             onClick={() => setActiveTab(t.key)}
@@ -112,7 +112,7 @@ export default function SeoToolkit({
               borderBottom: activeTab === t.key ? "2px solid #007bff" : "2px solid transparent",
               background: "none", cursor: "pointer", fontSize: 12,
               fontWeight: activeTab === t.key ? "bold" : "normal",
-              color: activeTab === t.key ? "#007bff" : "#666",
+              color: activeTab === t.key ? "#0056b3" : "#666",
             }}>
             {t.label}
           </button>

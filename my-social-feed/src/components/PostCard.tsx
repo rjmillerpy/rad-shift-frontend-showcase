@@ -76,6 +76,7 @@ function PostCard({
         borderBottom: "1px solid #ccc",
         position: "relative",
         background: "#fff",
+        color: "#222",
       }}
     >
       <Link href={`/profile/${post.username}`}>
@@ -144,7 +145,7 @@ function PostCard({
           </button>
         )}
         {post.reposted_by && post.reposted_by.length > 0 && (
-          <div style={{ fontSize: "12px", color: "gray", marginLeft: "5px" }}>
+          <div style={{ fontSize: "12px", color: "#666", marginLeft: "5px" }}>
             Reposted by {post.reposted_by.join(", ")}
           </div>
         )}
@@ -273,7 +274,7 @@ function PostCard({
             cursor: "pointer",
             padding: "4px 0",
             fontSize: "13px",
-            color: "#007bff",
+            color: "#0056b3",
             marginTop: "4px",
           }}
         >

@@ -1,0 +1,689 @@
+:root,[data-theme="plum"]{
+ --ground:#211b29;--panel:#302838;--raised:#3a3144;--well:#211b29;
+ --ink:#fff;--muted:#c3b9ce;--accent:#ffad90;--mint:#83e6c5;
+ --iris:#c5b2ff;--gold:#ffcf85;--on-accent:#211b29;
+ --shade:#100b18;--shadow-alpha:60%;--light-alpha:15%;
+ --field-a:#9160dc;--field-b:#df735f;--field-c:#298f87;
+ --canvas:#dedade;--caption:#49414e;--caption-sub:#554e5b;--scroll:#a89bb6;
+ --grain-strength:.16;--fleck-strength:.14;
+ --rubber-light:#ffffff13;--glaze-light:#ffffffa8;--glaze-pool:#17072991;
+ --ambient:#100b1852;--focus-base:#211b29;
+}
+[data-theme="graphite"]{
+ --ground:#17191a;--panel:#272a2c;--raised:#333638;--well:#151718;
+ --ink:#fff;--muted:#c3cbcc;--accent:#82edc2;--mint:#9bdcff;
+ --iris:#e1bbff;--gold:#ffda90;--on-accent:#17191a;
+ --shade:#000;--shadow-alpha:65%;--light-alpha:16%;
+ --field-a:#079d79;--field-b:#347aca;--field-c:#a651bd;
+ --canvas:#d9dddc;--caption:#343b3d;--caption-sub:#50595a;--scroll:#99a6ab;
+ --glaze-pool:#03191c99;--ambient:#0005;--focus-base:#17191a;
+}
+[data-theme="teal"]{
+ --ground:#05242a;--panel:#0b343b;--raised:#10434a;--well:#041f25;
+ --ink:#f3fffe;--muted:#c1e2e5;--accent:#87f5eb;--mint:#ffd295;
+ --iris:#b8d6ff;--gold:#ffe099;--on-accent:#05242a;
+ --shade:#001318;--shadow-alpha:65%;--light-alpha:17%;
+ --field-a:#00bbb5;--field-b:#457bdd;--field-c:#c77733;
+ --canvas:#d6e2e0;--caption:#253f42;--caption-sub:#435c5e;--scroll:#93bec4;
+ --glaze-pool:#002533a8;--ambient:#00131855;--focus-base:#05242a;
+}
+[data-theme="oat"]{
+ --ground:#eee5d8;--panel:#f6eee3;--raised:#e6daca;--well:#e9dfd1;
+ --ink:#30251b;--muted:#534539;--accent:#82361d;--mint:#14564b;
+ --iris:#554080;--gold:#684209;--on-accent:#fffaf2;
+ --shade:#795c40;--shadow-alpha:34%;--light-alpha:80%;
+ --field-a:#ef8f62;--field-b:#5ebaaa;--field-c:#a492e4;
+ --canvas:#d4cabe;--caption:#403428;--caption-sub:#544538;--scroll:#72604f;
+ --grain-strength:.22;--fleck-strength:.20;
+ --rubber-light:#ffffff9c;--glaze-light:#fffffffa;--glaze-pool:#a567374d;
+ --ambient:#795c4033;--focus-base:#f6eee3;
+}
+[data-theme="lilac"]{
+ --ground:#ebe8fa;--panel:#f3f0ff;--raised:#dfdcf5;--well:#e4e0f6;
+ --ink:#26203e;--muted:#46415e;--accent:#512ba1;--mint:#12555a;
+ --iris:#792d63;--gold:#654004;--on-accent:#fff;
+ --shade:#493c77;--shadow-alpha:34%;--light-alpha:83%;
+ --field-a:#9162ec;--field-b:#ef84b6;--field-c:#49bfc1;
+ --canvas:#d7d4e5;--caption:#38334a;--caption-sub:#504962;--scroll:#665c80;
+ --grain-strength:.22;--fleck-strength:.20;
+ --rubber-light:#ffffffa8;--glaze-light:#fff;--glaze-pool:#6552a84d;
+ --ambient:#493c7733;--focus-base:#f3f0ff;
+}
+[data-theme="tomato"]{
+ --ground:#9e200b;--panel:#a7220c;--raised:#ad260e;--well:#891806;
+ --ink:#fff9e9;--muted:#fff2d9;--accent:#fff6bd;--mint:#e0ffed;
+ --iris:#ffeecd;--gold:#fff9cd;--on-accent:#591305;
+ --shade:#540e04;--shadow-alpha:63%;--light-alpha:22%;
+ --field-a:#fa7731;--field-b:#bd145a;--field-c:#edac30;
+ --canvas:#ebd8ce;--caption:#58281b;--caption-sub:#693c2e;--scroll:#ffc6a3;
+ --grain-strength:.19;--fleck-strength:.16;
+ --rubber-light:#ffdfad21;--glaze-light:#fff4d7be;--glaze-pool:#780315ab;
+ --ambient:#540e044d;--focus-base:#891806;
+}
+:root[data-mood="dark"]{color-scheme:dark}
+:root[data-mood="light"]{color-scheme:light}
+:root{
+
+ --shadow:color-mix(in srgb,var(--shade) var(--shadow-alpha),transparent);
+ --highlight:color-mix(in srgb,white var(--light-alpha),transparent);
+ --soft-shadow:color-mix(in srgb,var(--shade) 24%,transparent);
+ --glow:color-mix(in srgb,var(--accent) 30%,transparent);
+ --focus-glow:color-mix(in srgb,var(--gold) 45%,transparent);
+ --caustic:color-mix(in srgb,var(--field-b) 26%,transparent);
+ --micrograin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.4' intercept='-1.2'/%3E%3CfeFuncG type='linear' slope='3.4' intercept='-1.2'/%3E%3CfeFuncB type='linear' slope='3.4' intercept='-1.2'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+ --speckle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.31' numOctaves='2' seed='68' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 0 .5 .5 .5 .5 .5 .5 1 1'/%3E%3CfeFuncG type='discrete' tableValues='0 0 .5 .5 .5 .5 .5 .5 1 1'/%3E%3CfeFuncB type='discrete' tableValues='0 0 .5 .5 .5 .5 .5 .5 1 1'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23c)'/%3E%3C/svg%3E");
+ --fine-pile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.93' numOctaves='2' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23v)'/%3E%3C/svg%3E");
+ --wool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22' numOctaves='5' seed='51' stitchTiles='stitch' result='a'/%3E%3CfeTurbulence type='turbulence' baseFrequency='.47' numOctaves='3' seed='91' stitchTiles='stitch' result='b'/%3E%3CfeBlend in='a' in2='b' mode='screen'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3.2' intercept='-1.28'/%3E%3CfeFuncG type='linear' slope='3.2' intercept='-1.28'/%3E%3CfeFuncB type='linear' slope='3.2' intercept='-1.28'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23w)'/%3E%3C/svg%3E");
+ --brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .76' numOctaves='3' stitchTiles='stitch' seed='14'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='320' height='160' filter='url(%23b)'/%3E%3C/svg%3E");
+ --veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='480' viewBox='0 0 720 480'%3E%3Cfilter id='m' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='5' seed='37' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='58' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23m)' fill='none' stroke='%23828991'%3E%3Cpath d='M-30 382 Q90 250 190 280 T374 168 T575 87 L750 -12 M-20 455 Q121 350 198 338 T412 224 T644 147 L750 103' stroke-width='23' opacity='.13'/%3E%3Cpath d='M-30 382 Q90 250 190 280 T374 168 T575 87 L750 -12 M-20 455 Q121 350 198 338 T412 224 T644 147 L750 103' stroke-width='4' opacity='.59'/%3E%3Cpath d='M-30 380 Q90 250 190 280 T374 168 T575 87 L750 -12 M70 304 Q75 260 117 226 T196 118 L178 -16 M276 258 Q291 308 350 329 T476 495 M475 131 Q510 178 566 187 T737 223 M349 266 Q311 331 289 376 T226 493 M590 98 Q650 32 719 49' stroke-width='1.4' opacity='.86'/%3E%3Cpath d='M-30 389 Q90 257 190 287 T374 175 T575 94 L750 -5 M184 280 Q180 236 244 211 T294 145 M507 202 Q528 302 585 333 T751 350' stroke='%23fff' stroke-width='2.2' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/*
+ MATERIAL CONTRACT
+
+ One contiguous CSS module per id, rooted at :root[data-material="id"].
+ Additional rules use that same prefix, including [data-mood="light"].
+ The menu mirrors each module onto its own .finish sample automatically.
+ Set ready:true on the corresponding MATERIALS entry when implemented.
+
+ Themes own --ground, --panel, --raised, --well, --ink, --muted, --accent,
+ --on-accent, --mint, --iris, --gold, --shade, --ambient, --highlight,
+ --shadow, --soft-shadow, --glow, --field-a, --field-b and --field-c.
+ Never override theme tokens. data-mood is dark or light.
+ Set --mat-ground, --mat-panel, --mat-raised, --mat-well using those
+ colours or natural dark/light bases mixed with 8–20% of the theme.
+ --sample is a CSS background-image list, --sample-size a matching size
+ list, --sample-opacity a number, --sample-blend a mix-blend-mode.
+ --field is the frame background-image, --field-opacity its opacity,
+ --frame-grain controls housing texture. --blur is a backdrop-filter.
+ --panel-alpha and --key-alpha are colour-mix percentages.
+ --key-light, --panel-light, --well-light, --pressed-light are background
+ images painted on .skin::before. --key-reflect and --panel-reflect are
+ inset shadow lists. --lift, --plate, --sink, --hover-shadow are box-shadow
+ lists. --drop-key, --drop-panel, --drop-hover are filter function lists
+ for clipped surfaces. --edge-filter applies to decorative paint only.
+ --shape-key, --shape-pill, --shape-panel, --shape-frame, --shape-avatar,
+ --shape-input are complete border-radius values. Optional corresponding
+ --clip-key, --clip-pill, --clip-panel, --clip-frame, --clip-avatar,
+ --clip-input accept complete clip-path values. Default none.
+ Framework clips only the inner paint or avatar image. The focus host
+ stays unclipped. A separate .depth supplies silhouette drop shadows.
+ Keep cuts within the empty corners and clear of the content.
+ Keep the material continuous from edge to edge beneath all text and
+ icons. Maintain the same texture strength across the entire face.
+ Never add a reading layer, scrim, tint band, masked quiet zone,
+ individual backing, halo, glow or shadow plate. At most use a crisp
+ 1px low-alpha letterpress text shadow.
+ Recess wells and pressed keys with inset shadows, directional lighting
+ or a modest whole-face grade of the same material. Preserve visible
+ grain throughout. Limit flat tints over texture to 25% alpha.
+ --face and --alpha supply the substrate beneath the texture.
+ Flat resting controls expose their parent material without extra paint.
+ Grade complete material roles and choose suitable ink for contrast.
+ In Chromium with text hidden, require 4.5:1 at the tenth percentile
+ of pixel contrast behind each text item, or 3:1 for text at least
+ 24px or bold text at least 18.66px. Preserve 3:1 for icons.
+ Each .surface, including .housing, has .depth > .decor after .skin.
+ Set --decor to an image list, --decor-size and --decor-position to
+ matching lists, and --decor-bleed to a nonnegative length. Positions
+ are relative to the expanded decoration box. The matching shadow
+ images use --decor-shadow, --decor-shadow-size, --decor-shadow-position
+ and --decor-shadow-offset (a CSS translate value such as 1px 2px).
+ Shadow size and position default to the foreground lists. Offset
+ defaults to 0px 0px for pre-offset shadow sprites. Both layers are
+ nonrepeating, inert and outside the clipped face, below content and
+ hardware. Each surface resets decoration tokens to prevent inheritance
+ into nested controls. Ancestor scrollports still clip their contents.
+ Keep decorations clear of reading areas and mounting shoulders.
+ Each fastened host receives direct children such as
+ <span class="fx fx-tl" aria-hidden="true"></span>, with tl/tr/bl/br.
+ .housing gets four, .plate and .mode get two or four. Other structural
+ plates receive fasteners where their content allows. Set --fx-size and
+ --fx-inset in CSS pixels, plus --fx-1 through --fx-3 and --fx-sh-1
+ through --fx-sh-3 to rendered sprite URLs. Optional --fx-sink is a
+ background-image list painted behind the hardware. --fx-sink-pad is
+ its additional extent on each side in CSS pixels. Placement accounts
+ for the complete painted footprint. The framework owns both pseudos.
+ --surface-tex and --surface-tex-size supply the base photoscan.
+ --frame-tex, --panel-tex, --key-tex and --well-tex optionally
+ override it, each with a corresponding -size property.
+ --well-tex defaults to the unmodified surface texture.
+ Preserve the material on accent keys with an appropriate texture
+ blend or a separately graded version of the same texture.
+ Never add chrome borders, divider rules or outlines except focus-visible
+ and forced colours. Use inline artwork or page-relative texture URLs.
+*/
+
+
+/* Shared defaults are deliberately less specific than any material. */
+:where(:root,.finish){
+ --mat-ground:var(--ground);--mat-panel:var(--panel);
+ --mat-raised:var(--raised);--mat-well:var(--well);
+ --shape-key:16px;--shape-pill:20px;--shape-panel:22px;
+ --shape-frame:34px;--shape-avatar:50%;--shape-input:16px;
+ --clip-key:none;--clip-pill:none;--clip-panel:none;
+ --clip-frame:none;--clip-avatar:none;--clip-input:none;
+ --sample:none;--sample-size:auto;--sample-opacity:0;--sample-blend:soft-light;
+ --field:none;--field-opacity:1;--frame-grain:var(--sample-opacity);
+ --panel-alpha:100%;--key-alpha:100%;--blur:none;--edge-filter:none;
+ --key-light:none;--panel-light:none;--well-light:none;--pressed-light:none;
+ --key-reflect:none;--panel-reflect:none;
+ --lift:2px 5px 9px var(--shadow);--plate:3px 8px 14px var(--shadow);
+ --sink:inset 2px 4px 8px var(--shadow);--hover-shadow:3px 9px 14px var(--shadow);
+ --drop-key:drop-shadow(1px 4px 4px var(--shadow));
+ --drop-panel:drop-shadow(2px 7px 7px var(--shadow));
+ --drop-hover:drop-shadow(2px 8px 6px var(--shadow));
+ --surface-tex:none;--surface-tex-size:auto;
+ --surface-tex-blend:normal;--surface-tex-position:0 0;
+ --frame-tex:var(--surface-tex);--frame-tex-size:var(--surface-tex-size);
+ --panel-tex:var(--surface-tex);--panel-tex-size:var(--surface-tex-size);
+ --key-tex:var(--surface-tex);--key-tex-size:var(--surface-tex-size);
+ --well-tex:var(--surface-tex);--well-tex-size:var(--surface-tex-size);
+ --sample-position:0 0;
+ --light-order:1;
+ --fx-size:16px;--fx-inset:6px;--fx-sink:none;--fx-sink-pad:0px;
+ --fx-1:none;--fx-2:none;--fx-3:none;
+ --fx-sh-1:none;--fx-sh-2:none;--fx-sh-3:none;
+}
+
+
+
+.surface {
+  box-sizing:border-box;
+  font-family:var(--font-dm-sans),Arial,sans-serif;
+  color:var(--st-ink,var(--ink));
+}
+:where(.surface) :where(svg){display:block;flex-shrink:0}
+:where(.surface) :where(h1,h2,h3,p,figure){margin:0}
+:where(.surface) :where(h1,h2,h3){line-height:1.2}
+:is(button,a).surface {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  min-width:44px;
+  text-decoration:none;
+  transition:transform .17s ease,color .17s ease,background-color .17s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+button.surface {
+  cursor:pointer;
+  padding:0;
+  font:inherit;
+  font-weight:600;
+  border:0;
+  background:none;
+  margin:0;
+}
+button.surface:disabled{cursor:default}
+
+
+
+.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+.peach,.tag,.mention{color:var(--accent)}
+.mint{color:var(--mint)}
+.iris{color:var(--iris)}
+.small{font-size:12px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+
+
+
+/* The host owns layout and focus. Only the paint is clipped. */
+.surface{
+ position:relative;isolation:isolate;
+ --face:var(--mat-raised);--alpha:var(--key-alpha);
+ --role-radius:var(--shape-key);--role-clip:var(--clip-key);
+ --relief:var(--lift);--silhouette:var(--drop-key);
+ --light:var(--key-light);--reflection:var(--key-reflect);
+ --local-grain:var(--sample-opacity);
+ --decor:initial;
+ --decor-size:initial;
+ --decor-position:initial;
+ --decor-bleed:initial;
+ --decor-shadow:initial;
+ --decor-shadow-size:initial;
+ --decor-shadow-position:initial;
+ --decor-shadow-offset:initial;
+ border-radius:var(--role-radius);
+ overflow:visible;
+}
+.surface>.depth,.depth>.skin,.skin::before,.skin::after{
+ position:absolute;inset:0;border-radius:inherit;pointer-events:none;display:block;
+}
+.surface>.depth{
+ z-index:-3;
+ overflow:visible;
+ transition:filter .17s ease;
+}
+:where(.surface>.depth)::before{z-index:-1}
+.surface>.depth>.skin{
+ z-index:-1;
+ isolation:isolate;
+}
+.surface>.depth>.decor{
+ display:block;
+ position:absolute;
+ inset:calc(0px - var(--decor-bleed,0px));
+ z-index:auto;
+ pointer-events:none;
+ user-select:none;
+ overflow:visible;
+ background-image:var(--decor,none);
+ background-size:var(--decor-size,auto);
+ background-position:var(--decor-position,0 0);
+ background-repeat:no-repeat;
+}
+.surface>.depth>.decor::before{
+ content:"";
+ display:block;
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ overflow:visible;
+ background-image:var(--decor-shadow,none);
+ background-size:var(--decor-shadow-size,var(--decor-size,auto));
+ background-position:var(--decor-shadow-position,var(--decor-position,0 0));
+ background-repeat:no-repeat;
+ translate:var(--decor-shadow-offset,0px 0px);
+}
+.surface{
+ --paint-tex:var(--key-tex);
+ --paint-size:var(--key-tex-size);
+}
+.surface[data-role="frame"]{
+ --paint-tex:var(--frame-tex);--paint-size:var(--frame-tex-size);
+}
+.surface[data-role="panel"]{
+ --paint-tex:var(--panel-tex);--paint-size:var(--panel-tex-size);
+}
+.surface[data-role="input"],.surface.is-down{
+ --paint-tex:var(--well-tex);--paint-size:var(--well-tex-size);
+}
+.surface[data-role="row"]:not(.is-down){
+ --paint-tex:var(--panel-tex);--paint-size:var(--panel-tex-size);
+}
+.surface[data-role="flat"]:not(.is-down,:active)>.depth>.skin{
+ visibility:hidden;
+}
+@media(hover:hover){
+ :is(button,a).surface[data-role="flat"]:hover:not(.is-down)>.depth>.skin{
+  visibility:visible;
+ }
+}
+.surface[data-role="pill"]{
+ --surface-tex-blend:screen;
+}
+:where(:root[data-mood="light"]) .surface[data-role="pill"]{
+ --surface-tex-blend:multiply;
+}
+.depth>.skin{
+ background-color:color-mix(in srgb,var(--face) var(--alpha),transparent);
+ background-image:var(--paint-tex);
+ background-size:var(--paint-size);
+ background-position:var(--surface-tex-position);
+ background-blend-mode:var(--surface-tex-blend);
+ box-shadow:var(--relief);
+ -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+ filter:var(--edge-filter);clip-path:var(--role-clip);
+ transition:box-shadow .17s ease,background-color .17s ease;
+}
+.skin::before,.skin::after{content:""}
+.skin::before{
+ background-image:var(--light);
+ box-shadow:var(--reflection);
+ z-index:var(--light-order);
+}
+.skin::after{
+ background-image:var(--sample);
+ background-size:var(--sample-size);
+ background-position:var(--sample-position);
+ opacity:var(--local-grain);
+ mix-blend-mode:var(--sample-blend);
+ z-index:0;
+}
+.surface.clipped>.depth{filter:var(--silhouette)}
+.surface.clipped>.depth>.skin{box-shadow:none}
+.surface.clipped.is-down>.depth{filter:none}
+.surface.clipped.is-down>.depth>.skin{box-shadow:var(--sink)}
+.surface[data-role="panel"]{
+ --face:var(--mat-panel);--alpha:var(--panel-alpha);
+ --role-radius:var(--shape-panel);--role-clip:var(--clip-panel);
+ --relief:var(--plate);--silhouette:var(--drop-panel);
+ --light:var(--panel-light);--reflection:var(--panel-reflect);
+}
+.surface[data-role="frame"]{
+ --face:var(--mat-ground);--alpha:100%;
+ --role-radius:var(--shape-frame);--role-clip:var(--clip-frame);
+ --light:var(--panel-light);--reflection:var(--panel-reflect);
+ --relief:0 15px 30px #29222d38,0 4px 8px #29222d21;
+ --silhouette:drop-shadow(0 12px 12px #29222d42);
+ --local-grain:var(--frame-grain);
+}
+.surface[data-role="pill"]{
+ --face:var(--accent);--alpha:100%;
+ --role-radius:var(--shape-pill);--role-clip:var(--clip-pill);
+ color:var(--on-accent);font-weight:800;
+}
+.surface[data-role="input"]{
+ --face:var(--mat-well);--alpha:var(--key-alpha);
+ --role-radius:var(--shape-input);--role-clip:var(--clip-input);
+ --relief:var(--sink);--light:var(--well-light);--reflection:none;
+ --silhouette:none;--local-grain:var(--sample-opacity);
+}
+.surface[data-role="input"].clipped>.depth>.skin{box-shadow:var(--sink)}
+.surface[data-role="flat"]{
+ --face:var(--mat-raised);--alpha:var(--key-alpha);
+ --relief:none;--reflection:none;--light:none;--silhouette:none;
+}
+.surface[data-role="row"]{
+ --face:var(--mat-panel);--alpha:var(--panel-alpha);
+ --local-grain:var(--sample-opacity);--reflection:none;
+ --relief:none;--light:none;--silhouette:none;
+}
+.surface.is-down{
+ --face:var(--mat-well);--alpha:var(--key-alpha);
+ --relief:var(--sink);--silhouette:none;--reflection:none;
+ --light:var(--pressed-light);--local-grain:var(--sample-opacity);
+ color:var(--accent);transform:translateY(1px);
+}
+.surface.is-down .i{filter:none}
+.primary,.pluscap{padding:0 20px}
+.round{width:44px;height:44px;flex:none}
+.surface.round:not(.clipped){border-radius:var(--shape-key)}
+
+@media(hover:hover){
+ :is(button,a).surface:hover{color:var(--accent);transform:translateY(-2px)}
+ :is(button,a).surface:hover:not(.is-down){
+  --relief:var(--hover-shadow);--silhouette:var(--drop-hover)
+ }
+ :is(button,a).surface:is([data-role="flat"],[data-role="row"]):hover:not(.is-down){
+  --face:var(--mat-raised);--alpha:var(--key-alpha);--light:var(--key-light);
+  --paint-tex:var(--key-tex);--paint-size:var(--key-tex-size);
+  --local-grain:var(--sample-opacity);
+  --reflection:var(--key-reflect);--relief:var(--lift);--silhouette:var(--drop-key)
+ }
+ :is(button,a).is-down:hover{transform:translateY(1px)}
+ .primary:hover,.posttab:hover .pluscap{color:var(--on-accent)}
+
+}
+:root :is(button,a).surface:active{
+ transform:translateY(2px);--relief:var(--sink);--silhouette:none;
+ --light:var(--pressed-light);--reflection:none;
+}
+:root :is(button,a).surface:active:not([data-role="pill"]){
+ --face:var(--mat-well);--alpha:var(--key-alpha);
+ --paint-tex:var(--well-tex);--paint-size:var(--well-tex-size);
+ --local-grain:var(--sample-opacity);
+}
+:root .surface.clipped:active>.depth>.skin{box-shadow:var(--sink)}
+:root .primary:active{color:var(--on-accent)}
+/* A cap is an independent physical key. The enclosing control owns
+   interaction, selection, focus and the complete touch rectangle. */
+.icon-cap{
+ display:inline-grid;
+ place-items:center;
+ flex:none;
+ width:var(--cap-size,32px);
+ height:var(--cap-size,32px);
+ padding:0;
+ pointer-events:none;
+ user-select:none;
+ color:inherit;
+}
+.icon-cap.surface[data-role="key"]{
+ --face:var(--mat-raised);
+ --alpha:var(--key-alpha);
+ --paint-tex:var(--key-tex);
+ --paint-size:var(--key-tex-size);
+ --role-radius:var(--shape-key);
+ --role-clip:var(--clip-key);
+ --light:var(--key-light);
+ --reflection:var(--key-reflect);
+ --relief:var(--lift);
+ --silhouette:var(--drop-key);
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material] .surface.icon-cap>.depth{
+ visibility:visible;
+}
+:root[data-material] .surface.icon-cap>.depth>.skin{
+ visibility:visible;
+}
+.icon-cap>.i{margin:0}
+.icon-cap.emblem{--cap-size:46px}
+.icon-cap.groupbadge{--cap-size:35px}
+.chip>.icon-cap{--cap-size:27px}
+.navkey>.icon-cap{--cap-size:35px}
+.tab>.icon-cap{--cap-size:33px}
+.action>.icon-cap{--cap-size:27px}
+.reaction-face>.icon-cap{--cap-size:22px}
+.identity .icon-cap{--cap-size:24px}
+.paper-controls .icon-cap{--cap-size:26px}
+.preview-trigger>.icon-cap{--cap-size:24px}
+.user>.icon-cap{--cap-size:23px}
+.brand>.icon-cap{--cap-size:44px}
+.new>.icon-cap{--cap-size:40px}
+.send-button>.icon-cap{--cap-size:32px}
+
+/* Keep the cap stationary as the surrounding face travels down. */
+@media(prefers-reduced-motion:no-preference){
+ :is(button,a).surface:has(.icon-cap) .icon-cap{
+  transition:transform .17s ease;
+ }
+ :is(button,a).surface.is-down .icon-cap{
+  transform:translateY(-1px);
+ }
+ :root :is(button,a).surface:active .icon-cap{
+  transform:translateY(-2px);
+ }
+}
+
+/* Active flat controls must win over their raised hover treatment. */
+:root[data-material] :is(button,a).surface:has(.icon-cap):active:not(.is-down){
+ --face:var(--mat-well);
+ --alpha:var(--key-alpha);
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+ --silhouette:none;
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material] :is(button,a).surface:has(.icon-cap):active>.depth{
+ filter:none;
+}
+:root[data-material] :is(button,a).surface:has(.icon-cap):active>.depth>.skin{
+ visibility:visible;
+ box-shadow:var(--sink);
+}
+:root[data-material] :is(button,a).surface:has(.icon-cap):active{
+ transform:translateY(2px);
+}
+
+/* Accent caps retain the material's existing accent-key treatment. */
+.icon-cap.pluscap.surface[data-role="pill"]{
+ padding:0;
+ color:var(--on-accent);
+ --relief:var(--lift);
+ --silhouette:var(--drop-key);
+}
+:root[data-material] .icon-cap.pluscap.surface>.depth{
+ visibility:visible;
+}
+:where(.surface,.surface button,.surface a,.surface input,.surface select,.surface textarea,.surface [tabindex]):focus-visible{
+ outline:3px solid var(--gold);outline-offset:3px;
+ box-shadow:0 0 0 6px var(--focus-base),0 0 15px 7px var(--focus-glow)!important;
+ z-index:9;
+}
+.well :is(input,textarea,select):focus-visible{
+ outline-offset:-3px;border-radius:var(--shape-input);
+ box-shadow:0 0 12px var(--focus-glow)!important;
+}
+:is(.mode-list,.phone-content,.feed,.menu-scroll):focus-visible,
+.preview-menu button:focus-visible{
+ outline-offset:-4px;box-shadow:inset 0 0 10px var(--focus-glow)!important
+}
+
+:where(.profile-body,.messages,.sidefoot,.empty){
+ position:relative;isolation:isolate
+}
+:is(.search,.write,.chat-entry) input{
+ position:relative;min-width:0;flex:1;width:100%;height:44px;
+ background:transparent;
+ color:var(--ink);font-size:13px;padding:0 2px;
+}
+.well :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+input[type="search"]::-webkit-search-cancel-button{cursor:pointer}
+:is(.search,.write,.chat-entry):focus-within>.depth{filter:drop-shadow(0 0 7px var(--glow))}
+
+/* Sprite, contact shadow and bounded material response share one footprint.
+   A missing geometry certificate leaves the entire decoration invisible. */
+:root[data-material] .surface>.fx{
+ position:absolute;
+ display:block;
+ visibility:hidden;
+ pointer-events:none;
+ user-select:none;
+ box-sizing:content-box;
+ width:var(--fx-size);
+ height:var(--fx-size);
+ padding:0 var(--fx-shift) var(--fx-shift) 0;
+ margin:0;
+ inset:auto!important;
+ left:var(--fx-x,0px)!important;
+ top:var(--fx-y,0px)!important;
+ z-index:2;
+ isolation:isolate;
+ border-radius:0!important;
+ transform:none!important;
+ filter:none!important;
+ box-shadow:none!important;
+ background-color:transparent!important;
+ background-image:var(--fx-head),var(--fx-contact)!important;
+ background-size:var(--fx-size) var(--fx-size)!important;
+ background-repeat:no-repeat!important;
+ background-origin:border-box!important;
+ background-position:0 0,var(--fx-shift) var(--fx-shift)!important;
+ --fx-shift:calc(var(--fx-size) * .06);
+ --fx-head:var(--fx-1);
+ --fx-contact:var(--fx-sh-1);
+}
+:root[data-material] .surface>.fx[data-variant="2"]{
+ --fx-head:var(--fx-2);--fx-contact:var(--fx-sh-2);
+}
+:root[data-material] .surface>.fx[data-variant="3"]{
+ --fx-head:var(--fx-3);--fx-contact:var(--fx-sh-3);
+}
+:root[data-material] .surface>.fx[data-fit]{visibility:visible}
+:root[data-material] .surface>.fx::before,
+:root[data-material] .surface>.fx::after{
+ content:none!important;
+ display:none!important;
+}
+/* A separate inert sibling places the bounded response below both sprites. */
+.surface>.fx-seat{
+ position:absolute;
+ left:var(--seat-x);top:var(--seat-y);
+ width:var(--seat-size);height:var(--seat-size);
+ z-index:1;
+ pointer-events:none;
+ overflow:hidden;
+ background-image:var(--fx-sink,none);
+ background-size:100% 100%;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+
+
+.led{
+ display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);
+ flex:none
+}
+.led.coral{background:var(--accent)}
+.holes{
+ background-image:radial-gradient(circle at 3px 3px,var(--shade) 1.3px,transparent 1.9px),radial-gradient(circle at 3px 4px,var(--highlight) 1.5px,transparent 2px);
+ background-size:8px 8px
+}
+.avatar{
+ width:44px;height:44px;flex:none;display:inline-block;
+ border-radius:var(--shape-avatar);filter:drop-shadow(2px 4px 3px var(--shadow))
+}
+.avatar>svg{width:100%;height:100%;border-radius:inherit;clip-path:var(--clip-avatar);overflow:hidden}
+.avatar.sm{width:34px;height:34px}
+.avatar.xs{width:28px;height:28px}
+.avatar.large{width:92px;height:92px;filter:drop-shadow(3px 7px 7px var(--shadow))}
+
+
+.preview-group{position:relative;min-width:0}
+.preview-trigger{padding:0 13px;gap:12px;justify-content:flex-start;min-width:190px;text-align:left;height:50px}
+[data-setting="material"] .preview-trigger{width:278px}
+.preview-trigger>.icon-cap{margin-left:auto;color:var(--accent)}
+.preview-trigger>.icon-cap>.i{width:16px;height:16px}
+.preview-trigger[aria-expanded="true"]>.icon-cap>.i{transform:rotate(180deg)}
+.preview-trigger.is-down>.icon-cap{color:inherit}
+.preview-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+.preview-copy small{font-size:10px;color:var(--muted);letter-spacing:.07em;font-weight:700}
+.preview-copy strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-swatch{display:block;width:27px;height:27px;flex:none}
+.preview-swatch.finish{border-radius:var(--shape-key);--role-radius:var(--shape-key)}
+.preview-swatch.finish>.depth{transform:scale(.94)}
+.preview-swatch.palette{
+ background:linear-gradient(135deg,var(--swatch-ground,var(--ground)) 0 49%,var(--swatch-accent,var(--accent)) 50% 100%);
+ box-shadow:var(--lift);border-radius:50%
+}
+.preview-menu{
+ position:absolute;z-index:15;top:calc(100% + 12px);left:0;
+ width:320px;padding:8px;max-width:calc(100vw - 36px);
+}
+.menu-scroll{
+ max-height:calc(100vh - 132px);max-height:calc(100dvh - 132px);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:var(--scroll) transparent;padding:4px 6px 7px;
+ scroll-padding:10px;
+}
+.preview-menu h3{
+ color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+ padding:13px 13px 7px;font-weight:800;
+}
+.preview-menu button{
+ width:100%;justify-content:flex-start;padding:0 11px;gap:12px;font-size:13px;
+ min-height:48px;text-align:left;margin:3px 0;scroll-margin:7px;
+}
+.preview-menu button>.i{margin-left:auto;width:18px;height:18px;visibility:hidden}
+.preview-menu button[aria-pressed="true"]>.i{visibility:visible}
+.preview-menu .coming{color:var(--muted);font-size:11px;font-weight:500}
+.preview-group[data-setting="theme"] .preview-menu{right:0;left:auto;width:238px}
+
+
+:root[data-mood="light"] .mine time{color:color-mix(in srgb,var(--muted) 50%,var(--ink))}
+
+/* Material-specific backdrop fallbacks live in their respective modules. */
+@media(prefers-reduced-motion:reduce){
+ .surface,.surface *,.surface::before,.surface::after,.surface *::before,.surface *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+ :root :is(button,a).surface:hover,:root :is(button,a).surface:active,:root .surface.is-down{transform:none!important}
+}
+@media(forced-colors:active){
+ .surface,.surface *,.surface::before,.surface::after,.surface *::before,.surface *::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important}
+ .depth,.screen::before,.screen::after,.holes,.preview-swatch,.fx-seat{display:none!important}
+ :root[data-material] .surface>.fx{visibility:hidden!important}
+ .screen{background-image:none!important}
+ button.surface,a.surface,.well,.well input,.well textarea,.well select,.preview-menu,.profile-tabs,.bubble,.warning,.note{
+  border:1px solid ButtonText!important;background:Canvas!important;color:ButtonText!important
+ }
+ .surface[aria-pressed="true"],.surface[aria-selected="true"],.surface[aria-current="page"]{border:2px solid Highlight!important}
+ :is(.surface,.surface *):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}
+ .led{background:Highlight!important;forced-color-adjust:none}
+ .screen,.plate,.bar,.rail,.tabbar,.chat-top,.chat-compose,.modes-head,.housing{
+  background:Canvas!important;color:CanvasText!important
+ }
+ .avatar>svg{clip-path:none}
+}

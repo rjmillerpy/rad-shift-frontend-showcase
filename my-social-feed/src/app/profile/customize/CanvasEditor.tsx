@@ -64,7 +64,7 @@ export default function CanvasEditor({ onSaved }: Props) {
   return (
     <fieldset style={{ border: "1px solid #ccd", borderRadius: 8, padding: 12, display: "grid", gap: 10 }}>
       <legend style={{ fontWeight: 600 }}>Your own page (HTML and CSS)</legend>
-      <p style={{ margin: 0, fontSize: 13, color: "#555" }}>
+      <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>
         Shown under your profile card. Anything goes visually: colours, animation, marquees, layouts.
         Scripts, forms and pictures from other sites are removed; use pictures you&apos;ve uploaded to RadShift.
       </p>

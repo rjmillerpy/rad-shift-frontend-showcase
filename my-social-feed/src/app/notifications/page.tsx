@@ -68,7 +68,7 @@ export default function NotificationsPage() {
     <main style={{ padding: 20, maxWidth: 600, margin: "auto" }}>
       <FloatingButtons />
       <h1>Notifications</h1>
-      <p style={{ color: "#555", marginTop: 0 }}>Quiet by default: nothing here buzzes your phone or emails you.</p>
+      <p style={{ color: "var(--muted)", marginTop: 0 }}>Quiet by default: nothing here buzzes your phone or emails you.</p>
       {error && <p role="alert">{error}</p>}
       {groups === null && !error && <p>Loading…</p>}
       {groups?.length === 0 && <p>Nothing yet.</p>}
@@ -79,7 +79,7 @@ export default function NotificationsPage() {
             style={{ padding: "10px 0", borderBottom: "1px solid #eee", fontWeight: group.unread ? 600 : 400 }}
           >
             <Line group={group} />
-            <span style={{ color: "#666", fontWeight: 400 }}> · {ago(group.latest_at)}</span>
+            <span style={{ color: "var(--muted)", fontWeight: 400 }}> · {ago(group.latest_at)}</span>
           </li>
         ))}
       </ul>

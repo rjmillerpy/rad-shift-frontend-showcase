@@ -24,7 +24,7 @@ export default function EditorToolbar({ onInsert }: Props) {
           title={btn.label}
           onClick={() => insert(btn.cmd)}
           style={{
-            padding: "4px 8px", border: "1px solid #ccc", borderRadius: 3, background: "#fff",
+            padding: "4px 8px", border: "1px solid #ccc", borderRadius: 3, background: "#fff", color: "#222",
             cursor: "pointer", fontSize: 12, display: "flex", alignItems: "center", gap: 4, ...btn.style,
           }}
         >

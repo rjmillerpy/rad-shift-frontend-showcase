@@ -72,10 +72,10 @@ export default function BubbleSettingsPage() {
   return (
     <div style={{ padding: 20, maxWidth: 600, margin: "auto" }}>
       <FloatingButtons hideComposer />
-      <Link href="/bubbles" style={{ color: "#007bff", textDecoration: "none", fontSize: 14 }}>&larr; Back to bubbles</Link>
+      <Link href="/bubbles" style={{ color: "var(--accent)", textDecoration: "none", fontSize: 14 }}>&larr; Back to bubbles</Link>
 
       <h2 style={{ marginTop: 16 }}>Bubble Settings</h2>
-      <p style={{ color: "#666", fontSize: 13, marginBottom: 20 }}>
+      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 20 }}>
         Customize how bubbles look, feel, and behave.
       </p>
 
@@ -150,7 +150,7 @@ export default function BubbleSettingsPage() {
       />
 
       <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>Custom Topics</h3>
-      <p style={{ color: "#888", fontSize: 12, marginBottom: 8 }}>Add custom topic bubbles to the overview</p>
+      <p style={{ color: "var(--muted)", fontSize: 12, marginBottom: 8 }}>Add custom topic bubbles to the overview</p>
       <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
         <input type="text" value={topicInput} onChange={(e) => setTopicInput(e.target.value)}
           placeholder="Add topic..." data-testid="custom-topic-input"
@@ -161,7 +161,7 @@ export default function BubbleSettingsPage() {
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 16 }}>
         {settings.custom_topics.map((t) => (
-          <button type="button" key={t} aria-label={`Remove ${t}`} style={{ ...UNSTYLED_BUTTON, background: "#e3f2fd", padding: "2px 8px", borderRadius: 12, fontSize: 12 }}
+          <button type="button" key={t} aria-label={`Remove ${t}`} style={{ ...UNSTYLED_BUTTON, background: "#e3f2fd", color: "#222", padding: "2px 8px", borderRadius: 12, fontSize: 12 }}
             onClick={() => removeTopic("custom_topics", t)} data-testid={`topic-${t}`}>
             {t} ✕
           </button>
@@ -169,7 +169,7 @@ export default function BubbleSettingsPage() {
       </div>
 
       <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4 }}>Hidden Topics</h3>
-      <p style={{ color: "#888", fontSize: 12, marginBottom: 8 }}>Topics you don&apos;t want to see</p>
+      <p style={{ color: "var(--muted)", fontSize: 12, marginBottom: 8 }}>Topics you don&apos;t want to see</p>
       <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
         <input type="text" value={hideInput} onChange={(e) => setHideInput(e.target.value)}
           placeholder="Hide topic..." data-testid="hidden-topic-input"
@@ -180,7 +180,7 @@ export default function BubbleSettingsPage() {
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 24 }}>
         {settings.hidden_topics.map((t) => (
-          <button type="button" key={t} aria-label={`Remove ${t}`} style={{ ...UNSTYLED_BUTTON, background: "#fce4ec", padding: "2px 8px", borderRadius: 12, fontSize: 12 }}
+          <button type="button" key={t} aria-label={`Remove ${t}`} style={{ ...UNSTYLED_BUTTON, background: "#fce4ec", color: "#222", padding: "2px 8px", borderRadius: 12, fontSize: 12 }}
             onClick={() => removeTopic("hidden_topics", t)} data-testid={`hide-${t}`}>
             {t} ✕
           </button>

@@ -75,7 +75,7 @@ export default function MessagesApp() {
     <main style={{ padding: 20, maxWidth: 720, margin: "auto" }}>
       <FloatingButtons topOnly={openId !== null} />
       <h1>Messages</h1>
-      <p style={{ color: "#555", marginTop: 0 }}>🔒 End-to-end encrypted. Only you and the other person can read these.</p>
+      <p style={{ color: "var(--muted)", marginTop: 0 }}>🔒 End-to-end encrypted. Only you and the other person can read these.</p>
       {error && <p role="alert">{error}</p>}
       {username && device === null && <DeviceSetup username={username} onReady={setDevice} />}
       {device && openId !== null && (
@@ -100,11 +100,11 @@ export default function MessagesApp() {
               <li key={c.id}>
                 <button
                   onClick={() => setOpenId(c.id)}
-                  style={{ width: "100%", textAlign: "left", padding: 10, border: "none", borderBottom: "1px solid #eee", background: "none", cursor: "pointer", fontWeight: c.unread ? 700 : 400 }}
+                  style={{ width: "100%", textAlign: "left", padding: 10, border: "none", borderBottom: "1px solid #eee", background: "none", color: "var(--ink)", cursor: "pointer", fontWeight: c.unread ? 700 : 400 }}
                 >
                   {c.username}
-                  {c.status === "request" && c.requested_by_me && <span style={{ color: "#666" }}> · request sent</span>}
-                  {c.unread > 0 && <span style={{ color: "#c0392b" }}> · {c.unread} new</span>}
+                  {c.status === "request" && c.requested_by_me && <span style={{ color: "var(--muted)" }}> · request sent</span>}
+                  {c.unread > 0 && <span style={{ color: "var(--accent)" }}> · {c.unread} new</span>}
                 </button>
               </li>
             ))}

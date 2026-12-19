@@ -17,7 +17,7 @@ interface Props {
  * (the same rule as PostCard). Phase 2 built warnings; most modes laid posts
  * out by hand and never showed them.
  */
-export default function WarningCover({ post, background = "#f3f3f3", color = "inherit", children }: Props) {
+export default function WarningCover({ post, background = "#f3f3f3", color = background === "#f3f3f3" ? "#222" : "inherit", children }: Props) {
   const [revealed, setRevealed] = useState(false);
   if (!post.content_warning || revealed) return <>{children}</>;
   return (

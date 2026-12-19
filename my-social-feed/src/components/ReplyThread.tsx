@@ -199,7 +199,7 @@ export default function ReplyThread(props: ReplyThreadProps) {
             </div>
           ))
         ) : (
-          <div style={{ color: "#666" }}>No replies yet.</div>
+          <div>No replies yet.</div>
         )}
       </div>
 

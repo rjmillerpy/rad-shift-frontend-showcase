@@ -7,6 +7,7 @@ import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
 import { GALLERY_CELL_SIZES, srcSetFor } from "@/lib/imageVariants";
+import { useBrowserValue } from "@/hooks/useBrowserValue";
 import { dateline, frontPage, type Story } from "./frontPage";
 
 const INK = "#1d1b17";
@@ -59,12 +60,13 @@ export default function NewspaperPage() {
   const feed = useFeed(tab, PAGE_SIZE);
   const interactions = usePostInteractions(feed.setPosts);
   const page = useMemo(() => frontPage(feed.posts), [feed.posts]);
-  const today = useMemo(() => dateline(new Date()), []);
+  // The reader's own date, worked out in the browser only (see useBrowserValue).
+  const today = useBrowserValue(() => dateline(new Date()));
 
   return (
     <ModeShell
       title={<span style={{ fontFamily: SERIF, fontSize: 44, letterSpacing: 1 }}>The Daily Shift</span>}
-      subtitle={<div style={{ fontSize: 13, color: THEME.muted, borderTop: `2px solid ${INK}`, borderBottom: `1px solid ${INK}`, padding: "3px 0", marginTop: 6 }}>{today}</div>}
+      subtitle={<div style={{ fontSize: 13, color: THEME.muted, borderTop: `2px solid ${INK}`, borderBottom: `1px solid ${INK}`, padding: "3px 0", marginTop: 6 }}>{today ?? "\u00a0"}</div>}
       theme={THEME}
       tab={tab}
       onTabChange={setTab}

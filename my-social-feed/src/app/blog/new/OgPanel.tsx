@@ -37,13 +37,13 @@ export default function OgPanel({
       <button
         data-testid="toggle-og"
         onClick={onToggle}
-        style={{ width: "100%", padding: "10px 16px", background: "#f0f0f0", border: "none", textAlign: "left", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}
+        style={{ width: "100%", padding: "10px 16px", background: "#f0f0f0", color: "#222", border: "none", textAlign: "left", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}
       >
         {open ? "▼" : "▶"} Open Graph (Social Sharing Preview)
       </button>
       {open && (
         <div data-testid="og-panel" style={{ padding: 16 }}>
-          <p style={{ fontSize: 12, color: "#888", marginBottom: 12 }}>
+          <p style={{ fontSize: 12, color: "#666", marginBottom: 12 }}>
             These fields control how your post appears when shared on Twitter, Facebook, LinkedIn, etc.
           </p>
           <div style={{ marginBottom: 12 }}>
@@ -51,7 +51,7 @@ export default function OgPanel({
             <input id={`${fieldId}-og-title`} data-testid="og-title" type="text" value={ogTitle} onChange={(e) => onOgTitleChange(e.target.value)}
               placeholder={title || "Falls back to post title"}
               style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4 }} />
-            <span style={{ fontSize: 11, color: (ogTitle || title).length > OG_TITLE_MAX_CHARS ? "#c00" : "#888" }}>
+            <span style={{ fontSize: 11, color: (ogTitle || title).length > OG_TITLE_MAX_CHARS ? "#c00" : "#666" }}>
               {(ogTitle || title).length}/{OG_TITLE_MAX_CHARS}
             </span>
           </div>
@@ -60,7 +60,7 @@ export default function OgPanel({
             <textarea id={`${fieldId}-og-description`} data-testid="og-description" value={ogDescription} onChange={(e) => onOgDescriptionChange(e.target.value)}
               placeholder={seoDescription || "Falls back to SEO description"}
               style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4, minHeight: 50 }} />
-            <span style={{ fontSize: 11, color: ogDescription.length > OG_DESCRIPTION_MAX_CHARS ? "#c00" : "#888" }}>
+            <span style={{ fontSize: 11, color: ogDescription.length > OG_DESCRIPTION_MAX_CHARS ? "#c00" : "#666" }}>
               {ogDescription.length}/{OG_DESCRIPTION_MAX_CHARS}
             </span>
           </div>
@@ -69,7 +69,7 @@ export default function OgPanel({
             <input id={`${fieldId}-og-image-url`} data-testid="og-image" type="text" value={ogImage} onChange={(e) => onOgImageChange(e.target.value)}
               placeholder={featuredImage || "Falls back to featured image"}
               style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4 }} />
-            <p style={{ fontSize: 11, color: "#888", margin: "4px 0 0 0" }}>Recommended: 1200x630px for best display</p>
+            <p style={{ fontSize: 11, color: "#666", margin: "4px 0 0 0" }}>Recommended: 1200x630px for best display</p>
           </div>
 
           <h4 style={{ fontSize: 13, margin: "16px 0 8px 0" }}>Preview</h4>

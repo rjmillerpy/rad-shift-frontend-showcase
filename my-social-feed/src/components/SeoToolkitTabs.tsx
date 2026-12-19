@@ -24,11 +24,12 @@ function scoreColor(score: number): string {
 
 export function ScoreBar({ score, label }: { score: number; label: string }) {
   const color = scoreColor(score);
+  const textColor = score >= SCORE_GOOD_THRESHOLD ? "#187536" : score >= SCORE_OK_THRESHOLD ? "#805b00" : "#b42332";
   return (
     <div style={{ marginBottom: 8 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 2 }}>
         <span>{label}</span>
-        <span style={{ fontWeight: "bold", color }}>{score}/100</span>
+        <span style={{ fontWeight: "bold", color: textColor }}>{score}/100</span>
       </div>
       <div style={{ background: "#e9ecef", borderRadius: 4, height: 6 }}>
         <div style={{ width: `${score}%`, background: color, borderRadius: 4, height: "100%", transition: "width 0.3s" }} />
@@ -40,7 +41,7 @@ export function ScoreBar({ score, label }: { score: number; label: string }) {
 export function Check({ pass, text }: { pass: boolean; text: string }) {
   return (
     <div style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 4, fontSize: 12 }}>
-      <span style={{ color: pass ? "#28a745" : "#dc3545", flexShrink: 0 }}>{pass ? "✓" : "✗"}</span>
+      <span style={{ color: pass ? "#187536" : "#b42332", flexShrink: 0 }}>{pass ? "✓" : "✗"}</span>
       <span style={{ color: pass ? "#333" : "#c00" }}>{text}</span>
     </div>
   );
@@ -99,19 +100,19 @@ export function KeywordsTab(p: KeywordsProps) {
       <h4 style={{ margin: "0 0 8px 0", fontSize: 13 }}>Keyword Density</h4>
       <p style={{ fontSize: 12, color: "#666", margin: "0 0 8px 0" }}>
         Target: {KEYWORD_DENSITY_MIN}-{KEYWORD_DENSITY_MAX}%. Current:{" "}
-        <strong style={{ color: densityOk ? "#28a745" : "#dc3545" }}>{p.keywordDensity}%</strong>
+        <strong style={{ color: densityOk ? "#187536" : "#b42332" }}>{p.keywordDensity}%</strong>
       </p>
 
       <h4 style={{ margin: "12px 0 8px 0", fontSize: 13 }}>LSI / Natural Variations</h4>
       {p.lsi.found.length > 0 && (
         <div style={{ marginBottom: 4 }}>
-          <span style={{ fontSize: 11, color: "#28a745" }}>Found: </span>
+          <span style={{ fontSize: 11, color: "#187536" }}>Found: </span>
           {p.lsi.found.map((w) => <span key={w} style={{ fontSize: 11, background: "#d4edda", padding: "1px 6px", borderRadius: 8, marginRight: 4 }}>{w}</span>)}
         </div>
       )}
       {p.lsi.suggested.length > 0 && (
         <div>
-          <span style={{ fontSize: 11, color: "#888" }}>Consider adding: </span>
+          <span style={{ fontSize: 11, color: "#666" }}>Consider adding: </span>
           {p.lsi.suggested.map((w) => <span key={w} style={{ fontSize: 11, background: "#f0f0f0", padding: "1px 6px", borderRadius: 8, marginRight: 4 }}>{w}</span>)}
         </div>
       )}
@@ -138,10 +139,10 @@ export function ContentTab({ aiCliches, clickbaits, wordCount }: { aiCliches: st
       <h4 style={{ margin: "0 0 4px 0", fontSize: 13 }}>AI Cliché Check</h4>
       <p style={{ fontSize: 11, color: "#666", margin: "0 0 8px 0" }}>Your own words only: quotes, code and reference lists are left out.</p>
       {aiCliches.length === 0 ? (
-        <p style={{ fontSize: 12, color: "#28a745" }}>✓ No AI clichés detected</p>
+        <p style={{ fontSize: 12, color: "#187536" }}>✓ No AI clichés detected</p>
       ) : (
         <div>
-          <p style={{ fontSize: 12, color: "#dc3545", margin: "0 0 4px 0" }}>✗ Found {aiCliches.length} AI clichés (remove before publishing):</p>
+          <p style={{ fontSize: 12, color: "#b42332", margin: "0 0 4px 0" }}>✗ Found {aiCliches.length} AI clichés (remove before publishing):</p>
           {aiCliches.map((phrase) => (
             <span key={phrase} data-testid="ai-cliche" style={{ fontSize: 11, background: "#fce4ec", padding: "2px 8px", borderRadius: 8, marginRight: 4, marginBottom: 4, display: "inline-block" }}>
               &quot;{phrase}&quot;
@@ -151,10 +152,10 @@ export function ContentTab({ aiCliches, clickbaits, wordCount }: { aiCliches: st
       )}
       <h4 style={{ margin: "12px 0 8px 0", fontSize: 13 }}>Clickbait Headline Check</h4>
       {clickbaits.length === 0 ? (
-        <p style={{ fontSize: 12, color: "#28a745" }}>✓ Headline is not clickbait-y</p>
+        <p style={{ fontSize: 12, color: "#187536" }}>✓ Headline is not clickbait-y</p>
       ) : (
         <div>
-          <p style={{ fontSize: 12, color: "#ffc107" }}>⚠ Clickbait patterns detected:</p>
+          <p style={{ fontSize: 12, color: "#805b00" }}>⚠ Clickbait patterns detected:</p>
           {clickbaits.map((w) => <span key={w} style={{ fontSize: 11, background: "#fff3cd", padding: "2px 8px", borderRadius: 8, marginRight: 4 }}>{w}</span>)}
         </div>
       )}
@@ -177,7 +178,7 @@ export function LinksTab({ external, authority }: { external: string[]; authorit
             const isAuthority = HIGH_AUTHORITY_DOMAINS.some((d) => url.includes(d));
             return (
               <div key={i} style={{ fontSize: 11, marginBottom: 2, display: "flex", gap: 4, alignItems: "center" }}>
-                <span style={{ color: isAuthority ? "#28a745" : "#888" }}>{isAuthority ? "★" : "○"}</span>
+                <span style={{ color: isAuthority ? "#187536" : "#666" }}>{isAuthority ? "★" : "○"}</span>
                 <span style={{ color: "#555", wordBreak: "break-all" }}>{url.slice(0, URL_PREVIEW_CHARS)}</span>
               </div>
             );
@@ -185,7 +186,7 @@ export function LinksTab({ external, authority }: { external: string[]; authorit
         </div>
       )}
       <h4 style={{ margin: "12px 0 4px 0", fontSize: 13 }}>Auto-link Suggestions</h4>
-      <p style={{ fontSize: 11, color: "#888" }}>
+      <p style={{ fontSize: 11, color: "#666" }}>
         Consider linking key terms to Wikipedia or relevant reference sites for SEO authority.
       </p>
     </div>

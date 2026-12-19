@@ -114,7 +114,7 @@ const Ribbon = forwardRef<HTMLInputElement, Props>(function Ribbon(props, search
                 height: TAB_HEIGHT_PX,
                 padding: "0 14px",
                 border: "none",
-                background: isActive ? "#fff" : "transparent",
+                background: isActive ? "#fff" : EXCEL.header,
                 borderBottom: isActive ? `2px solid ${EXCEL.green}` : "2px solid transparent",
                 fontSize: 13,
                 fontFamily: FONT_FAMILY,

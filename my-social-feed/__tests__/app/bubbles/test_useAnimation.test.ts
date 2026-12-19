@@ -40,6 +40,14 @@ describe("useViewportDimensions", () => {
     act(() => { setWindow(320, 240); window.dispatchEvent(new Event("resize")); });
     expect(result.current).toEqual({ w: 640, h: 480 });
   });
+
+  it("leaves out the width the app shell's rail takes up", () => {
+    setWindow(1280, 800);
+    document.body.style.paddingLeft = "112px";
+    const { result } = renderHook(() => useViewportDimensions());
+    document.body.style.paddingLeft = "";
+    expect(result.current).toEqual({ w: 1168, h: 800 });
+  });
 });
 
 describe("useAllTopics", () => {

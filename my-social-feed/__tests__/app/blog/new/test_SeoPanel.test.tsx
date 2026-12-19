@@ -80,7 +80,7 @@ describe("SeoPanel", () => {
   });
 
   test.each([
-    ["at the limit", SEO_TITLE_MAX_CHARS, "#888"],
+    ["at the limit", SEO_TITLE_MAX_CHARS, "#666"],
     ["one over the limit", SEO_TITLE_MAX_CHARS + 1, "#c00"],
   ])("colours the title counter %s", (_name, length, color) => {
     setup({ seoTitle: "t".repeat(length) });
@@ -88,7 +88,7 @@ describe("SeoPanel", () => {
   });
 
   test.each([
-    ["at the limit", SEO_DESCRIPTION_MAX_CHARS, "#888"],
+    ["at the limit", SEO_DESCRIPTION_MAX_CHARS, "#666"],
     ["one over the limit", SEO_DESCRIPTION_MAX_CHARS + 1, "#c00"],
   ])("colours the description counter %s", (_name, length, color) => {
     setup({ seoDescription: "d".repeat(length) });

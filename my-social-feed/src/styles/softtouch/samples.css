@@ -1,0 +1,1330 @@
+.finish[data-sample="felt"]{
+ --mat-ground:color-mix(in srgb,#292531 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#342f3c 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#3d3645 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#211e29 82%,var(--well));
+ --shape-key:7px 10px 8px 9px / 9px 7px 10px 8px;
+ --shape-pill:10px 12px 9px 11px / 11px 9px 12px 10px;
+ --shape-panel:12px 15px 11px 14px / 14px 11px 15px 12px;
+ --shape-frame:19px 22px 18px 21px / 21px 18px 22px 19px;
+ --shape-avatar:39% 44% 40% 43%;
+ --shape-input:8px 7px 10px 8px;
+ --felt-stock:url("/textures/baked/felt-dark.webp");
+ --surface-tex:var(--felt-stock);
+ --surface-tex-size:384px 384px;
+ --sample:var(--fibres);
+ --sample-size:144px 144px;
+ --sample-opacity:.17;
+ --sample-blend:normal;
+ --frame-grain:.15;
+ --felt-side:#211b2a;
+ --felt-cut:#64596f;
+ --felt-soft:#e7d8f02b;
+ --felt-under:#140e2052;
+ --felt-dye:color-mix(in srgb,var(--mat-panel) 13%,transparent);
+ --felt-edge-opacity:.54;
+ --felt-secondary:color-mix(in srgb,var(--muted) 72%,var(--ink));
+ --felt-accent:color-mix(in srgb,var(--accent) 72%,white);
+ --felt-mint:color-mix(in srgb,var(--mint) 78%,white);
+ --felt-iris:color-mix(in srgb,var(--iris) 78%,white);
+ --felt-well-dye:color-mix(in srgb,var(--mat-well) 16%,transparent);
+ --well-tex:linear-gradient(var(--felt-well-dye) 0 0),var(--felt-stock);
+ --well-tex-size:100% 100%,384px 384px;
+ --field:linear-gradient(151deg,#f6eaff08,transparent 44%,#100c1a1c);
+ --key-light:
+  linear-gradient(157deg,#f8eaff10,transparent 52%,#100e1714),
+  linear-gradient(var(--felt-dye),var(--felt-dye));
+ --panel-light:
+  linear-gradient(148deg,#f7eaff0e,transparent 48%,#17111e15),
+  linear-gradient(var(--felt-dye),var(--felt-dye));
+ --key-reflect:
+  inset 2px 3px 5px -3px var(--felt-soft),
+  inset -1px -4px 5px -3px var(--felt-under);
+ --panel-reflect:
+  inset 2px 4px 7px -4px var(--felt-soft),
+  inset -2px -5px 7px -3px var(--felt-under);
+ --well-light:linear-gradient(180deg,var(--felt-under),transparent 12px);
+ --pressed-light:linear-gradient(180deg,var(--felt-under),transparent 11px);
+ --lift:0 4px 1px var(--felt-side),1px 7px 5px var(--shadow);
+ --plate:0 6px 1px var(--felt-side),2px 10px 8px var(--shadow);
+ --sink:inset 2px 5px 7px var(--shadow),inset 0 -2px 4px var(--ambient);
+ --hover-shadow:0 5px 1px var(--felt-side),2px 10px 9px var(--shadow);
+ --fx-1:url("/textures/parts/fx-felt-1.png");
+ --fx-2:url("/textures/parts/fx-felt-2.png");
+ --fx-3:url("/textures/parts/fx-felt-3.png");
+ --fx-sh-1:url("/textures/parts/fx-felt-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-felt-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-felt-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="felt"]{
+ --mat-ground:color-mix(in srgb,#dad3c6 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#efe9df 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#ebe5da 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#e6e0d6 82%,var(--well));
+ --felt-stock:url("/textures/baked/felt-light.webp");
+ --felt-side:#aaa091;
+ --felt-cut:#fff8ea;
+ --felt-soft:#fffdf76b;
+ --felt-under:#55473920;
+ --felt-dye:color-mix(in srgb,var(--mat-panel) 21%,transparent);
+ --felt-well-dye:color-mix(in srgb,var(--mat-well) 14%,transparent);
+ --felt-edge-opacity:.7;
+ --felt-secondary:color-mix(in srgb,var(--muted) 38%,var(--ink));
+ --felt-accent:color-mix(in srgb,var(--accent) 62%,#170f15);
+ --felt-mint:color-mix(in srgb,var(--mint) 62%,#071c1b);
+ --felt-iris:color-mix(in srgb,var(--iris) 65%,#21142d);
+ --sample-opacity:.13;
+ --frame-grain:.12;
+ --field:linear-gradient(151deg,#fffdf42b,transparent 48%,#4b392b13);
+ --key-light:linear-gradient(157deg,#fffdf739,transparent 55%,#55473912);
+ --panel-light:linear-gradient(148deg,#fffdf72b,transparent 52%,#5547390f);
+ --sink:inset 2px 4px 6px -1px #513d322e,inset 0 -2px 4px #fffaf34d;
+ --pressed-light:linear-gradient(180deg,#55473922,transparent 9px);
+}
+
+.finish[data-sample="leather"]{
+ --mat-ground:color-mix(in srgb,#291913 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#39251e 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#432b20 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#241510 84%,var(--well));
+ --shape-key:10px / 9px;
+ --shape-pill:15px / 12px;
+ --shape-panel:16px / 14px;
+ --shape-frame:24px / 21px;
+ --shape-avatar:13px / 12px;
+ --shape-input:9px / 8px;
+ --leather-hide:url("/textures/baked/leather-dark.webp");
+ --surface-tex:var(--leather-hide);
+ --surface-tex-size:384px 384px;
+ --surface-tex-blend:normal;
+ --sample:none;
+ --sample-opacity:0;
+ --frame-grain:0;
+ --leather-edge:color-mix(in srgb,#1a0e09 86%,var(--shade));
+ --leather-wax:#ffdfb51c;
+ --leather-shoulder:#ffe0ae59;
+ --leather-burnish:#200c0770;
+ --leather-under:#170a062e;
+ --leather-dye:color-mix(in srgb,var(--mat-panel) 12%,transparent);
+ --leather-well-dye:color-mix(in srgb,var(--mat-well) 15%,transparent);
+ --well-tex:linear-gradient(var(--leather-well-dye) 0 0),var(--leather-hide);
+ --well-tex-size:100% 100%,384px 384px;
+ --leather-secondary:color-mix(in srgb,var(--muted) 53%,#fff8f1);
+ --leather-accent:color-mix(in srgb,var(--accent) 77%,#fff5e8);
+ --leather-mint:color-mix(in srgb,var(--mint) 82%,white);
+ --leather-iris:color-mix(in srgb,var(--iris) 81%,white);
+ --field:
+  linear-gradient(146deg,#ffdfb511,transparent 39%,var(--leather-under)),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+ --key-light:
+  radial-gradient(ellipse 88% 65% at 26% 0%,var(--leather-wax),transparent 87%),
+  linear-gradient(175deg,transparent 58%,var(--leather-under)),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+ --panel-light:
+  radial-gradient(ellipse 72% 43px at 22% -3px,var(--leather-wax),transparent 96%),
+  linear-gradient(152deg,#ffedcf07,transparent 44%,var(--leather-under)),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+ --key-reflect:
+  inset 2px 4px 6px -3px var(--leather-shoulder),
+  inset -2px -5px 6px -3px var(--leather-burnish);
+ --panel-reflect:
+  inset 3px 6px 8px -4px var(--leather-shoulder),
+  inset -3px -7px 9px -3px var(--leather-burnish);
+ --well-light:
+  linear-gradient(175deg,var(--leather-under),transparent 51%),
+  linear-gradient(0deg,var(--leather-wax),transparent 7px);
+ --pressed-light:
+  linear-gradient(175deg,var(--leather-under),transparent 56%),
+  linear-gradient(0deg,var(--leather-wax),transparent 6px);
+ --lift:0 3px 1px var(--leather-edge),1px 5px 5px var(--shadow),2px 8px 9px -3px var(--ambient);
+ --plate:0 4px 1px var(--leather-edge),1px 7px 6px var(--shadow),3px 11px 14px -4px var(--ambient);
+ --sink:inset 2px 4px 7px var(--shadow),inset -2px -3px 5px -2px var(--leather-wax);
+ --hover-shadow:0 4px 1px var(--leather-edge),2px 7px 6px var(--shadow),3px 12px 13px -3px var(--ambient);
+ --fx-1:url("/textures/parts/fx-leather-1.png");
+ --fx-2:url("/textures/parts/fx-leather-2.png");
+ --fx-3:url("/textures/parts/fx-leather-3.png");
+ --fx-sh-1:url("/textures/parts/fx-leather-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-leather-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-leather-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="leather"]{
+ --mat-ground:color-mix(in srgb,#dfbd9d 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#f5e3cf 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#edd4b8 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#ecd6c1 84%,var(--well));
+ --leather-hide:url("/textures/baked/leather-light.webp");
+ --leather-edge:color-mix(in srgb,#976c4b 86%,var(--shade));
+ --leather-wax:#fff7e83d;
+ --leather-shoulder:#fff9e8b0;
+ --leather-burnish:#69381e48;
+ --leather-under:#6d381814;
+ --leather-dye:color-mix(in srgb,var(--mat-panel) 17%,transparent);
+ --leather-well-dye:color-mix(in srgb,var(--mat-well) 13%,transparent);
+ --leather-secondary:color-mix(in srgb,var(--muted) 45%,var(--ink));
+ --leather-accent:color-mix(in srgb,var(--accent) 72%,#200d0a);
+ --leather-mint:color-mix(in srgb,var(--mint) 68%,#091e1c);
+ --leather-iris:color-mix(in srgb,var(--iris) 72%,#23142d);
+ --sink:inset 2px 4px 6px -1px #63381f38,inset -2px -3px 5px -2px var(--leather-wax);
+}
+
+.finish[data-sample="walnut"]{
+ --mat-ground:color-mix(in srgb,#241411 86%,var(--ground));
+ --mat-panel:color-mix(in srgb,#34201b 86%,var(--panel));
+ --mat-raised:color-mix(in srgb,#432a21 86%,var(--raised));
+ --mat-well:color-mix(in srgb,#2b1813 86%,var(--well));
+ --walnut-side:color-mix(in srgb,#190b08 85%,var(--shade));
+ --walnut-oil:#ffd6ae36;
+ --walnut-lustre:#ffe3bc50;
+ --walnut-turn:#1d08065c;
+ --walnut-secondary:color-mix(in srgb,var(--muted) 57%,#fff7ec);
+ --walnut-accent:color-mix(in srgb,var(--accent) 80%,#fff8ec);
+ --walnut-mint:color-mix(in srgb,var(--mint) 82%,white);
+ --walnut-iris:color-mix(in srgb,var(--iris) 82%,white);
+ --walnut-figure:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240' viewBox='0 0 480 240'%3E%3Cdefs%3E%3Cfilter id='walnut-fibre' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .19' seed='61' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='2.1 0 0 0 -.55 2.1 0 0 0 -.55 2.1 0 0 0 -.55 0 0 0 0 1'/%3E%3C/filter%3E%3Cfilter id='walnut-wave' x='0' y='0' width='480' height='240' filterUnits='userSpaceOnUse' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00625 .0125' seed='24' numOctaves='2' stitchTiles='stitch' result='walnut-noise'/%3E%3CfeColorMatrix in='walnut-noise' type='matrix' values='0 0 0 0 .5 0 1 0 0 0 0 0 0 0 .5 0 0 0 0 1' result='walnut-map'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='walnut-map' scale='46' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpattern id='walnut-board' width='480' height='240' patternUnits='userSpaceOnUse'%3E%3Crect width='480' height='240' fill='%23808080'/%3E%3Crect width='480' height='240' opacity='.66' filter='url(%23walnut-fibre)'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath stroke='%2333261e' stroke-width='9' opacity='.35' d='M0 13C70 13 102 39 165 23S250 3 315 17S406 13 480 13M0 57C79 57 126 17 207 49S333 84 395 63Q435 57 480 57M0 117C92 117 126 143 204 113S334 81 391 105Q432 117 480 117M0 180C66 180 95 154 158 172S225 203 301 178S413 180 480 180M0 219C87 219 122 194 188 211S290 238 354 218Q417 219 480 219'/%3E%3Cpath stroke='%23efcda8' stroke-width='5' opacity='.38' d='M0 22C70 22 102 48 165 32S250 12 315 26S406 22 480 22M0 68C79 68 126 28 207 60S333 95 395 74Q435 68 480 68M0 128C92 128 126 154 204 124S334 92 391 116Q432 128 480 128M0 190C66 190 95 164 158 182S225 213 301 188S413 190 480 190'/%3E%3Cg stroke='%23231612' opacity='.68'%3E%3Cpath stroke-width='1.6' d='M0 10C70 10 102 36 165 20S250 0 315 14S406 10 480 10M0 53C79 53 126 13 207 45S333 80 395 59Q435 53 480 53M0 114C92 114 126 140 204 110S334 78 391 102Q432 114 480 114M0 177C66 177 95 151 158 169S225 200 301 175S413 177 480 177M0 216C87 216 122 191 188 208S290 235 354 215Q417 216 480 216'/%3E%3Cpath stroke-width='.8' d='M0 15C70 15 102 41 165 25S250 5 315 19S406 15 480 15M0 47C79 47 126 8 207 39S333 74 395 53Q435 47 480 47M0 60C79 60 126 20 207 52S333 87 395 66Q435 60 480 60M0 104C92 104 126 130 204 100S334 68 391 92Q432 104 480 104M0 121C92 121 126 147 204 117S334 85 391 109Q432 121 480 121M0 168C66 168 95 142 158 160S225 191 301 166S413 168 480 168M0 183C66 183 95 157 158 175S225 206 301 181S413 183 480 183M0 221C87 221 122 196 188 213S290 240 354 220Q417 221 480 221'/%3E%3C/g%3E%3Cpath stroke='%23f7d9b5' stroke-width='1.4' opacity='.69' d='M0 19C70 19 102 45 165 29S250 9 315 23S406 19 480 19M0 64C79 64 126 24 207 56S333 91 395 70Q435 64 480 64M0 125C92 125 126 151 204 121S334 89 391 113Q432 125 480 125M0 187C66 187 95 161 158 179S225 210 301 185S413 187 480 187'/%3E%3Cg stroke='%23281a14' opacity='.5' stroke-width='1.1'%3E%3Cpath d='M38 89C112 48 153 48 224 84C154 63 117 65 38 89ZM64 84Q130 48 198 78M86 81Q133 60 178 74M249 149C320 109 369 113 440 148C360 128 329 124 249 149ZM270 144Q340 112 413 141M299 138Q341 122 388 137'/%3E%3C/g%3E%3C/g%3E%3C/pattern%3E%3C/defs%3E%3Crect x='-24' y='-24' width='528' height='288' fill='url(%23walnut-board)' filter='url(%23walnut-wave)'/%3E%3C/svg%3E");
+ --shape-key:16px / 15px;
+ --shape-pill:20px / 18px;
+ --shape-panel:23px / 21px;
+ --shape-frame:35px / 32px;
+ --shape-avatar:20px / 19px;
+ --shape-input:14px / 13px;
+ --sample:var(--walnut-figure);
+ --sample-size:432px 216px;
+ --sample-opacity:.68;
+ --sample-blend:soft-light;
+ --frame-grain:.72;
+ --field:linear-gradient(143deg,var(--mat-panel),var(--mat-ground) 47%,color-mix(in srgb,var(--mat-ground) 83%,var(--walnut-side)));
+ --key-light:
+  radial-gradient(ellipse 91% 61% at 30% 2%,var(--walnut-oil),transparent 90%),
+  linear-gradient(175deg,transparent 61%,#1f080519);
+ --panel-light:
+  radial-gradient(ellipse 78% 46px at 27% 0%,var(--walnut-oil),transparent 100%),
+  linear-gradient(139deg,#ffddaf0d,transparent 43%,#1606030d 88%);
+ --key-reflect:inset 2px 4px 7px -2px var(--walnut-lustre),inset -2px -6px 7px -3px var(--walnut-turn);
+ --panel-reflect:inset 3px 6px 10px -3px var(--walnut-lustre),inset -3px -8px 10px -4px var(--walnut-turn);
+ --well-light:
+  linear-gradient(180deg,#11030029,transparent 9px,transparent calc(100% - 7px),var(--walnut-oil));
+ --pressed-light:
+  linear-gradient(180deg,#17060232,transparent 10px,transparent calc(100% - 8px),var(--walnut-oil));
+ --lift:0 3px 1px var(--walnut-side),1px 6px 6px var(--shadow),2px 9px 11px -3px var(--ambient);
+ --plate:0 4px 2px var(--walnut-side),2px 8px 8px var(--shadow),3px 13px 17px -3px var(--ambient);
+ --sink:inset 2px 5px 8px -1px var(--shadow),inset -2px -4px 6px -2px var(--walnut-oil);
+ --hover-shadow:0 4px 1px var(--walnut-side),2px 8px 7px var(--shadow),3px 13px 15px -2px var(--ambient);
+ --fx-1:url("/textures/parts/fx-walnut-1.png");
+ --fx-2:url("/textures/parts/fx-walnut-2.png");
+ --fx-3:url("/textures/parts/fx-walnut-3.png");
+ --fx-sh-1:url("/textures/parts/fx-walnut-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-walnut-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-walnut-3-shadow.png");
+ --fx-size:12px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="walnut"]{
+ --mat-ground:color-mix(in srgb,#d6b69d 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#ecd3bc 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#e2c4aa 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#e3cab5 84%,var(--well));
+ --walnut-side:color-mix(in srgb,#8d624a 84%,var(--shade));
+ --walnut-oil:#fff2d65c;
+ --walnut-lustre:#fff4da99;
+ --walnut-turn:#61321e48;
+ --walnut-secondary:color-mix(in srgb,var(--muted) 23%,var(--ink));
+ --walnut-accent:color-mix(in srgb,var(--accent) 67%,#190c0b);
+ --walnut-mint:color-mix(in srgb,var(--mint) 60%,#071b16);
+ --walnut-iris:color-mix(in srgb,var(--iris) 65%,#20112a);
+ --sample-opacity:.58;
+ --frame-grain:.64;
+ --well-light:linear-gradient(180deg,#61321e20,transparent 8px,transparent calc(100% - 6px),#fff2d63c);
+ --pressed-light:linear-gradient(180deg,#61321e28,transparent 9px,transparent calc(100% - 7px),#fff2d63e);
+ --sink:inset 2px 4px 7px -1px #60351e40,inset -2px -4px 6px -2px var(--walnut-oil);
+}
+
+.finish[data-sample="marble"]{
+ --mat-ground:color-mix(in srgb,#101216 88%,var(--ground));
+ --mat-panel:color-mix(in srgb,#191b20 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#292b30 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#16191e 88%,var(--well));
+ --shape-key:4px;
+ --shape-pill:5px;
+ --shape-panel:6px;
+ --shape-frame:10px;
+ --shape-avatar:5px;
+ --shape-input:4px;
+ --marble-cloud:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='448' viewBox='0 0 640 448'%3E%3Cfilter id='marble-cloud' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00625 .01116' numOctaves='4' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.1 0 0 0 -.05 1.1 0 0 0 -.05 1.1 0 0 0 -.05 0 0 0 0 .19'/%3E%3C/filter%3E%3Crect width='640' height='448' filter='url(%23marble-cloud)'/%3E%3C/svg%3E");
+ --marble-silk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='512' viewBox='0 0 768 512'%3E%3Cdefs%3E%3ClinearGradient id='marble-fade' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop stop-color='white' stop-opacity='0'/%3E%3Cstop offset='.09' stop-color='white' stop-opacity='.57'/%3E%3Cstop offset='.23' stop-color='white' stop-opacity='.94'/%3E%3Cstop offset='.38' stop-color='white' stop-opacity='.25'/%3E%3Cstop offset='.53' stop-color='white' stop-opacity='.82'/%3E%3Cstop offset='.68' stop-color='white' stop-opacity='.38'/%3E%3Cstop offset='.85' stop-color='white' stop-opacity='.92'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='marble-flow' x='-12%25' y='-20%25' width='124%25' height='140%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .013' numOctaves='4' seed='83' result='marble-drift'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='marble-drift' scale='47' xChannelSelector='R' yChannelSelector='G' result='marble-fold'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.033 .049' numOctaves='3' seed='12' result='marble-wisp'/%3E%3CfeDisplacementMap in='marble-fold' in2='marble-wisp' scale='6' xChannelSelector='G' yChannelSelector='B'/%3E%3CfeGaussianBlur stdDeviation='.55'/%3E%3C/filter%3E%3Cfilter id='marble-depth' x='-20%25' y='-35%25' width='140%25' height='170%25'%3E%3CfeGaussianBlur stdDeviation='5.5'/%3E%3C/filter%3E%3Cpath id='marble-ribbon' d='M-35 345C65 322 103 246 194 249S302 240 361 181S455 166 523 118S652 61 810 43'/%3E%3Cpath id='marble-ribbon-b' d='M-38 466C62 428 147 444 224 382S339 347 400 312S507 228 584 246S703 194 805 177'/%3E%3C/defs%3E%3Cg filter='url(%23marble-flow)' fill='none' stroke='url(%23marble-fade)' stroke-linecap='round'%3E%3Cg filter='url(%23marble-depth)' opacity='.22'%3E%3Cuse href='%23marble-ribbon' stroke-width='21'/%3E%3Cuse href='%23marble-ribbon-b' stroke-width='12'/%3E%3Cpath d='M44 315C119 277 147 206 224 193S332 171 372 106M368 180C442 193 459 219 512 226S602 226 667 176' stroke-width='9'/%3E%3C/g%3E%3Cuse href='%23marble-ribbon' stroke-width='4.8' opacity='.24'/%3E%3Cuse href='%23marble-ribbon' stroke-width='1.45' opacity='.88'/%3E%3Cuse href='%23marble-ribbon-b' stroke-width='3.9' opacity='.17'/%3E%3Cuse href='%23marble-ribbon-b' stroke-width='1.08' opacity='.69'/%3E%3Cpath d='M12 333C79 305 124 254 191 254S295 248 354 190S439 173 522 124S646 65 756 51M141 262C180 233 194 206 233 197S315 183 365 122M359 183C411 184 430 208 481 220S552 239 613 209M506 128C556 104 571 70 631 60M65 432C142 417 172 423 221 387S289 355 348 337M397 313C455 301 486 271 535 269S634 289 703 231M229 378C235 343 266 329 280 297S331 252 364 247M540 244C590 251 611 302 674 302S730 279 783 270' stroke-width='.87' opacity='.68'/%3E%3Cpath d='M31 319C95 308 117 239 182 241S262 251 314 218M236 193C285 179 298 150 303 121S348 80 373 64M446 207C475 217 498 196 532 192S565 196 601 173M164 421C225 411 239 381 281 369S324 363 357 351M419 302C442 299 476 270 512 263S578 262 629 238M122 112C178 93 224 109 268 77S344 46 397 38M356 465C396 452 451 466 499 432S584 409 631 369S692 355 744 340' stroke-width='.65' opacity='.53'/%3E%3C/g%3E%3C/svg%3E");
+ --sample:var(--marble-silk),var(--marble-cloud);
+ --sample-size:634px 423px,574px 402px;
+ --sample-opacity:.49;
+ --sample-blend:screen;
+ --frame-grain:.74;
+ --marble-panel-grain:.34;
+ --marble-recess-grain:.34;
+ --marble-key-grain:.28;
+ --marble-flash:#ffffff35;
+ --marble-bevel:#ffffff68;
+ --marble-foot:#080a0e;
+ --marble-secondary:color-mix(in srgb,var(--muted) 36%,var(--ink));
+ --marble-accent:color-mix(in srgb,var(--accent) 65%,var(--ink));
+ --marble-counter:var(--ink);
+ --field:linear-gradient(119deg,#ffffff0e,transparent 29%,#ffffff05 54%,transparent 76%),radial-gradient(ellipse at 78% 32%,var(--mat-panel),var(--mat-ground) 75%);
+ --key-light:linear-gradient(119deg,transparent 3%,var(--marble-flash) 17%,#ffffff0c 25%,transparent 26% 67%,#ffffff09 88%,transparent),linear-gradient(174deg,#ffffff0b,transparent 56%,#0000000e);
+ --panel-light:linear-gradient(117deg,transparent 5%,#ffffff05 19%,#ffffff13 28%,#ffffff06 29%,transparent 47% 73%,#ffffff09 89%,transparent);
+ --well-light:
+  linear-gradient(180deg,#00000023,transparent 7px,transparent calc(100% - 5px),#ffffff12);
+ --pressed-light:
+  linear-gradient(180deg,#0000002d,transparent 8px,transparent calc(100% - 6px),#ffffff1c);
+ --key-reflect:inset 0 3px 3px -2px var(--marble-bevel),inset 3px 0 4px -3px #ffffff36,inset 0 -4px 4px -2px #00000042;
+ --panel-reflect:inset 0 4px 4px -3px var(--marble-bevel),inset 4px 0 5px -4px #ffffff32,inset 0 -5px 5px -3px #00000035;
+ --lift:0 3px 0 var(--marble-foot),1px 5px 5px var(--shadow);
+ --plate:0 4px 1px var(--marble-foot),2px 8px 10px var(--shadow);
+ --sink:inset 2px 4px 6px -1px var(--shadow),inset 0 -3px 4px -2px #ffffff30;
+ --hover-shadow:0 4px 0 var(--marble-foot),2px 8px 8px var(--shadow);
+ --fx-1:url("/textures/parts/fx-marble-1.png");
+ --fx-2:url("/textures/parts/fx-marble-2.png");
+ --fx-3:url("/textures/parts/fx-marble-3.png");
+ --fx-sh-1:url("/textures/parts/fx-marble-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-marble-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-marble-3-shadow.png");
+ --fx-size:9px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="marble"]{
+ --mat-ground:color-mix(in srgb,#e9e6df 86%,var(--ground));
+ --mat-panel:color-mix(in srgb,#faf9f5 86%,var(--panel));
+ --mat-raised:color-mix(in srgb,#f4f2ed 86%,var(--raised));
+ --mat-well:color-mix(in srgb,#e5e2dc 86%,var(--well));
+ --sample-blend:difference;
+ --sample-opacity:.29;
+ --frame-grain:.46;
+ --marble-panel-grain:.29;
+ --marble-recess-grain:.25;
+ --marble-key-grain:.23;
+ --marble-flash:#ffffffa3;
+ --marble-bevel:#fffef9e6;
+ --marble-foot:color-mix(in srgb,#b3aca1 86%,var(--shade));
+ --marble-secondary:color-mix(in srgb,var(--muted) 64%,var(--ink));
+ --marble-accent:color-mix(in srgb,var(--accent) 72%,var(--ink));
+ --field:linear-gradient(116deg,#ffffff55,transparent 35%,#ffffff25 62%,transparent 80%),radial-gradient(ellipse at 72% 28%,var(--mat-panel),var(--mat-ground) 78%);
+ --panel-light:linear-gradient(117deg,transparent 6%,#ffffff20 18%,#ffffff81 28%,#ffffff17 29%,transparent 53%,#ffffff35 82%,transparent);
+ --well-light:linear-gradient(180deg,#55483b20,transparent 7px,transparent calc(100% - 5px),#ffffff3c);
+ --pressed-light:linear-gradient(180deg,#55483b2a,transparent 8px,transparent calc(100% - 6px),#ffffff3e);
+ --sink:inset 2px 4px 6px -1px #55483b3b,inset 0 -3px 4px -2px #ffffffb0;
+}
+
+.finish[data-sample="linen"]{
+ --mat-ground:color-mix(in srgb,#202731 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#29333e 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#333d48 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#19222b 82%,var(--well));
+ --shape-key:2px 7px 7px 2px;
+ --shape-pill:4px 11px 11px 4px;
+ --shape-panel:3px 12px 12px 3px;
+ --shape-frame:6px 17px 17px 6px;
+ --shape-avatar:2px 9px 9px 2px;
+ --shape-input:2px 6px 6px 2px;
+ --linen-cloth:url("/textures/baked/linen-dark.webp");
+ --linen-board:color-mix(in srgb,#131a23 84%,var(--shade));
+ --linen-turn:#e2e9f452;
+ --linen-shadow:#0c10187a;
+ --linen-origin:-37px -27px;
+ --linen-spine:linear-gradient(90deg,
+  #10141b52 0,
+  #e4eaf332 3px,
+  #d3dceb15 6px,
+  #10141b56 10px,
+  #10141b24 12px,
+  transparent 16px);
+ --linen-face-filter:url(#linen-weave-dark);
+ --linen-face-scale:464px 464px;
+ --linen-secondary:color-mix(in srgb,var(--muted) 48%,var(--ink));
+ --linen-accent:color-mix(in srgb,var(--accent) 83%,var(--ink));
+ --linen-mint:color-mix(in srgb,var(--mint) 82%,var(--ink));
+ --linen-iris:color-mix(in srgb,var(--iris) 82%,var(--ink));
+ --linen-gold:color-mix(in srgb,var(--gold) 84%,var(--ink));
+ --linen-recess-accent:color-mix(in srgb,var(--accent) 65%,var(--ink));
+ --linen-recess-ink:color-mix(in srgb,var(--muted) 32%,var(--ink));
+ --sample:var(--linen-cloth);
+ --sample-size:384px 384px;
+ --sample-opacity:.75;
+ --sample-blend:normal;
+ --frame-grain:.98;
+ --field:linear-gradient(116deg,var(--mat-panel),var(--mat-ground) 42%,var(--linen-board));
+ --key-light:linear-gradient(155deg,#f0f4ff0c,transparent 50%,#10141b0e);
+ --panel-light:linear-gradient(145deg,#f0f4ff0a,transparent 53%,#10141b12);
+ --well-light:linear-gradient(180deg,#0b10192d,transparent 8px,transparent calc(100% - 5px),#e2e9f410);
+ --pressed-light:linear-gradient(180deg,#0b101936,transparent 9px,transparent calc(100% - 6px),#ffffff16);
+ --key-reflect:inset 2px 3px 4px -2px var(--linen-turn),inset -2px -3px 4px -2px var(--linen-shadow);
+ --panel-reflect:inset 2px 4px 5px -2px var(--linen-turn),inset -3px -5px 6px -3px var(--linen-shadow);
+ --lift:0 2px .5px var(--linen-board),1px 4px 4px var(--shadow);
+ --plate:0 3px .6px var(--linen-board),1px 6px 5px var(--shadow),3px 9px 11px -3px var(--ambient);
+ --sink:inset 2px 4px 6px -1px var(--shadow),inset -1px -2px 4px -2px var(--linen-turn);
+ --hover-shadow:0 3px .6px var(--linen-board),2px 8px 8px var(--shadow);
+ --fx-1:url("/textures/parts/fx-linen-1.png");
+ --fx-2:url("/textures/parts/fx-linen-2.png");
+ --fx-3:url("/textures/parts/fx-linen-3.png");
+ --fx-sh-1:url("/textures/parts/fx-linen-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-linen-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-linen-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:8px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="linen"]{
+ --mat-ground:color-mix(in srgb,#cdc6ae 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#f3efdf 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#ece6d3 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#e4decc 82%,var(--well));
+ --linen-cloth:url("/textures/baked/linen-light.webp");
+ --linen-board:color-mix(in srgb,#928871 84%,var(--shade));
+ --linen-turn:#fffdf2ba;
+ --linen-shadow:#51462e52;
+ --linen-spine:linear-gradient(90deg,
+  #62553c45 0,
+  #fffdf3b5 3px,
+  #fffdf350 6px,
+  #65543650 10px,
+  #65543620 12px,
+  transparent 16px);
+ --linen-face-filter:none;
+ --linen-face-scale:384px 384px;
+ --linen-secondary:color-mix(in srgb,var(--muted) 48%,var(--ink));
+ --linen-accent:color-mix(in srgb,var(--accent) 68%,var(--ink));
+ --linen-mint:color-mix(in srgb,var(--mint) 69%,var(--ink));
+ --linen-iris:color-mix(in srgb,var(--iris) 72%,var(--ink));
+ --linen-gold:color-mix(in srgb,var(--gold) 72%,var(--ink));
+ --linen-recess-accent:color-mix(in srgb,var(--accent) 58%,var(--ink));
+ --linen-recess-ink:color-mix(in srgb,var(--muted) 34%,var(--ink));
+ --sample-opacity:.65;
+ --frame-grain:.95;
+ --well-light:linear-gradient(180deg,#51462e22,transparent 7px,transparent calc(100% - 5px),#fffdf32e);
+ --pressed-light:linear-gradient(180deg,#51462e2a,transparent 8px,transparent calc(100% - 6px),#fffdf33c);
+ --sink:inset 2px 4px 6px -1px #50462d40,inset -1px -2px 4px -2px #fffdf3b3;
+}
+
+.finish[data-sample="rubber"]{
+ --mat-ground:color-mix(in srgb,var(--ground) 82%,#34363b);
+ --mat-panel:color-mix(in srgb,var(--panel) 73%,#51545a);
+ --mat-raised:color-mix(in srgb,var(--raised) 72%,#575a60);
+ --mat-well:color-mix(in srgb,var(--well) 84%,#17191d);
+
+ --shape-key:20px / 19px;
+ --shape-pill:25px / 23px;
+ --shape-panel:27px / 25px;
+ --shape-frame:37px / 35px;
+ --shape-avatar:50%;
+ --shape-input:18px / 17px;
+
+ --rubber-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Cfilter id='rubber-matte' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64 .71' numOctaves='2' seed='37' stitchTiles='stitch' result='rubber-noise'/%3E%3CfeColorMatrix in='rubber-noise' type='matrix' values='1.1 1.1 1.1 0 -1.15 1.1 1.1 1.1 0 -1.15 1.1 1.1 1.1 0 -1.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23rubber-matte)'/%3E%3C/svg%3E");
+ --sample:var(--rubber-grain),var(--micrograin);
+ --sample-size:192px 192px,133px 133px;
+ --sample-opacity:.23;
+ --sample-blend:soft-light;
+ --frame-grain:.25;
+ --field:none;
+
+ --rubber-shoulder:#f3f5ff25;
+ --rubber-graze:#e7ebff15;
+ --rubber-return:color-mix(in srgb,var(--shade) 30%,transparent);
+ --rubber-heel:color-mix(in srgb,var(--shade) 51%,transparent);
+ --rubber-seat:color-mix(in srgb,var(--shade) 44%,transparent);
+ --rubber-foot:color-mix(in srgb,var(--mat-ground) 72%,var(--shade));
+ --rubber-secondary:color-mix(in srgb,var(--muted) 76%,var(--ink));
+ --rubber-accent:color-mix(in srgb,var(--accent) 88%,var(--ink));
+
+ --key-light:
+  linear-gradient(180deg,
+   var(--rubber-graze),transparent 8px,
+   transparent calc(100% - 9px),var(--rubber-return));
+ --panel-light:
+  linear-gradient(180deg,
+   var(--rubber-graze),transparent 9px,
+   transparent calc(100% - 13px),var(--rubber-return));
+
+ --key-reflect:
+  inset 2px 4px 7px -3px var(--rubber-shoulder),
+  inset -3px -6px 8px -4px var(--rubber-heel);
+ --panel-reflect:
+  inset 3px 5px 10px -4px var(--rubber-shoulder),
+  inset -4px -8px 12px -5px var(--rubber-heel);
+
+ --lift:
+  0 2px 2px -1px var(--rubber-foot),
+  1px 4px 4px -1px var(--shadow),
+  2px 7px 9px -4px var(--ambient);
+ --plate:
+  0 3px 3px -2px var(--rubber-foot),
+  1px 5px 6px -2px var(--shadow),
+  3px 10px 14px -5px var(--ambient);
+ --hover-shadow:
+  0 3px 3px -1px var(--rubber-foot),
+  1px 6px 6px -2px var(--shadow),
+  3px 11px 14px -4px var(--ambient);
+
+ --well-light:
+  linear-gradient(180deg,
+   var(--rubber-seat),transparent 8px,
+   transparent calc(100% - 6px),var(--rubber-graze));
+ --pressed-light:
+  linear-gradient(180deg,
+   var(--rubber-seat),transparent 10px,
+   transparent calc(100% - 7px),var(--rubber-graze));
+ --sink:
+  inset 2px 5px 8px -2px var(--shadow),
+  inset -2px -4px 6px -3px var(--rubber-shoulder);
+
+ --fx-1:url("/textures/parts/fx-rubber-1.png");
+ --fx-2:url("/textures/parts/fx-rubber-2.png");
+ --fx-3:url("/textures/parts/fx-rubber-3.png");
+ --fx-sh-1:url("/textures/parts/fx-rubber-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-rubber-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-rubber-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="rubber"]{
+ --mat-ground:color-mix(in srgb,var(--ground) 88%,#c6c4c0);
+ --mat-panel:color-mix(in srgb,var(--panel) 86%,#e2e0dc);
+ --mat-raised:color-mix(in srgb,var(--raised) 75%,#f7f7f3);
+ --mat-well:color-mix(in srgb,var(--well) 88%,#bfbcb6);
+ --rubber-shoulder:#ffffffe0;
+ --rubber-graze:#ffffff52;
+ --rubber-return:color-mix(in srgb,var(--shade) 13%,transparent);
+ --rubber-heel:color-mix(in srgb,var(--shade) 27%,transparent);
+ --rubber-seat:color-mix(in srgb,var(--shade) 20%,transparent);
+ --rubber-foot:color-mix(in srgb,var(--ground) 78%,var(--shade));
+ --rubber-secondary:color-mix(in srgb,var(--muted) 67%,var(--ink));
+ --rubber-accent:color-mix(in srgb,var(--accent) 84%,var(--ink));
+ --sample-opacity:.27;
+ --frame-grain:.29;
+}
+
+:where(:root[data-theme="tomato"]) .finish[data-sample="rubber"]{
+ --mat-ground:color-mix(in srgb,var(--ground) 88%,#43241e);
+ --mat-panel:color-mix(in srgb,var(--panel) 85%,#6d4036);
+ --mat-raised:color-mix(in srgb,var(--raised) 85%,#754a3f);
+ --mat-well:color-mix(in srgb,var(--well) 87%,#4b231d);
+ --rubber-shoulder:#ffedd52b;
+ --rubber-graze:#ffedcf16;
+}
+
+:where(:root[data-theme="plum"]) .finish[data-sample="rubber"]{
+ --rubber-widget-caption:color-mix(in srgb,var(--muted) 42%,var(--ink));
+ --rubber-widget-accent:color-mix(in srgb,var(--accent) 54%,var(--ink));
+}
+
+.finish[data-sample="glass"]{
+ --mat-ground:var(--ground);
+ --mat-panel:color-mix(in srgb,var(--panel) 82%,#0b101a);
+ --mat-raised:color-mix(in srgb,var(--raised) 80%,#0b101a);
+ --mat-well:color-mix(in srgb,var(--well) 87%,#090e18);
+
+ --shape-key:12px;
+ --shape-pill:18px;
+ --shape-panel:18px;
+ --shape-frame:30px;
+ --shape-avatar:15px;
+ --shape-input:11px;
+
+ --glass-frost:var(--glass-frost-tile,var(--micrograin));
+ --sample:var(--glass-frost);
+ --sample-size:var(--glass-frost-scale,128px) var(--glass-frost-scale,128px);
+ --sample-opacity:.16;
+ --sample-blend:soft-light;
+ --frame-grain:.13;
+ --panel-alpha:72%;
+ --key-alpha:76%;
+ --blur:blur(24px) saturate(108%);
+
+ --glass-field-a:color-mix(in srgb,var(--field-a) 68%,var(--ground));
+ --glass-field-b:color-mix(in srgb,var(--field-b) 65%,var(--ground));
+ --glass-field-c:color-mix(in srgb,var(--field-c) 68%,var(--ground));
+ --field:
+  radial-gradient(ellipse 66% 61% at 8% 8%,var(--glass-field-a),transparent 94%),
+  radial-gradient(ellipse 63% 62% at 94% 42%,var(--glass-field-b) 3%,transparent 96%),
+  radial-gradient(ellipse 74% 63% at 26% 96%,var(--glass-field-c),transparent 94%),
+  linear-gradient(143deg,var(--ground),var(--panel));
+ --field-opacity:1;
+
+ --glass-polish:#f8fcffbc;
+ --glass-side:#d7f2ff70;
+ --glass-depth:color-mix(in srgb,var(--shade) 74%,transparent);
+ --glass-bounce:color-mix(in srgb,var(--field-c) 29%,transparent);
+ --glass-return:color-mix(in srgb,var(--field-b) 22%,transparent);
+ --glass-transmission:color-mix(in srgb,var(--field-a) 5%,transparent);
+ --glass-diffuse:#edf8ff0a;
+ --glass-foot:color-mix(in srgb,var(--shade) 48%,transparent);
+ --glass-secondary:color-mix(in srgb,var(--muted) 42%,var(--ink));
+ --glass-small-accent:color-mix(in srgb,var(--accent) 77%,var(--ink));
+ --glass-small-iris:color-mix(in srgb,var(--iris) 78%,var(--ink));
+ --glass-body-alpha:74%;
+ --glass-well-alpha:81%;
+
+ --key-light:
+  radial-gradient(ellipse 77% 3.5px at 24% 0,var(--glass-polish),transparent 98%),
+  radial-gradient(ellipse 3.5px 72% at 0 20%,var(--glass-side),transparent 98%),
+  radial-gradient(ellipse 43% 3px at 75% 100%,var(--glass-bounce),transparent),
+  linear-gradient(118deg,var(--glass-diffuse),transparent 49% 77%,var(--glass-transmission));
+ --panel-light:
+  radial-gradient(ellipse 74% 5px at 22% 0,var(--glass-polish),transparent 98%),
+  radial-gradient(ellipse 5px 78% at 0 20%,var(--glass-side),transparent 98%),
+  radial-gradient(ellipse 56% 5px at 76% 100%,var(--glass-bounce),transparent 98%),
+  linear-gradient(115deg,var(--glass-diffuse),transparent 49% 78%,var(--glass-transmission));
+
+ --key-reflect:
+  inset 2px 3px 3px -2px var(--glass-polish),
+  inset 2px 0 3px -2px var(--glass-side),
+  inset -3px -4px 4px -2px var(--glass-depth),
+  inset -2px -6px 6px -4px var(--glass-bounce);
+ --panel-reflect:
+  inset 3px 4px 4px -2px var(--glass-polish),
+  inset 3px 0 4px -2px var(--glass-side),
+  inset -4px -6px 5px -3px var(--glass-depth),
+  inset -3px -9px 8px -6px var(--glass-bounce),
+  inset -7px 0 8px -6px var(--glass-return);
+
+ --lift:
+  1px 3px 3px -1px var(--glass-foot),
+  3px 8px 10px -4px var(--ambient),
+  4px 7px 6px -5px var(--caustic);
+ --plate:
+  1px 4px 5px -2px var(--glass-foot),
+  4px 12px 17px -6px var(--ambient),
+  6px 11px 9px -7px var(--caustic);
+ --hover-shadow:
+  1px 4px 4px -1px var(--glass-foot),
+  4px 12px 16px -5px var(--ambient),
+  5px 10px 8px -6px var(--caustic);
+
+ --well-light:
+  linear-gradient(180deg,var(--glass-depth),transparent 5px),
+  radial-gradient(ellipse 73% 3px at 63% 100%,var(--glass-side),transparent);
+ --pressed-light:
+  linear-gradient(180deg,var(--glass-depth),transparent 6px),
+  radial-gradient(ellipse 75% 3.5px at 62% 100%,var(--glass-polish),transparent 96%);
+ --sink:
+  inset 2px 4px 6px -2px var(--shadow),
+  inset -2px -3px 4px -2px var(--glass-side);
+
+ --fx-1:url("/textures/parts/fx-glass-1.png");
+ --fx-2:url("/textures/parts/fx-glass-2.png");
+ --fx-3:url("/textures/parts/fx-glass-3.png");
+ --fx-sh-1:url("/textures/parts/fx-glass-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-glass-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-glass-3-shadow.png");
+ --fx-size:16px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="glass"]{
+ --mat-ground:var(--ground);
+ --mat-panel:color-mix(in srgb,var(--panel) 76%,white);
+ --mat-raised:color-mix(in srgb,var(--raised) 65%,white);
+ --mat-well:color-mix(in srgb,var(--well) 86%,white);
+
+ --glass-field-a:color-mix(in srgb,var(--field-a) 73%,var(--ground));
+ --glass-field-b:color-mix(in srgb,var(--field-b) 77%,var(--ground));
+ --glass-field-c:color-mix(in srgb,var(--field-c) 72%,var(--ground));
+ --panel-alpha:58%;
+ --key-alpha:64%;
+ --glass-polish:#fffffff5;
+ --glass-side:#ffffffbc;
+ --glass-depth:color-mix(in srgb,var(--shade) 37%,transparent);
+ --glass-foot:color-mix(in srgb,var(--shade) 32%,transparent);
+ --glass-bounce:color-mix(in srgb,var(--field-c) 24%,transparent);
+ --glass-return:color-mix(in srgb,var(--field-b) 17%,transparent);
+ --glass-transmission:color-mix(in srgb,var(--field-a) 8%,transparent);
+ --glass-diffuse:#ffffff35;
+ --glass-secondary:color-mix(in srgb,var(--muted) 58%,var(--ink));
+ --glass-small-accent:color-mix(in srgb,var(--accent) 85%,var(--ink));
+ --glass-small-iris:color-mix(in srgb,var(--iris) 86%,var(--ink));
+ --glass-body-alpha:60%;
+ --glass-well-alpha:72%;
+ --sample-opacity:.19;
+ --frame-grain:.15;
+}
+
+:where(:root[data-theme="tomato"]) .finish[data-sample="glass"]{
+ --mat-panel:color-mix(in srgb,var(--panel) 78%,#300e0b);
+ --mat-raised:color-mix(in srgb,var(--raised) 78%,#340f0b);
+ --mat-well:color-mix(in srgb,var(--well) 86%,#2c0a08);
+ --glass-field-c:color-mix(in srgb,var(--field-c) 55%,var(--ground));
+ --glass-diffuse:#fff3dc08;
+ --panel-alpha:76%;
+ --key-alpha:79%;
+ --glass-well-alpha:84%;
+ --glass-selected-face:color-mix(in srgb,var(--well) 48%,var(--shade));
+ --glass-selected-ink:var(--accent);
+}
+
+.finish[data-sample="ceramic"]{
+ --mat-ground:var(--ground);
+ --mat-panel:var(--panel);
+ --mat-raised:var(--raised);
+ --mat-well:var(--well);
+
+ --shape-key:12px;
+ --shape-pill:12px;
+ --shape-panel:19px;
+ --shape-frame:30px;
+ --shape-avatar:50%;
+ --shape-input:12px;
+
+ --sample:var(--speckle);
+ --sample-size:210px 210px;
+ --sample-opacity:var(--fleck-strength);
+ --sample-blend:soft-light;
+ --frame-grain:calc(var(--fleck-strength) * .66);
+
+ --ceramic-well-flecks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='210' viewBox='0 0 210 210'%3E%3Cfilter id='ceramic-flecks' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.31' numOctaves='2' seed='68' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 0 .15 .5 .5 .5 .5 .85 1 1'/%3E%3CfeFuncG type='discrete' tableValues='0 0 .15 .5 .5 .5 .5 .85 1 1'/%3E%3CfeFuncB type='discrete' tableValues='0 0 .15 .5 .5 .5 .5 .85 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='210' height='210' filter='url(%23ceramic-flecks)'/%3E%3C/svg%3E");
+ --ceramic-well-fleck-opacity:.16;
+ --ceramic-well-sheen:color-mix(in srgb,var(--glaze-light) 14%,transparent);
+ --ceramic-well-pool:color-mix(in srgb,var(--glaze-pool) 38%,transparent);
+ --ceramic-well-return:color-mix(in srgb,var(--glaze-light) 20%,transparent);
+ --ceramic-well-face:color-mix(in srgb,var(--mat-well) 91%,var(--shade));
+
+ --field:linear-gradient(157deg,
+  color-mix(in srgb,var(--raised) 72%,var(--ground)),
+  var(--ground) 47%,
+  color-mix(in srgb,var(--ground) 83%,var(--shade)));
+
+ --lift:0 4px 2px -1px var(--shadow),2px 6px 8px var(--ambient);
+ --plate:0 5px 3px -2px var(--shadow),3px 9px 12px var(--ambient);
+ --sink:inset 2px 5px 5px var(--shadow),inset -2px -4px 4px var(--highlight);
+ --hover-shadow:0 5px 3px -1px var(--shadow),3px 10px 13px var(--ambient);
+
+ --key-light:
+  radial-gradient(ellipse 38% 34% at 30% 14%,
+   color-mix(in srgb,var(--glaze-light) 70%,transparent) 0%,
+   color-mix(in srgb,var(--glaze-light) 22%,transparent) 45%,
+   transparent 100%),
+  linear-gradient(171deg,#ffffff21 0%,#ffffff09 23%,transparent 24% 68%,var(--glaze-pool) 106%);
+ --key-reflect:
+  inset -3px -5px 5px -2px var(--glaze-pool),
+  inset 3px 5px 6px -4px #ffffff66;
+
+ --panel-light:
+  radial-gradient(ellipse 34% 30px at 24% 0,
+   color-mix(in srgb,var(--glaze-light) 42%,transparent),
+   color-mix(in srgb,var(--glaze-light) 12%,transparent) 50%,
+   transparent 100%),
+  radial-gradient(ellipse 16% 18px at 62% 0,
+   color-mix(in srgb,var(--glaze-light) 22%,transparent),transparent 100%),
+  linear-gradient(173deg,#ffffff1f,transparent 22% 72%,var(--glaze-pool) 108%);
+ --panel-reflect:
+  inset -4px -7px 7px -4px var(--glaze-pool),
+  inset 5px 6px 7px -5px #ffffff70;
+ --well-light:
+  radial-gradient(ellipse 44% 115% at 23% 78%,
+   var(--ceramic-well-sheen),transparent 100%),
+  radial-gradient(ellipse 53% 125% at 85% 24%,
+   var(--ceramic-well-pool),transparent 100%),
+  radial-gradient(ellipse 65% 9px at 63% 100%,
+   var(--ceramic-well-return),transparent 98%),
+  linear-gradient(176deg,var(--ceramic-well-pool),transparent 48%),
+  linear-gradient(180deg,var(--glaze-pool),transparent 9px,
+   transparent calc(100% - 7px),#ffffff10);
+ --pressed-light:
+  radial-gradient(ellipse 43% 5px at 36% 97%,var(--glaze-light),transparent 86%),
+  linear-gradient(180deg,color-mix(in srgb,var(--glaze-pool) 62%,transparent),transparent 7px);
+
+ --ceramic-caption:color-mix(in srgb,var(--muted) 42%,var(--ink));
+ --ceramic-accent:color-mix(in srgb,var(--accent) 78%,var(--ink));
+ --ceramic-preview-face:color-mix(in srgb,var(--raised) 72%,var(--well));
+ --ceramic-preview-light:
+  radial-gradient(ellipse 39% 5px at 27% 0,
+   color-mix(in srgb,var(--glaze-light) 77%,transparent),transparent 98%),
+  radial-gradient(ellipse 15% 3px at 65% 0,
+   color-mix(in srgb,var(--glaze-light) 46%,transparent),transparent 98%),
+  linear-gradient(180deg,#ffffff14,transparent 7px,
+   transparent calc(100% - 8px),var(--glaze-pool));
+ --ceramic-preview-reflect:
+  inset 2px 4px 4px -3px #ffffff80,
+  inset -3px -5px 5px -3px var(--glaze-pool);
+
+ --fx-1:url("/textures/parts/fx-ceramic-1.png");
+ --fx-2:url("/textures/parts/fx-ceramic-2.png");
+ --fx-3:url("/textures/parts/fx-ceramic-3.png");
+ --fx-sh-1:url("/textures/parts/fx-ceramic-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-ceramic-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-ceramic-3-shadow.png");
+ --fx-size:10px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="ceramic"]{
+ --ceramic-caption:color-mix(in srgb,var(--muted) 74%,var(--ink));
+ --ceramic-accent:color-mix(in srgb,var(--accent) 87%,var(--ink));
+ --ceramic-preview-face:var(--mat-raised);
+ --ceramic-well-fleck-opacity:.15;
+ --ceramic-well-sheen:color-mix(in srgb,var(--glaze-light) 23%,transparent);
+ --ceramic-well-pool:color-mix(in srgb,var(--glaze-pool) 60%,transparent);
+ --ceramic-well-return:color-mix(in srgb,var(--glaze-light) 24%,transparent);
+ --ceramic-well-face:color-mix(in srgb,var(--mat-well) 96%,var(--shade));
+}
+
+.finish[data-sample="paper"]{
+ --mat-ground:color-mix(in srgb,#17181c 80%,var(--ground));
+ --mat-panel:color-mix(in srgb,#28282e 80%,var(--panel));
+ --mat-raised:color-mix(in srgb,#34343b 80%,var(--raised));
+ --mat-well:color-mix(in srgb,#17171c 80%,var(--well));
+
+ --shape-key:1px;
+ --shape-pill:2px;
+ --shape-panel:0px;
+ --shape-frame:2px;
+ --shape-avatar:0px;
+ --shape-input:1px;
+
+ --paper-laid:repeating-linear-gradient(0deg,transparent 0px,#ffffff34 .65px,transparent 1.5px,#00000032 2.45px,transparent 3.5px);
+ --paper-chain:repeating-linear-gradient(90deg,transparent 0px,transparent 25px,#ffffff28 26.5px,transparent 28px);
+ --paper-stock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='144' viewBox='0 0 192 144'%3E%3Cfilter id='paper-pulp' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.29 .83' numOctaves='2' seed='43' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncG type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncB type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='192' height='144' filter='url(%23paper-pulp)'/%3E%3Cg fill='none' stroke-linecap='round' stroke-width='.55'%3E%3Cpath stroke='%23fff' opacity='.63' d='M8 17q3-1 7 .4M42 33l5-1M112 8q4 2 8 1M151 26l6 2M23 81q6 1 9-1M73 105l6 .5M126 73q4-1 8 1M163 129l7-2M99 54l4 1M54 136q4-2 7-1M180 63l5 .6'/%3E%3Cpath stroke='%232a241b' opacity='.7' d='M26 13l7 2M63 49q3-1 7 0M95 87l6-1M138 113q5 2 9 1M175 39l-5 1M14 121q4 1 7 0M51 72l4 1M115 132l7-2M148 53q4 1 8-1M81 17l4 .5M35 101l7-1'/%3E%3C/g%3E%3C/svg%3E");
+
+ --surface-tex:none;
+ --surface-tex-size:auto;
+ --sample:var(--paper-laid),var(--paper-chain),var(--paper-stock);
+ --sample-size:100% 14px,56px 100%,192px 144px;
+ --sample-opacity:.24;
+ --sample-blend:soft-light;
+ --frame-grain:.31;
+ --field:linear-gradient(128deg,var(--mat-panel),var(--mat-ground) 49%,color-mix(in srgb,var(--mat-ground) 92%,var(--shade)));
+ --field-opacity:1;
+
+ --paper-edge:color-mix(in srgb,var(--mat-panel) 72%,var(--shade));
+ --paper-leaf:color-mix(in srgb,var(--mat-panel) 84%,var(--muted));
+ --paper-fold-high:color-mix(in srgb,var(--mat-panel) 66%,var(--muted));
+ --paper-fold-low:color-mix(in srgb,var(--mat-panel) 89%,var(--shade));
+ --paper-fold-shadow:#08070c80;
+ --paper-wash:#ffffff08;
+ --paper-contact:#08070c8c;
+ --paper-cut:polygon(0 0,calc(100% - 17px) 0,100% 17px,100% 100%,0 100%);
+ --paper-secondary:color-mix(in srgb,var(--muted) 64%,var(--ink));
+ --paper-accent:color-mix(in srgb,var(--accent) 86%,var(--ink));
+ --paper-mint:color-mix(in srgb,var(--mint) 86%,var(--ink));
+ --paper-iris:color-mix(in srgb,var(--iris) 83%,var(--ink));
+ --paper-gold:color-mix(in srgb,var(--gold) 86%,var(--ink));
+
+ --key-light:linear-gradient(162deg,var(--paper-wash),transparent 65%);
+ --panel-light:linear-gradient(153deg,var(--paper-wash),transparent 48%,#00000005);
+ --well-light:linear-gradient(180deg,#0000000e,transparent 7px);
+ --pressed-light:linear-gradient(172deg,#00000017,transparent 56%);
+ --key-reflect:none;
+ --panel-reflect:none;
+ --lift:0 1px .6px var(--paper-contact),1px 2px 2px var(--ambient);
+ --plate:0 1px 1px var(--paper-contact),1px 2px 0 var(--paper-leaf),1px 3px 1px var(--paper-contact),2px 5px 5px var(--ambient);
+ --sink:inset 1px 2px 3px var(--shadow),inset 0 1px 1px var(--paper-contact);
+ --hover-shadow:0 1px 1px var(--paper-contact),2px 5px 5px var(--shadow);
+ --drop-key:drop-shadow(0 1px .55px var(--paper-contact)) drop-shadow(1px 1px 1px var(--ambient));
+ --drop-panel:drop-shadow(0 1px .55px var(--paper-contact)) drop-shadow(1px 2px 1.6px var(--ambient));
+ --drop-hover:drop-shadow(0 1px .6px var(--paper-contact)) drop-shadow(2px 4px 2.5px var(--shadow));
+
+ --fx-1:url("/textures/parts/fx-paper-1.png");
+ --fx-2:url("/textures/parts/fx-paper-2.png");
+ --fx-3:url("/textures/parts/fx-paper-3.png");
+ --fx-sh-1:url("/textures/parts/fx-paper-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-paper-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-paper-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="paper"]{
+ --mat-ground:color-mix(in srgb,#ddd5c3 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#fffdf5 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#fffaf0 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#e8e0cf 84%,var(--well));
+ --paper-edge:color-mix(in srgb,#c4b9a2 84%,var(--shade));
+ --paper-leaf:color-mix(in srgb,#eee7d7 85%,var(--panel));
+ --paper-fold-high:#fffef9;
+ --paper-fold-low:#d8ccb3;
+ --paper-fold-shadow:#49351e59;
+ --paper-wash:#ffffff26;
+ --paper-contact:#49351e54;
+ --paper-laid:repeating-linear-gradient(0deg,transparent 0px,#fff9e86b .65px,transparent 1.5px,#71553532 2.45px,transparent 3.5px);
+ --paper-chain:repeating-linear-gradient(90deg,transparent 0px,transparent 25px,#886f4724 26.5px,transparent 28px);
+ --sample-blend:multiply;
+ --sample-opacity:.095;
+ --frame-grain:.14;
+ --paper-secondary:color-mix(in srgb,var(--muted) 62%,var(--ink));
+ --paper-accent:color-mix(in srgb,var(--accent) 82%,var(--ink));
+ --paper-mint:color-mix(in srgb,var(--mint) 78%,var(--ink));
+ --paper-iris:color-mix(in srgb,var(--iris) 80%,var(--ink));
+ --paper-gold:color-mix(in srgb,var(--gold) 80%,var(--ink));
+}
+
+.finish[data-sample="aluminium"]{
+ --mat-ground:color-mix(in srgb,#494c50 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#5b5e61 90%,var(--panel));
+ --mat-raised:color-mix(in srgb,#64676a 90%,var(--raised));
+ --mat-well:color-mix(in srgb,#424549 90%,var(--well));
+
+ --shape-key:4px;
+ --shape-pill:5px;
+ --shape-panel:8px;
+ --shape-frame:14px;
+ --shape-avatar:7px;
+ --shape-input:5px;
+ --clip-key:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+ --clip-pill:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+
+ --aluminium-stock:url("/textures/baked/aluminium-dark.webp");
+ --aluminium-scale:512px 512px;
+ --aluminium-field-grade:#11161b35;
+ --aluminium-panel-grade:#1a1d222e;
+ --aluminium-key-grade:#24282c29;
+ --aluminium-well-grade:#0b10153c;
+ --aluminium-side:#34383c;
+ --aluminium-foot:#24272b;
+ --aluminium-bevel:#f7fbffbb;
+ --aluminium-rim:#e8f0f67d;
+ --aluminium-cut:#171c2291;
+ --aluminium-satin:#f0f5f90e;
+ --aluminium-fall:#13191f1b;
+ --aluminium-pocket:#14191e66;
+ --aluminium-contact:#12161b76;
+
+ --aluminium-ink:#fff;
+ --aluminium-secondary:color-mix(in srgb,var(--muted) 13%,white);
+ --aluminium-accent:color-mix(in srgb,var(--accent) 36%,white);
+ --aluminium-mint:color-mix(in srgb,var(--mint) 38%,white);
+ --aluminium-iris:color-mix(in srgb,var(--iris) 35%,white);
+ --aluminium-gold:color-mix(in srgb,var(--gold) 42%,white);
+
+ --surface-tex:var(--aluminium-stock);
+ --surface-tex-size:var(--aluminium-scale);
+ --surface-tex-position:0 0,-37px -51px;
+ --surface-tex-blend:normal;
+ --frame-tex:linear-gradient(var(--aluminium-field-grade) 0 0),var(--aluminium-stock);
+ --frame-tex-size:100% 100%,var(--aluminium-scale);
+ --panel-tex:linear-gradient(var(--aluminium-panel-grade) 0 0),var(--aluminium-stock);
+ --panel-tex-size:100% 100%,var(--aluminium-scale);
+ --key-tex:linear-gradient(var(--aluminium-key-grade) 0 0),var(--aluminium-stock);
+ --key-tex-size:100% 100%,var(--aluminium-scale);
+ --well-tex:linear-gradient(var(--aluminium-well-grade) 0 0),var(--aluminium-stock);
+ --well-tex-size:100% 100%,var(--aluminium-scale);
+ --sample:none;
+ --sample-opacity:0;
+ --sample-blend:normal;
+ --frame-grain:0;
+
+ --field:linear-gradient(141deg,var(--aluminium-satin),transparent 54%,var(--aluminium-fall));
+ --field-opacity:1;
+ --key-light:
+  linear-gradient(135deg,var(--aluminium-bevel) 0 3.7px,transparent 4.8px),
+  linear-gradient(315deg,var(--aluminium-cut) 0 3.7px,transparent 5px),
+  linear-gradient(145deg,var(--aluminium-satin),transparent 58%,var(--aluminium-fall));
+ --panel-light:
+  radial-gradient(ellipse 115% 135% at 4% -14%,var(--aluminium-satin),transparent 83%),
+  linear-gradient(147deg,transparent 42%,var(--aluminium-fall));
+ --key-reflect:
+  inset 0 1px 0 var(--aluminium-bevel),
+  inset 1px 0 0 var(--aluminium-rim),
+  inset 0 2px 1px -1px var(--aluminium-rim),
+  inset -1px -1px 0 var(--aluminium-cut),
+  inset 0 -3px 2px -2px var(--aluminium-cut);
+ --panel-reflect:
+  inset 0 1px 0 var(--aluminium-bevel),
+  inset 1px 0 0 var(--aluminium-rim),
+  inset 0 3px 2px -2px var(--aluminium-rim),
+  inset -1px -1px 0 var(--aluminium-cut),
+  inset 0 -4px 3px -3px var(--aluminium-cut);
+ --well-light:
+  linear-gradient(180deg,var(--aluminium-pocket),transparent 5px,transparent calc(100% - 3px),var(--aluminium-rim));
+ --pressed-light:
+  linear-gradient(180deg,var(--aluminium-pocket),transparent 6px,transparent calc(100% - 3px),var(--aluminium-rim)),
+  linear-gradient(145deg,var(--aluminium-fall),transparent 70%);
+ --lift:
+  0 2px 0 var(--aluminium-side),
+  0 3px 0 var(--aluminium-foot),
+  1px 5px 5px -1px var(--aluminium-contact);
+ --plate:
+  0 3px 0 var(--aluminium-side),
+  0 4px 0 var(--aluminium-foot),
+  2px 7px 7px -2px var(--aluminium-contact);
+ --sink:
+  inset 1px 1px 0 var(--aluminium-cut),
+  inset 2px 3px 4px -1px var(--aluminium-contact),
+  inset -1px -1px 0 var(--aluminium-bevel);
+ --hover-shadow:
+  0 3px 0 var(--aluminium-side),
+  0 4px 0 var(--aluminium-foot),
+  2px 8px 8px -2px var(--aluminium-contact);
+ --drop-key:drop-shadow(0 2.5px .35px var(--aluminium-side)) drop-shadow(1px 2px 2px var(--aluminium-contact));
+ --drop-panel:drop-shadow(0 3px .5px var(--aluminium-side)) drop-shadow(2px 4px 3.5px var(--aluminium-contact));
+ --drop-hover:drop-shadow(0 3.5px .45px var(--aluminium-side)) drop-shadow(1px 4px 3px var(--aluminium-contact));
+
+ --fx-1:url("/textures/parts/fx-brushed-aluminium-1.png");
+ --fx-2:url("/textures/parts/fx-brushed-aluminium-2.png");
+ --fx-3:url("/textures/parts/fx-brushed-aluminium-3.png");
+ --fx-sh-1:url("/textures/parts/fx-brushed-aluminium-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-brushed-aluminium-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-brushed-aluminium-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="aluminium"]{
+ --mat-ground:color-mix(in srgb,#c5c7c9 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#d4d6d8 90%,var(--panel));
+ --mat-raised:color-mix(in srgb,#dcdee0 90%,var(--raised));
+ --mat-well:color-mix(in srgb,#bfc2c5 90%,var(--well));
+ --aluminium-stock:url("/textures/baked/aluminium-light.webp");
+ --aluminium-field-grade:#60666d1d;
+ --aluminium-panel-grade:#e2e5e912;
+ --aluminium-key-grade:#f5f7f91c;
+ --aluminium-well-grade:#525a6324;
+ --aluminium-side:#9ca1a6;
+ --aluminium-foot:#81878e;
+ --aluminium-bevel:#fffffffa;
+ --aluminium-rim:#ffffffad;
+ --aluminium-cut:#41485065;
+ --aluminium-satin:#ffffff35;
+ --aluminium-fall:#3c444d17;
+ --aluminium-pocket:#41495247;
+ --aluminium-contact:#28303952;
+ --aluminium-ink:#14171a;
+ --aluminium-secondary:#2b3035;
+ --aluminium-accent:color-mix(in srgb,var(--accent) 69%,#140d12);
+ --aluminium-mint:color-mix(in srgb,var(--mint) 68%,#081719);
+ --aluminium-iris:color-mix(in srgb,var(--iris) 68%,#181122);
+ --aluminium-gold:color-mix(in srgb,var(--gold) 69%,#211608);
+}
+
+.finish[data-sample="obsidian"]{
+ --mat-ground:color-mix(in srgb,#0c0e15 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#171922 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#20232e 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#0b0e16 90%,var(--well));
+
+ --shape-key:3px 5px 2px 4px;
+ --shape-pill:5px 3px 6px 4px;
+ --shape-panel:5px 3px 6px 4px;
+ --shape-frame:11px 7px 13px 8px;
+ --shape-avatar:5px 3px 6px 4px;
+ --shape-input:4px 2px 5px 3px;
+ --clip-key:polygon(8px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 9px),calc(100% - 2px) calc(100% - 5px),calc(100% - 8px) 100%,5px 100%,0 calc(100% - 5px),0 7px,3px 3px);
+ --clip-pill:polygon(6px 0,calc(100% - 8px) 0,100% 7px,100% calc(100% - 5px),calc(100% - 5px) 100%,9px 100%,0 calc(100% - 7px),0 6px);
+ --clip-panel:polygon(11px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 12px),calc(100% - 2px) calc(100% - 7px),calc(100% - 6px) calc(100% - 3px),calc(100% - 12px) 100%,6px 100%,0 calc(100% - 6px),0 9px,4px 3px);
+ --clip-frame:polygon(15px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 18px),calc(100% - 3px) calc(100% - 10px),calc(100% - 9px) calc(100% - 4px),calc(100% - 18px) 100%,9px 100%,0 calc(100% - 9px),0 13px,5px 5px);
+ --clip-avatar:polygon(17% 0,89% 0,100% 12%,100% 81%,93% 92%,81% 100%,10% 100%,0 88%,0 17%);
+ --clip-input:polygon(5px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 6px),calc(100% - 6px) 100%,3px 100%,0 calc(100% - 3px),0 5px);
+
+ --obsidian-glass:url("/textures/baked/obsidian-dark.webp");
+ --obsidian-magma:url("/textures/baked/obsidian.magma-dark.webp");
+ --obsidian-scale:768px 768px;
+ --obsidian-origin:-38px -97px;
+ --obsidian-grade:url(#obsidian-black);
+ --obsidian-side:#05070d;
+ --obsidian-ridge:#e5f1ffd9;
+ --obsidian-return:#9db9e968;
+ --obsidian-cut:#02040ac9;
+ --obsidian-facet:#c4d9ff80;
+ --obsidian-flash:#e6f1ff23;
+ --obsidian-trace:#d0e1ff10;
+ --obsidian-mirror:#eef6ff99;
+ --obsidian-ember:#ff5a193d;
+ --obsidian-magma-blend:screen;
+ --obsidian-emission:.81;
+ --obsidian-contact:#02040c99;
+ --obsidian-ink:#fff;
+ --obsidian-secondary:color-mix(in srgb,var(--muted) 30%,white);
+ --obsidian-accent:color-mix(in srgb,var(--accent) 63%,white);
+ --obsidian-mint:color-mix(in srgb,var(--mint) 66%,white);
+ --obsidian-iris:color-mix(in srgb,var(--iris) 62%,white);
+ --obsidian-gold:color-mix(in srgb,var(--gold) 68%,white);
+
+ --obsidian-band:
+  linear-gradient(119deg,
+   transparent 4%,
+   var(--obsidian-trace) 9%,
+   var(--obsidian-flash) 18.5%,
+   var(--obsidian-flash) 19%,
+   #ffffff05 19.35%,
+   transparent 23% 29%,
+   #ffffff08 29.2%,
+   transparent 30.5% 77%,
+   #c6d9ff07 91%,
+   transparent);
+ --obsidian-edge:
+  linear-gradient(135deg,var(--obsidian-facet) 0 5px,transparent 8px),
+  linear-gradient(315deg,var(--obsidian-cut) 0 6px,transparent 10px);
+ --obsidian-shell:
+  radial-gradient(ellipse 43px 16px at 4px -7px,transparent 57%,#f0f7ffa8 60%,#a9c9ff39 64%,transparent 74%),
+  radial-gradient(ellipse 42px 18px at calc(100% + 9px) calc(100% + 5px),transparent 54%,var(--obsidian-return) 58%,transparent 69%);
+
+ --surface-tex:none;
+ --surface-tex-size:var(--obsidian-scale);
+ --surface-tex-blend:normal;
+ --surface-tex-position:var(--obsidian-origin);
+ --frame-tex:none;
+ --frame-tex-size:var(--obsidian-scale);
+ --panel-tex:none;
+ --panel-tex-size:var(--obsidian-scale);
+ --key-tex:none;
+ --key-tex-size:var(--obsidian-scale);
+ --well-tex:none;
+ --well-tex-size:var(--obsidian-scale);
+ --sample:var(--obsidian-glass);
+ --sample-size:var(--obsidian-scale);
+ --sample-position:var(--obsidian-origin);
+ --sample-opacity:1;
+ --sample-blend:normal;
+ --frame-grain:1;
+ --light-order:2;
+
+ --field:
+  linear-gradient(121deg,transparent 6%,#dceaff0d 19%,#dceaff15 19.3%,transparent 19.7% 70%,#b7ceff08),
+  linear-gradient(155deg,#090d1608,transparent 50%,#03050a25);
+ --field-opacity:1;
+ --key-light:
+  var(--obsidian-shell),
+  var(--obsidian-edge),
+  radial-gradient(ellipse 65% 4px at 27% 0,var(--obsidian-mirror),transparent 95%),
+  var(--obsidian-band);
+ --panel-light:
+  var(--obsidian-shell),
+  radial-gradient(ellipse 47% 5px at 24% 0,var(--obsidian-mirror),transparent 96%),
+  radial-gradient(ellipse 5px 62% at 0 19%,var(--obsidian-return),transparent 97%),
+  linear-gradient(135deg,var(--obsidian-facet) 0 7px,transparent 11px),
+  linear-gradient(315deg,var(--obsidian-cut) 0 8px,transparent 13px),
+  var(--obsidian-band);
+ --well-light:
+  linear-gradient(180deg,#03060c4d,transparent 7px),
+  linear-gradient(0deg,var(--obsidian-return),transparent 3px),
+  linear-gradient(119deg,#03060c20,transparent 68%);
+ --pressed-light:
+  linear-gradient(180deg,var(--obsidian-cut),transparent 7px),
+  radial-gradient(ellipse 63% 4px at 65% 100%,var(--obsidian-mirror),transparent),
+  linear-gradient(119deg,#03060c26,transparent 69%);
+ --key-reflect:
+  inset 1px 2px 1px -1px var(--obsidian-ridge),
+  inset 3px 0 2px -2px var(--obsidian-return),
+  inset -2px -4px 3px -2px var(--obsidian-cut),
+  inset -1px -2px 1px -1px var(--obsidian-return);
+ --panel-reflect:
+  inset 1px 3px 2px -2px var(--obsidian-ridge),
+  inset 4px 0 3px -3px var(--obsidian-return),
+  inset -2px -5px 4px -2px var(--obsidian-cut),
+  inset -1px -2px 1px -1px var(--obsidian-return);
+ --lift:0 3px 0 var(--obsidian-side),1px 6px 6px var(--obsidian-contact);
+ --plate:1px 4px 0 var(--obsidian-side),3px 9px 11px var(--obsidian-contact);
+ --sink:inset 2px 4px 5px -2px var(--obsidian-contact),inset -1px -3px 3px -2px var(--obsidian-return);
+ --hover-shadow:0 4px 0 var(--obsidian-side),3px 10px 11px var(--obsidian-contact);
+ --drop-key:drop-shadow(0 3px .3px var(--obsidian-side)) drop-shadow(1px 3px 2.6px var(--obsidian-contact));
+ --drop-panel:drop-shadow(0 4px .4px var(--obsidian-side)) drop-shadow(2px 5px 4.5px var(--obsidian-contact));
+ --drop-hover:drop-shadow(0 4px .35px var(--obsidian-side)) drop-shadow(2px 6px 5px var(--obsidian-contact));
+
+ --fx-1:url("/textures/parts/fx-obsidian-1.png");
+ --fx-2:url("/textures/parts/fx-obsidian-2.png");
+ --fx-3:url("/textures/parts/fx-obsidian-3.png");
+ --fx-sh-1:url("/textures/parts/fx-obsidian-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-obsidian-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-obsidian-3-shadow.png");
+ --fx-size:16px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="obsidian"]{
+ --mat-ground:color-mix(in srgb,#302c2b 92%,var(--ground));
+ --mat-panel:color-mix(in srgb,#3a3635 92%,var(--panel));
+ --mat-raised:color-mix(in srgb,#423e3d 92%,var(--raised));
+ --mat-well:color-mix(in srgb,#292626 92%,var(--well));
+ --obsidian-glass:url("/textures/baked/obsidian-light.webp");
+ --obsidian-magma:url("/textures/baked/obsidian.magma-light.webp");
+ --obsidian-grade:url(#obsidian-smoke);
+ --obsidian-side:#242123;
+ --obsidian-ridge:#fff8f2e6;
+ --obsidian-return:#e8e3eb70;
+ --obsidian-cut:#110f16bd;
+ --obsidian-facet:#fff1e78c;
+ --obsidian-flash:#fff4ea18;
+ --obsidian-trace:#f6e2d40c;
+ --obsidian-mirror:#fffbf5ba;
+ --obsidian-ember:#ff622c48;
+ --obsidian-magma-blend:normal;
+ --obsidian-emission:.78;
+ --obsidian-contact:#100e165e;
+ --obsidian-ink:#fff;
+ --obsidian-secondary:#f4f0ed;
+ --obsidian-accent:color-mix(in srgb,var(--accent) 10%,#fff5ef);
+ --obsidian-mint:#d5fff0;
+ --obsidian-iris:#f0e6ff;
+ --obsidian-gold:#fff0c8;
+ --field:
+  linear-gradient(121deg,transparent 6%,#fff4e90b 19%,#fff6ee13 19.3%,transparent 19.7% 70%,#ffffff06),
+  linear-gradient(155deg,transparent 43%,#130d151e);
+}
+
+:where(:root[data-theme="oat"]) .finish[data-sample="obsidian"]{
+ --obsidian-accent:#ffdecd;
+}
+
+:where(:root[data-theme="lilac"]) .finish[data-sample="obsidian"]{
+ --obsidian-accent:#eadfff;
+}
+
+.finish[data-sample="carbon"]{
+ --mat-ground:color-mix(in srgb,#101216 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#1d2025 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#272b31 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#0c0f13 90%,var(--well));
+
+ --shape-key:4px;
+ --shape-pill:5px;
+ --shape-panel:6px;
+ --shape-frame:10px;
+ --shape-avatar:5px;
+ --shape-input:3px;
+
+ --carbon-twill:url("/textures/baked/carbon-dark.webp");
+ --carbon-scale:512px 512px;
+ --carbon-panel-grade:color-mix(in srgb,var(--mat-panel) 12%,transparent);
+ --carbon-key-grade:color-mix(in srgb,var(--mat-raised) 14%,transparent);
+ --carbon-well-grade:#05080d29;
+ --carbon-frame-grade:#080b101f;
+ --carbon-side:#090b0e;
+ --carbon-bevel:#edf5ff70;
+ --carbon-rim:#c3ddff38;
+ --carbon-under:#02050bbd;
+ --carbon-edge:#02050b40;
+ --carbon-coat:#e4efff0e;
+ --carbon-glint:#f0f7ff40;
+ --carbon-return:#b3d5ff13;
+ --carbon-pocket:#02050b6b;
+ --carbon-contact:#03060b85;
+
+ --carbon-ink:#fbfdff;
+ --carbon-secondary:color-mix(in srgb,var(--muted) 48%,#f3f7ff);
+ --carbon-accent:color-mix(in srgb,var(--accent) 78%,white);
+ --carbon-mint:color-mix(in srgb,var(--mint) 81%,white);
+ --carbon-iris:color-mix(in srgb,var(--iris) 78%,white);
+ --carbon-gold:color-mix(in srgb,var(--gold) 81%,white);
+
+ --surface-tex:var(--carbon-twill);
+ --surface-tex-size:var(--carbon-scale);
+ --surface-tex-blend:normal;
+ --surface-tex-position:0 0,-31px -47px;
+ --frame-tex:linear-gradient(var(--carbon-frame-grade) 0 0),var(--carbon-twill);
+ --frame-tex-size:100% 100%,var(--carbon-scale);
+ --panel-tex:linear-gradient(var(--carbon-panel-grade) 0 0),var(--carbon-twill);
+ --panel-tex-size:100% 100%,var(--carbon-scale);
+ --key-tex:linear-gradient(var(--carbon-key-grade) 0 0),var(--carbon-twill);
+ --key-tex-size:100% 100%,var(--carbon-scale);
+ --well-tex:linear-gradient(var(--carbon-well-grade) 0 0),var(--carbon-twill);
+ --well-tex-size:100% 100%,var(--carbon-scale);
+ --sample:none;
+ --sample-opacity:0;
+ --sample-blend:normal;
+ --frame-grain:0;
+
+ --field:radial-gradient(ellipse 99% 83% at 18% -16%,var(--carbon-coat),transparent 89%);
+ --field-opacity:1;
+ --key-light:
+  radial-gradient(ellipse 75% 4px at 25% 0,var(--carbon-glint),transparent 98%),
+  radial-gradient(ellipse 93% 122% at 18% -19%,var(--carbon-coat),transparent 88%);
+ --panel-light:
+  radial-gradient(ellipse 67% 5px at 23% 0,var(--carbon-glint),transparent 98%),
+  radial-gradient(ellipse 98% 129% at 17% -25%,var(--carbon-coat),transparent 89%);
+ --key-reflect:
+  inset 0 1px 0 var(--carbon-bevel),
+  inset 1px 0 0 var(--carbon-rim),
+  inset -1px -1px 0 var(--carbon-under),
+  inset 0 -3px 4px -2px var(--carbon-edge);
+ --panel-reflect:
+  inset 0 1px 0 var(--carbon-bevel),
+  inset 1px 0 0 var(--carbon-rim),
+  inset -1px -1px 0 var(--carbon-under),
+  inset 0 -5px 6px -4px var(--carbon-edge);
+ --well-light:
+  linear-gradient(180deg,var(--carbon-pocket),transparent 5px,transparent calc(100% - 3px),var(--carbon-return));
+ --pressed-light:
+  linear-gradient(180deg,var(--carbon-pocket),transparent 6px,transparent calc(100% - 4px),var(--carbon-return)),
+  radial-gradient(ellipse 70% 3px at 69% 100%,var(--carbon-rim),transparent);
+ --lift:
+  0 2px 0 var(--carbon-side),
+  1px 3px 3px var(--carbon-contact),
+  2px 5px 7px -2px var(--ambient);
+ --plate:
+  0 2px 0 var(--carbon-side),
+  1px 4px 4px var(--carbon-contact),
+  3px 8px 10px -3px var(--ambient);
+ --sink:
+  inset 1px 1px 0 var(--carbon-under),
+  inset 2px 3px 4px -1px var(--carbon-contact),
+  inset -1px -1px 0 var(--carbon-rim);
+ --hover-shadow:
+  0 3px 0 var(--carbon-side),
+  1px 5px 5px var(--carbon-contact),
+  3px 9px 10px -3px var(--ambient);
+ --drop-key:drop-shadow(0 2px 0 var(--carbon-side)) drop-shadow(1px 3px 2px var(--carbon-contact));
+ --drop-panel:drop-shadow(0 2px 0 var(--carbon-side)) drop-shadow(2px 5px 4px var(--carbon-contact));
+ --drop-hover:drop-shadow(0 3px 0 var(--carbon-side)) drop-shadow(2px 6px 4px var(--carbon-contact));
+
+ --fx-1:url("/textures/parts/fx-carbon-1.png");
+ --fx-2:url("/textures/parts/fx-carbon-2.png");
+ --fx-3:url("/textures/parts/fx-carbon-3.png");
+ --fx-sh-1:url("/textures/parts/fx-carbon-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-carbon-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-carbon-3-shadow.png");
+ --fx-size:16px;
+ --fx-inset:6px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+
+:where(:root[data-mood="light"]) .finish[data-sample="carbon"]{
+ --mat-ground:color-mix(in srgb,#949aa1 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#a9afb6 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#b4bac0 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#8d949b 90%,var(--well));
+ --carbon-twill:url("/textures/baked/carbon-light.webp");
+ --carbon-panel-grade:#edf1f529;
+ --carbon-key-grade:#f2f5f82e;
+ --carbon-well-grade:#dce2e91c;
+ --carbon-frame-grade:#e7edf322;
+ --carbon-side:#53595f;
+ --carbon-bevel:#ffffffce;
+ --carbon-rim:#f2f8ff91;
+ --carbon-under:#17232f82;
+ --carbon-edge:#27374621;
+ --carbon-coat:#f4f8ff19;
+ --carbon-glint:#ffffff75;
+ --carbon-return:#e6f4ff24;
+ --carbon-pocket:#202d3a43;
+ --carbon-contact:#19253153;
+ --carbon-ink:#0b0e12;
+ --carbon-secondary:#11151a;
+ --carbon-accent:color-mix(in srgb,var(--accent) 36%,#100b13);
+ --carbon-mint:color-mix(in srgb,var(--mint) 30%,#071619);
+ --carbon-iris:color-mix(in srgb,var(--iris) 36%,#130e1e);
+ --carbon-gold:color-mix(in srgb,var(--gold) 38%,#171109);
+}

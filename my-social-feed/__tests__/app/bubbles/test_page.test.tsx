@@ -144,10 +144,9 @@ describe("BubblesFeedPage — Zoomed View", () => {
     act(() => jest.advanceTimersByTime(400));
 
     await waitFor(() => {
-      const svg = container.querySelector("svg");
-      expect(svg).toBeInTheDocument();
-      const lines = svg?.querySelectorAll("line");
-      expect(lines?.length).toBeGreaterThan(0);
+      // The page's own drawing, not the app shell's icons (also SVGs).
+      const lines = [...container.querySelectorAll("svg")].flatMap((svg) => [...svg.querySelectorAll("line")]);
+      expect(lines.length).toBeGreaterThan(0);
     });
   });
 

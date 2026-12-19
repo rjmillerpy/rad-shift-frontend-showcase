@@ -41,7 +41,7 @@ export default function BirthdateSetting() {
         <p>Set: age range {status.age_range}. It can&apos;t be changed here; contact support if it&apos;s wrong.</p>
       ) : (
         <>
-          <p style={{ color: "#555" }}>
+          <p style={{ color: "var(--muted)" }}>
             Needed for features with strangers (18+). Others only ever see a range. You can set it once.
           </p>
           <input

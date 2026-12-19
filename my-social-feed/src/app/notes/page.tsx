@@ -47,11 +47,11 @@ export default function NotesPage() {
   return (
     <main style={{ maxWidth: 640, margin: "0 auto", padding: 16 }}>
       <h1>Rate community notes</h1>
-      <p style={{ color: "#555" }}>
+      <p style={{ color: "var(--muted)" }}>
         Is this note helpful context for the post? A note shows on its post only when people who
         usually disagree with each other both say yes.
       </p>
-      {error && <p role="alert" style={{ color: "#c0392b" }}>{error}</p>}
+      {error && <p role="alert" style={{ color: "var(--ink)" }}>{error}</p>}
       {notes === null && !error && <p>Loading…</p>}
       {notes?.length === 0 && <p>Nothing to rate right now. Check back later.</p>}
       <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>

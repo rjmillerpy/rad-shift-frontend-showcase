@@ -1,0 +1,258 @@
+@layer softtouch {
+:root[data-material="paper"]{
+ --mat-ground:color-mix(in srgb,#17181c 80%,var(--ground));
+ --mat-panel:color-mix(in srgb,#28282e 80%,var(--panel));
+ --mat-raised:color-mix(in srgb,#34343b 80%,var(--raised));
+ --mat-well:color-mix(in srgb,#17171c 80%,var(--well));
+
+ --shape-key:1px;
+ --shape-pill:2px;
+ --shape-panel:0px;
+ --shape-frame:2px;
+ --shape-avatar:0px;
+ --shape-input:1px;
+
+ --paper-laid:repeating-linear-gradient(0deg,transparent 0px,#ffffff34 .65px,transparent 1.5px,#00000032 2.45px,transparent 3.5px);
+ --paper-chain:repeating-linear-gradient(90deg,transparent 0px,transparent 25px,#ffffff28 26.5px,transparent 28px);
+ --paper-stock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='144' viewBox='0 0 192 144'%3E%3Cfilter id='paper-pulp' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.29 .83' numOctaves='2' seed='43' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncG type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncB type='linear' slope='1.65' intercept='-.325'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='192' height='144' filter='url(%23paper-pulp)'/%3E%3Cg fill='none' stroke-linecap='round' stroke-width='.55'%3E%3Cpath stroke='%23fff' opacity='.63' d='M8 17q3-1 7 .4M42 33l5-1M112 8q4 2 8 1M151 26l6 2M23 81q6 1 9-1M73 105l6 .5M126 73q4-1 8 1M163 129l7-2M99 54l4 1M54 136q4-2 7-1M180 63l5 .6'/%3E%3Cpath stroke='%232a241b' opacity='.7' d='M26 13l7 2M63 49q3-1 7 0M95 87l6-1M138 113q5 2 9 1M175 39l-5 1M14 121q4 1 7 0M51 72l4 1M115 132l7-2M148 53q4 1 8-1M81 17l4 .5M35 101l7-1'/%3E%3C/g%3E%3C/svg%3E");
+
+ --surface-tex:none;
+ --surface-tex-size:auto;
+ --sample:var(--paper-laid),var(--paper-chain),var(--paper-stock);
+ --sample-size:100% 14px,56px 100%,192px 144px;
+ --sample-opacity:.24;
+ --sample-blend:soft-light;
+ --frame-grain:.31;
+ --field:linear-gradient(128deg,var(--mat-panel),var(--mat-ground) 49%,color-mix(in srgb,var(--mat-ground) 92%,var(--shade)));
+ --field-opacity:1;
+
+ --paper-edge:color-mix(in srgb,var(--mat-panel) 72%,var(--shade));
+ --paper-leaf:color-mix(in srgb,var(--mat-panel) 84%,var(--muted));
+ --paper-fold-high:color-mix(in srgb,var(--mat-panel) 66%,var(--muted));
+ --paper-fold-low:color-mix(in srgb,var(--mat-panel) 89%,var(--shade));
+ --paper-fold-shadow:#08070c80;
+ --paper-wash:#ffffff08;
+ --paper-contact:#08070c8c;
+ --paper-cut:polygon(0 0,calc(100% - 17px) 0,100% 17px,100% 100%,0 100%);
+ --paper-secondary:color-mix(in srgb,var(--muted) 64%,var(--ink));
+ --paper-accent:color-mix(in srgb,var(--accent) 86%,var(--ink));
+ --paper-mint:color-mix(in srgb,var(--mint) 86%,var(--ink));
+ --paper-iris:color-mix(in srgb,var(--iris) 83%,var(--ink));
+ --paper-gold:color-mix(in srgb,var(--gold) 86%,var(--ink));
+
+ --key-light:linear-gradient(162deg,var(--paper-wash),transparent 65%);
+ --panel-light:linear-gradient(153deg,var(--paper-wash),transparent 48%,#00000005);
+ --well-light:linear-gradient(180deg,#0000000e,transparent 7px);
+ --pressed-light:linear-gradient(172deg,#00000017,transparent 56%);
+ --key-reflect:none;
+ --panel-reflect:none;
+ --lift:0 1px .6px var(--paper-contact),1px 2px 2px var(--ambient);
+ --plate:0 1px 1px var(--paper-contact),1px 2px 0 var(--paper-leaf),1px 3px 1px var(--paper-contact),2px 5px 5px var(--ambient);
+ --sink:inset 1px 2px 3px var(--shadow),inset 0 1px 1px var(--paper-contact);
+ --hover-shadow:0 1px 1px var(--paper-contact),2px 5px 5px var(--shadow);
+ --drop-key:drop-shadow(0 1px .55px var(--paper-contact)) drop-shadow(1px 1px 1px var(--ambient));
+ --drop-panel:drop-shadow(0 1px .55px var(--paper-contact)) drop-shadow(1px 2px 1.6px var(--ambient));
+ --drop-hover:drop-shadow(0 1px .6px var(--paper-contact)) drop-shadow(2px 4px 2.5px var(--shadow));
+
+ --fx-1:url("/textures/parts/fx-paper-1.png");
+ --fx-2:url("/textures/parts/fx-paper-2.png");
+ --fx-3:url("/textures/parts/fx-paper-3.png");
+ --fx-sh-1:url("/textures/parts/fx-paper-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-paper-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-paper-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="paper"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#ddd5c3 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#fffdf5 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#fffaf0 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#e8e0cf 84%,var(--well));
+ --paper-edge:color-mix(in srgb,#c4b9a2 84%,var(--shade));
+ --paper-leaf:color-mix(in srgb,#eee7d7 85%,var(--panel));
+ --paper-fold-high:#fffef9;
+ --paper-fold-low:#d8ccb3;
+ --paper-fold-shadow:#49351e59;
+ --paper-wash:#ffffff26;
+ --paper-contact:#49351e54;
+ --paper-laid:repeating-linear-gradient(0deg,transparent 0px,#fff9e86b .65px,transparent 1.5px,#71553532 2.45px,transparent 3.5px);
+ --paper-chain:repeating-linear-gradient(90deg,transparent 0px,transparent 25px,#886f4724 26.5px,transparent 28px);
+ --sample-blend:multiply;
+ --sample-opacity:.095;
+ --frame-grain:.14;
+ --paper-secondary:color-mix(in srgb,var(--muted) 62%,var(--ink));
+ --paper-accent:color-mix(in srgb,var(--accent) 82%,var(--ink));
+ --paper-mint:color-mix(in srgb,var(--mint) 78%,var(--ink));
+ --paper-iris:color-mix(in srgb,var(--iris) 80%,var(--ink));
+ --paper-gold:color-mix(in srgb,var(--gold) 80%,var(--ink));
+}
+:root[data-material="paper"] .housing{
+ --fx-inset:9px;
+ --local-grain:var(--frame-grain);
+}
+:root[data-material="paper"] :is(.plate,.mode){
+ --clip-panel:var(--paper-cut);
+ --role-clip:var(--clip-panel);
+}
+:root[data-material="paper"] :is(.plate,.mode)>.depth>.skin::before{
+ background-image:
+  linear-gradient(135deg,var(--paper-fold-high) 0%,var(--paper-leaf) 44%,var(--paper-fold-low) 96%),
+  radial-gradient(ellipse at 84% 14%,var(--paper-fold-shadow),transparent 72%),
+  var(--light);
+ background-size:17px 17px,25px 25px,100% 100%;
+ background-position:right top,right top,center;
+ background-repeat:no-repeat;
+}
+:root[data-material="paper"] :is(.plate,.mode)>.depth>.skin::after{
+ background-position:0 1px,9px 0,0 0;
+}
+:root[data-material="paper"] :is(.plate,.mode):not(.is-down):not(:active)>.depth::before{
+ content:"";
+ position:absolute;
+ inset:2px -1px -2px 1px;
+ z-index:-1;
+ background:linear-gradient(165deg,var(--paper-leaf),var(--paper-edge));
+ clip-path:var(--paper-cut);
+ pointer-events:none;
+}
+:root[data-material="paper"] :is(.plate,.mode)>.depth::after{
+ content:"";
+ position:absolute;
+ z-index:2;
+ right:0;
+ top:0;
+ width:17px;
+ height:17px;
+ background:linear-gradient(45deg,var(--paper-fold-low),var(--paper-fold-high) 72%,var(--paper-leaf));
+ clip-path:polygon(0 0,100% 100%,0 100%);
+ filter:drop-shadow(-1px 1px 1px var(--paper-fold-shadow));
+ pointer-events:none;
+}
+:root[data-material="paper"] :is(.post,.mode):nth-child(even)>.depth>.skin::after{
+ background-position:0 2px,21px 0,71px 36px;
+}
+:root[data-material="paper"] :is(.post,.mode):nth-child(3n)>.depth>.skin::after{
+ background-position:0 3px,4px 0,129px 83px;
+}
+:root[data-material="paper"] :is(.key,.bubble):nth-child(even)>.depth>.skin::after{
+ background-position:0 2px,16px 0,57px 93px;
+}
+:root[data-material="paper"] :is(.key,.bubble):nth-child(3n)>.depth>.skin::after{
+ background-position:0 1px,5px 0,112px 41px;
+}
+:root[data-material="paper"] .surface[data-role="row"]:not(.is-down,:hover,:active){
+ --alpha:0%;
+ --paint-tex:none;
+ --local-grain:0;
+}
+:root[data-material="paper"] .surface:is([data-role="input"],.is-down){
+ --face:var(--mat-well);
+ --alpha:100%;
+ --local-grain:var(--sample-opacity);
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="paper"] .surface[data-role="input"]{
+ --light:var(--well-light);
+}
+:root[data-material="paper"] .surface.is-down{
+ --light:var(--pressed-light);
+ color:var(--paper-accent);
+}
+:root[data-material="paper"] :is(.search,.write,.chat-entry)>.depth>.skin::after{
+ background-position:0 2px,13px 0,83px 54px;
+}
+:root[data-material="paper"] .write>.depth>.skin::after{
+ background-position:0 1px,24px 0,137px 76px;
+}
+:root[data-material="paper"] .chat-entry>.depth>.skin::after{
+ background-position:0 3px,6px 0,34px 117px;
+}
+:root[data-material="paper"] :is(button,a).surface:is([data-role="flat"],[data-role="row"]):active{
+ --face:var(--mat-well);
+ --alpha:100%;
+ --local-grain:var(--sample-opacity);
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="paper"] :is(.profile-body,.messages,.sidefoot,.empty){
+ background:transparent;
+}
+:root[data-material="paper"] :is(.search,.write,.chat-entry) input{
+ background:none;
+}
+:root[data-material="paper"] :is(.post-author span,.post time,.actions,.more,.muted,.handle,.stats span,.friend,.chat-top p,.chattext small,.message-meta time,.mine time,.day,.removed,.sidefoot,.empty,.mode-description,.modes-title p,.preview-copy small,.preview-id small,.preview-menu h3,.preview-menu .coming,.trend-total,.reaction-face,.search){
+ color:var(--paper-secondary);
+}
+:root[data-material="paper"] #mode-newspaper .mode-description{
+ color:var(--paper-secondary);
+}
+:root[data-material="paper"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab,:hover){
+ color:var(--paper-secondary);
+}
+:root[data-material="paper"] input::placeholder{
+ color:var(--paper-secondary);
+ opacity:1;
+}
+:root[data-material="paper"] :is(.tag,.mention,.peach,.count,.posttab,.trend .rank,.question .eyebrow,.question .key,.warning button,.mode[aria-pressed="true"] .mode-name,.mode[aria-pressed="true"] .emblem,.mode[aria-pressed="true"]>.i,.reaction[aria-pressed="true"] .reaction-face){
+ color:var(--paper-accent);
+}
+:root[data-material="paper"] :is(.own,.mint,.note strong,.note .i,.groupbadge.blue){
+ color:var(--paper-mint);
+}
+:root[data-material="paper"] :is(.label,.iris,.write button){
+ color:var(--paper-iris);
+}
+:root[data-material="paper"] .warning{
+ color:var(--paper-gold);
+}
+:root[data-material="paper"] :is(.action-count,.reaction-count){
+ color:var(--ink);
+ font-weight:700;
+}
+:root[data-material="paper"] .surface[data-role="pill"]{
+ --paint-tex:none;
+ --local-grain:var(--sample-opacity);
+ --light:linear-gradient(162deg,#ffffff09,transparent 65%);
+ --reflection:none;
+ color:var(--on-accent);
+}
+:root[data-material="paper"] .surface[data-role="pill"]:active{
+ --light:var(--pressed-light);
+ --relief:var(--sink);
+}
+:root[data-material="paper"] .avatar{
+ filter:drop-shadow(0 1px .6px var(--paper-contact)) drop-shadow(1px 2px 1px var(--ambient));
+}
+:root[data-material="paper"] :is(.surface.is-down .i,.mark svg,.led,.count){
+ filter:none;
+ box-shadow:none;
+}
+:root[data-material="paper"] :is(.count,.stats>div:nth-child(2)){
+ background:none;
+}
+:root[data-material="paper"] .surface>.fx{
+ visibility:hidden!important;
+}
+:root[data-material="paper"] .housing:has(>.fx-tl[data-fit]):has(>.fx-tr[data-fit]):has(>.fx-bl[data-fit]):has(>.fx-br[data-fit])>.fx[data-fit],
+:root[data-material="paper"] :is(.post,.widget,.question,.shared):has(>.fx-tl[data-fit]):has(>.fx-bl[data-fit])>:is(.fx-tl,.fx-bl)[data-fit],
+:root[data-material="paper"] :is(.composer,.mode):has(>.fx-tl[data-fit]):has(>.fx-br[data-fit])>:is(.fx-tl,.fx-br)[data-fit]{
+ visibility:visible!important;
+}
+:root[data-material="paper"] .surface:has(>.fx) .surface>.fx{
+ visibility:hidden!important;
+}
+
+
+@media(forced-colors:active){
+ :root[data-material="paper"] .surface>.fx[data-fit]{
+  visibility:hidden!important;
+ }
+ :root[data-material="paper"] :is(.profile-body,.messages,.sidefoot,.empty){
+  background:Canvas!important;
+ }
+}
+}

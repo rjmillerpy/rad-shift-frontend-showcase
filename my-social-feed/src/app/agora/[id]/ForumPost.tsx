@@ -85,7 +85,7 @@ export default function ForumPost({
           <Link href={`/profile/${p.username}`} style={{ color: "#2d5f4a", textDecoration: "none" }}>{p.username}</Link>
         </div>
         {isOP && <div style={{ fontSize: "9px", background: "#2d5f4a", color: "#fff", borderRadius: "2px", padding: "1px 6px", display: "inline-block", marginTop: "3px" }}>OP</div>}
-        <div style={{ fontSize: "10px", color: "#888", marginTop: "4px" }}>
+        <div style={{ fontSize: "10px", color: "#555", marginTop: "4px" }}>
           Joined: {postedAt.toLocaleDateString()}
         </div>
       </div>
@@ -95,10 +95,10 @@ export default function ForumPost({
         {/* Post header */}
         <div style={{
           padding: "6px 12px", background: "#d8d0c0", borderBottom: "1px solid #c0b8a0",
-          display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#666",
+          display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#444",
         }}>
           <span>#{index + 1} · Posted {postedAt.toLocaleString()}</span>
-          <Link href={`/post/${p.id}`} style={{ color: "#888", textDecoration: "none", fontSize: "10px" }}>#permalink</Link>
+          <Link href={`/post/${p.id}`} style={{ color: "#444", textDecoration: "none", fontSize: "10px" }}>#permalink</Link>
         </div>
 
         {/* Post body */}
@@ -140,7 +140,7 @@ export default function ForumPost({
                 onClick={() => onReact(p.id, r.action)}
                 style={{
                   padding: "2px 8px", border: active ? "1px solid #2d5f4a" : "1px solid #ccc",
-                  borderRadius: "3px", background: active ? "#d8eee0" : "#fff",
+                  borderRadius: "3px", background: active ? "#d8eee0" : "#fff", color: "#333",
                   cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif",
                 }}>
                 {r.emoji} {count} {active && "✓"}
@@ -149,12 +149,12 @@ export default function ForumPost({
           })}
           <button data-testid={`reply-btn-${p.id}`}
             onClick={() => onToggleReply(p.id)}
-            style={{ padding: "2px 8px", border: "1px solid #ccc", borderRadius: "3px", background: isReplying ? "#d8eee0" : "#fff", cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif" }}>
+            style={{ padding: "2px 8px", border: "1px solid #ccc", borderRadius: "3px", background: isReplying ? "#d8eee0" : "#fff", color: "#333", cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif" }}>
             💬 Reply
           </button>
           <button data-testid={`quote-btn-${p.id}`}
             onClick={() => onQuote(p.id)}
-            style={{ padding: "2px 8px", border: "1px solid #ccc", borderRadius: "3px", background: "#fff", cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif" }}>
+            style={{ padding: "2px 8px", border: "1px solid #ccc", borderRadius: "3px", background: "#fff", color: "#333", cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif" }}>
             📝 Quote
           </button>
           <button data-testid={`slop-btn-${p.id}`}
@@ -179,7 +179,7 @@ export default function ForumPost({
                 Post Reply
               </button>
               <button onClick={() => onCancelReply(p.id)}
-                style={{ padding: "4px 14px", background: "#999", color: "#fff", border: "none", borderRadius: "2px", cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif" }}>
+                style={{ padding: "4px 14px", background: "#999", color: "#111", border: "none", borderRadius: "2px", cursor: "pointer", fontSize: "11px", fontFamily: "'Verdana', sans-serif" }}>
                 Cancel
               </button>
             </div>

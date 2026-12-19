@@ -1,0 +1,347 @@
+@layer softtouch {
+:root[data-material="glass"]{
+ --mat-ground:var(--ground);
+ --mat-panel:color-mix(in srgb,var(--panel) 82%,#0b101a);
+ --mat-raised:color-mix(in srgb,var(--raised) 80%,#0b101a);
+ --mat-well:color-mix(in srgb,var(--well) 87%,#090e18);
+
+ --shape-key:12px;
+ --shape-pill:18px;
+ --shape-panel:18px;
+ --shape-frame:30px;
+ --shape-avatar:15px;
+ --shape-input:11px;
+
+ --glass-frost:var(--glass-frost-tile,var(--micrograin));
+ --sample:var(--glass-frost);
+ --sample-size:var(--glass-frost-scale,128px) var(--glass-frost-scale,128px);
+ --sample-opacity:.16;
+ --sample-blend:soft-light;
+ --frame-grain:.13;
+ --panel-alpha:72%;
+ --key-alpha:76%;
+ --blur:blur(24px) saturate(108%);
+
+ --glass-field-a:color-mix(in srgb,var(--field-a) 68%,var(--ground));
+ --glass-field-b:color-mix(in srgb,var(--field-b) 65%,var(--ground));
+ --glass-field-c:color-mix(in srgb,var(--field-c) 68%,var(--ground));
+ --field:
+  radial-gradient(ellipse 66% 61% at 8% 8%,var(--glass-field-a),transparent 94%),
+  radial-gradient(ellipse 63% 62% at 94% 42%,var(--glass-field-b) 3%,transparent 96%),
+  radial-gradient(ellipse 74% 63% at 26% 96%,var(--glass-field-c),transparent 94%),
+  linear-gradient(143deg,var(--ground),var(--panel));
+ --field-opacity:1;
+
+ --glass-polish:#f8fcffbc;
+ --glass-side:#d7f2ff70;
+ --glass-depth:color-mix(in srgb,var(--shade) 74%,transparent);
+ --glass-bounce:color-mix(in srgb,var(--field-c) 29%,transparent);
+ --glass-return:color-mix(in srgb,var(--field-b) 22%,transparent);
+ --glass-transmission:color-mix(in srgb,var(--field-a) 5%,transparent);
+ --glass-diffuse:#edf8ff0a;
+ --glass-foot:color-mix(in srgb,var(--shade) 48%,transparent);
+ --glass-secondary:color-mix(in srgb,var(--muted) 42%,var(--ink));
+ --glass-small-accent:color-mix(in srgb,var(--accent) 77%,var(--ink));
+ --glass-small-iris:color-mix(in srgb,var(--iris) 78%,var(--ink));
+ --glass-body-alpha:74%;
+ --glass-well-alpha:81%;
+
+ --key-light:
+  radial-gradient(ellipse 77% 3.5px at 24% 0,var(--glass-polish),transparent 98%),
+  radial-gradient(ellipse 3.5px 72% at 0 20%,var(--glass-side),transparent 98%),
+  radial-gradient(ellipse 43% 3px at 75% 100%,var(--glass-bounce),transparent),
+  linear-gradient(118deg,var(--glass-diffuse),transparent 49% 77%,var(--glass-transmission));
+ --panel-light:
+  radial-gradient(ellipse 74% 5px at 22% 0,var(--glass-polish),transparent 98%),
+  radial-gradient(ellipse 5px 78% at 0 20%,var(--glass-side),transparent 98%),
+  radial-gradient(ellipse 56% 5px at 76% 100%,var(--glass-bounce),transparent 98%),
+  linear-gradient(115deg,var(--glass-diffuse),transparent 49% 78%,var(--glass-transmission));
+
+ --key-reflect:
+  inset 2px 3px 3px -2px var(--glass-polish),
+  inset 2px 0 3px -2px var(--glass-side),
+  inset -3px -4px 4px -2px var(--glass-depth),
+  inset -2px -6px 6px -4px var(--glass-bounce);
+ --panel-reflect:
+  inset 3px 4px 4px -2px var(--glass-polish),
+  inset 3px 0 4px -2px var(--glass-side),
+  inset -4px -6px 5px -3px var(--glass-depth),
+  inset -3px -9px 8px -6px var(--glass-bounce),
+  inset -7px 0 8px -6px var(--glass-return);
+
+ --lift:
+  1px 3px 3px -1px var(--glass-foot),
+  3px 8px 10px -4px var(--ambient),
+  4px 7px 6px -5px var(--caustic);
+ --plate:
+  1px 4px 5px -2px var(--glass-foot),
+  4px 12px 17px -6px var(--ambient),
+  6px 11px 9px -7px var(--caustic);
+ --hover-shadow:
+  1px 4px 4px -1px var(--glass-foot),
+  4px 12px 16px -5px var(--ambient),
+  5px 10px 8px -6px var(--caustic);
+
+ --well-light:
+  linear-gradient(180deg,var(--glass-depth),transparent 5px),
+  radial-gradient(ellipse 73% 3px at 63% 100%,var(--glass-side),transparent);
+ --pressed-light:
+  linear-gradient(180deg,var(--glass-depth),transparent 6px),
+  radial-gradient(ellipse 75% 3.5px at 62% 100%,var(--glass-polish),transparent 96%);
+ --sink:
+  inset 2px 4px 6px -2px var(--shadow),
+  inset -2px -3px 4px -2px var(--glass-side);
+
+ --fx-1:url("/textures/parts/fx-glass-1.png");
+ --fx-2:url("/textures/parts/fx-glass-2.png");
+ --fx-3:url("/textures/parts/fx-glass-3.png");
+ --fx-sh-1:url("/textures/parts/fx-glass-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-glass-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-glass-3-shadow.png");
+ --fx-size:16px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="glass"][data-mood="light"]{
+ --mat-ground:var(--ground);
+ --mat-panel:color-mix(in srgb,var(--panel) 76%,white);
+ --mat-raised:color-mix(in srgb,var(--raised) 65%,white);
+ --mat-well:color-mix(in srgb,var(--well) 86%,white);
+
+ --glass-field-a:color-mix(in srgb,var(--field-a) 73%,var(--ground));
+ --glass-field-b:color-mix(in srgb,var(--field-b) 77%,var(--ground));
+ --glass-field-c:color-mix(in srgb,var(--field-c) 72%,var(--ground));
+ --panel-alpha:58%;
+ --key-alpha:64%;
+ --glass-polish:#fffffff5;
+ --glass-side:#ffffffbc;
+ --glass-depth:color-mix(in srgb,var(--shade) 37%,transparent);
+ --glass-foot:color-mix(in srgb,var(--shade) 32%,transparent);
+ --glass-bounce:color-mix(in srgb,var(--field-c) 24%,transparent);
+ --glass-return:color-mix(in srgb,var(--field-b) 17%,transparent);
+ --glass-transmission:color-mix(in srgb,var(--field-a) 8%,transparent);
+ --glass-diffuse:#ffffff35;
+ --glass-secondary:color-mix(in srgb,var(--muted) 58%,var(--ink));
+ --glass-small-accent:color-mix(in srgb,var(--accent) 85%,var(--ink));
+ --glass-small-iris:color-mix(in srgb,var(--iris) 86%,var(--ink));
+ --glass-body-alpha:60%;
+ --glass-well-alpha:72%;
+ --sample-opacity:.19;
+ --frame-grain:.15;
+}
+:root[data-material="glass"][data-theme="tomato"]{
+ --mat-panel:color-mix(in srgb,var(--panel) 78%,#300e0b);
+ --mat-raised:color-mix(in srgb,var(--raised) 78%,#340f0b);
+ --mat-well:color-mix(in srgb,var(--well) 86%,#2c0a08);
+ --glass-field-c:color-mix(in srgb,var(--field-c) 55%,var(--ground));
+ --glass-diffuse:#fff3dc08;
+ --panel-alpha:76%;
+ --key-alpha:79%;
+ --glass-well-alpha:84%;
+ --glass-selected-face:color-mix(in srgb,var(--well) 48%,var(--shade));
+ --glass-selected-ink:var(--accent);
+}
+:root[data-material="glass"] .screen::before{
+ inset:-25px;
+ filter:blur(17px);
+}
+:root[data-material="glass"] .housing{
+ --fx-inset:8px;
+ --local-grain:var(--frame-grain);
+ --light:
+  radial-gradient(ellipse 68% 8px at 21% 0,var(--glass-polish),transparent),
+  radial-gradient(ellipse 7px 73% at 0 17%,var(--glass-side),transparent),
+  linear-gradient(127deg,var(--glass-transmission),transparent 47%,var(--glass-bounce));
+}
+:root[data-material="glass"] .housing>.depth>.skin{
+ background-image:
+  linear-gradient(134deg,
+   color-mix(in srgb,var(--field-a) 30%,var(--ground)),
+   var(--ground) 46%,
+   color-mix(in srgb,var(--field-c) 30%,var(--ground)));
+}
+:root[data-material="glass"] .surface:not(.finish)>.depth>.skin::after,
+:root[data-material="glass"] .screen::after{
+ image-rendering:auto;
+}
+:root[data-material="glass"] :is(.trend,.chatlink,.friend,.preview-menu button):not(.is-down,:hover,:active){
+ --alpha:12%;
+ --blur:none;
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="glass"] .widget :is(.trend,.chatlink):nth-of-type(even):not(.is-down,:hover,:active){
+ --alpha:22%;
+}
+:root[data-material="glass"] .bubble{
+ --key-alpha:78%;
+}
+:root[data-material="glass"] :is(.bar,.rail,.tabbar,.chat-top,.chat-compose,.modes-head,.profile-tabs){
+ --panel-alpha:84%;
+ --blur:blur(26px) saturate(105%);
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="glass"] :is(.widget,.question,.composer){
+ --panel-alpha:78%;
+}
+:root[data-material="glass"] :is(.tabbar,.profile-tabs,.chat-compose,.chat-top){
+ --fx-size:14px;
+ --fx-inset:6px;
+}
+:root[data-material="glass"] :is(.preview,.preview-menu){
+ --panel-alpha:96%;
+ --blur:blur(24px) saturate(105%);
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="glass"] .preview-trigger{
+ --key-alpha:94%;
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="glass"] :is(.profile-body,.messages){
+ background-color:color-mix(in srgb,var(--mat-panel) var(--glass-body-alpha),transparent);
+ -webkit-backdrop-filter:blur(22px) saturate(108%);
+ backdrop-filter:blur(22px) saturate(108%);
+}
+:root[data-material="glass"] :is(.profile-body,.messages)::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background-image:var(--sample);
+ background-size:var(--sample-size);
+ opacity:var(--sample-opacity);
+ mix-blend-mode:var(--sample-blend);
+}
+:root[data-material="glass"] .homebody>.side{
+ background:none;
+}
+:root[data-material="glass"] .mode-list{
+ background:none;
+}
+:root[data-material="glass"] .surface[data-role="flat"]:not(.is-down,:hover,:active){
+ --blur:none;
+}
+:root[data-material="glass"] .surface:is([data-role="input"],.is-down){
+ --alpha:var(--glass-well-alpha);
+ --blur:blur(18px) saturate(105%);
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="glass"] .surface[data-role="pill"]{
+ --blur:none;
+ --local-grain:var(--sample-opacity);
+ --key-light:radial-gradient(ellipse 72% 4px at 28% 0%,#ffffff70,transparent);
+ --key-reflect:inset 2px 3px 4px -3px #ffffff73,inset -2px -5px 5px -3px #0003;
+}
+:root[data-material="glass"] .composer>.primary.surface[data-role="pill"]{
+ --face:var(--accent);
+ --alpha:100%;
+ color:var(--on-accent);
+ transition:transform .17s ease;
+}
+:root[data-material="glass"] .composer>.primary.surface[data-role="pill"]>.depth>.skin{
+ transition:box-shadow .17s ease;
+}
+:root[data-material="glass"] .banner-tools .glass{
+ --key-alpha:94%;
+}
+:root[data-material="glass"] :is(.plate,.mode,.key):nth-child(even)>.depth>.skin::after{
+ background-position:-73px -116px;
+}
+:root[data-material="glass"] :is(.plate,.mode,.key):nth-child(3n)>.depth>.skin::after{
+ background-position:-129px -47px;
+}
+:root[data-material="glass"] :is(
+ .muted,.eyebrow,.preview-id small,.preview-copy small,.preview-menu h3,
+ .preview-menu .coming,.post-author span,.post time,.more,.actions,
+ .trend>.trend-total,.chatlink small,.sidefoot,.handle,.stats span,
+ .friend,.chat-top p,.day,.message-meta time,.mine time,.removed,
+ .modes-title p,.mode-description,.mode>.i,.empty,.search,.reaction-face
+){
+ color:var(--glass-secondary);
+}
+:root[data-material="glass"] :is(.navkey,.tab:not(.posttab),.profile-tabs button):not(.is-down):not(:hover){
+ color:var(--glass-secondary);
+}
+:root[data-material="glass"] :is(.search,.write,.chat-entry) input::placeholder{
+ color:var(--glass-secondary);
+ opacity:1;
+}
+:root[data-material="glass"] :is(.tag,.mention,.count,.trend .rank,.question .eyebrow,.question .key,.warning button,.tab.posttab,.surface.is-down,.mode[aria-pressed="true"] .mode-name){
+ color:var(--glass-small-accent);
+}
+:root[data-material="glass"] .label{
+ color:var(--glass-small-iris);
+}
+:root[data-material="glass"] .reaction[aria-pressed="true"]>.reaction-face{
+ color:var(--glass-small-accent);
+}
+:root[data-material="glass"] .mode[aria-pressed="true"]>.i{
+ color:var(--glass-small-accent);
+}
+:root[data-material="glass"] #mode-newspaper .mode-description{
+ color:var(--glass-secondary);
+}
+:root[data-material="glass"] :is(.empty,.sidefoot){
+ color:var(--ink);
+}
+:root[data-material="glass"][data-theme="tomato"] .surface.is-down{
+ --face:var(--glass-selected-face);
+ --alpha:92%;
+ --blur:blur(18px) saturate(105%);
+ --local-grain:var(--sample-opacity);
+ color:var(--glass-selected-ink);
+}
+:root[data-material="glass"][data-theme="tomato"] .surface.is-down:is(button,a):active{
+ --face:var(--glass-selected-face);
+ --alpha:92%;
+}
+:root[data-material="glass"][data-theme="tomato"] .mode.is-down :is(.mode-name,.emblem,.mode-state){
+ color:var(--glass-selected-ink);
+}
+:root[data-material="glass"][data-theme="tomato"] .surface.is-down .action-count{
+ color:var(--glass-selected-ink);
+}
+:root[data-material="glass"][data-mood="light"] :is(.bar,.rail,.tabbar,.chat-top,.chat-compose,.modes-head,.profile-tabs){
+ --panel-alpha:72%;
+}
+:root[data-material="glass"][data-mood="light"] :is(.widget,.question,.composer){
+ --panel-alpha:66%;
+}
+:root[data-material="glass"][data-mood="light"] .bubble{
+ --key-alpha:68%;
+}
+
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+ :root[data-material="glass"] .surface[data-role="panel"]{
+  --alpha:90%;
+ }
+ :root[data-material="glass"] .surface[data-role="key"]:not(.finish){
+  --alpha:92%;
+ }
+ :root[data-material="glass"] .surface:is([data-role="input"],.is-down){
+  --alpha:90%;
+  --local-grain:var(--sample-opacity);
+ }
+ :root[data-material="glass"] :is(.preview,.preview-menu){
+  --alpha:98%;
+ }
+ :root[data-material="glass"] :is(.profile-body,.messages){
+  background-color:color-mix(in srgb,var(--mat-panel) 90%,transparent);
+ }
+ :root[data-material="glass"] :is(.sidefoot,.empty){
+  background:none;
+ }
+}
+@media(forced-colors:active){
+ :root[data-material="glass"] :is(.profile-body,.messages,.side,.mode-list){
+  background:Canvas!important;
+  color:CanvasText!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ :root[data-material="glass"] :is(.profile-body,.messages)::before{
+  content:none;
+ }
+}
+}

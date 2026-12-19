@@ -1,0 +1,288 @@
+@layer softtouch {
+:root[data-material="aluminium"]{
+ --mat-ground:color-mix(in srgb,#494c50 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#5b5e61 90%,var(--panel));
+ --mat-raised:color-mix(in srgb,#64676a 90%,var(--raised));
+ --mat-well:color-mix(in srgb,#424549 90%,var(--well));
+
+ --shape-key:4px;
+ --shape-pill:5px;
+ --shape-panel:8px;
+ --shape-frame:14px;
+ --shape-avatar:7px;
+ --shape-input:5px;
+ --clip-key:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+ --clip-pill:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+
+ --aluminium-stock:url("/textures/baked/aluminium-dark.webp");
+ --aluminium-scale:512px 512px;
+ --aluminium-field-grade:#11161b35;
+ --aluminium-panel-grade:#1a1d222e;
+ --aluminium-key-grade:#24282c29;
+ --aluminium-well-grade:#0b10153c;
+ --aluminium-side:#34383c;
+ --aluminium-foot:#24272b;
+ --aluminium-bevel:#f7fbffbb;
+ --aluminium-rim:#e8f0f67d;
+ --aluminium-cut:#171c2291;
+ --aluminium-satin:#f0f5f90e;
+ --aluminium-fall:#13191f1b;
+ --aluminium-pocket:#14191e66;
+ --aluminium-contact:#12161b76;
+
+ --aluminium-ink:#fff;
+ --aluminium-secondary:color-mix(in srgb,var(--muted) 13%,white);
+ --aluminium-accent:color-mix(in srgb,var(--accent) 36%,white);
+ --aluminium-mint:color-mix(in srgb,var(--mint) 38%,white);
+ --aluminium-iris:color-mix(in srgb,var(--iris) 35%,white);
+ --aluminium-gold:color-mix(in srgb,var(--gold) 42%,white);
+
+ --surface-tex:var(--aluminium-stock);
+ --surface-tex-size:var(--aluminium-scale);
+ --surface-tex-position:0 0,-37px -51px;
+ --surface-tex-blend:normal;
+ --frame-tex:linear-gradient(var(--aluminium-field-grade) 0 0),var(--aluminium-stock);
+ --frame-tex-size:100% 100%,var(--aluminium-scale);
+ --panel-tex:linear-gradient(var(--aluminium-panel-grade) 0 0),var(--aluminium-stock);
+ --panel-tex-size:100% 100%,var(--aluminium-scale);
+ --key-tex:linear-gradient(var(--aluminium-key-grade) 0 0),var(--aluminium-stock);
+ --key-tex-size:100% 100%,var(--aluminium-scale);
+ --well-tex:linear-gradient(var(--aluminium-well-grade) 0 0),var(--aluminium-stock);
+ --well-tex-size:100% 100%,var(--aluminium-scale);
+ --sample:none;
+ --sample-opacity:0;
+ --sample-blend:normal;
+ --frame-grain:0;
+
+ --field:linear-gradient(141deg,var(--aluminium-satin),transparent 54%,var(--aluminium-fall));
+ --field-opacity:1;
+ --key-light:
+  linear-gradient(135deg,var(--aluminium-bevel) 0 3.7px,transparent 4.8px),
+  linear-gradient(315deg,var(--aluminium-cut) 0 3.7px,transparent 5px),
+  linear-gradient(145deg,var(--aluminium-satin),transparent 58%,var(--aluminium-fall));
+ --panel-light:
+  radial-gradient(ellipse 115% 135% at 4% -14%,var(--aluminium-satin),transparent 83%),
+  linear-gradient(147deg,transparent 42%,var(--aluminium-fall));
+ --key-reflect:
+  inset 0 1px 0 var(--aluminium-bevel),
+  inset 1px 0 0 var(--aluminium-rim),
+  inset 0 2px 1px -1px var(--aluminium-rim),
+  inset -1px -1px 0 var(--aluminium-cut),
+  inset 0 -3px 2px -2px var(--aluminium-cut);
+ --panel-reflect:
+  inset 0 1px 0 var(--aluminium-bevel),
+  inset 1px 0 0 var(--aluminium-rim),
+  inset 0 3px 2px -2px var(--aluminium-rim),
+  inset -1px -1px 0 var(--aluminium-cut),
+  inset 0 -4px 3px -3px var(--aluminium-cut);
+ --well-light:
+  linear-gradient(180deg,var(--aluminium-pocket),transparent 5px,transparent calc(100% - 3px),var(--aluminium-rim));
+ --pressed-light:
+  linear-gradient(180deg,var(--aluminium-pocket),transparent 6px,transparent calc(100% - 3px),var(--aluminium-rim)),
+  linear-gradient(145deg,var(--aluminium-fall),transparent 70%);
+ --lift:
+  0 2px 0 var(--aluminium-side),
+  0 3px 0 var(--aluminium-foot),
+  1px 5px 5px -1px var(--aluminium-contact);
+ --plate:
+  0 3px 0 var(--aluminium-side),
+  0 4px 0 var(--aluminium-foot),
+  2px 7px 7px -2px var(--aluminium-contact);
+ --sink:
+  inset 1px 1px 0 var(--aluminium-cut),
+  inset 2px 3px 4px -1px var(--aluminium-contact),
+  inset -1px -1px 0 var(--aluminium-bevel);
+ --hover-shadow:
+  0 3px 0 var(--aluminium-side),
+  0 4px 0 var(--aluminium-foot),
+  2px 8px 8px -2px var(--aluminium-contact);
+ --drop-key:drop-shadow(0 2.5px .35px var(--aluminium-side)) drop-shadow(1px 2px 2px var(--aluminium-contact));
+ --drop-panel:drop-shadow(0 3px .5px var(--aluminium-side)) drop-shadow(2px 4px 3.5px var(--aluminium-contact));
+ --drop-hover:drop-shadow(0 3.5px .45px var(--aluminium-side)) drop-shadow(1px 4px 3px var(--aluminium-contact));
+
+ --fx-1:url("/textures/parts/fx-brushed-aluminium-1.png");
+ --fx-2:url("/textures/parts/fx-brushed-aluminium-2.png");
+ --fx-3:url("/textures/parts/fx-brushed-aluminium-3.png");
+ --fx-sh-1:url("/textures/parts/fx-brushed-aluminium-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-brushed-aluminium-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-brushed-aluminium-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="aluminium"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#c5c7c9 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#d4d6d8 90%,var(--panel));
+ --mat-raised:color-mix(in srgb,#dcdee0 90%,var(--raised));
+ --mat-well:color-mix(in srgb,#bfc2c5 90%,var(--well));
+ --aluminium-stock:url("/textures/baked/aluminium-light.webp");
+ --aluminium-field-grade:#60666d1d;
+ --aluminium-panel-grade:#e2e5e912;
+ --aluminium-key-grade:#f5f7f91c;
+ --aluminium-well-grade:#525a6324;
+ --aluminium-side:#9ca1a6;
+ --aluminium-foot:#81878e;
+ --aluminium-bevel:#fffffffa;
+ --aluminium-rim:#ffffffad;
+ --aluminium-cut:#41485065;
+ --aluminium-satin:#ffffff35;
+ --aluminium-fall:#3c444d17;
+ --aluminium-pocket:#41495247;
+ --aluminium-contact:#28303952;
+ --aluminium-ink:#14171a;
+ --aluminium-secondary:#2b3035;
+ --aluminium-accent:color-mix(in srgb,var(--accent) 69%,#140d12);
+ --aluminium-mint:color-mix(in srgb,var(--mint) 68%,#081719);
+ --aluminium-iris:color-mix(in srgb,var(--iris) 68%,#181122);
+ --aluminium-gold:color-mix(in srgb,var(--gold) 69%,#211608);
+}
+:root[data-material="aluminium"] .housing{
+ --fx-size:17px;
+ --fx-inset:10px;
+ --surface-tex-position:0 0,-24px -33px;
+ --light:linear-gradient(139deg,var(--aluminium-satin),transparent 57%,var(--aluminium-fall));
+ --reflection:
+  inset 0 1px 0 var(--aluminium-bevel),
+  inset 1px 0 0 var(--aluminium-bevel),
+  inset 0 4px 3px -3px var(--aluminium-rim),
+  inset -2px -2px 0 var(--aluminium-cut),
+  inset 0 -6px 4px -4px var(--aluminium-cut);
+}
+:root[data-material="aluminium"] .screen{
+ background-position:0 0,0 0;
+}
+:root[data-material="aluminium"] :is(.plate,.mode,.key,.bubble):nth-child(even){
+ --surface-tex-position:0 0,-103px -73px;
+}
+:root[data-material="aluminium"] :is(.plate,.mode,.key,.bubble):nth-child(3n){
+ --surface-tex-position:0 0,-241px -173px;
+}
+:root[data-material="aluminium"] :is(.bar,.rail,.tabbar,.profile-tabs,.chat-top,.chat-compose,.modes-head){
+ --plate:0 2px 0 var(--aluminium-side),1px 4px 5px -2px var(--aluminium-contact);
+}
+:root[data-material="aluminium"] .surface[data-role="row"]:not(.is-down,:active,:hover){
+ --paint-tex:none;
+ --alpha:0%;
+ --light:none;
+ --reflection:none;
+ --local-grain:0;
+}
+:root[data-material="aluminium"] .surface:is([data-role="input"],.is-down){
+ --face:var(--mat-well);
+ --alpha:100%;
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+ --surface-tex-position:0 0,-87px -131px;
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="aluminium"] .surface[data-role="input"]{
+ --light:var(--well-light);
+}
+:root[data-material="aluminium"] .surface.is-down{
+ --light:var(--pressed-light);
+ color:var(--aluminium-accent);
+}
+:root[data-material="aluminium"] .write.surface{
+ --surface-tex-position:0 0,-197px -61px;
+}
+:root[data-material="aluminium"] .chat-entry.surface{
+ --surface-tex-position:0 0,-49px -217px;
+}
+:root[data-material="aluminium"] :is(button,a).surface:not([data-role="pill"]):active{
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="aluminium"] .surface[data-role="pill"]{
+ --face:var(--accent);
+ --alpha:100%;
+ --paint-tex:var(--aluminium-stock);
+ --paint-size:var(--aluminium-scale);
+ --surface-tex-position:-113px -67px;
+ --surface-tex-blend:screen;
+ --light:
+  linear-gradient(135deg,#ffffffac 0 4px,transparent 5px),
+  linear-gradient(145deg,#ffffff12,transparent 60%,#171b210d);
+ --reflection:inset 0 1px 0 #ffffffac,inset 1px 0 0 #ffffff67,inset -1px -2px 1px -1px #161a2266;
+ --drop-key:drop-shadow(0 2.5px .5px color-mix(in srgb,var(--accent) 58%,var(--aluminium-foot))) drop-shadow(1px 2px 2px var(--aluminium-contact));
+ color:var(--on-accent);
+}
+:root[data-material="aluminium"][data-mood="light"] .surface[data-role="pill"]{
+ --surface-tex-blend:multiply;
+}
+:root[data-material="aluminium"] .surface[data-role="pill"]:active{
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+ color:var(--on-accent);
+}
+:root[data-material="aluminium"] :is(.profile-body,.messages,.sidefoot,.empty,.count,.stats>div:nth-child(2)){
+ background:transparent;
+}
+:root[data-material="aluminium"] :is(.screen,.preview,.preview-menu,.mode,.message-meta,.post-body,.post-author strong,.share-author,.bio,.bubble,.question h3,.preview-copy strong){
+ color:var(--aluminium-ink);
+}
+:root[data-material="aluminium"] :is(.search,.write,.chat-entry) input{
+ background:none;
+ color:var(--aluminium-ink);
+}
+:root[data-material="aluminium"] input::placeholder{
+ color:var(--aluminium-secondary);
+ opacity:1;
+}
+:root[data-material="aluminium"] :is(.muted,.eyebrow,.preview-id small,.preview-copy small,.preview-menu h3,.preview-menu .coming,.post-author span,.post time,.more,.actions,.trend>.trend-total,.chatlink small,.sidefoot,.handle,.stats span,.friend,.chat-top p,.day,.message-meta time,.mine time,.removed,.modes-title p,.mode-description,.mode>.i,.empty,.search,.reaction-face){
+ color:var(--aluminium-secondary);
+}
+:root[data-material="aluminium"] #mode-newspaper .mode-description{
+ color:var(--aluminium-secondary);
+}
+:root[data-material="aluminium"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab,:hover){
+ color:var(--aluminium-secondary);
+}
+:root[data-material="aluminium"] :is(.post-author span,.post time,.handle,.message-meta time,.mine time,.mode-description,.trend-total,.chattext small){
+ font-weight:500;
+}
+:root[data-material="aluminium"] :is(.tag,.mention,.peach,.count,.trend .rank,.question .eyebrow,.question .key,.warning button,.tab.posttab,.surface.is-down,.mode[aria-pressed="true"] .mode-name,.mode[aria-pressed="true"] .emblem,.mode[aria-pressed="true"]>.i,.reaction[aria-pressed="true"]>.reaction-face,.widget h2 .i,.stats .i,.preview-trigger>.i,.modes-title .key,.groupbadge){
+ color:var(--aluminium-accent);
+}
+:root[data-material="aluminium"] :is(.own,.mint,.note strong,.note .i,.groupbadge.blue,.mine time .i){
+ color:var(--aluminium-mint);
+}
+:root[data-material="aluminium"] :is(.label,.iris,.write button){
+ color:var(--aluminium-iris);
+}
+:root[data-material="aluminium"] .warning{
+ color:var(--aluminium-gold);
+}
+:root[data-material="aluminium"] .mode:not(.is-down) .emblem{
+ color:color-mix(in srgb,var(--mode-colour) 47%,var(--aluminium-ink));
+}
+:root[data-material="aluminium"] :is(.action-count,.reaction-count){
+ color:var(--aluminium-ink);
+ font-weight:700;
+}
+:root[data-material="aluminium"] :is(.action[data-like][aria-pressed="true"],.action[aria-label="Save"][aria-pressed="true"],.reaction[aria-pressed="true"]) .i{
+ fill:var(--aluminium-accent);
+}
+:root[data-material="aluminium"] :is(button,a).surface:not(.primary,.mode,.is-down):hover,
+:root[data-material="aluminium"] :is(.brand,.user,.reaction):hover{
+ color:var(--aluminium-accent);
+}
+:root[data-material="aluminium"] .led{
+ background:var(--aluminium-mint);
+}
+:root[data-material="aluminium"] .led.coral{
+ background:var(--aluminium-accent);
+}
+:root[data-material="aluminium"][data-mood="dark"] .mark svg{
+ filter:brightness(1.23);
+}
+:root[data-material="aluminium"] .surface:has(>.fx) .surface>:is(.fx,.fx-seat),
+:root[data-material="aluminium"] :is(.rail,.tabbar,.profile-tabs)>:is(.fx,.fx-seat){
+ visibility:hidden!important;
+}
+}

@@ -144,10 +144,10 @@ export default function BlogEditorPage() {
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8f9fa" }}>
+    <div style={{ minHeight: "100vh", background: "#f8f9fa", color: "#222" }}>
       <FloatingButtons hideComposer />
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
-        <Link href="/blog" style={{ color: "#007bff", textDecoration: "none", fontSize: 14 }}>&larr; Blog</Link>
+        <Link href="/blog" style={{ color: "#0056b3", textDecoration: "none", fontSize: 14 }}>&larr; Blog</Link>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, marginBottom: 16 }}>
           <h1 style={{ margin: 0 }}>Create Blog Post</h1>
           <button data-testid="toggle-preview" onClick={() => setShowPreview(!showPreview)}
@@ -178,7 +178,7 @@ export default function BlogEditorPage() {
             <textarea data-testid="blog-content" value={contentHtml} onChange={(e) => setContentHtml(e.target.value)}
               placeholder="Write your blog post content (HTML supported)..."
               style={{ width: "100%", minHeight: "300px", padding: "12px", fontSize: 15, border: "1px solid #ddd", borderRadius: "0 0 6px 6px", fontFamily: "'Georgia', serif", lineHeight: 1.7, resize: "vertical" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#888", marginTop: 4 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#666", marginTop: 4 }}>
               <span>{wordCount} words</span>
               <span>{readingTime} min read</span>
             </div>
@@ -250,7 +250,7 @@ export default function BlogEditorPage() {
                 {saving ? "Publishing..." : scheduleEnabled ? "Schedule" : "Publish"}
               </button>
             </div>
-            {saved && <p style={{ color: "#28a745", marginTop: 8, fontSize: 13 }}>Saved!</p>}
+            {saved && <p style={{ color: "#187536", marginTop: 8, fontSize: 13 }}>Saved!</p>}
           </div>
 
           <PreviewColumn

@@ -108,7 +108,7 @@ export default function PostDetailPage() {
     return (
       <div style={{ padding: "40px", maxWidth: "800px", margin: "auto", textAlign: "center" }}>
         <p>Post not found.</p>
-        <Link href="/" style={{ color: "#007bff" }}>Back to feed</Link>
+        <Link href="/" style={{ color: "var(--accent)" }}>Back to feed</Link>
       </div>
     );
   }
@@ -117,7 +117,7 @@ export default function PostDetailPage() {
     <div style={{ padding: "30px", maxWidth: "800px", margin: "auto", position: "relative" }}>
       <FloatingButtons />
 
-      <Link href="/" style={{ color: "#007bff", textDecoration: "none", fontSize: "14px" }}>
+      <Link href="/" style={{ color: "var(--accent)", textDecoration: "none", fontSize: "14px" }}>
         &larr; Back to feed
       </Link>
 

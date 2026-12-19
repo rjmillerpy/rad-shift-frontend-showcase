@@ -1,0 +1,169 @@
+@layer softtouch {
+:root[data-material="leather"]{
+ --mat-ground:color-mix(in srgb,#291913 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#39251e 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#432b20 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#241510 84%,var(--well));
+ --shape-key:10px / 9px;
+ --shape-pill:15px / 12px;
+ --shape-panel:16px / 14px;
+ --shape-frame:24px / 21px;
+ --shape-avatar:13px / 12px;
+ --shape-input:9px / 8px;
+ --leather-hide:url("/textures/baked/leather-dark.webp");
+ --surface-tex:var(--leather-hide);
+ --surface-tex-size:384px 384px;
+ --surface-tex-blend:normal;
+ --sample:none;
+ --sample-opacity:0;
+ --frame-grain:0;
+ --leather-edge:color-mix(in srgb,#1a0e09 86%,var(--shade));
+ --leather-wax:#ffdfb51c;
+ --leather-shoulder:#ffe0ae59;
+ --leather-burnish:#200c0770;
+ --leather-under:#170a062e;
+ --leather-dye:color-mix(in srgb,var(--mat-panel) 12%,transparent);
+ --leather-well-dye:color-mix(in srgb,var(--mat-well) 15%,transparent);
+ --well-tex:linear-gradient(var(--leather-well-dye) 0 0),var(--leather-hide);
+ --well-tex-size:100% 100%,384px 384px;
+ --leather-secondary:color-mix(in srgb,var(--muted) 53%,#fff8f1);
+ --leather-accent:color-mix(in srgb,var(--accent) 77%,#fff5e8);
+ --leather-mint:color-mix(in srgb,var(--mint) 82%,white);
+ --leather-iris:color-mix(in srgb,var(--iris) 81%,white);
+ --field:
+  linear-gradient(146deg,#ffdfb511,transparent 39%,var(--leather-under)),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+ --key-light:
+  radial-gradient(ellipse 88% 65% at 26% 0%,var(--leather-wax),transparent 87%),
+  linear-gradient(175deg,transparent 58%,var(--leather-under)),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+ --panel-light:
+  radial-gradient(ellipse 72% 43px at 22% -3px,var(--leather-wax),transparent 96%),
+  linear-gradient(152deg,#ffedcf07,transparent 44%,var(--leather-under)),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+ --key-reflect:
+  inset 2px 4px 6px -3px var(--leather-shoulder),
+  inset -2px -5px 6px -3px var(--leather-burnish);
+ --panel-reflect:
+  inset 3px 6px 8px -4px var(--leather-shoulder),
+  inset -3px -7px 9px -3px var(--leather-burnish);
+ --well-light:
+  linear-gradient(175deg,var(--leather-under),transparent 51%),
+  linear-gradient(0deg,var(--leather-wax),transparent 7px);
+ --pressed-light:
+  linear-gradient(175deg,var(--leather-under),transparent 56%),
+  linear-gradient(0deg,var(--leather-wax),transparent 6px);
+ --lift:0 3px 1px var(--leather-edge),1px 5px 5px var(--shadow),2px 8px 9px -3px var(--ambient);
+ --plate:0 4px 1px var(--leather-edge),1px 7px 6px var(--shadow),3px 11px 14px -4px var(--ambient);
+ --sink:inset 2px 4px 7px var(--shadow),inset -2px -3px 5px -2px var(--leather-wax);
+ --hover-shadow:0 4px 1px var(--leather-edge),2px 7px 6px var(--shadow),3px 12px 13px -3px var(--ambient);
+ --fx-1:url("/textures/parts/fx-leather-1.png");
+ --fx-2:url("/textures/parts/fx-leather-2.png");
+ --fx-3:url("/textures/parts/fx-leather-3.png");
+ --fx-sh-1:url("/textures/parts/fx-leather-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-leather-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-leather-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="leather"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#dfbd9d 84%,var(--ground));
+ --mat-panel:color-mix(in srgb,#f5e3cf 84%,var(--panel));
+ --mat-raised:color-mix(in srgb,#edd4b8 84%,var(--raised));
+ --mat-well:color-mix(in srgb,#ecd6c1 84%,var(--well));
+ --leather-hide:url("/textures/baked/leather-light.webp");
+ --leather-edge:color-mix(in srgb,#976c4b 86%,var(--shade));
+ --leather-wax:#fff7e83d;
+ --leather-shoulder:#fff9e8b0;
+ --leather-burnish:#69381e48;
+ --leather-under:#6d381814;
+ --leather-dye:color-mix(in srgb,var(--mat-panel) 17%,transparent);
+ --leather-well-dye:color-mix(in srgb,var(--mat-well) 13%,transparent);
+ --leather-secondary:color-mix(in srgb,var(--muted) 45%,var(--ink));
+ --leather-accent:color-mix(in srgb,var(--accent) 72%,#200d0a);
+ --leather-mint:color-mix(in srgb,var(--mint) 68%,#091e1c);
+ --leather-iris:color-mix(in srgb,var(--iris) 72%,#23142d);
+ --sink:inset 2px 4px 6px -1px #63381f38,inset -2px -3px 5px -2px var(--leather-wax);
+}
+:root[data-material="leather"] .housing{
+ --fx-size:17px;
+ --fx-inset:10px;
+}
+:root[data-material="leather"] :is(.plate,.mode,.key,.bubble):nth-child(even){
+ --surface-tex-position:-127px -61px;
+}
+:root[data-material="leather"] :is(.plate,.mode,.key,.bubble):nth-child(3n){
+ --surface-tex-position:-243px -159px;
+}
+:root[data-material="leather"] :is(.post,.shared,.widget,.question,.composer,.mode):not(.is-down,:active)>.depth>.skin::before{
+ background-image:
+  linear-gradient(180deg,var(--leather-shoulder),transparent 5px,
+   transparent calc(100% - 8px),var(--leather-burnish)),
+  var(--light);
+}
+:root[data-material="leather"] .surface[data-role="row"]:not(.is-down,:hover,:active){
+ --paint-tex:var(--leather-hide);
+ --paint-size:384px 384px;
+ --light:
+  radial-gradient(ellipse 90% 65% at 23% 0,var(--leather-wax),transparent),
+  linear-gradient(var(--leather-dye),var(--leather-dye));
+}
+:root[data-material="leather"] .widget :is(.trend,.chatlink):nth-of-type(even):not(.is-down,:hover,:active){
+ --surface-tex-position:-151px -89px;
+ --light:linear-gradient(var(--leather-under),var(--leather-under));
+}
+:root[data-material="leather"] .surface:is([data-role="input"],.is-down){
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+}
+:root[data-material="leather"] .surface[data-role="pill"]{
+ --paint-tex:var(--leather-hide);
+ --paint-size:384px 384px;
+ --key-light:radial-gradient(ellipse 85% 7px at 28% 0,#fff3,transparent 95%);
+ --key-reflect:inset 2px 4px 6px -3px #fff5,inset -2px -5px 6px -3px #200c0738;
+ --lift:0 3px 1px color-mix(in srgb,var(--accent) 62%,var(--leather-edge)),1px 5px 5px var(--shadow);
+ --hover-shadow:0 4px 1px color-mix(in srgb,var(--accent) 62%,var(--leather-edge)),2px 8px 8px var(--shadow);
+}
+:root[data-material="leather"] :is(.search,.write,.chat-entry) input{
+ background:none;
+}
+:root[data-material="leather"] :is(.surface.is-down .i,.mark svg,.count,.led){
+ filter:none;
+ box-shadow:none;
+}
+:root[data-material="leather"] .count{
+ background:none;
+ color:var(--leather-accent);
+}
+:root[data-material="leather"] .stats>div:nth-child(2){
+ background:none;
+}
+:root[data-material="leather"] :is(.sidefoot,.handle,.friend,.muted,.removed,.day,.post-author span,.post time,.message-meta time,.mine time,.chat-top p,.modes-title p,.mode-description,.stats span,.chattext small,.trend-total,.preview-copy small,.preview-id small,.preview-menu h3,.actions,.more,.search){
+ color:var(--leather-secondary);
+}
+:root[data-material="leather"] #mode-newspaper .mode-description{
+ color:var(--leather-secondary);
+}
+:root[data-material="leather"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab):not(:hover){
+ color:var(--leather-secondary);
+}
+:root[data-material="leather"] :is(.trend .rank,.tab.posttab,.tag,.mention,.question .eyebrow,.question .key,.warning button,.surface.is-down,.mode[aria-pressed="true"] .mode-name,.reaction[aria-pressed="true"]>.reaction-face){
+ color:var(--leather-accent);
+}
+:root[data-material="leather"] :is(.own,.note strong,.note .i){
+ color:var(--leather-mint);
+}
+:root[data-material="leather"] .label{
+ color:var(--leather-iris);
+}
+:root[data-material="leather"] input::placeholder{
+ color:var(--leather-secondary);
+ opacity:1;
+}
+:root[data-material="leather"] .surface:has(>.fx) .surface>:is(.fx,.fx-seat),
+:root[data-material="leather"] :is(.rail,.tabbar,.profile-tabs)>:is(.fx,.fx-seat){
+ visibility:hidden!important;
+}
+}

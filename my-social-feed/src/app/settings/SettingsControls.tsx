@@ -38,7 +38,7 @@ export function RangeSetting({ label, display, value, min, max, step, onChange, 
         data-testid={testId}
       />
       {hints && (
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#999" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--muted)" }}>
           <span>{hints[0]}</span>
           <span>{hints[1]}</span>
         </div>

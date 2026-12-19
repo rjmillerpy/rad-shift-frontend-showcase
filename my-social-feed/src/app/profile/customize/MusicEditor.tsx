@@ -72,7 +72,7 @@ export default function MusicEditor({ onSaved }: Props) {
   return (
     <section aria-label="Music" style={{ border: "1px solid #ccd", borderRadius: 8, padding: 12, display: "grid", gap: 10 }}>
       <h2 style={{ margin: 0, fontSize: 16 }}>Music</h2>
-      <p style={{ margin: 0, fontSize: 13, color: "#556" }}>Link your {SERVICES_HINT}: profiles, artists, tracks, albums or playlists.</p>
+      <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>Link your {SERVICES_HINT}: profiles, artists, tracks, albums or playlists.</p>
       <form onSubmit={add} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <label style={{ flex: 1, minWidth: 200, display: "grid", gap: 4, fontSize: 14 }}>
           Music link

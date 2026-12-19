@@ -67,7 +67,7 @@ export default function TopFriendsEditor({ friends, onSaved }: Props) {
     <fieldset style={{ border: "1px solid #ccd", borderRadius: 8, padding: 12 }}>
       <legend style={{ fontWeight: 600 }}>Top Friends ({chosen.length}/{MAX_TOP_FRIENDS})</legend>
       {chosen.length === 0 ? (
-        <p style={{ fontSize: 13, color: "#556", margin: 0 }}>None yet. Add people you follow below.</p>
+        <p style={{ fontSize: 13, color: "var(--muted)", margin: 0 }}>None yet. Add people you follow below.</p>
       ) : (
         <ol aria-label="Your Top Friends" style={{ margin: 0, paddingLeft: 22 }}>
           {chosen.map((friend, index) => (
@@ -88,7 +88,7 @@ export default function TopFriendsEditor({ friends, onSaved }: Props) {
         {results.map((person) => (
           <li key={person.username} style={{ padding: "2px 0" }}>
             {chosenNames.has(person.username) ? (
-              <span style={{ fontSize: 14, color: "#556" }}>✓ {person.username} (added)</span>
+              <span style={{ fontSize: 14, color: "var(--muted)" }}>✓ {person.username} (added)</span>
             ) : (
               <button type="button" disabled={full} onClick={() => setChosen([...chosen, person])} aria-label={`Add ${person.username}`}>
                 + {person.username}
@@ -96,8 +96,8 @@ export default function TopFriendsEditor({ friends, onSaved }: Props) {
             )}
           </li>
         ))}
-        {results.length === 0 && <li style={{ fontSize: 13, color: "#556" }}>{query ? "Nobody you follow starts with that." : "You don't follow anyone yet."}</li>}
-        {hasMore && <li style={{ fontSize: 12, color: "#556" }}>More match: type more of the name.</li>}
+        {results.length === 0 && <li style={{ fontSize: 13, color: "var(--muted)" }}>{query ? "Nobody you follow starts with that." : "You don't follow anyone yet."}</li>}
+        {hasMore && <li style={{ fontSize: 12, color: "var(--muted)" }}>More match: type more of the name.</li>}
       </ul>
       <button type="button" onClick={() => void save()} disabled={saving} style={{ marginTop: 10 }}>
         {saving ? "Saving…" : "Save Top Friends"}

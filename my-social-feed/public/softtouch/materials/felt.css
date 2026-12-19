@@ -1,0 +1,209 @@
+@layer softtouch {
+:root[data-material="felt"]{
+ --mat-ground:color-mix(in srgb,#292531 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#342f3c 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#3d3645 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#211e29 82%,var(--well));
+ --shape-key:7px 10px 8px 9px / 9px 7px 10px 8px;
+ --shape-pill:10px 12px 9px 11px / 11px 9px 12px 10px;
+ --shape-panel:12px 15px 11px 14px / 14px 11px 15px 12px;
+ --shape-frame:19px 22px 18px 21px / 21px 18px 22px 19px;
+ --shape-avatar:39% 44% 40% 43%;
+ --shape-input:8px 7px 10px 8px;
+ --felt-stock:url("/textures/baked/felt-dark.webp");
+ --surface-tex:var(--felt-stock);
+ --surface-tex-size:384px 384px;
+ --sample:var(--fibres);
+ --sample-size:144px 144px;
+ --sample-opacity:.17;
+ --sample-blend:normal;
+ --frame-grain:.15;
+ --felt-side:#211b2a;
+ --felt-cut:#64596f;
+ --felt-soft:#e7d8f02b;
+ --felt-under:#140e2052;
+ --felt-dye:color-mix(in srgb,var(--mat-panel) 13%,transparent);
+ --felt-edge-opacity:.54;
+ --felt-secondary:color-mix(in srgb,var(--muted) 72%,var(--ink));
+ --felt-accent:color-mix(in srgb,var(--accent) 72%,white);
+ --felt-mint:color-mix(in srgb,var(--mint) 78%,white);
+ --felt-iris:color-mix(in srgb,var(--iris) 78%,white);
+ --felt-well-dye:color-mix(in srgb,var(--mat-well) 16%,transparent);
+ --well-tex:linear-gradient(var(--felt-well-dye) 0 0),var(--felt-stock);
+ --well-tex-size:100% 100%,384px 384px;
+ --field:linear-gradient(151deg,#f6eaff08,transparent 44%,#100c1a1c);
+ --key-light:
+  linear-gradient(157deg,#f8eaff10,transparent 52%,#100e1714),
+  linear-gradient(var(--felt-dye),var(--felt-dye));
+ --panel-light:
+  linear-gradient(148deg,#f7eaff0e,transparent 48%,#17111e15),
+  linear-gradient(var(--felt-dye),var(--felt-dye));
+ --key-reflect:
+  inset 2px 3px 5px -3px var(--felt-soft),
+  inset -1px -4px 5px -3px var(--felt-under);
+ --panel-reflect:
+  inset 2px 4px 7px -4px var(--felt-soft),
+  inset -2px -5px 7px -3px var(--felt-under);
+ --well-light:linear-gradient(180deg,var(--felt-under),transparent 12px);
+ --pressed-light:linear-gradient(180deg,var(--felt-under),transparent 11px);
+ --lift:0 4px 1px var(--felt-side),1px 7px 5px var(--shadow);
+ --plate:0 6px 1px var(--felt-side),2px 10px 8px var(--shadow);
+ --sink:inset 2px 5px 7px var(--shadow),inset 0 -2px 4px var(--ambient);
+ --hover-shadow:0 5px 1px var(--felt-side),2px 10px 9px var(--shadow);
+ --fx-1:url("/textures/parts/fx-felt-1.png");
+ --fx-2:url("/textures/parts/fx-felt-2.png");
+ --fx-3:url("/textures/parts/fx-felt-3.png");
+ --fx-sh-1:url("/textures/parts/fx-felt-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-felt-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-felt-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="felt"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#dad3c6 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#efe9df 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#ebe5da 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#e6e0d6 82%,var(--well));
+ --felt-stock:url("/textures/baked/felt-light.webp");
+ --felt-side:#aaa091;
+ --felt-cut:#fff8ea;
+ --felt-soft:#fffdf76b;
+ --felt-under:#55473920;
+ --felt-dye:color-mix(in srgb,var(--mat-panel) 21%,transparent);
+ --felt-well-dye:color-mix(in srgb,var(--mat-well) 14%,transparent);
+ --felt-edge-opacity:.7;
+ --felt-secondary:color-mix(in srgb,var(--muted) 38%,var(--ink));
+ --felt-accent:color-mix(in srgb,var(--accent) 62%,#170f15);
+ --felt-mint:color-mix(in srgb,var(--mint) 62%,#071c1b);
+ --felt-iris:color-mix(in srgb,var(--iris) 65%,#21142d);
+ --sample-opacity:.13;
+ --frame-grain:.12;
+ --field:linear-gradient(151deg,#fffdf42b,transparent 48%,#4b392b13);
+ --key-light:linear-gradient(157deg,#fffdf739,transparent 55%,#55473912);
+ --panel-light:linear-gradient(148deg,#fffdf72b,transparent 52%,#5547390f);
+ --sink:inset 2px 4px 6px -1px #513d322e,inset 0 -2px 4px #fffaf34d;
+ --pressed-light:linear-gradient(180deg,#55473922,transparent 9px);
+}
+:root[data-material="felt"] .housing{
+ --fx-size:17px;
+ --fx-inset:10px;
+}
+:root[data-material="felt"] :is(.plate,.mode,.key,.bubble):nth-child(even){
+ --surface-tex-position:-117px -79px;
+}
+:root[data-material="felt"] :is(.plate,.mode,.key,.bubble):nth-child(3n){
+ --surface-tex-position:-242px -181px;
+}
+:root[data-material="felt"] :is(.plate,.mode,.key,.bubble):nth-child(even)>.depth>.skin::after{
+ background-position:-49px -87px;
+}
+:root[data-material="felt"] :is(.housing,.plate,.mode,.key,.emblem,.groupbadge,.bubble):not(.is-down):not(:active)>.depth::before{
+ content:"";
+ position:absolute;
+ inset:3px 0 -4px;
+ border-radius:inherit;
+ pointer-events:none;
+ background-color:var(--felt-side);
+ background-image:
+  linear-gradient(180deg,transparent calc(100% - 7px),var(--felt-under)),
+  var(--fibres);
+ background-size:100% 100%,119px 119px;
+ background-blend-mode:normal,soft-light;
+ filter:url(#felt-section);
+}
+:root[data-material="felt"] :is(.housing,.plate,.mode,.key,.emblem,.groupbadge,.bubble):not(.is-down):not(:active)>.depth::after{
+ content:"";
+ position:absolute;
+ inset:-.6px;
+ border-radius:inherit;
+ pointer-events:none;
+ background-color:var(--felt-cut);
+ background-image:var(--fibres);
+ background-size:126px 126px;
+ filter:url(#felt-loose-cut);
+ opacity:var(--felt-edge-opacity);
+}
+:root[data-material="felt"] :is(.plate,.mode)>.depth>.skin::after{
+ background-image:var(--fibres),var(--fibres);
+ background-size:144px 144px,111px 111px;
+ background-position:0 0,-63px -37px;
+ opacity:.13;
+}
+:root[data-material="felt"] .surface[data-role="row"]:not(.is-down,:hover,:active){
+ --paint-tex:var(--felt-stock);
+ --paint-size:384px 384px;
+ --local-grain:.105;
+ --light:linear-gradient(156deg,var(--felt-soft),transparent 58%);
+}
+:root[data-material="felt"] .widget :is(.trend,.chatlink):nth-of-type(even):not(.is-down,:hover,:active){
+ --light:linear-gradient(#140e202b,#140e202b);
+ --surface-tex-position:-136px -203px;
+}
+:root[data-material="felt"][data-mood="light"] .surface[data-role="row"]:not(.is-down,:hover,:active){
+ --paint-tex:linear-gradient(#fffaf326 0 0),var(--felt-stock);
+ --paint-size:100% 100%,384px 384px;
+ --local-grain:.105;
+ --light:linear-gradient(156deg,#fffdf719,transparent 58%);
+}
+:root[data-material="felt"][data-mood="light"] .widget :is(.trend,.chatlink):nth-of-type(even):not(.is-down,:hover,:active){
+ --light:linear-gradient(165deg,#fffaf318,#5547390b);
+}
+:root[data-material="felt"] .surface:is([data-role="input"],.is-down){
+ --paint-tex:var(--well-tex);
+ --paint-size:var(--well-tex-size);
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="felt"] .surface[data-role="pill"]{
+ --paint-tex:var(--felt-stock);
+ --paint-size:384px 384px;
+ --local-grain:var(--sample-opacity);
+ --key-light:linear-gradient(158deg,#fff1,transparent 57%,#100e1710);
+ --lift:0 4px 1px color-mix(in srgb,var(--accent) 67%,var(--shade)),1px 6px 5px var(--shadow);
+ --hover-shadow:0 5px 1px color-mix(in srgb,var(--accent) 67%,var(--shade)),2px 9px 8px var(--shadow);
+}
+:root[data-material="felt"] :is(.search,.write,.chat-entry) input{
+ background:none;
+}
+:root[data-material="felt"] :is(.surface.is-down .i,.mark svg,.count,.led){
+ filter:none;
+ box-shadow:none;
+}
+:root[data-material="felt"] .count{
+ background:none;
+ color:var(--felt-accent);
+}
+:root[data-material="felt"] .stats>div:nth-child(2){
+ background:none;
+}
+:root[data-material="felt"] :is(.sidefoot,.handle,.friend,.muted,.removed,.day,.post-author span,.post time,.message-meta time,.mine time,.chat-top p,.modes-title p,.mode-description,.stats span,.chattext small,.trend-total,.preview-copy small,.preview-id small,.preview-menu h3,.actions,.more,.search){
+ color:var(--felt-secondary);
+}
+:root[data-material="felt"] #mode-newspaper .mode-description{
+ color:var(--felt-secondary);
+}
+:root[data-material="felt"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab):not(:hover){
+ color:var(--felt-secondary);
+}
+:root[data-material="felt"] :is(.trend .rank,.tab.posttab,.tag,.mention,.question .eyebrow,.question .key,.warning button,.surface.is-down,.mode[aria-pressed="true"] .mode-name,.reaction[aria-pressed="true"]>.reaction-face){
+ color:var(--felt-accent);
+}
+:root[data-material="felt"] :is(.own,.note strong,.note .i){
+ color:var(--felt-mint);
+}
+:root[data-material="felt"] .label{
+ color:var(--felt-iris);
+}
+:root[data-material="felt"] input::placeholder{
+ color:var(--felt-secondary);
+ opacity:1;
+}
+:root[data-material="felt"] .surface:has(>.fx) .surface>:is(.fx,.fx-seat),
+:root[data-material="felt"] :is(.rail,.tabbar,.profile-tabs)>:is(.fx,.fx-seat){
+ visibility:hidden!important;
+}
+
+
+:root[data-material="felt"][data-mood="light"] .tab.posttab{color:color-mix(in srgb,var(--felt-accent) 82%,#000)}
+}

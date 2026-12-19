@@ -23,7 +23,7 @@ export default function SharedPost({ post: shared }: Readonly<{ post: Post }>) {
   const covered = Boolean(post.content_warning) && !revealed;
   return (
     <div id={`post-${post.id}`} style={{ ...card, color: "#111", textAlign: "left", maxWidth: 420 }}>
-      <Link href={`/profile/${encodeURIComponent(post.username)}`} style={{ fontWeight: 700 }}>{post.username}</Link>
+      <Link href={`/profile/${encodeURIComponent(post.username)}`} style={{ fontWeight: 700, color: "#0056b3" }}>{post.username}</Link>
       <AiLabelBadge label={post.ai_label} />
       {covered ? (
         <p>
@@ -38,7 +38,7 @@ export default function SharedPost({ post: shared }: Readonly<{ post: Post }>) {
           )}
         </>
       )}
-      <Link href={`/post/${post.id}`} style={{ fontSize: 13 }}>Open post</Link>
+      <Link href={`/post/${post.id}`} style={{ fontSize: 13, color: "#0056b3" }}>Open post</Link>
       <PostActions
         {...postActionState(post)}
         {...actions}

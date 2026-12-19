@@ -62,6 +62,7 @@ export default function AgoraPage() {
     <div style={{
       minHeight: "100vh",
       background: "#e8e0d0",
+      color: "#333",
       fontFamily: "'Verdana', 'Geneva', 'Tahoma', sans-serif",
       fontSize: "13px",
     }}>
@@ -78,8 +79,8 @@ export default function AgoraPage() {
           <h1 style={{ fontSize: "22px", margin: 0, fontWeight: "bold", textShadow: "1px 1px 2px rgba(0,0,0,0.3)" }}>
             Agora
           </h1>
-          <div style={{ fontSize: "11px", color: "#a8c8b8" }}>
-            {token ? <Link href="/profile" style={{ color: "#a8c8b8", textDecoration: "none" }}>My Profile</Link> : <Link href="/login" style={{ color: "#a8c8b8", textDecoration: "none" }}>Log In / Register</Link>}
+          <div style={{ fontSize: "11px", color: "#d0ebdd" }}>
+            {token ? <Link href="/profile" style={{ color: "#d0ebdd", textDecoration: "none" }}>My Profile</Link> : <Link href="/login" style={{ color: "#d0ebdd", textDecoration: "none" }}>Log In / Register</Link>}
           </div>
         </div>
       </div>
@@ -92,7 +93,7 @@ export default function AgoraPage() {
         borderBottom: "1px solid #b0a890",
       }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-          <Link href="/" style={{ color: "#555", textDecoration: "none" }}>Home</Link>
+          <Link href="/" style={{ color: "#444", textDecoration: "none" }}>Home</Link>
           {" > "}
           <span style={{ color: "#333", fontWeight: "bold" }}>Agora Forum</span>
         </div>
@@ -115,7 +116,7 @@ export default function AgoraPage() {
               style={{
                 padding: "8px 20px",
                 background: tab === t.key ? "#fff" : "transparent",
-                color: tab === t.key ? "#2d5f4a" : "#b0d0c0",
+                color: tab === t.key ? "#2d5f4a" : "#d0ebdd",
                 border: "none",
                 borderRight: "1px solid #1a4035",
                 cursor: "pointer",
@@ -147,9 +148,9 @@ export default function AgoraPage() {
           </thead>
           <tbody>
             {loading && posts.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "20px", textAlign: "center", color: "#888" }}>Loading posts...</td></tr>
+              <tr><td colSpan={5} style={{ padding: "20px", textAlign: "center", color: "#666" }}>Loading posts...</td></tr>
             ) : posts.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "20px", textAlign: "center", color: "#888" }}>No posts yet. Be the first!</td></tr>
+              <tr><td colSpan={5} style={{ padding: "20px", textAlign: "center", color: "#666" }}>No posts yet. Be the first!</td></tr>
             ) : (
               posts.map((post, i) => {
                 const postNum = page * POSTS_PER_PAGE + i + 1;
@@ -167,7 +168,7 @@ export default function AgoraPage() {
                     onClick={() => router.push(`/agora/${post.id}`)}
                   >
                     {/* Number */}
-                    <td style={{ padding: "8px 10px", color: "#888", fontSize: "11px", verticalAlign: "top" }}>
+                    <td style={{ padding: "8px 10px", color: "#666", fontSize: "11px", verticalAlign: "top" }}>
                       {postNum}
                     </td>
 
@@ -177,9 +178,9 @@ export default function AgoraPage() {
                         {briefText(post, truncate(post.text, LIST_ROW_PREVIEW_CHARS))}
                       </div>
                       {isAiLabelled(post) && <span style={{ fontSize: "10px", color: "#3730a3", marginRight: "6px" }}>[{AI_TAG}]</span>}
-                      {showsMedia(post) && post.image_url && <span style={{ fontSize: "10px", color: "#888" }}>[img]</span>}
-                      {showsMedia(post) && post.video_url && <span style={{ fontSize: "10px", color: "#888" }}>[video]</span>}
-                      {showsMedia(post) && post.audio_url && <span style={{ fontSize: "10px", color: "#888" }}>[audio]</span>}
+                      {showsMedia(post) && post.image_url && <span style={{ fontSize: "10px", color: "#666" }}>[img]</span>}
+                      {showsMedia(post) && post.video_url && <span style={{ fontSize: "10px", color: "#666" }}>[video]</span>}
+                      {showsMedia(post) && post.audio_url && <span style={{ fontSize: "10px", color: "#666" }}>[audio]</span>}
                       {(post.replies_count ?? 0) > 0 && (
                         <span style={{ fontSize: "10px", color: "#666", marginLeft: "8px" }}>
                           💬 {post.replies_count} {post.replies_count === 1 ? "reply" : "replies"}
@@ -207,7 +208,7 @@ export default function AgoraPage() {
                     </td>
 
                     {/* Date */}
-                    <td style={{ padding: "8px 10px", textAlign: "right", fontSize: "10px", color: "#888", verticalAlign: "top" }}>
+                    <td style={{ padding: "8px 10px", textAlign: "right", fontSize: "10px", color: "#666", verticalAlign: "top" }}>
                       {postedAt.toLocaleDateString()}
                       <br />
                       <span style={{ fontSize: "9px" }}>{postedAt.toLocaleTimeString()}</span>
@@ -240,7 +241,7 @@ export default function AgoraPage() {
               style={{
                 padding: "3px 10px", border: "1px solid #a09880", borderRadius: "2px",
                 background: page === 0 ? "#e0d8c8" : "#fff", cursor: page === 0 ? "default" : "pointer",
-                fontSize: "11px", fontFamily: "inherit", color: page === 0 ? "#aaa" : "#333",
+                fontSize: "11px", fontFamily: "inherit", color: page === 0 ? "#555" : "#333",
               }}
             >
               « Prev
@@ -253,19 +254,19 @@ export default function AgoraPage() {
               style={{
                 padding: "3px 10px", border: "1px solid #a09880", borderRadius: "2px",
                 background: !hasMore ? "#e0d8c8" : "#fff", cursor: !hasMore ? "default" : "pointer",
-                fontSize: "11px", fontFamily: "inherit", color: !hasMore ? "#aaa" : "#333",
+                fontSize: "11px", fontFamily: "inherit", color: !hasMore ? "#555" : "#333",
               }}
             >
               Next »
             </button>
           </div>
-          <span style={{ color: "#555" }}>
+          <span style={{ color: "#444" }}>
             Showing {posts.length > 0 ? page * POSTS_PER_PAGE + 1 : 0}-{page * POSTS_PER_PAGE + posts.length} posts
           </span>
         </div>
 
         {/* Forum footer */}
-        <div style={{ textAlign: "center", padding: "16px", fontSize: "10px", color: "#999" }}>
+        <div style={{ textAlign: "center", padding: "16px", fontSize: "10px", color: "#555" }}>
           Powered by RadShift Agora
         </div>
       </div>

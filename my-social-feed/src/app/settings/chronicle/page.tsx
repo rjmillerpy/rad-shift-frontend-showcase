@@ -47,10 +47,10 @@ export default function ChronicleSettingsPage() {
   return (
     <div style={{ padding: 20, maxWidth: 600, margin: "auto" }}>
       <FloatingButtons hideComposer />
-      <Link href="/chronicle" style={{ color: "#5c3d2e", textDecoration: "none", fontSize: 14 }}>&larr; Back to chronicle</Link>
+      <Link href="/chronicle" style={{ color: "var(--accent)", textDecoration: "none", fontSize: 14 }}>&larr; Back to chronicle</Link>
 
-      <h2 style={{ marginTop: 16, fontFamily: "'Georgia', serif", color: "#3c2415" }}>Chronicle Settings</h2>
-      <p style={{ color: "#666", fontSize: 13, marginBottom: 20 }}>
+      <h2 style={{ marginTop: 16, fontFamily: "'Georgia', serif", color: "var(--ink)" }}>Chronicle Settings</h2>
+      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 20 }}>
         Customize how your chronicle reads and feels.
       </p>
 

@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import SafePost from "@/components/feedMode/SafePost";
@@ -7,6 +7,7 @@ import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
 import { GALLERY_CELL_SIZES, srcSetFor } from "@/lib/imageVariants";
+import { useBrowserValue } from "@/hooks/useBrowserValue";
 import { clipping, issueNumber, ransomNote } from "./clippings";
 
 const THEME: ModeTheme = {
@@ -31,12 +32,13 @@ export default function ZinePage() {
   const [tab, setTab] = useState<FeedTab>("algo");
   const feed = useFeed(tab, PAGE_SIZE);
   const interactions = usePostInteractions(feed.setPosts);
-  const issue = useMemo(() => issueNumber(new Date()), []);
+  // Counted from the reader's own date, in the browser only (see useBrowserValue).
+  const issue = useBrowserValue(() => issueNumber(new Date()));
 
   return (
     <ModeShell
       title={<Title />}
-      subtitle={<div style={{ fontSize: 12, marginTop: 6 }}>issue #{issue} · free · copy it, pass it on</div>}
+      subtitle={<div style={{ fontSize: 12, marginTop: 6 }}>{issue === null ? "\u00a0" : `issue #${issue} · free · copy it, pass it on`}</div>}
       theme={THEME}
       tab={tab}
       onTabChange={setTab}

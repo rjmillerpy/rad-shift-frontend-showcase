@@ -1,0 +1,191 @@
+.finish[data-material="rubber"]{
+ --shape-key:11px;
+ --role-radius:11px;
+ --local-grain:.34;
+ --light:linear-gradient(180deg,var(--rubber-graze),transparent 6px,transparent 67%,var(--rubber-return));
+ --reflection:inset 2px 4px 6px -3px var(--rubber-shoulder),inset -2px -5px 6px -3px var(--rubber-heel);
+ --relief:0 2px 3px var(--ambient);
+}
+
+.finish[data-material="felt"].preview-swatch{
+ --shape-key:5px 7px 5px 6px;
+ --role-radius:5px 7px 5px 6px;
+ --paint-tex:var(--felt-stock);
+ --paint-size:384px 384px;
+ --surface-tex-position:-128px -78px;
+ --local-grain:.26;
+ --relief:0 3px 1px var(--felt-side),1px 4px 4px var(--ambient);
+}
+
+.finish[data-material="felt"]>.depth::after{
+ content:"";
+ position:absolute;
+ inset:-.5px;
+ border-radius:inherit;
+ pointer-events:none;
+ background:var(--felt-cut);
+ filter:url(#felt-loose-cut);
+ opacity:.72;
+}
+
+.finish[data-material="leather"].preview-swatch{
+ --shape-key:7px / 6px;
+ --role-radius:7px / 6px;
+ --paint-tex:var(--leather-hide);
+ --paint-size:384px 384px;
+ --surface-tex-position:-109px -143px;
+ --relief:0 3px 1px var(--leather-edge),1px 4px 4px var(--ambient);
+ --light:radial-gradient(ellipse 94% 72% at 26% 5%,var(--leather-wax),transparent 90%);
+ --reflection:inset 1px 3px 4px -2px var(--leather-shoulder),inset -1px -4px 4px -2px var(--leather-burnish);
+}
+
+.finish[data-material="glass"]{
+ --shape-key:7px;
+ --role-radius:7px;
+ --alpha:33%;
+ --local-grain:var(--sample-opacity);
+ --blur:none;
+ --light:
+  radial-gradient(ellipse 82% 4px at 24% 0%,#ffffffdc,transparent),
+  radial-gradient(ellipse 4px 78% at 0% 22%,#ffffff97,transparent),
+  linear-gradient(120deg,#ffffff22,transparent 53%);
+ --reflection:
+  inset 2px 3px 4px -2px var(--glass-polish),
+  inset -3px -4px 4px -2px var(--glass-depth);
+ --relief:1px 3px 4px var(--ambient);
+ background:linear-gradient(135deg,var(--field-a),var(--field-b) 54%,var(--field-c));
+}
+
+.finish[data-material="ceramic"]{
+ --shape-key:8px;
+ --role-radius:8px;
+ --local-grain:var(--fleck-strength);
+ --light:
+  radial-gradient(ellipse 47% 33% at 29% 16%,var(--glaze-light),transparent 92%),
+  linear-gradient(168deg,#ffffff32,transparent 42% 65%,var(--glaze-pool));
+ --reflection:
+  inset 2px 3px 4px -2px #ffffff8c,
+  inset -2px -4px 4px -2px var(--glaze-pool);
+ --relief:0 2px 2px -1px var(--shadow),1px 4px 4px var(--ambient);
+}
+
+.finish[data-material="walnut"].preview-swatch{
+ --role-radius:16px / 15px;
+ --local-grain:.8;
+ --sample-position:-94px -51px;
+ --relief:0 3px 1px var(--walnut-side),1px 6px 6px var(--shadow),2px 9px 11px -3px var(--ambient);
+}
+
+.finish[data-material="marble"].preview-swatch{
+ --sample-size:146px 97px,118px 83px;
+ --local-grain:.85;
+ --lift:0 2px 1px var(--marble-foot),1px 3px 3px var(--ambient);
+}
+
+.finish[data-material="marble"]>.depth>.skin::after{
+ background-position:22% 50%,40% 30%;
+}
+
+.finish[data-material="paper"].preview-swatch{
+ --shape-key:1px;
+ --role-radius:1px;
+ --role-clip:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);
+ --face:var(--mat-panel);
+ --paint-tex:none;
+ --local-grain:var(--sample-opacity);
+ --sample-position:0 1px,9px 0,71px 36px;
+ --light:linear-gradient(225deg,transparent 5px,var(--paper-fold-high) 5.2px,var(--paper-fold-low) 9.8px,transparent 10px);
+ --relief:var(--plate);
+ --silhouette:var(--drop-panel);
+}
+
+.finish[data-material="paper"]>.depth::after{
+ content:"";
+ position:absolute;
+ right:0;
+ top:0;
+ width:7px;
+ height:7px;
+ pointer-events:none;
+ clip-path:polygon(0 0,100% 100%,0 100%);
+ background:linear-gradient(45deg,var(--paper-fold-low),var(--paper-fold-high));
+}
+
+.finish[data-material="linen"].preview-swatch{
+ --role-radius:2px 6px 6px 2px;
+ --local-grain:1;
+ --light:var(--linen-spine);
+ --lift:0 2px .5px var(--linen-board),1px 3px 3px var(--ambient);
+}
+
+.finish[data-material="linen"]>.depth>.skin::after{
+ background-position:-71px -133px;
+ background-size:var(--linen-face-scale);
+ filter:var(--linen-face-filter);
+}
+
+.finish[data-material="linen"]>.depth>.skin::before{
+ z-index:1;
+ background-size:11px 100%;
+ background-repeat:no-repeat;
+}
+
+.finish[data-material="carbon"].preview-swatch{
+ --shape-key:4px;
+ --role-radius:4px;
+ --face:var(--mat-raised);
+ --paint-tex:var(--carbon-twill);
+ --paint-size:512px 512px;
+ --surface-tex-position:-117px -69px;
+ --surface-tex-blend:normal;
+ --local-grain:0;
+ --light:
+  radial-gradient(ellipse 82% 4px at 25% 0,var(--carbon-glint),transparent),
+  radial-gradient(ellipse 99% 125% at 15% -18%,var(--carbon-coat),transparent 89%);
+ --reflection:var(--key-reflect);
+ --relief:0 2px 0 var(--carbon-side),1px 4px 4px var(--carbon-contact);
+}
+
+.finish[data-material="aluminium"].preview-swatch{
+ --role-radius:4px;
+ --role-clip:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+ --face:var(--mat-raised);
+ --paint-tex:var(--aluminium-stock);
+ --paint-size:512px 512px;
+ --surface-tex-position:-103px -73px;
+ --surface-tex-blend:normal;
+ --local-grain:0;
+ --light:linear-gradient(140deg,#ffffff32,transparent 63%,#12191f22);
+ --reflection:var(--key-reflect);
+ --silhouette:drop-shadow(0 2px .4px var(--aluminium-side)) drop-shadow(0 2px 1.5px var(--aluminium-contact));
+}
+
+.finish[data-material="obsidian"].preview-swatch{
+ --obsidian-origin:-124px -39px;
+ --face:var(--mat-raised);
+ --paint-tex:var(--obsidian-glass);
+ --paint-size:var(--obsidian-scale);
+ --surface-tex-position:var(--obsidian-origin);
+ --surface-tex-blend:normal;
+ --local-grain:0;
+ --role-radius:3px;
+ --role-clip:polygon(6px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 7px),calc(100% - 7px) 100%,3px 100%,0 calc(100% - 3px),0 6px);
+ --light:
+  linear-gradient(119deg,transparent 4%,#d5e9ff40 17%,#f2f8ffae 27%,#ffffff09 28%,transparent 35%),
+  var(--obsidian-edge);
+ --reflection:var(--key-reflect);
+ --silhouette:drop-shadow(0 2px .5px var(--obsidian-side)) drop-shadow(1px 2px 2px var(--obsidian-contact));
+}
+
+.finish[data-material="obsidian"]>.depth>.skin::after{
+ background-image:var(--obsidian-magma);
+ background-size:var(--obsidian-scale);
+ background-position:var(--obsidian-origin);
+ opacity:var(--obsidian-emission);
+ mix-blend-mode:var(--obsidian-magma-blend);
+ mask-image:radial-gradient(ellipse 85% 35% at 50% 100%,#000 30%,transparent 100%);
+}
+
+.finish[data-material="obsidian"]>.depth>.skin::before{
+ z-index:2;
+}

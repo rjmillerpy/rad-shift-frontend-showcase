@@ -131,19 +131,19 @@ export default function AgoraThreadPage() {
   );
 
   if (loading) return (
-    <div style={{ minHeight: "100vh", background: "#e8e0d0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Verdana', sans-serif", color: "#888" }}>
+    <div style={{ minHeight: "100vh", background: "#e8e0d0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Verdana', sans-serif", color: "#555" }}>
       Loading thread...
     </div>
   );
 
   if (!post) return (
-    <div style={{ minHeight: "100vh", background: "#e8e0d0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Verdana', sans-serif", color: "#888" }}>
+    <div style={{ minHeight: "100vh", background: "#e8e0d0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Verdana', sans-serif", color: "#555" }}>
       Thread not found.
     </div>
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: "#e8e0d0", fontFamily: "'Verdana', 'Geneva', sans-serif", fontSize: "13px" }}>
+    <div style={{ minHeight: "100vh", background: "#e8e0d0", color: "#333", fontFamily: "'Verdana', 'Geneva', sans-serif", fontSize: "13px" }}>
       <FloatingButtons feedSettingsPath="/settings/agora" />
 
       {/* Header */}
@@ -156,9 +156,9 @@ export default function AgoraThreadPage() {
       {/* Breadcrumb */}
       <div style={{ background: "#d0c8b8", padding: "6px 20px", fontSize: "11px", borderBottom: "1px solid #b0a890" }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-          <Link href="/" style={{ color: "#555", textDecoration: "none" }}>Home</Link>
+          <Link href="/" style={{ color: "#444", textDecoration: "none" }}>Home</Link>
           {" > "}
-          <Link href="/agora" style={{ color: "#555", textDecoration: "none" }}>Agora Forum</Link>
+          <Link href="/agora" style={{ color: "#444", textDecoration: "none" }}>Agora Forum</Link>
           {" > "}
           <span style={{ color: "#333", fontWeight: "bold" }}>
             {briefText(post, truncate(post.text, BREADCRUMB_PREVIEW_CHARS))}
@@ -178,7 +178,7 @@ export default function AgoraThreadPage() {
         {/* Replies */}
         {replies.length > 0 && (
           <div style={{ marginTop: "2px" }}>
-            <div style={{ background: "#d0c8b8", padding: "4px 12px", fontSize: "11px", fontWeight: "bold", color: "#555", border: "1px solid #c0b8a0" }}>
+            <div style={{ background: "#d0c8b8", padding: "4px 12px", fontSize: "11px", fontWeight: "bold", color: "#444", border: "1px solid #c0b8a0" }}>
               {replies.length} {replies.length === 1 ? "Reply" : "Replies"}
             </div>
             {replies.map((reply, i) => (

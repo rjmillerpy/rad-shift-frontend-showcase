@@ -1,0 +1,415 @@
+@layer softtouch {
+:root[data-material="obsidian"]{
+ --mat-ground:color-mix(in srgb,#0c0e15 90%,var(--ground));
+ --mat-panel:color-mix(in srgb,#171922 88%,var(--panel));
+ --mat-raised:color-mix(in srgb,#20232e 88%,var(--raised));
+ --mat-well:color-mix(in srgb,#0b0e16 90%,var(--well));
+
+ --shape-key:3px 5px 2px 4px;
+ --shape-pill:5px 3px 6px 4px;
+ --shape-panel:5px 3px 6px 4px;
+ --shape-frame:11px 7px 13px 8px;
+ --shape-avatar:5px 3px 6px 4px;
+ --shape-input:4px 2px 5px 3px;
+ --clip-key:polygon(8px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 9px),calc(100% - 2px) calc(100% - 5px),calc(100% - 8px) 100%,5px 100%,0 calc(100% - 5px),0 7px,3px 3px);
+ --clip-pill:polygon(6px 0,calc(100% - 8px) 0,100% 7px,100% calc(100% - 5px),calc(100% - 5px) 100%,9px 100%,0 calc(100% - 7px),0 6px);
+ --clip-panel:polygon(11px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 12px),calc(100% - 2px) calc(100% - 7px),calc(100% - 6px) calc(100% - 3px),calc(100% - 12px) 100%,6px 100%,0 calc(100% - 6px),0 9px,4px 3px);
+ --clip-frame:polygon(15px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 18px),calc(100% - 3px) calc(100% - 10px),calc(100% - 9px) calc(100% - 4px),calc(100% - 18px) 100%,9px 100%,0 calc(100% - 9px),0 13px,5px 5px);
+ --clip-avatar:polygon(17% 0,89% 0,100% 12%,100% 81%,93% 92%,81% 100%,10% 100%,0 88%,0 17%);
+ --clip-input:polygon(5px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 6px),calc(100% - 6px) 100%,3px 100%,0 calc(100% - 3px),0 5px);
+
+ --obsidian-glass:url("/textures/baked/obsidian-dark.webp");
+ --obsidian-magma:url("/textures/baked/obsidian.magma-dark.webp");
+ --obsidian-scale:768px 768px;
+ --obsidian-origin:-38px -97px;
+ --obsidian-grade:url(#obsidian-black);
+ --obsidian-side:#05070d;
+ --obsidian-ridge:#e5f1ffd9;
+ --obsidian-return:#9db9e968;
+ --obsidian-cut:#02040ac9;
+ --obsidian-facet:#c4d9ff80;
+ --obsidian-flash:#e6f1ff23;
+ --obsidian-trace:#d0e1ff10;
+ --obsidian-mirror:#eef6ff99;
+ --obsidian-ember:#ff5a193d;
+ --obsidian-magma-blend:screen;
+ --obsidian-emission:.81;
+ --obsidian-contact:#02040c99;
+ --obsidian-ink:#fff;
+ --obsidian-secondary:color-mix(in srgb,var(--muted) 30%,white);
+ --obsidian-accent:color-mix(in srgb,var(--accent) 63%,white);
+ --obsidian-mint:color-mix(in srgb,var(--mint) 66%,white);
+ --obsidian-iris:color-mix(in srgb,var(--iris) 62%,white);
+ --obsidian-gold:color-mix(in srgb,var(--gold) 68%,white);
+
+ --obsidian-band:
+  linear-gradient(119deg,
+   transparent 4%,
+   var(--obsidian-trace) 9%,
+   var(--obsidian-flash) 18.5%,
+   var(--obsidian-flash) 19%,
+   #ffffff05 19.35%,
+   transparent 23% 29%,
+   #ffffff08 29.2%,
+   transparent 30.5% 77%,
+   #c6d9ff07 91%,
+   transparent);
+ --obsidian-edge:
+  linear-gradient(135deg,var(--obsidian-facet) 0 5px,transparent 8px),
+  linear-gradient(315deg,var(--obsidian-cut) 0 6px,transparent 10px);
+ --obsidian-shell:
+  radial-gradient(ellipse 43px 16px at 4px -7px,transparent 57%,#f0f7ffa8 60%,#a9c9ff39 64%,transparent 74%),
+  radial-gradient(ellipse 42px 18px at calc(100% + 9px) calc(100% + 5px),transparent 54%,var(--obsidian-return) 58%,transparent 69%);
+
+ --surface-tex:none;
+ --surface-tex-size:var(--obsidian-scale);
+ --surface-tex-blend:normal;
+ --surface-tex-position:var(--obsidian-origin);
+ --frame-tex:none;
+ --frame-tex-size:var(--obsidian-scale);
+ --panel-tex:none;
+ --panel-tex-size:var(--obsidian-scale);
+ --key-tex:none;
+ --key-tex-size:var(--obsidian-scale);
+ --well-tex:none;
+ --well-tex-size:var(--obsidian-scale);
+ --sample:var(--obsidian-glass);
+ --sample-size:var(--obsidian-scale);
+ --sample-position:var(--obsidian-origin);
+ --sample-opacity:1;
+ --sample-blend:normal;
+ --frame-grain:1;
+ --light-order:2;
+
+ --field:
+  linear-gradient(121deg,transparent 6%,#dceaff0d 19%,#dceaff15 19.3%,transparent 19.7% 70%,#b7ceff08),
+  linear-gradient(155deg,#090d1608,transparent 50%,#03050a25);
+ --field-opacity:1;
+ --key-light:
+  var(--obsidian-shell),
+  var(--obsidian-edge),
+  radial-gradient(ellipse 65% 4px at 27% 0,var(--obsidian-mirror),transparent 95%),
+  var(--obsidian-band);
+ --panel-light:
+  var(--obsidian-shell),
+  radial-gradient(ellipse 47% 5px at 24% 0,var(--obsidian-mirror),transparent 96%),
+  radial-gradient(ellipse 5px 62% at 0 19%,var(--obsidian-return),transparent 97%),
+  linear-gradient(135deg,var(--obsidian-facet) 0 7px,transparent 11px),
+  linear-gradient(315deg,var(--obsidian-cut) 0 8px,transparent 13px),
+  var(--obsidian-band);
+ --well-light:
+  linear-gradient(180deg,#03060c4d,transparent 7px),
+  linear-gradient(0deg,var(--obsidian-return),transparent 3px),
+  linear-gradient(119deg,#03060c20,transparent 68%);
+ --pressed-light:
+  linear-gradient(180deg,var(--obsidian-cut),transparent 7px),
+  radial-gradient(ellipse 63% 4px at 65% 100%,var(--obsidian-mirror),transparent),
+  linear-gradient(119deg,#03060c26,transparent 69%);
+ --key-reflect:
+  inset 1px 2px 1px -1px var(--obsidian-ridge),
+  inset 3px 0 2px -2px var(--obsidian-return),
+  inset -2px -4px 3px -2px var(--obsidian-cut),
+  inset -1px -2px 1px -1px var(--obsidian-return);
+ --panel-reflect:
+  inset 1px 3px 2px -2px var(--obsidian-ridge),
+  inset 4px 0 3px -3px var(--obsidian-return),
+  inset -2px -5px 4px -2px var(--obsidian-cut),
+  inset -1px -2px 1px -1px var(--obsidian-return);
+ --lift:0 3px 0 var(--obsidian-side),1px 6px 6px var(--obsidian-contact);
+ --plate:1px 4px 0 var(--obsidian-side),3px 9px 11px var(--obsidian-contact);
+ --sink:inset 2px 4px 5px -2px var(--obsidian-contact),inset -1px -3px 3px -2px var(--obsidian-return);
+ --hover-shadow:0 4px 0 var(--obsidian-side),3px 10px 11px var(--obsidian-contact);
+ --drop-key:drop-shadow(0 3px .3px var(--obsidian-side)) drop-shadow(1px 3px 2.6px var(--obsidian-contact));
+ --drop-panel:drop-shadow(0 4px .4px var(--obsidian-side)) drop-shadow(2px 5px 4.5px var(--obsidian-contact));
+ --drop-hover:drop-shadow(0 4px .35px var(--obsidian-side)) drop-shadow(2px 6px 5px var(--obsidian-contact));
+
+ --fx-1:url("/textures/parts/fx-obsidian-1.png");
+ --fx-2:url("/textures/parts/fx-obsidian-2.png");
+ --fx-3:url("/textures/parts/fx-obsidian-3.png");
+ --fx-sh-1:url("/textures/parts/fx-obsidian-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-obsidian-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-obsidian-3-shadow.png");
+ --fx-size:16px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="obsidian"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#302c2b 92%,var(--ground));
+ --mat-panel:color-mix(in srgb,#3a3635 92%,var(--panel));
+ --mat-raised:color-mix(in srgb,#423e3d 92%,var(--raised));
+ --mat-well:color-mix(in srgb,#292626 92%,var(--well));
+ --obsidian-glass:url("/textures/baked/obsidian-light.webp");
+ --obsidian-magma:url("/textures/baked/obsidian.magma-light.webp");
+ --obsidian-grade:url(#obsidian-smoke);
+ --obsidian-side:#242123;
+ --obsidian-ridge:#fff8f2e6;
+ --obsidian-return:#e8e3eb70;
+ --obsidian-cut:#110f16bd;
+ --obsidian-facet:#fff1e78c;
+ --obsidian-flash:#fff4ea18;
+ --obsidian-trace:#f6e2d40c;
+ --obsidian-mirror:#fffbf5ba;
+ --obsidian-ember:#ff622c48;
+ --obsidian-magma-blend:normal;
+ --obsidian-emission:.78;
+ --obsidian-contact:#100e165e;
+ --obsidian-ink:#fff;
+ --obsidian-secondary:#f4f0ed;
+ --obsidian-accent:color-mix(in srgb,var(--accent) 10%,#fff5ef);
+ --obsidian-mint:#d5fff0;
+ --obsidian-iris:#f0e6ff;
+ --obsidian-gold:#fff0c8;
+ --field:
+  linear-gradient(121deg,transparent 6%,#fff4e90b 19%,#fff6ee13 19.3%,transparent 19.7% 70%,#ffffff06),
+  linear-gradient(155deg,transparent 43%,#130d151e);
+}
+:root[data-material="obsidian"][data-theme="oat"]{
+ --obsidian-accent:#ffdecd;
+}
+:root[data-material="obsidian"][data-theme="lilac"]{
+ --obsidian-accent:#eadfff;
+}
+:root[data-material="obsidian"] .surface:not(.finish,.housing)>.depth>.skin::after{
+ background-position:var(--obsidian-origin);
+ filter:var(--obsidian-grade);
+}
+:root[data-material="obsidian"] .surface:not(.finish)>.depth>.skin::before{
+ z-index:2;
+}
+:root[data-material="obsidian"] .screen::after{
+ background-position:var(--obsidian-origin);
+ filter:var(--obsidian-grade);
+ z-index:-4;
+}
+:root[data-material="obsidian"] .screen::before{
+ z-index:-3;
+}
+:root[data-material="obsidian"] .housing{
+ --obsidian-origin:0px 0px;
+ --paint-tex:var(--obsidian-glass);
+ --paint-size:var(--obsidian-scale);
+ --surface-tex-position:var(--obsidian-origin);
+ --local-grain:0;
+ --fx-size:16px;
+ --fx-inset:8px;
+ --light:
+  radial-gradient(ellipse 38% 13px at 21% 0,var(--obsidian-ridge),transparent 94%),
+  radial-gradient(ellipse 9px 55% at 0 22%,var(--obsidian-return),transparent 95%),
+  linear-gradient(119deg,
+   transparent 3%,
+   #c8deff13 8%,
+   #d5e7ff48 16.5%,
+   var(--obsidian-mirror) 18.7%,
+   #f1f8ffd9 18.95%,
+   #daeaff1a 19.2%,
+   transparent 21% 26%,
+   #dbeaff2e 26.2%,
+   transparent 26.8% 76%,
+   #a9c4f416 87%,
+   transparent),
+  radial-gradient(ellipse 110px 32px at 73% 100%,var(--obsidian-ember),transparent),
+  radial-gradient(ellipse 29px 160px at 100% 42%,var(--obsidian-ember),transparent),
+  var(--obsidian-shell);
+ --reflection:
+  inset 2px 4px 2px -2px var(--obsidian-ridge),
+  inset 5px 0 4px -3px var(--obsidian-return),
+  inset -4px -7px 5px -3px var(--obsidian-cut),
+  inset -2px -3px 2px -2px var(--obsidian-return);
+}
+:root[data-material="obsidian"] .frame:nth-child(even) .housing{
+ --obsidian-origin:-191px -263px;
+}
+:root[data-material="obsidian"] .frame:nth-child(3n) .housing{
+ --obsidian-origin:-312px -129px;
+}
+:root[data-material="obsidian"] .paper-frame .housing{
+ --obsidian-origin:-93px -351px;
+}
+:root[data-material="obsidian"] .screen{
+ --obsidian-origin:-24px -33px;
+}
+:root[data-material="obsidian"] .frame:nth-child(even) .screen{
+ --obsidian-origin:-215px -296px;
+}
+:root[data-material="obsidian"] .frame:nth-child(3n) .screen{
+ --obsidian-origin:-336px -162px;
+}
+:root[data-material="obsidian"] .paper-frame .screen{
+ --obsidian-origin:-117px -384px;
+}
+:root[data-material="obsidian"] .surface:not(.housing,.finish){
+ --obsidian-origin:-38px -97px;
+}
+:root[data-material="obsidian"] .surface:not(.housing,.finish):nth-child(even){
+ --obsidian-origin:-191px -263px;
+}
+:root[data-material="obsidian"] .surface:not(.housing,.finish):nth-child(3n){
+ --obsidian-origin:-312px -129px;
+}
+:root[data-material="obsidian"] .surface:not(.housing,.finish):nth-child(5n){
+ --obsidian-origin:-93px -351px;
+}
+:root[data-material="obsidian"] :is(.bar,.rail,.tabbar,.chat-top,.chat-compose,.modes-head){
+ --role-clip:none;
+}
+:root[data-material="obsidian"] :is(.post,.widget,.question,.composer)>.depth>.skin::before{
+ background-image:
+  radial-gradient(ellipse 56px 10px at 22px 0,transparent 49%,var(--obsidian-return) 54%,transparent 68%),
+  radial-gradient(ellipse 64px 15px at calc(100% + 3px) 100%,transparent 55%,var(--obsidian-return) 59%,transparent 68%),
+  var(--light);
+}
+:root[data-material="obsidian"] .surface[data-role="row"]:not(.is-down,:active,:hover){
+ --alpha:0%;
+ --paint-tex:none;
+ --local-grain:0;
+ --light:none;
+ --reflection:none;
+}
+:root[data-material="obsidian"] .surface:is([data-role="input"],.is-down){
+ --alpha:100%;
+ --face:var(--mat-well);
+ --local-grain:1;
+ --reflection:var(--sink);
+ --relief:none;
+}
+:root[data-material="obsidian"] .surface[data-role="input"]{
+ --light:var(--well-light);
+}
+:root[data-material="obsidian"] .surface.is-down{
+ --light:var(--pressed-light);
+ color:var(--obsidian-accent);
+}
+:root[data-material="obsidian"] .surface:is([data-role="input"],.is-down)>.depth>.skin::before{
+ box-shadow:var(--sink);
+}
+:root[data-material="obsidian"] :is(button,a).surface:not([data-role="pill"]):active{
+ --local-grain:1;
+ --light:var(--pressed-light);
+ --reflection:var(--sink);
+ --relief:none;
+}
+:root[data-material="obsidian"] .surface[data-role="pill"]{
+ --face:var(--accent);
+ --alpha:100%;
+ --paint-tex:var(--obsidian-glass);
+ --paint-size:var(--obsidian-scale);
+ --surface-tex-position:-113px -67px;
+ --surface-tex-blend:screen;
+ --local-grain:0;
+ --light:
+  linear-gradient(135deg,#ffffff40 0 5px,transparent 8px),
+  linear-gradient(315deg,#0002 0 5px,transparent 9px),
+  radial-gradient(ellipse 68% 4px at 26% 0,#ffffff87,transparent),
+  linear-gradient(119deg,transparent 4%,#ffffff1d 19%,transparent 20% 100%);
+ --reflection:inset 1px 3px 2px -2px #ffffffa8,inset -1px -4px 4px -2px #0003;
+ color:var(--on-accent);
+}
+:root[data-material="obsidian"][data-mood="light"] .surface[data-role="pill"]{
+ --surface-tex-blend:multiply;
+}
+:root[data-material="obsidian"] .surface[data-role="pill"]:active{
+ --light:var(--pressed-light);
+ --reflection:var(--sink);
+ color:var(--on-accent);
+}
+:root[data-material="obsidian"] .housing>.depth>.skin::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ z-index:1;
+ background-image:var(--obsidian-magma);
+ background-size:var(--obsidian-scale);
+ background-position:var(--obsidian-origin);
+ background-repeat:repeat;
+ mix-blend-mode:var(--obsidian-magma-blend);
+ opacity:var(--obsidian-emission);
+ mask-repeat:no-repeat;
+ mask-size:100% 100%;
+ mask-image:
+  radial-gradient(ellipse 215px 30px at 32% 0,#000 37%,transparent 100%),
+  radial-gradient(ellipse 150px 29px at 86% 0,#000 38%,transparent 100%),
+  radial-gradient(ellipse 24px 174px at 0 28%,#000 42%,transparent 100%),
+  radial-gradient(ellipse 23px 97px at 0 83%,#000 36%,transparent 100%),
+  radial-gradient(ellipse 24px 206px at 100% 47%,#000 47%,transparent 100%),
+  radial-gradient(ellipse 184px 32px at 75% 100%,#000 48%,transparent 100%),
+  radial-gradient(ellipse 125px 30px at 13% 100%,#000 42%,transparent 100%);
+}
+:root[data-material="obsidian"] .frame:nth-child(even) .housing>.depth>.skin::after{
+ mask-image:
+  radial-gradient(ellipse 118px 31px at 69% 0,#000 42%,transparent),
+  radial-gradient(ellipse 24px 177px at 0 61%,#000 45%,transparent),
+  radial-gradient(ellipse 23px 117px at 100% 24%,#000 39%,transparent),
+  radial-gradient(ellipse 157px 31px at 31% 100%,#000 45%,transparent);
+}
+:root[data-material="obsidian"] :is(.profile-body,.messages,.sidefoot,.empty,.count,.stats>div:nth-child(2)){
+ background:transparent;
+}
+:root[data-material="obsidian"] :is(.screen,.preview,.preview-menu,.mode,.message-meta,.post-body,.post-author strong,.share-author,.bio,.bubble,.question h3,.preview-copy strong){
+ color:var(--obsidian-ink);
+}
+:root[data-material="obsidian"] :is(.search,.write,.chat-entry) input{
+ background:none;
+ color:var(--obsidian-ink);
+}
+:root[data-material="obsidian"] input::placeholder{
+ color:var(--obsidian-secondary);
+ opacity:1;
+}
+:root[data-material="obsidian"] :is(.muted,.eyebrow,.preview-id small,.preview-copy small,.preview-menu h3,.preview-menu .coming,.post-author span,.post time,.more,.actions,.trend>.trend-total,.chatlink small,.sidefoot,.handle,.stats span,.friend,.chat-top p,.day,.message-meta time,.mine time,.removed,.modes-title p,.mode-description,.mode>.i,.empty,.search,.reaction-face){
+ color:var(--obsidian-secondary);
+}
+:root[data-material="obsidian"] #mode-newspaper .mode-description{
+ color:var(--obsidian-secondary);
+}
+:root[data-material="obsidian"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab,:hover){
+ color:var(--obsidian-secondary);
+}
+:root[data-material="obsidian"] :is(.post-author span,.post time,.handle,.message-meta time,.mine time,.mode-description,.trend-total,.chattext small){
+ font-weight:500;
+}
+:root[data-material="obsidian"] :is(.tag,.mention,.peach,.count,.trend .rank,.question .eyebrow,.question .key,.warning button,.tab.posttab,.surface.is-down,.mode[aria-pressed="true"] .mode-name,.mode[aria-pressed="true"] .emblem,.mode[aria-pressed="true"]>.i,.reaction[aria-pressed="true"]>.reaction-face,.widget h2 .i,.stats .i,.preview-trigger>.i,.modes-title .key,.groupbadge){
+ color:var(--obsidian-accent);
+}
+:root[data-material="obsidian"] :is(.own,.mint,.note strong,.note .i,.groupbadge.blue,.mine time .i){
+ color:var(--obsidian-mint);
+}
+:root[data-material="obsidian"] :is(.label,.iris,.write button){
+ color:var(--obsidian-iris);
+}
+:root[data-material="obsidian"] .warning{
+ color:var(--obsidian-gold);
+}
+:root[data-material="obsidian"] .mode:not(.is-down) .emblem{
+ color:color-mix(in srgb,var(--mode-colour) 64%,var(--obsidian-ink));
+}
+:root[data-material="obsidian"][data-mood="light"] .mode:not(.is-down) .emblem{
+ color:color-mix(in srgb,var(--mode-colour) 12%,white);
+}
+:root[data-material="obsidian"] :is(.action-count,.reaction-count){
+ color:var(--obsidian-ink);
+ font-weight:700;
+}
+:root[data-material="obsidian"] :is(.action[data-like][aria-pressed="true"],.action[aria-label="Save"][aria-pressed="true"],.reaction[aria-pressed="true"]) .i{
+ fill:var(--obsidian-accent);
+}
+:root[data-material="obsidian"] :is(button,a).surface:not(.primary,.mode,.is-down):hover,
+:root[data-material="obsidian"] :is(.brand,.user,.reaction):hover{
+ color:var(--obsidian-accent);
+}
+:root[data-material="obsidian"] .led{
+ background:var(--obsidian-mint);
+}
+:root[data-material="obsidian"] .led.coral{
+ background:var(--obsidian-accent);
+}
+:root[data-material="obsidian"][data-mood="light"] .mark svg{
+ filter:brightness(0) invert(1);
+}
+:root[data-material="obsidian"] .surface:not(.housing,.post,.widget,.question,.shared,.composer)>:is(.fx,.fx-seat),
+:root[data-material="obsidian"] .surface:has(>.fx) .surface>:is(.fx,.fx-seat),
+:root[data-material="obsidian"] :is(.post,.widget,.question,.shared)>.fx:is(.fx-tr,.fx-bl){
+ visibility:hidden!important;
+}
+}

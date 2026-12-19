@@ -1,0 +1,170 @@
+@layer softtouch {
+:root[data-material="rubber"]{
+ --mat-ground:color-mix(in srgb,var(--ground) 82%,#34363b);
+ --mat-panel:color-mix(in srgb,var(--panel) 73%,#51545a);
+ --mat-raised:color-mix(in srgb,var(--raised) 72%,#575a60);
+ --mat-well:color-mix(in srgb,var(--well) 84%,#17191d);
+
+ --shape-key:20px / 19px;
+ --shape-pill:25px / 23px;
+ --shape-panel:27px / 25px;
+ --shape-frame:37px / 35px;
+ --shape-avatar:50%;
+ --shape-input:18px / 17px;
+
+ --rubber-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Cfilter id='rubber-matte' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64 .71' numOctaves='2' seed='37' stitchTiles='stitch' result='rubber-noise'/%3E%3CfeColorMatrix in='rubber-noise' type='matrix' values='1.1 1.1 1.1 0 -1.15 1.1 1.1 1.1 0 -1.15 1.1 1.1 1.1 0 -1.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23rubber-matte)'/%3E%3C/svg%3E");
+ --sample:var(--rubber-grain),var(--micrograin);
+ --sample-size:192px 192px,133px 133px;
+ --sample-opacity:.23;
+ --sample-blend:soft-light;
+ --frame-grain:.25;
+ --field:none;
+
+ --rubber-shoulder:#f3f5ff25;
+ --rubber-graze:#e7ebff15;
+ --rubber-return:color-mix(in srgb,var(--shade) 30%,transparent);
+ --rubber-heel:color-mix(in srgb,var(--shade) 51%,transparent);
+ --rubber-seat:color-mix(in srgb,var(--shade) 44%,transparent);
+ --rubber-foot:color-mix(in srgb,var(--mat-ground) 72%,var(--shade));
+ --rubber-secondary:color-mix(in srgb,var(--muted) 76%,var(--ink));
+ --rubber-accent:color-mix(in srgb,var(--accent) 88%,var(--ink));
+
+ --key-light:
+  linear-gradient(180deg,
+   var(--rubber-graze),transparent 8px,
+   transparent calc(100% - 9px),var(--rubber-return));
+ --panel-light:
+  linear-gradient(180deg,
+   var(--rubber-graze),transparent 9px,
+   transparent calc(100% - 13px),var(--rubber-return));
+
+ --key-reflect:
+  inset 2px 4px 7px -3px var(--rubber-shoulder),
+  inset -3px -6px 8px -4px var(--rubber-heel);
+ --panel-reflect:
+  inset 3px 5px 10px -4px var(--rubber-shoulder),
+  inset -4px -8px 12px -5px var(--rubber-heel);
+
+ --lift:
+  0 2px 2px -1px var(--rubber-foot),
+  1px 4px 4px -1px var(--shadow),
+  2px 7px 9px -4px var(--ambient);
+ --plate:
+  0 3px 3px -2px var(--rubber-foot),
+  1px 5px 6px -2px var(--shadow),
+  3px 10px 14px -5px var(--ambient);
+ --hover-shadow:
+  0 3px 3px -1px var(--rubber-foot),
+  1px 6px 6px -2px var(--shadow),
+  3px 11px 14px -4px var(--ambient);
+
+ --well-light:
+  linear-gradient(180deg,
+   var(--rubber-seat),transparent 8px,
+   transparent calc(100% - 6px),var(--rubber-graze));
+ --pressed-light:
+  linear-gradient(180deg,
+   var(--rubber-seat),transparent 10px,
+   transparent calc(100% - 7px),var(--rubber-graze));
+ --sink:
+  inset 2px 5px 8px -2px var(--shadow),
+  inset -2px -4px 6px -3px var(--rubber-shoulder);
+
+ --fx-1:url("/textures/parts/fx-rubber-1.png");
+ --fx-2:url("/textures/parts/fx-rubber-2.png");
+ --fx-3:url("/textures/parts/fx-rubber-3.png");
+ --fx-sh-1:url("/textures/parts/fx-rubber-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-rubber-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-rubber-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:7px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="rubber"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,var(--ground) 88%,#c6c4c0);
+ --mat-panel:color-mix(in srgb,var(--panel) 86%,#e2e0dc);
+ --mat-raised:color-mix(in srgb,var(--raised) 75%,#f7f7f3);
+ --mat-well:color-mix(in srgb,var(--well) 88%,#bfbcb6);
+ --rubber-shoulder:#ffffffe0;
+ --rubber-graze:#ffffff52;
+ --rubber-return:color-mix(in srgb,var(--shade) 13%,transparent);
+ --rubber-heel:color-mix(in srgb,var(--shade) 27%,transparent);
+ --rubber-seat:color-mix(in srgb,var(--shade) 20%,transparent);
+ --rubber-foot:color-mix(in srgb,var(--ground) 78%,var(--shade));
+ --rubber-secondary:color-mix(in srgb,var(--muted) 67%,var(--ink));
+ --rubber-accent:color-mix(in srgb,var(--accent) 84%,var(--ink));
+ --sample-opacity:.27;
+ --frame-grain:.29;
+}
+:root[data-material="rubber"][data-theme="tomato"]{
+ --mat-ground:color-mix(in srgb,var(--ground) 88%,#43241e);
+ --mat-panel:color-mix(in srgb,var(--panel) 85%,#6d4036);
+ --mat-raised:color-mix(in srgb,var(--raised) 85%,#754a3f);
+ --mat-well:color-mix(in srgb,var(--well) 87%,#4b231d);
+ --rubber-shoulder:#ffedd52b;
+ --rubber-graze:#ffedcf16;
+}
+:root[data-material="rubber"][data-theme="plum"]{
+ --rubber-widget-caption:color-mix(in srgb,var(--muted) 42%,var(--ink));
+ --rubber-widget-accent:color-mix(in srgb,var(--accent) 54%,var(--ink));
+}
+:root[data-material="rubber"][data-theme="plum"] :is(.trend>.trend-total,.chatlink .chattext small){
+ color:var(--rubber-widget-caption);
+}
+:root[data-material="rubber"][data-theme="plum"] :is(.trend>.rank,.chatlink>.count){
+ color:var(--rubber-widget-accent);
+}
+:root[data-material="rubber"] .housing{
+ --fx-inset:8px;
+ --local-grain:.26;
+}
+:root[data-material="rubber"] :is(.plate,.mode,.key):nth-child(even)>.depth>.skin::after{
+ background-position:-71px -119px,-31px -77px;
+}
+:root[data-material="rubber"] :is(.plate,.mode,.key):nth-child(3n)>.depth>.skin::after{
+ background-position:-137px -53px,-83px -26px;
+}
+:root[data-material="rubber"] :is(.bar,.rail,.tabbar,.chat-top,.chat-compose,.modes-head){
+ --panel-light:none;
+ --panel-reflect:inset 0 -6px 9px -6px var(--rubber-return);
+ --plate:0 3px 5px -3px var(--shadow);
+ --local-grain:.22;
+}
+:root[data-material="rubber"] .tabbar{
+ --plate:none;
+ --panel-light:none;
+ --panel-reflect:none;
+ --local-grain:.24;
+}
+:root[data-material="rubber"] :is(.tabbar,.profile-tabs,.chat-compose,.chat-top){
+ --fx-size:14px;
+ --fx-inset:6px;
+}
+:root[data-material="rubber"] .surface[data-role="row"]:not(.is-down,:hover,:active){
+ --alpha:12%;
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="rubber"] .surface:is([data-role="input"],.is-down){
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="rubber"] :is(.search,.stats span,.surface.is-down .mode-description){
+ color:var(--rubber-secondary);
+}
+:root[data-material="rubber"] input::placeholder{
+ color:var(--rubber-secondary);
+ opacity:1;
+}
+:root[data-material="rubber"] :is(.surface.is-down,.mode[aria-pressed="true"] .mode-name,.warning button){
+ color:var(--rubber-accent);
+}
+:root[data-material="rubber"] .primary{
+ --local-grain:var(--sample-opacity);
+ --key-light:linear-gradient(180deg,#ffffff21,transparent 7px,transparent calc(100% - 8px),#00000016);
+ --key-reflect:inset 2px 4px 7px -4px #ffffff42,inset -2px -5px 7px -4px #0003;
+ --lift:0 2px 2px -1px var(--rubber-foot),1px 5px 6px -2px var(--shadow);
+}
+:root[data-material="rubber"] .surface.round:not(.clipped){
+ border-radius:50%;
+}
+}

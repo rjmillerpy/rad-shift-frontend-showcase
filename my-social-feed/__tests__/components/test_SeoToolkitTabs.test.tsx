@@ -4,9 +4,12 @@ import {
   Check, ContentTab, ImagesTab, KeywordsTab, LinksTab, OpenGraphTab, OverviewTab, ScoreBar,
 } from "@/components/SeoToolkitTabs";
 
-const GREEN = "#28a745";
-const AMBER = "#ffc107";
-const RED = "#dc3545";
+// Text shades: dark enough to read on white (4.5:1).
+const GREEN = "#187536";
+const AMBER = "#805b00";
+const RED = "#b42332";
+// The score bar itself keeps the brighter shade of the same colour.
+const FILL: Record<string, string> = { [GREEN]: "#28a745", [AMBER]: "#ffc107", [RED]: "#dc3545" };
 
 /** The ✓/✗ shown beside a checklist line. */
 const mark = (text: string | RegExp) => screen.getByText(text).previousElementSibling?.textContent;
@@ -34,7 +37,7 @@ describe("ScoreBar", () => {
     expect(screen.getByText("Overall")).toBeInTheDocument();
     expect(value).toHaveStyle({ color });
     const fill = value.parentElement?.nextElementSibling?.firstElementChild;
-    expect(fill).toHaveStyle({ width: `${score}%`, background: color });
+    expect(fill).toHaveStyle({ width: `${score}%`, background: FILL[color] });
   });
 });
 

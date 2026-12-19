@@ -46,13 +46,13 @@ export default function StoryComposer({ username }: Props) {
   return (
     <form onSubmit={post} aria-label="Post a story" style={{ border: "1px solid #ccd", borderRadius: 8, padding: 12, display: "grid", gap: 10 }}>
       <h2 style={{ margin: 0, fontSize: 16 }}>Stories</h2>
-      <p style={{ margin: 0, fontSize: 13, color: "#556" }}>Up for 24 hours, then gone. You can see who watched each one.</p>
+      <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>Up for 24 hours, then gone. You can see who watched each one.</p>
       <label style={{ display: "grid", gap: 4, fontSize: 14 }}>
         What&apos;s happening?
         <textarea value={text} maxLength={STORY_TEXT_MAX} rows={3} onChange={(e) => setText(e.target.value)}
           style={{ padding: 8, borderRadius: 8, border: "1px solid #ccd", fontFamily: "inherit", fontSize: 14, resize: "vertical" }} />
       </label>
-      <span style={{ fontSize: 12, color: "#556" }}>{text.length}/{STORY_TEXT_MAX}</span>
+      <span style={{ fontSize: 12, color: "var(--muted)" }}>{text.length}/{STORY_TEXT_MAX}</span>
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <legend style={{ fontSize: 14, marginBottom: 4 }}>Background</legend>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>

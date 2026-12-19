@@ -29,7 +29,7 @@ export default function BlockedPage() {
     <main style={{ padding: 20, maxWidth: 600, margin: "auto" }}>
       <FloatingButtons />
       <h1>Blocked accounts</h1>
-      <p style={{ color: "#555" }}>
+      <p style={{ color: "var(--muted)" }}>
         You and they don&apos;t see each other&apos;s posts, stories or messages, and neither can follow the other.
         They aren&apos;t told.
       </p>

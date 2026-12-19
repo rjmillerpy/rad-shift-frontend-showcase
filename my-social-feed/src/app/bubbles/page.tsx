@@ -154,7 +154,7 @@ export default function BubblesFeedPage() {
   return (
     <div style={{
       position: "relative",
-      width: "100vw",
+      width: "100%", // beside the app shell's rail, not under it
       height: "100vh",
       overflow: "hidden",
       background: "#0a0a0a",

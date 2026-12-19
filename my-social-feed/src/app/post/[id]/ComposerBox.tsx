@@ -27,7 +27,7 @@ export default function ComposerBox({
   kind, title, accent, tint, value, onChange, placeholder, submitLabel, onSubmit, onClose, children,
 }: Readonly<Props>) {
   return (
-    <div data-testid={`${kind}-composer`} style={{ marginTop: "16px", padding: "12px", border: `2px solid ${accent}`, borderRadius: "8px", background: tint }}>
+    <div data-testid={`${kind}-composer`} style={{ marginTop: "16px", padding: "12px", border: `2px solid ${accent}`, borderRadius: "8px", background: tint, color: "#222" }}>
       <h4 style={{ margin: "0 0 8px 0" }}>{title}</h4>
       {children}
       <textarea
@@ -43,7 +43,7 @@ export default function ComposerBox({
         <button data-testid={`${kind}-submit`} onClick={onSubmit} style={{ ...BUTTON, background: accent, color: "#fff" }}>
           {submitLabel}
         </button>
-        <button onClick={onClose} style={{ ...BUTTON, background: "#ccc" }}>
+        <button onClick={onClose} style={{ ...BUTTON, background: "#ccc", color: "#222" }}>
           Cancel
         </button>
       </div>

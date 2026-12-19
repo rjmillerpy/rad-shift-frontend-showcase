@@ -1,0 +1,252 @@
+@layer softtouch {
+:root[data-material="linen"]{
+ --mat-ground:color-mix(in srgb,#202731 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#29333e 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#333d48 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#19222b 82%,var(--well));
+ --shape-key:2px 7px 7px 2px;
+ --shape-pill:4px 11px 11px 4px;
+ --shape-panel:3px 12px 12px 3px;
+ --shape-frame:6px 17px 17px 6px;
+ --shape-avatar:2px 9px 9px 2px;
+ --shape-input:2px 6px 6px 2px;
+ --linen-cloth:url("/textures/baked/linen-dark.webp");
+ --linen-board:color-mix(in srgb,#131a23 84%,var(--shade));
+ --linen-turn:#e2e9f452;
+ --linen-shadow:#0c10187a;
+ --linen-origin:-37px -27px;
+ --linen-spine:linear-gradient(90deg,
+  #10141b52 0,
+  #e4eaf332 3px,
+  #d3dceb15 6px,
+  #10141b56 10px,
+  #10141b24 12px,
+  transparent 16px);
+ --linen-face-filter:url(#linen-weave-dark);
+ --linen-face-scale:464px 464px;
+ --linen-secondary:color-mix(in srgb,var(--muted) 48%,var(--ink));
+ --linen-accent:color-mix(in srgb,var(--accent) 83%,var(--ink));
+ --linen-mint:color-mix(in srgb,var(--mint) 82%,var(--ink));
+ --linen-iris:color-mix(in srgb,var(--iris) 82%,var(--ink));
+ --linen-gold:color-mix(in srgb,var(--gold) 84%,var(--ink));
+ --linen-recess-accent:color-mix(in srgb,var(--accent) 65%,var(--ink));
+ --linen-recess-ink:color-mix(in srgb,var(--muted) 32%,var(--ink));
+ --sample:var(--linen-cloth);
+ --sample-size:384px 384px;
+ --sample-opacity:.75;
+ --sample-blend:normal;
+ --frame-grain:.98;
+ --field:linear-gradient(116deg,var(--mat-panel),var(--mat-ground) 42%,var(--linen-board));
+ --key-light:linear-gradient(155deg,#f0f4ff0c,transparent 50%,#10141b0e);
+ --panel-light:linear-gradient(145deg,#f0f4ff0a,transparent 53%,#10141b12);
+ --well-light:linear-gradient(180deg,#0b10192d,transparent 8px,transparent calc(100% - 5px),#e2e9f410);
+ --pressed-light:linear-gradient(180deg,#0b101936,transparent 9px,transparent calc(100% - 6px),#ffffff16);
+ --key-reflect:inset 2px 3px 4px -2px var(--linen-turn),inset -2px -3px 4px -2px var(--linen-shadow);
+ --panel-reflect:inset 2px 4px 5px -2px var(--linen-turn),inset -3px -5px 6px -3px var(--linen-shadow);
+ --lift:0 2px .5px var(--linen-board),1px 4px 4px var(--shadow);
+ --plate:0 3px .6px var(--linen-board),1px 6px 5px var(--shadow),3px 9px 11px -3px var(--ambient);
+ --sink:inset 2px 4px 6px -1px var(--shadow),inset -1px -2px 4px -2px var(--linen-turn);
+ --hover-shadow:0 3px .6px var(--linen-board),2px 8px 8px var(--shadow);
+ --fx-1:url("/textures/parts/fx-linen-1.png");
+ --fx-2:url("/textures/parts/fx-linen-2.png");
+ --fx-3:url("/textures/parts/fx-linen-3.png");
+ --fx-sh-1:url("/textures/parts/fx-linen-1-shadow.png");
+ --fx-sh-2:url("/textures/parts/fx-linen-2-shadow.png");
+ --fx-sh-3:url("/textures/parts/fx-linen-3-shadow.png");
+ --fx-size:14px;
+ --fx-inset:8px;
+ --fx-sink:none;
+ --fx-sink-pad:0px;
+}
+:root[data-material="linen"][data-mood="light"]{
+ --mat-ground:color-mix(in srgb,#cdc6ae 82%,var(--ground));
+ --mat-panel:color-mix(in srgb,#f3efdf 82%,var(--panel));
+ --mat-raised:color-mix(in srgb,#ece6d3 82%,var(--raised));
+ --mat-well:color-mix(in srgb,#e4decc 82%,var(--well));
+ --linen-cloth:url("/textures/baked/linen-light.webp");
+ --linen-board:color-mix(in srgb,#928871 84%,var(--shade));
+ --linen-turn:#fffdf2ba;
+ --linen-shadow:#51462e52;
+ --linen-spine:linear-gradient(90deg,
+  #62553c45 0,
+  #fffdf3b5 3px,
+  #fffdf350 6px,
+  #65543650 10px,
+  #65543620 12px,
+  transparent 16px);
+ --linen-face-filter:none;
+ --linen-face-scale:384px 384px;
+ --linen-secondary:color-mix(in srgb,var(--muted) 48%,var(--ink));
+ --linen-accent:color-mix(in srgb,var(--accent) 68%,var(--ink));
+ --linen-mint:color-mix(in srgb,var(--mint) 69%,var(--ink));
+ --linen-iris:color-mix(in srgb,var(--iris) 72%,var(--ink));
+ --linen-gold:color-mix(in srgb,var(--gold) 72%,var(--ink));
+ --linen-recess-accent:color-mix(in srgb,var(--accent) 58%,var(--ink));
+ --linen-recess-ink:color-mix(in srgb,var(--muted) 34%,var(--ink));
+ --sample-opacity:.65;
+ --frame-grain:.95;
+ --well-light:linear-gradient(180deg,#51462e22,transparent 7px,transparent calc(100% - 5px),#fffdf32e);
+ --pressed-light:linear-gradient(180deg,#51462e2a,transparent 8px,transparent calc(100% - 6px),#fffdf33c);
+ --sink:inset 2px 4px 6px -1px #50462d40,inset -1px -2px 4px -2px #fffdf3b3;
+}
+:root[data-material="linen"] .surface:not(.finish)>.depth>.skin::before{
+ z-index:1;
+}
+:root[data-material="linen"] .surface:not(.finish)>.depth>.skin::after{
+ background-position:var(--linen-origin);
+}
+:root[data-material="linen"][data-mood="dark"] :is(.plate,.mode,.bubble)>.depth>.skin::after{
+ background-image:var(--linen-cloth);
+ background-size:var(--linen-face-scale);
+ background-position:var(--linen-origin);
+ filter:var(--linen-face-filter);
+ opacity:.76;
+ mix-blend-mode:normal;
+}
+:root[data-material="linen"] :is(.housing,.plate,.mode,.rail,.preview-menu):not(.is-down)>.depth>.skin::before{
+ background-image:var(--linen-spine),var(--light);
+ background-size:16px 100%,100% 100%;
+ background-repeat:no-repeat;
+ background-position:left top,center;
+}
+:root[data-material="linen"] :is(.plate,.mode,.key,.bubble,.emblem,.groupbadge,.trend,.chatlink):nth-child(even){
+ --linen-origin:-121px -67px;
+}
+:root[data-material="linen"] :is(.plate,.mode,.key,.bubble,.emblem,.groupbadge,.trend,.chatlink):nth-child(3n){
+ --linen-origin:-237px -181px;
+}
+:root[data-material="linen"] .surface[data-role="row"]:not(.is-down){
+ --alpha:100%;
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="linen"] .surface[data-role="flat"]:is(:hover,:active):not(.is-down){
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="linen"] .surface:is([data-role="input"],.is-down){
+ --face:var(--mat-well);
+ --alpha:100%;
+ --local-grain:var(--sample-opacity);
+ --relief:var(--sink);
+ --reflection:none;
+}
+:root[data-material="linen"] .surface[data-role="input"]{
+ --light:var(--well-light);
+}
+:root[data-material="linen"] .surface.is-down{
+ --light:var(--pressed-light);
+}
+:root[data-material="linen"] :is(button,a).surface:is([data-role="flat"],[data-role="row"]):active{
+ --face:var(--mat-well);
+ --alpha:100%;
+ --local-grain:var(--sample-opacity);
+ --light:var(--pressed-light);
+ --reflection:none;
+ --relief:var(--sink);
+}
+:root[data-material="linen"] .surface:is([data-role="input"],.is-down)>.depth>.skin::after{
+ background-image:var(--linen-cloth);
+ background-size:var(--linen-face-scale);
+ background-position:var(--linen-origin);
+ filter:var(--linen-face-filter);
+ mix-blend-mode:normal;
+}
+:root[data-material="linen"] .search{
+ --linen-origin:-83px -124px;
+}
+:root[data-material="linen"] .write{
+ --linen-origin:-194px -61px;
+}
+:root[data-material="linen"] .chat-entry{
+ --linen-origin:-52px -207px;
+}
+:root[data-material="linen"] :is(.profile-body,.messages,.sidefoot,.empty){
+ background-color:var(--mat-panel);
+ background-image:var(--linen-cloth);
+ background-size:384px 384px;
+ background-position:var(--linen-origin);
+}
+:root[data-material="linen"] :is(.sidefoot,.empty){
+ border-radius:var(--shape-key);
+}
+:root[data-material="linen"] :is(.search,.write,.chat-entry) input{
+ background:none;
+}
+:root[data-material="linen"] input::placeholder{
+ color:var(--linen-recess-ink);
+ opacity:1;
+}
+:root[data-material="linen"] :is(.post-author span,.post time,.actions,.more,.muted,.handle,.stats span,.friend,.chat-top p,.chattext small,.message-meta time,.mine time,.day,.removed,.sidefoot,.empty,.mode-description,.modes-title p,.preview-copy small,.preview-id small,.preview-menu h3,.preview-menu .coming,.trend-total,.reaction-face){
+ color:var(--linen-secondary);
+}
+:root[data-material="linen"] #mode-newspaper .mode-description{
+ color:var(--linen-secondary);
+}
+:root[data-material="linen"] :is(.navkey,.tab,.profile-tabs button):not(.is-down,.posttab):not(:hover){
+ color:var(--linen-secondary);
+}
+:root[data-material="linen"] :is(.tag,.mention,.peach,.posttab,.question .key,.question .eyebrow,.warning button,.trend .rank,.reaction[aria-pressed="true"] .reaction-face){
+ color:var(--linen-accent);
+}
+:root[data-material="linen"] :is(.surface.is-down,.mode[aria-pressed="true"] .mode-name,.mode[aria-pressed="true"] .emblem,.mode[aria-pressed="true"]>.i){
+ color:var(--linen-recess-accent);
+}
+:root[data-material="linen"] :is(.search,.stats span,.mode.is-down .mode-description){
+ color:var(--linen-recess-ink);
+}
+:root[data-material="linen"] :is(.note strong,.note .i,.own,.mint,.groupbadge.blue){
+ color:var(--linen-mint);
+}
+:root[data-material="linen"] :is(.label,.iris,.write button){
+ color:var(--linen-iris);
+}
+:root[data-material="linen"] .warning{
+ color:var(--linen-gold);
+}
+:root[data-material="linen"] :is(button,a).surface:not(.primary,.pluscap,.mode,.is-down):hover{
+ color:var(--linen-accent);
+}
+:root[data-material="linen"] :is(.primary,.pluscap){
+ --local-grain:.55;
+ --sample-blend:soft-light;
+ --light:none;
+ --reflection:inset -1px -3px 4px -2px #17111b30;
+ --lift:0 2px .5px color-mix(in srgb,var(--accent) 65%,var(--linen-board)),1px 4px 4px var(--shadow);
+ color:var(--on-accent);
+}
+:root[data-material="linen"] :is(.surface.is-down .i,.mark svg,.led,.count){
+ filter:none;
+ box-shadow:none;
+}
+:root[data-material="linen"] .count{
+ background:none;
+ color:var(--linen-accent);
+}
+:root[data-material="linen"] .mark{
+ --local-grain:var(--sample-opacity);
+}
+:root[data-material="linen"] .surface>.fx{
+ visibility:hidden!important;
+}
+:root[data-material="linen"] .housing:has(>.fx-tl[data-fit]):has(>.fx-tr[data-fit]):has(>.fx-bl[data-fit]):has(>.fx-br[data-fit])>.fx[data-fit],
+:root[data-material="linen"] :is(.post,.widget,.question,.shared):has(>.fx-tl[data-fit]):has(>.fx-bl[data-fit])>:is(.fx-tl,.fx-bl)[data-fit]{
+ visibility:visible!important;
+}
+:root[data-material="linen"] .surface:has(>.fx) .surface>.fx{
+ visibility:hidden!important;
+}
+:root[data-material="linen"] .housing{
+ --fx-size:16px;
+ --fx-inset:11px;
+}
+
+
+
+@media(forced-colors:active){
+ :root[data-material="linen"] .surface>.fx[data-fit]{
+  visibility:hidden!important;
+ }
+ :root[data-material="linen"] :is(.profile-body,.messages,.sidefoot,.empty){
+  background:Canvas!important;
+ }
+}
+}
