@@ -1,23 +1,30 @@
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 import { API_URL } from "./config";
 import { feedModeOf } from "./feedMode";
+import { clearSignIn, freshToken, renewToken } from "./session";
 
 // What the API tells a banned or suspended account, on everything but its own
 // decisions and appeals (backend app/common/constants.py).
 export const SUSPENDED_DETAIL = "This account is suspended.";
 
+type RetriableConfig = InternalAxiosRequestConfig & { retried?: boolean };
+
 /**
  * Centralized Axios instance with auth interceptor.
- * Automatically attaches Bearer token from localStorage
- * and redirects to /login on 401 responses, and a suspended account to /standing.
+ * Attaches the access token, renewing it when it's about to run out: pages that
+ * also work signed out would otherwise quietly answer as if to a visitor.
+ * A 401 gets one new token and one more try, then goes to /login. A suspended
+ * account goes to /standing.
  */
 const api = axios.create({
   baseURL: API_URL,
 });
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
+  // Without this the browser neither keeps the sign-in cookie nor sends it back.
+  if (config.url?.startsWith("/auth/")) config.withCredentials = true;
   if (typeof window !== "undefined") {
-    const token = localStorage.getItem("token");
+    const token = await freshToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -32,14 +39,20 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (
       error.response?.status === 401 &&
       typeof window !== "undefined" &&
       !window.location.pathname.includes("/login")
     ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("email_verified");
+      const config = error.config as RetriableConfig | undefined;
+      if (config && !config.retried && config.headers?.Authorization) {
+        // Being offline rejects here: keep the sign-in and report the first error.
+        const token = await renewToken().catch(() => undefined);
+        if (token === undefined) return Promise.reject(error);
+        if (token) return api.request({ ...config, retried: true } as RetriableConfig);
+      }
+      clearSignIn();
       window.location.href = "/login";
     }
     if (

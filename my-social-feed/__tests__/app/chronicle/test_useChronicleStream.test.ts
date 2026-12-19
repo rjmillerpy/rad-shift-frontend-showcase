@@ -1,5 +1,6 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
 import api from "@/lib/api";
+import { freshToken } from "@/lib/session";
 import { useChronicleStream } from "@/app/chronicle/useChronicleStream";
 import {
   FALLBACK_TIMEOUT_MS,
@@ -8,6 +9,7 @@ import {
 } from "@/app/chronicle/types";
 import type { ChapterData, Segment } from "@/app/chronicle/types";
 
+jest.mock("@/lib/session", () => ({ ...jest.requireActual("@/lib/session"), freshToken: jest.fn() }));
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 const mockedApi = api as jest.Mocked<typeof api>;
 
@@ -56,6 +58,28 @@ const start = (page = 0, token: string | null = null) => {
   act(() => { hook.result.current.fetchChapter(page); });
   return { ...hook, es: FakeEventSource.instances[0] };
 };
+
+describe("useChronicleStream — a sign-in about to run out", () => {
+  const stale = `h.${btoa(JSON.stringify({ sub: "ann", exp: 1 }))}.s`;
+  const renewal = freshToken as jest.Mock;
+  beforeEach(() => localStorage.setItem("token", stale));
+  afterEach(() => localStorage.clear());
+
+  it("opens the stream with the renewed token", async () => {
+    renewal.mockResolvedValue("new");
+    start(0, stale);
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    expect(new URL(FakeEventSource.instances[0].url).searchParams.get("token")).toBe("new");
+  });
+
+  it("opens nothing if the reader left while it was renewing", async () => {
+    renewal.mockResolvedValue("new");
+    const { result } = start(0, stale);
+    act(() => { result.current.closeStream(); });
+    await act(async () => { await Promise.resolve(); });
+    expect(FakeEventSource.instances).toHaveLength(0);
+  });
+});
 
 describe("useChronicleStream — opening a stream", () => {
   it("starts idle", () => {

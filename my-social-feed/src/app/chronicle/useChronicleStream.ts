@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useCallback } from "react";
 import api from "@/lib/api";
+import { freshToken, needsRenewal } from "@/lib/session";
 import { API_URL } from "@/lib/config";
 import type { ChapterData, Segment } from "./types";
 import {
@@ -36,8 +37,11 @@ export function useChronicleStream(token: string | null) {
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const esRef = useRef<EventSource | null>(null);
+  // Counts requests, so one still renewing its token can tell it was replaced.
+  const requestRef = useRef(0);
 
   const closeStream = useCallback(() => {
+    requestRef.current += 1;
     if (esRef.current) {
       esRef.current.close();
       esRef.current = null;
@@ -92,41 +96,53 @@ export function useChronicleStream(token: string | null) {
     setLoading(true);
     setGenerating(false);
     closeStream();
+    const request = requestRef.current;
 
-    const params = new URLSearchParams({
-      page: String(page),
-      posts_per_page: String(POSTS_PER_PAGE_STREAM),
-    });
-    if (token) params.set("token", token);
-
-    const es = new EventSource(`${API_URL}/posts/chronicle/stream?${params}`);
-    esRef.current = es;
-
-    es.onmessage = (event) => {
-      try {
-        const msg: StreamMessage = JSON.parse(event.data);
-        applyMessage(msg, page);
-      } catch (e) {
-        console.error("Failed to parse chronicle event:", e);
-      }
+    const open = (bearer: string | null) => {
+      if (request !== requestRef.current) return;
+      openStream(page, bearer);
     };
+    // The token prop is the one from when the page opened; it may have been renewed since.
+    const stored = token && (localStorage.getItem("token") ?? token);
+    if (stored && needsRenewal(stored)) void freshToken().then(open);
+    else open(stored);
 
-    es.onerror = () => {
-      closeStream();
-      setGenerating(false);
-      // Fallback: request the whole chapter non-streaming. The endpoint runs
-      // the LLM to completion server-side; we allow up to FALLBACK_TIMEOUT_MS.
-      api.get("/posts/chronicle", {
-        params: { page, posts_per_page: POSTS_PER_PAGE_FALLBACK },
-        timeout: FALLBACK_TIMEOUT_MS,
-      }).then((res) => {
-        setChaptersState((prev) => { const u = [...prev]; u[page] = res.data; return u; });
-      }).catch((e) => {
-        console.error("Chronicle fetch failed:", e);
-      }).finally(() => {
-        setLoading(false);
+    function openStream(page: number, bearer: string | null) {
+      const params = new URLSearchParams({
+        page: String(page),
+        posts_per_page: String(POSTS_PER_PAGE_STREAM),
       });
-    };
+      if (bearer) params.set("token", bearer);
+
+      const es = new EventSource(`${API_URL}/posts/chronicle/stream?${params}`);
+      esRef.current = es;
+
+      es.onmessage = (event) => {
+        try {
+          const msg: StreamMessage = JSON.parse(event.data);
+          applyMessage(msg, page);
+        } catch (e) {
+          console.error("Failed to parse chronicle event:", e);
+        }
+      };
+
+      es.onerror = () => {
+        closeStream();
+        setGenerating(false);
+        // Fallback: request the whole chapter non-streaming. The endpoint runs
+        // the LLM to completion server-side; we allow up to FALLBACK_TIMEOUT_MS.
+        api.get("/posts/chronicle", {
+          params: { page, posts_per_page: POSTS_PER_PAGE_FALLBACK },
+          timeout: FALLBACK_TIMEOUT_MS,
+        }).then((res) => {
+          setChaptersState((prev) => { const u = [...prev]; u[page] = res.data; return u; });
+        }).catch((e) => {
+          console.error("Chronicle fetch failed:", e);
+        }).finally(() => {
+          setLoading(false);
+        });
+      };
+    }
   }, [token, closeStream, applyMessage]);
 
   const state: State = { chapters, loading, generating };

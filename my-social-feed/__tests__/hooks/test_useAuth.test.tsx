@@ -1,6 +1,9 @@
 import { renderHook, act } from "@testing-library/react";
 import { useAuth } from "@/hooks/useAuth";
 
+const mockPost = jest.fn((..._args: unknown[]) => Promise.resolve({ data: {} }));
+jest.mock("@/lib/api", () => ({ __esModule: true, default: { post: (...args: unknown[]) => mockPost(...args) } }));
+
 beforeEach(() => { localStorage.clear(); });
 
 describe("useAuth", () => {
@@ -31,6 +34,7 @@ describe("useAuth", () => {
     act(() => { result.current.logout(); });
     expect(result.current.token).toBeNull();
     expect(localStorage.getItem("token")).toBeNull();
+    expect(mockPost).toHaveBeenCalledWith("/auth/logout");
   });
 
   it("reads emailVerified from localStorage", () => {

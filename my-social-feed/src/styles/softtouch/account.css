@@ -1,0 +1,544 @@
+.rs-access {
+  box-sizing:border-box;
+  width:min(100%,560px);
+  min-width:0;
+  margin-inline:auto;
+  padding:clamp(14px,4vw,36px);
+  padding-block-start:clamp(20px,6svh,64px);
+  padding-block-end:max(36px,env(safe-area-inset-bottom,0px));
+  font-family:var(--font-dm-sans),Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+
+.rs-access-wide {
+  width:min(100%,720px);
+  padding-block-start:clamp(16px,3vw,34px);
+}
+
+.rs-access .rs-access-frame {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  min-width:0;
+  width:100%;
+  gap:22px;
+  padding:clamp(20px,4vw,36px);
+  color:var(--st-ink);
+  font-size:15px;
+  line-height:1.5;
+}
+
+:root[data-material="obsidian"] .rs-access .rs-access-frame.surface[data-role="frame"] {
+  color:var(--st-ink);
+}
+
+/* Labels run the whole height here, so the stone's brightest band would cross some of them. */
+:root[data-material="obsidian"] .rs-access-frame.surface[data-role="frame"]>.depth>.skin {
+  --light:var(--panel-light);
+}
+
+/* The stone is dark in light themes too: ask the browser for its light calendar icon. */
+:root[data-material="obsidian"] .rs-access-form .st-field[type="date"] {
+  color-scheme:dark;
+}
+
+/* The glow in the glass's lower corner sits under the last line of text on these screens. */
+:root[data-material="glass"][data-theme="tomato"] .rs-access-frame.surface[data-role="frame"] {
+  --glass-bounce:color-mix(in srgb,var(--field-c) 18%,transparent);
+}
+
+.rs-access-frame>* {
+  min-width:0;
+}
+
+.rs-access-frame :where(h1,h2,p,label,strong,time) {
+  margin:0;
+  color:inherit;
+}
+
+.rs-access-frame .rs-console-head {
+  flex-wrap:nowrap;
+  gap:16px;
+  padding:2px 0;
+}
+
+.rs-access-frame .rs-console-head>.icon-cap {
+  --cap-size:58px;
+}
+
+.rs-access-frame .rs-console-head>.icon-cap>.i {
+  width:38px;
+  height:38px;
+}
+
+.rs-access-frame .rs-console-copy {
+  flex:1 1 0;
+}
+
+.rs-access-brand {
+  display:block;
+  font-size:clamp(34px,6vw,46px);
+  line-height:1.08;
+  font-weight:850;
+  letter-spacing:-.055em;
+}
+
+.rs-access-frame .rs-console-copy p {
+  margin-top:6px;
+  font-size:15px;
+  line-height:1.45;
+}
+
+.rs-access-wordmark {
+  display:block;
+  margin-bottom:3px;
+  font-weight:750;
+  font-size:14px;
+  letter-spacing:-.015em;
+}
+
+.rs-access-frame .rs-console-copy h1 {
+  font-size:clamp(25px,4vw,34px);
+  line-height:1.15;
+  font-weight:800;
+  letter-spacing:-.035em;
+}
+
+.rs-access-title {
+  font-weight:800;
+  font-size:23px;
+  line-height:1.2;
+  letter-spacing:-.025em;
+  margin-bottom:-4px;
+}
+
+.rs-access-form {
+  gap:17px;
+  margin:0;
+}
+
+.rs-access-form .st-field-label {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  color:var(--st-ink);
+  font-size:14px;
+  font-weight:700;
+}
+
+.rs-access-form .well {
+  min-width:0;
+  max-width:100%;
+  min-height:50px;
+  padding-inline:14px;
+}
+
+.rs-access-form .well>.st-field {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  min-height:48px;
+  font-size:16px;
+  line-height:1.4;
+  font-weight:500;
+  color:var(--st-ink);
+  caret-color:currentColor;
+  opacity:1;
+}
+
+.rs-access-form .well>.st-field::placeholder {
+  color:var(--st-ink);
+  opacity:1;
+  font-weight:450;
+}
+
+.rs-access-form .well>.st-field:disabled {
+  opacity:1;
+  -webkit-text-fill-color:currentColor;
+}
+
+.rs-access-form .well>.st-field[type="date"] {
+  min-width:0;
+  width:100%;
+}
+
+.rs-access-form .st-field::-webkit-date-and-time-value {
+  text-align:left;
+  min-height:1.4em;
+}
+
+.rs-access-form .st-field::-webkit-calendar-picker-indicator {
+  cursor:pointer;
+  width:24px;
+  height:24px;
+  padding:10px;
+  margin:0 -8px 0 0;
+}
+
+.rs-access-form .st-field:-webkit-autofill {
+  -webkit-text-fill-color:var(--st-ink);
+  caret-color:var(--st-ink);
+  background-clip:text;
+}
+
+.rs-access-field {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  min-width:0;
+  gap:8px;
+}
+
+.rs-password-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 72px;
+  gap:12px;
+  align-items:stretch;
+  min-width:0;
+}
+
+:root .rs-password-row .rs-password-toggle {
+  width:100%;
+  min-height:50px;
+  padding:6px;
+  font-size:14px;
+}
+
+.rs-access .rs-link {
+  color:inherit;
+}
+
+.rs-access .rs-access-forgot {
+  justify-self:end;
+  margin-block:-9px -5px;
+  font-size:14px;
+}
+
+:root .rs-access .rs-access-submit {
+  width:100%;
+  min-height:52px;
+  padding-inline:18px;
+  font-size:16px;
+  font-weight:800;
+}
+
+:root .rs-access .rs-button {
+  min-height:46px;
+}
+
+:root .rs-access .rs-button:disabled {
+  opacity:1;
+}
+
+:root .rs-access .rs-button[aria-busy="true"] {
+  cursor:wait;
+}
+
+.rs-access-footer {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:0 10px;
+  min-width:0;
+  min-height:44px;
+  font-size:14px;
+  margin-block:-6px -4px;
+}
+
+.rs-access-feedback {
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  min-width:0;
+  padding-block:4px;
+  font-size:14px;
+  line-height:1.5;
+  font-weight:650;
+  color:var(--st-ink);
+}
+
+.rs-access-feedback>.icon-cap {
+  --cap-size:32px;
+  flex:none;
+}
+
+.rs-access-feedback>.icon-cap>.i {
+  width:19px;
+  height:19px;
+}
+
+.rs-access-feedback>p {
+  min-width:0;
+  padding-top:5px;
+  overflow-wrap:anywhere;
+}
+
+.rs-access-result {
+  min-height:112px;
+  align-content:start;
+}
+
+.rs-access-result>p {
+  padding-block:8px;
+  font-weight:600;
+}
+
+.rs-access-loading {
+  min-height:180px;
+  padding-top:8px;
+}
+
+.rs-access-wide .rs-access-frame {
+  gap:30px;
+}
+
+.rs-access-identity {
+  margin-top:-14px;
+  font-size:15px;
+}
+
+.rs-access-section {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:15px;
+  min-width:0;
+}
+
+.rs-access-section>* {
+  min-width:0;
+}
+
+.rs-access-section-title {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  min-width:0;
+  font-size:21px;
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:-.025em;
+}
+
+.rs-access-section-title>.icon-cap {
+  --cap-size:40px;
+}
+
+.rs-access-section-title>.icon-cap>.i {
+  width:23px;
+  height:23px;
+}
+
+.rs-access-section-title>span:last-child {
+  min-width:0;
+}
+
+.rs-access-section .rs-access-form {
+  margin-top:2px;
+}
+
+.rs-access-address {
+  font-size:16px;
+  font-weight:650;
+}
+
+.rs-access-devices {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+  min-width:0;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+
+.rs-access-device {
+  display:grid;
+  gap:8px;
+  min-width:0;
+}
+
+.rs-access-device>.rs-row {
+  min-height:50px;
+  gap:10px 16px;
+}
+
+.rs-access-device .rs-small {
+  margin-top:3px;
+}
+
+.rs-device-current {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  font-size:14px;
+  font-weight:750;
+}
+
+.rs-device-current>.icon-cap {
+  --cap-size:28px;
+}
+
+.rs-device-current>.icon-cap>.i {
+  width:17px;
+  height:17px;
+}
+
+.rs-access-confirm {
+  gap:12px;
+}
+
+:root .rs-access-confirm>.rs-button {
+  flex:1 1 130px;
+}
+
+.rs-access :is(input,button,a) {
+  scroll-margin-block:14px;
+}
+
+.rs-access :is(input,button,a):focus-visible {
+  position:relative;
+  z-index:3;
+  outline:3px solid var(--st-ink);
+  outline-offset:3px;
+}
+
+.rs-access .well>input:focus-visible {
+  outline-offset:-3px;
+}
+
+a.surface.st-account-link {
+  display:none;
+}
+
+.st-shell[data-auth] .st-appearance a.surface.st-account-link {
+  display:flex;
+  justify-content:flex-start;
+  gap:12px;
+  width:100%;
+  min-width:44px;
+  min-height:50px;
+  padding:8px 12px;
+  color:var(--st-ink);
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.st-account-link>.icon-cap {
+  --cap-size:30px;
+}
+
+.st-account-link>.icon-cap>.i {
+  width:19px;
+  height:19px;
+}
+
+@media(max-width:480px) {
+  .rs-access {
+    padding-inline:12px;
+    padding-top:16px;
+    padding-bottom:max(28px,env(safe-area-inset-bottom,0px));
+  }
+
+  .rs-access .rs-access-frame {
+    padding:20px 17px;
+    gap:19px;
+  }
+
+  .rs-access-wide .rs-access-frame {
+    gap:26px;
+  }
+
+  .rs-access-frame .rs-console-head {
+    gap:13px;
+  }
+
+  .rs-access-frame .rs-console-head>.icon-cap {
+    --cap-size:48px;
+  }
+
+  .rs-access-frame .rs-console-head>.icon-cap>.i {
+    width:32px;
+    height:32px;
+  }
+
+  .rs-access-frame .rs-console-copy p {
+    font-size:14px;
+  }
+
+  .rs-access-form {
+    gap:15px;
+  }
+
+  .rs-password-row {
+    grid-template-columns:minmax(0,1fr) 64px;
+    gap:10px;
+  }
+
+  .rs-access-section-title {
+    font-size:19px;
+  }
+
+  .rs-access-device .rs-grow {
+    flex-basis:140px;
+  }
+}
+
+@media(max-width:359px) {
+  .rs-access {
+    padding-inline:10px;
+  }
+
+  .rs-access .rs-access-frame {
+    padding-inline:15px;
+  }
+
+  .rs-access-frame .rs-console-copy h1 {
+    font-size:23px;
+  }
+
+  .rs-access-frame .rs-console-head>.icon-cap {
+    --cap-size:44px;
+  }
+
+  .rs-access-frame .rs-console-head>.icon-cap>.i {
+    width:29px;
+    height:29px;
+  }
+
+  .rs-access-form .well {
+    padding-inline:11px;
+  }
+
+  .rs-access-device .rs-grow {
+    flex-basis:125px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .rs-access :is(button,a),
+  .st-account-link {
+    transition:none!important;
+    transform:none!important;
+  }
+}
+
+@media(forced-colors:active) {
+  .rs-access-frame,
+  .rs-access-feedback {
+    color:CanvasText!important;
+  }
+
+  .rs-access .well>.st-field,
+  .rs-access .well>.st-field::placeholder {
+    color:CanvasText!important;
+    -webkit-text-fill-color:CanvasText!important;
+  }
+
+  .rs-access :is(input,button,a):focus-visible,
+  .st-account-link:focus-visible {
+    outline:3px solid Highlight!important;
+    outline-offset:3px!important;
+  }
+}

@@ -4,23 +4,19 @@ import userEvent from '@testing-library/user-event';
 import AuthForm from '@/components/AuthForm';
 import api from '@/lib/api';
 
-// AxiosError shape: only `isAxiosError: true` matters for axios.isAxiosError()
 function makeAxiosError(opts: { response?: { data?: unknown; status?: number } } = {}) {
   return { isAxiosError: true, message: "axios error", ...opts };
 }
 
-// Mock next/navigation
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// Mock axios
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
 
-// Mock localStorage
 const mockLocalStorage = (() => {
   let store: Record<string, string> = {};
   return {
@@ -36,6 +32,7 @@ describe('AuthForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLocalStorage.clear();
+    sessionStorage.clear();
   });
 
   describe('login mode', () => {
@@ -69,10 +66,8 @@ describe('AuthForm', () => {
       });
     });
 
-    it('shows alert on login failure', async () => {
+    it('shows an in-page alert on login failure', async () => {
       mockedApi.post.mockRejectedValueOnce(new Error('Bad credentials'));
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       render(<AuthForm mode="login" />);
 
@@ -81,12 +76,9 @@ describe('AuthForm', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Login' }));
 
-      await waitFor(() => {
-        expect(alertSpy).toHaveBeenCalledWith('Login failed. Check credentials.');
-      });
-
-      alertSpy.mockRestore();
-      consoleSpy.mockRestore();
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Login failed. Check credentials.'
+      );
     });
   });
 
@@ -99,7 +91,6 @@ describe('AuthForm', () => {
 
     it('handles successful signup', async () => {
       mockedApi.post.mockResolvedValueOnce({ data: {} });
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
 
       render(<AuthForm mode="signup" />);
 
@@ -115,27 +106,21 @@ describe('AuthForm', () => {
           expect.stringContaining('/auth/signup'),
           { username: 'newuser', password: 'newpass', email: 'newuser@test.com', birthdate: '2000-05-01' }
         );
-        expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('check your email'));
+        expect(screen.getByRole('status')).toHaveTextContent('check your email');
         expect(mockPush).toHaveBeenCalledWith('/login');
       });
-
-      alertSpy.mockRestore();
     });
 
     it('asks for a birthdate before signing up', async () => {
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
       render(<AuthForm mode="signup" />);
       await userEvent.type(screen.getByPlaceholderText('Username'), 'newuser');
       fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
-      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('13 and over')));
+      expect(await screen.findByRole('alert')).toHaveTextContent('13 and over');
       expect(mockedApi.post).not.toHaveBeenCalled();
-      alertSpy.mockRestore();
     });
 
-    it('shows alert on signup failure', async () => {
+    it('shows an in-page alert on signup failure', async () => {
       mockedApi.post.mockRejectedValueOnce(new Error('Username taken'));
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       render(<AuthForm mode="signup" />);
 
@@ -146,21 +131,11 @@ describe('AuthForm', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
 
-      await waitFor(() => {
-        expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('Signup failed'));
-      });
-
-      alertSpy.mockRestore();
-      consoleSpy.mockRestore();
+      expect(await screen.findByRole('alert')).toHaveTextContent('Signup failed');
     });
   });
 
   describe('error-message resolution', () => {
-    /* Regression: when the backend is unreachable (no `response` on the axios error),
-     * AuthForm previously showed the credentials/signup fallback message, which is
-     * misleading — the user could not fix it by changing their inputs.
-     * The fix shows a connectivity message in that case. */
-
     type Mode = 'login' | 'signup';
     type Case = {
       mode: Mode;
@@ -217,8 +192,6 @@ describe('AuthForm', () => {
 
     test.each(cases)('$description', async ({ mode, buttonName, error, expectedAlert }) => {
       mockedApi.post.mockRejectedValueOnce(error);
-      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       render(<AuthForm mode={mode} />);
 
@@ -231,12 +204,7 @@ describe('AuthForm', () => {
 
       fireEvent.click(screen.getByRole('button', { name: buttonName }));
 
-      await waitFor(() => {
-        expect(alertSpy).toHaveBeenCalledWith(expectedAlert);
-      });
-
-      alertSpy.mockRestore();
-      consoleSpy.mockRestore();
+      expect(await screen.findByRole('alert')).toHaveTextContent(expectedAlert);
     });
   });
 });

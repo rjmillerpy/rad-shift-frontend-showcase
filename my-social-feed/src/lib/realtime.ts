@@ -6,6 +6,7 @@
  * Reconnects with a growing pause; closes when nobody is listening.
  */
 import { API_URL } from "@/lib/config";
+import { freshToken } from "@/lib/session";
 
 export type LiveEvent = { type: string; [key: string]: unknown };
 type Listener = (event: LiveEvent) => void;
@@ -30,11 +31,13 @@ function stopTimers(): void {
 
 function connect(): void {
   if (socket || typeof window === "undefined" || typeof WebSocket === "undefined") return;
-  const token = localStorage.getItem("token");
-  if (!token) return;
+  if (!localStorage.getItem("token")) return;
   const ws = new WebSocket(socketUrl());
   socket = ws;
-  ws.onopen = () => {
+  ws.onopen = async () => {
+    // The server closes the socket when its token runs out, so a reconnect often needs a new one.
+    const token = await freshToken();
+    if (ws.readyState !== WebSocket.OPEN) return;
     ws.send(JSON.stringify({ type: "auth", token }));
     pingTimer = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('{"type":"ping"}'), PING_MS);
   };

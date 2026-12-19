@@ -24,6 +24,7 @@ import {
 import { useSoftTouch } from "@/lib/softtouch/useSoftTouch";
 import { Surface } from "./Surface";
 import { IconCap } from "./IconCap";
+import { Icon } from "./Icon";
 import { useSampleSheet } from "@/lib/softtouch/sampleSheet";
 
 interface Choice<Id extends string> {
@@ -290,13 +291,24 @@ export function ThemeSwitcher() {
   const { theme, setTheme } = useSoftTouch();
 
   return (
-    <Switcher<ThemeId>
-      setting="theme"
-      label="Colour theme"
-      selected={getTheme(theme)}
-      onSelect={setTheme}
-      groups={[{ options: THEMES }]}
-      swatch={(id) => <PaletteSample theme={getTheme(id)} />}
-    />
+    <>
+      <Switcher<ThemeId>
+        setting="theme"
+        label="Colour theme"
+        selected={getTheme(theme)}
+        onSelect={setTheme}
+        groups={[{ options: THEMES }]}
+        swatch={(id) => <PaletteSample theme={getTheme(id)} />}
+      />
+      <Surface
+        as="a"
+        href="/settings/account"
+        surfaceRole="key"
+        className="st-account-link"
+      >
+        <IconCap><Icon name="person" /></IconCap>
+        <span>Account</span>
+      </Surface>
+    </>
   );
 }

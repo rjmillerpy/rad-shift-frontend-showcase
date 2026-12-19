@@ -26,7 +26,7 @@ import {
   type SoftTouchPreferences,
   type ThemeId,
 } from "./materials";
-import { currentToken, loadAccountLook, saveAccountLook } from "./accountLook";
+import { currentAccount, loadAccountLook, saveAccountLook } from "./accountLook";
 import { swapMaterialSheet } from "./materialSheet";
 import { installTextures } from "./textures";
 
@@ -102,7 +102,7 @@ export function SoftTouchProvider({ children }: { children: ReactNode }) {
   const [initialized, setInitialized] = useState(false);
   const saved = useRef<SoftTouchPreferences | null>(null);
   // The sign-in whose saved look was last fetched (see the account sync below).
-  const syncedToken = useRef<string | null>(null);
+  const syncedAccount = useRef<string | null>(null);
   // What the person picked while that fetch was on its way: newer than the reply.
   const picked = useRef({ material: false, theme: false });
 
@@ -172,16 +172,16 @@ export function SoftTouchProvider({ children }: { children: ReactNode }) {
   // account wins; a half it has never saved is filled from this device's own
   // choice, so the first sync keeps the look the person already picked.
   useLayoutEffect(() => {
-    const token = currentToken();
-    if (token === syncedToken.current) return;
-    syncedToken.current = token;
-    if (!token) return;
+    const signedIn = currentAccount();
+    if (signedIn === syncedAccount.current) return;
+    syncedAccount.current = signedIn;
+    if (!signedIn) return;
 
     picked.current = { material: false, theme: false };
     void loadAccountLook().then((account) => {
       // Not cancelled by changing page (signing in redirects straight away),
       // only by signing out or into another account meanwhile.
-      if (!account || currentToken() !== token) return;
+      if (!account || currentAccount() !== signedIn) return;
       const local = {
         material: read(STORAGE_KEYS.material),
         theme: read(STORAGE_KEYS.theme),

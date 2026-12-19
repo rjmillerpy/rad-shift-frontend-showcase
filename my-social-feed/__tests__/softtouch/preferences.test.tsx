@@ -229,6 +229,7 @@ describe("the look saved on the account", () => {
     fireEvent.click(screen.getByText("Leather"));
     fireEvent.click(screen.getByText("Lilac"));
 
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     const puts = fetchMock.mock.calls.slice(1).map(([, init]) => JSON.parse(init.body));
     expect(puts).toEqual([{ material: "leather" }, { theme: "lilac" }]);
   });

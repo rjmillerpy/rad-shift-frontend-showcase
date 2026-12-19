@@ -398,7 +398,9 @@ describe("Regression #22: Token fallback to localStorage", () => {
     // The interceptor is what prevents the stale-token bug now — verify it
     // still reads localStorage per-request and attaches Authorization.
     expect(source).toContain('interceptors.request.use');
-    expect(source).toContain('localStorage.getItem("token")');
+    expect(source).toContain('await freshToken()');
+    const session = fs.readFileSync(require.resolve("@/lib/session"), "utf-8");
+    expect(session).toContain('localStorage.getItem("token")');
     expect(source).toContain('config.headers.Authorization');
   });
 

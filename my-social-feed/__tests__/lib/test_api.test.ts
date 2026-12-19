@@ -10,7 +10,11 @@
 const mockRequestInterceptor = jest.fn();
 const mockResponseInterceptor = jest.fn();
 
+const mockRequest = jest.fn();
+const mockRenew = jest.fn();
+
 const mockAxiosInstance = {
+  request: mockRequest,
   interceptors: {
     request: { use: mockRequestInterceptor },
     response: { use: mockResponseInterceptor },
@@ -23,6 +27,12 @@ jest.mock("axios", () => ({
   default: { create: jest.fn(() => mockAxiosInstance) },
 }));
 
+jest.mock("@/lib/session", () => ({
+  clearSignIn: () => localStorage.clear(),
+  freshToken: async () => localStorage.getItem("token"),
+  renewToken: () => mockRenew(),
+}));
+
 jest.mock("@/lib/config", () => ({ API_URL: "http://mock-api.test" }));
 
 
@@ -31,12 +41,14 @@ describe("api client", () => {
     jest.resetModules();
     mockRequestInterceptor.mockClear();
     mockResponseInterceptor.mockClear();
+    mockRequest.mockReset();
+    mockRenew.mockReset();
     localStorage.clear();
   });
 
   async function loadApiModule() {
     await import("@/lib/api");
-    const reqCallback = mockRequestInterceptor.mock.calls[0][0] as (c: Record<string, unknown>) => Record<string, unknown>;
+    const reqCallback = mockRequestInterceptor.mock.calls[0][0] as (c: Record<string, unknown>) => Promise<Record<string, unknown>>;
     const [respSuccess, respError] = mockResponseInterceptor.mock.calls[0] as [
       (r: unknown) => unknown,
       (e: unknown) => unknown,
@@ -57,15 +69,25 @@ describe("api client", () => {
     const { reqCallback } = await loadApiModule();
 
     const config = { headers: {} as Record<string, string> };
-    const result = reqCallback(config) as typeof config;
+    const result = (await reqCallback(config)) as typeof config;
 
     expect(result.headers.Authorization).toBe("Bearer abc123");
+  });
+
+  test.each([
+    ["/auth/login", true],
+    ["/auth/logout", true],
+    ["/posts/algo", undefined],
+  ])("%s carries the sign-in cookie: %s", async (url, expected) => {
+    const { reqCallback } = await loadApiModule();
+    const result = (await reqCallback({ url, headers: {} })) as { withCredentials?: boolean };
+    expect(result.withCredentials).toBe(expected);
   });
 
   test("request interceptor skips auth header when no token", async () => {
     const { reqCallback } = await loadApiModule();
     const config = { headers: {} as Record<string, string> };
-    const result = reqCallback(config) as typeof config;
+    const result = (await reqCallback(config)) as typeof config;
     expect(result.headers.Authorization).toBeUndefined();
   });
 
@@ -76,7 +98,7 @@ describe("api client", () => {
   ])("on %s it sends X-Feed-Mode %s, so engagements count per mode", async (path, mode) => {
     window.history.pushState({}, "", path);
     const { reqCallback } = await loadApiModule();
-    const result = reqCallback({ headers: {} as Record<string, string> }) as { headers: Record<string, string> };
+    const result = (await reqCallback({ headers: {} as Record<string, string> })) as { headers: Record<string, string> };
     expect(result.headers["X-Feed-Mode"]).toBe(mode);
     window.history.pushState({}, "", "/");
   });
@@ -104,6 +126,29 @@ describe("api client", () => {
 
     expect(localStorage.getItem("token")).toBeNull();
     expect(localStorage.getItem("email_verified")).toBeNull();
+  });
+
+  test("a 401 gets one new token and one more try", async () => {
+    localStorage.setItem("token", "expired");
+    mockRenew.mockResolvedValue("new");
+    mockRequest.mockResolvedValue({ data: "ok" });
+    const { respError } = await loadApiModule();
+    const config = { url: "/x", headers: { Authorization: "Bearer expired" } };
+    await expect(respError({ response: { status: 401 }, config })).resolves.toEqual({ data: "ok" });
+    expect(mockRequest).toHaveBeenCalledWith({ ...config, retried: true });
+
+    await Promise.resolve(respError({ response: { status: 401 }, config: { ...config, retried: true } })).catch(() => {});
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem("token")).toBeNull();
+  });
+
+  test("a 401 while the renewal can't reach the server keeps the sign-in", async () => {
+    localStorage.setItem("token", "expired");
+    mockRenew.mockRejectedValue(new Error("offline"));
+    const { respError } = await loadApiModule();
+    const error = { response: { status: 401 }, config: { headers: { Authorization: "Bearer expired" } } };
+    await expect(respError(error)).rejects.toBe(error);
+    expect(localStorage.getItem("token")).toBe("expired");
   });
 
   test.each([403, 404, 500, 502])(

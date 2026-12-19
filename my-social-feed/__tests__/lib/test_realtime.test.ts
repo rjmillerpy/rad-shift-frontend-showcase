@@ -57,6 +57,8 @@ test("sends the token as the first message, never in the URL", async () => {
   const [ws] = FakeSocket.all;
   expect(ws.url).not.toContain("tok");
   ws.open();
+  await Promise.resolve();
+  await Promise.resolve();
   expect(JSON.parse(ws.sent[0])).toEqual({ type: "auth", token: "tok" });
 });
 

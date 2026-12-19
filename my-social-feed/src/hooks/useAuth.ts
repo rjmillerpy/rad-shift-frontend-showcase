@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
+import { signOut } from "@/lib/account";
+import { storeSignIn } from "@/lib/session";
 
 /**
  * Hook for managing auth token state.
@@ -16,15 +18,13 @@ export function useAuth() {
   }, []);
 
   const login = (accessToken: string, verified: boolean) => {
-    localStorage.setItem("token", accessToken);
-    localStorage.setItem("email_verified", String(verified));
+    storeSignIn(accessToken, verified);
     setToken(accessToken);
     setEmailVerified(verified);
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("email_verified");
+    void signOut();
     setToken(null);
     setEmailVerified(true);
   };

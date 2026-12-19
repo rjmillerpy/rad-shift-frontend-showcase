@@ -1,4 +1,5 @@
 import { API_URL } from "@/lib/config";
+import { accountOf, freshToken } from "@/lib/session";
 import { MATERIALS, THEMES, type MaterialId, type ThemeId } from "./materials";
 
 /**
@@ -24,6 +25,14 @@ function token(): string | null {
   }
 }
 
+async function usableToken(): Promise<string | null> {
+  try {
+    return await freshToken();
+  } catch {
+    return null; // storage blocked
+  }
+}
+
 function known(value: unknown): AccountLook {
   const body = (value ?? {}) as Record<string, unknown>;
   return {
@@ -34,7 +43,7 @@ function known(value: unknown): AccountLook {
 
 /** The signed-in person's saved look, or null when signed out or unreachable. */
 export async function loadAccountLook(): Promise<AccountLook | null> {
-  const bearer = token();
+  const bearer = await usableToken();
   if (!bearer) return null;
   try {
     const res = await fetch(`${API_URL}${PATH}`, {
@@ -48,7 +57,7 @@ export async function loadAccountLook(): Promise<AccountLook | null> {
 
 /** Saves the fields given; does nothing when signed out. */
 export async function saveAccountLook(change: Partial<AccountLook>): Promise<void> {
-  const bearer = token();
+  const bearer = await usableToken();
   if (!bearer) return;
   try {
     await fetch(`${API_URL}${PATH}`, {
@@ -62,6 +71,7 @@ export async function saveAccountLook(change: Partial<AccountLook>): Promise<voi
 }
 
 /** The account that was last synced, so a new sign-in triggers a fresh sync. */
-export function currentToken(): string | null {
-  return token();
+export function currentAccount(): string | null {
+  const bearer = token();
+  return bearer && accountOf(bearer);
 }
