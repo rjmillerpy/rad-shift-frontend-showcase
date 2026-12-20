@@ -103,7 +103,7 @@
   font-size:17px;
 }
 
-.rs-access-frame .rs-console-copy h1,
+.rs-access-frame .rs-console-copy h1:where(:not(.rs-access-brand,.rs-access-wordmark)),
 .rs-access-title {
   min-width:0;
   max-width:100%;
@@ -116,7 +116,7 @@
   overflow-wrap:anywhere;
 }
 
-.rs-access-frame .rs-console-copy h1 {
+.rs-access-frame .rs-console-copy h1:where(:not(.rs-access-brand,.rs-access-wordmark)) {
   font-size:clamp(20px,5.5vw,30px);
 }
 
@@ -511,8 +511,12 @@ a.surface.st-account-link {
     padding-inline:15px;
   }
 
-  .rs-access-frame .rs-console-copy h1 {
+  .rs-access-frame .rs-console-copy h1:where(:not(.rs-access-brand,.rs-access-wordmark)) {
     font-size:19px;
+  }
+
+  .rs-access-brand {
+    font-size:26px;
   }
 
   .rs-access-frame .rs-console-head>.icon-cap {

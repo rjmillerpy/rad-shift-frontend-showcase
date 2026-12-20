@@ -72,6 +72,56 @@
  --pressed-light:linear-gradient(180deg,#55483b2a,transparent 8px,transparent calc(100% - 6px),#ffffff3e);
  --sink:inset 2px 4px 6px -1px #55483b3b,inset 0 -3px 4px -2px #ffffffb0;
 }
+/* A continuous slab beneath the individual pieces of stone. */
+:root[data-material="marble"] {
+  --marble-page-ground:var(--mat-ground);
+  --marble-page-grain:min(.12,calc(var(--sample-opacity) * .55));
+  background-color:var(--marble-page-ground);
+}
+
+/* Keep the slab compatible with the theme's ink in either mood. */
+:root[data-material="marble"][data-mood="light"]:is(
+  [data-theme="plum"],
+  [data-theme="graphite"],
+  [data-theme="teal"],
+  [data-theme="tomato"]
+) {
+  --marble-page-ground:color-mix(in srgb,#101216 88%,var(--ground));
+}
+
+:root[data-material="marble"][data-mood="dark"]:is(
+  [data-theme="oat"],
+  [data-theme="lilac"]
+) {
+  --marble-page-ground:color-mix(in srgb,#e9e6df 86%,var(--ground));
+}
+
+:root[data-material="marble"] body {
+  isolation:isolate;
+  background-color:var(--marble-page-ground);
+}
+
+:root[data-material="marble"] body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-color:var(--marble-page-ground);
+  background-image:var(--marble-silk),var(--marble-cloud);
+  background-size:1056px 704px,880px 616px;
+  background-position:37% 43%,61% 28%;
+  background-repeat:repeat;
+  background-blend-mode:var(--sample-blend);
+  opacity:var(--marble-page-grain);
+}
+
+@media(forced-colors:active) {
+  :root[data-material="marble"] body::before {
+    display:none;
+  }
+}
+
 :root[data-material="marble"] :is(.post,.shared){
  --local-grain:var(--marble-panel-grain);
 }

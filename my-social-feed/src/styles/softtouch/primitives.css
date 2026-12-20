@@ -4,10 +4,10 @@
   /* Reading, controls, user content and small UI text. */
   --st-body-font:var(--font-dm-sans),Arial,sans-serif;
 
-  /* The wordmark has one independent typeface assignment. */
-  --st-brand-font:var(--font-neuropol),var(--st-body-font);
-  --st-brand-weight:400;
-  --st-brand-tracking:-.025em;
+  /* A heavier, more openly spaced signature for the RadShift wordmark. */
+  --st-brand-font:var(--font-orbitron),var(--st-body-font);
+  --st-brand-weight:850;
+  --st-brand-tracking:.012em;
   --st-brand-leading:1.15;
 
   /* Page titles. */
