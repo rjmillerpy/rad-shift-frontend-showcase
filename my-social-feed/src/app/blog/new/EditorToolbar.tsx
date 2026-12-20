@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import SocialButton from "@/components/social/SocialButton";
 import { TOOLBAR } from "./constants";
 
 type Props = {
@@ -16,21 +17,18 @@ export default function EditorToolbar({ onInsert }: Props) {
   };
 
   return (
-    <div style={{ display: "flex", gap: 2, marginBottom: 4, flexWrap: "wrap", background: "#f0f0f0", padding: 4, borderRadius: "6px 6px 0 0" }}>
+    <div className="rs-row rs-blog-toolbar">
       {TOOLBAR.map((btn) => (
-        <button
+        <SocialButton
           key={btn.cmd}
+          className="rs-quiet"
           data-testid={`toolbar-${btn.cmd}`}
           title={btn.label}
           onClick={() => insert(btn.cmd)}
-          style={{
-            padding: "4px 8px", border: "1px solid #ccc", borderRadius: 3, background: "#fff", color: "#222",
-            cursor: "pointer", fontSize: 12, display: "flex", alignItems: "center", gap: 4, ...btn.style,
-          }}
         >
-          <span>{btn.icon}</span>
-          <span style={{ fontSize: 10, color: "#666" }}>{btn.label}</span>
-        </button>
+          <span className="rs-blog-tool-icon" style={btn.style}>{btn.icon}</span>
+          <span>{btn.label}</span>
+        </SocialButton>
       ))}
     </div>
   );

@@ -11,9 +11,18 @@ import type { Post } from "@/types/post";
 import type { Profile } from "@/types/profile";
 import ProfileHeader from "./ProfileHeader";
 import DraftList from "./DraftList";
+import usePostChanges from "@/components/social/usePostChanges";
+import SocialButton from "@/components/social/SocialButton";
+import { IconCap } from "@/components/softtouch/IconCap";
 
 const TABS = ["posts", "saved", "drafts"] as const;
 type ProfileTab = (typeof TABS)[number];
+
+const TAB_PATHS: Record<ProfileTab, string> = {
+  posts: "M4 5h16v14H4z M8 9h8 M8 13h6 M8 16h4",
+  saved: "M6 4h12v16l-6-4-6 4z",
+  drafts: "M14 5l5 5 M4 20l5-1L21 7l-5-5L4 14z M4 20h16",
+};
 
 export default function ProfilePage() {
   const { token } = useAuth();
@@ -23,6 +32,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("posts");
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const [drafts, setDrafts] = useState<Post[]>([]);
+  const { controls: changes, status: changeStatus } = usePostChanges();
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -71,6 +81,7 @@ export default function ProfilePage() {
     if (!token) return;
     try {
       await api.post(`/posts/drafts/publish/${postId}`, {});
+      setDrafts((previous) => previous.filter((draft) => draft.id !== postId));
       void fetchProfile();
       void fetchDrafts();
     } catch (e) {
@@ -122,15 +133,25 @@ export default function ProfilePage() {
     );
   }
 
-  const renderPostList = (posts: Post[], emptyMessage: string) => (
-    posts.length > 0 ? (
-      posts.map((post, index) => (
-        <PostCard key={post.id || index} post={post} index={index} {...actions} {...replyProps} />
-      ))
+  const renderPostList = (posts: Post[], emptyMessage: string) => {
+    const visible = changes.list(posts);
+    return visible.length > 0 ? (
+      <div className="rs-feed-list">
+        {visible.map((post, index) => (
+          <PostCard
+            key={post.id || index}
+            post={post}
+            index={index}
+            {...actions}
+            {...replyProps}
+            changes={changes}
+          />
+        ))}
+      </div>
     ) : (
       <p>{emptyMessage}</p>
-    )
-  );
+    );
+  };
 
   return (
     <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
@@ -149,16 +170,34 @@ export default function ProfilePage() {
         onImageUpload={handleImageUpload}
       />
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+      <div className="rs-tabs rs-profile-tabs">
         {TABS.map((tab) => (
-          <button key={tab} onClick={() => setActiveTab(tab)}
-            style={{ padding: 8, background: activeTab === tab ? "#ddd" : "#fff",
-              border: "1px solid #ccc", color: activeTab === tab ? "#000" : "#333", cursor: "pointer",
-              textTransform: "capitalize" }}>
-            {tab}
-          </button>
+          <SocialButton
+            key={tab}
+            className="rs-tab"
+            pressed={activeTab === tab}
+            onClick={() => setActiveTab(tab)}
+          >
+            <IconCap accent={activeTab === tab}>
+              <svg
+                className="i"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={TAB_PATHS[tab]} />
+              </svg>
+            </IconCap>
+            <span>{tab}</span>
+          </SocialButton>
         ))}
       </div>
+
+      {changeStatus}
 
       {activeTab === "posts" && (
         <>
@@ -177,7 +216,12 @@ export default function ProfilePage() {
       {activeTab === "drafts" && (
         <>
           <h3>Drafts</h3>
-          <DraftList drafts={drafts} onPublish={publishDraft} />
+          <DraftList
+            drafts={drafts}
+            token={token}
+            changes={changes}
+            onPublish={publishDraft}
+          />
         </>
       )}
     </div>

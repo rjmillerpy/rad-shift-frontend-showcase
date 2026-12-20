@@ -10,12 +10,17 @@ import { Well } from "@/components/softtouch/Well";
 import { Icon } from "@/components/softtouch/Icon";
 import SocialButton from "@/components/social/SocialButton";
 import PostCover from "@/components/social/PostCover";
+import PostHistory from "@/components/social/PostHistory";
+import EditablePostText from "@/components/social/EditablePostText";
+import usePostChanges, { type PostChanges } from "@/components/social/usePostChanges";
+import QuotedPostPreview from "@/components/QuotedPostPreview";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
 
 type ReplyThreadProps = {
   parentId: number;
+  changes?: PostChanges;
   token: string | null;
   openReplies: Record<number, boolean>;
   repliesByPost: Record<number, Post[]>;
@@ -107,17 +112,20 @@ function ReplyInput({
 export default function ReplyThread(props: ReplyThreadProps) {
   const {
     parentId, token, openReplies, repliesByPost, onToggleReplies,
-    onFetchReplies, depth = 0, parentUsername, ...actions
+    onFetchReplies, depth = 0, parentUsername, changes: sharedChanges, ...actions
   } = props;
+  const local = usePostChanges();
+  const changes = sharedChanges ?? local.controls;
   const [trays, setTrays] = useState<Record<number, boolean>>({});
   const [metadata, setMetadata] = useState<Record<number, boolean>>({});
   const [writing, setWriting] = useState<Record<number, boolean>>({});
 
   if (!openReplies[parentId]) return null;
-  const replies = repliesByPost[parentId] ?? [];
+  const replies = changes.list(repliesByPost[parentId] ?? []);
 
   return (
     <div className="rs-thread" data-level={depth >= 3 ? "deep" : depth}>
+      {!sharedChanges && local.status}
       {depth === 0 && replies.length === 0 && (
         <p className="rs-thread-empty">No replies yet.</p>
       )}
@@ -128,10 +136,9 @@ export default function ReplyThread(props: ReplyThreadProps) {
         const expanded = Boolean(metadata[reply.id]);
         const composing = Boolean(writing[reply.id]);
         const children = repliesByPost[reply.id];
+        const visibleChildren = children === undefined ? undefined : changes.list(children);
         const mayHaveReplies =
-          children === undefined ||
-          children.length > 0 ||
-          (reply.replies_count ?? 0) > 0;
+          visibleChildren === undefined || visibleChildren.length > 0;
 
         return (
           <div className="rs-reply-unit" key={reply.id}>
@@ -142,9 +149,21 @@ export default function ReplyThread(props: ReplyThreadProps) {
                 {parentUsername && <span>in reply to @{parentUsername}</span>}
               </div>
 
+              <PostHistory post={reply} />
               <AiLabelBadge label={reply.ai_label} />
               <PostCover warning={reply.content_warning}>
-                <p className="rs-words">{reply.text}</p>
+                <EditablePostText
+                  post={{ ...reply, parent_post_id: reply.parent_post_id ?? parentId }}
+                  token={token}
+                  changes={changes}
+                  subject="reply"
+                >
+                  <p className="rs-words">{reply.text}</p>
+                </EditablePostText>
+                <QuotedPostPreview
+                  quotedPost={reply.quoted_post}
+                  unavailable={reply.quote_unavailable}
+                />
               </PostCover>
 
               {expanded && reply.post_metadata && (
@@ -192,7 +211,9 @@ export default function ReplyThread(props: ReplyThreadProps) {
 
               {showActions && (
                 <PostActions
-                  {...postActionState(reply)}
+                  {...postActionState(visibleChildren === undefined
+                    ? reply
+                    : { ...reply, replies_count: visibleChildren.length })}
                   {...actions}
                   index={reply.id}
                   metadataExpanded={expanded}
@@ -221,6 +242,7 @@ export default function ReplyThread(props: ReplyThreadProps) {
 
             <ReplyThread
               {...props}
+              changes={changes}
               parentId={reply.id}
               parentUsername={reply.username}
               depth={depth + 1}

@@ -1,5 +1,8 @@
 "use client";
 import React, { useId } from "react";
+import SocialButton from "@/components/social/SocialButton";
+import { Panel } from "@/components/softtouch/Panel";
+import { Surface } from "@/components/softtouch/Surface";
 import { SEO_TITLE_MAX_CHARS, SEO_DESCRIPTION_MAX_CHARS } from "./constants";
 
 type Props = {
@@ -18,50 +21,73 @@ export default function SeoPanel({
   open, onToggle, title, seoTitle, seoDescription, slug,
   onSeoTitleChange, onSeoDescriptionChange, onSlugChange,
 }: Props) {
-  const fieldId = useId(); // ties each <label> to its control (htmlFor/id)
+  const fieldId = useId();
   const seoTitleForCounter = seoTitle || title;
 
   return (
-    <div style={{ marginBottom: 16, border: "1px solid #ddd", borderRadius: 6, overflow: "hidden" }}>
-      <button
+    <div className="rs-stack">
+      <SocialButton
+        className="rs-blog-disclosure"
         data-testid="toggle-seo"
+        aria-expanded={open}
         onClick={onToggle}
-        style={{ width: "100%", padding: "10px 16px", background: "#f0f0f0", color: "#222", border: "none", textAlign: "left", cursor: "pointer", fontSize: 14, fontWeight: "bold" }}
       >
         {open ? "▼" : "▶"} SEO Settings
-      </button>
+      </SocialButton>
       {open && (
-        <div data-testid="seo-panel" style={{ padding: 16 }}>
-          <div style={{ marginBottom: 12 }}>
-            <label htmlFor={`${fieldId}-seo-title`} style={{ fontSize: 13, fontWeight: "bold", display: "block", marginBottom: 4 }}>SEO Title</label>
-            <input id={`${fieldId}-seo-title`} data-testid="seo-title" type="text" value={seoTitle}
-              onChange={(e) => onSeoTitleChange(e.target.value)}
-              placeholder={title || "Auto-generated from title"}
-              style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4 }} />
-            <span style={{ fontSize: 11, color: seoTitleForCounter.length > SEO_TITLE_MAX_CHARS ? "#c00" : "#666" }}>
+        <Panel data-testid="seo-panel" className="rs-blog-card rs-stack">
+          <div className="st-field-label">
+            <label htmlFor={`${fieldId}-seo-title`}>SEO Title</label>
+            <Surface surfaceRole="well">
+              <input
+                id={`${fieldId}-seo-title`}
+                data-testid="seo-title"
+                className="st-field rs-blog-field"
+                type="text"
+                value={seoTitle}
+                onChange={(e) => onSeoTitleChange(e.target.value)}
+                placeholder={title || "Auto-generated from title"}
+              />
+            </Surface>
+            <span className="rs-blog-counter" data-over={seoTitleForCounter.length > SEO_TITLE_MAX_CHARS}>
               {seoTitleForCounter.length}/{SEO_TITLE_MAX_CHARS}
             </span>
           </div>
-          <div style={{ marginBottom: 12 }}>
-            <label htmlFor={`${fieldId}-meta-description`} style={{ fontSize: 13, fontWeight: "bold", display: "block", marginBottom: 4 }}>Meta Description</label>
-            <textarea id={`${fieldId}-meta-description`} data-testid="seo-description" value={seoDescription}
-              onChange={(e) => onSeoDescriptionChange(e.target.value)}
-              placeholder="Auto-generated from content..."
-              style={{ width: "100%", padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4, minHeight: 60 }} />
-            <span style={{ fontSize: 11, color: seoDescription.length > SEO_DESCRIPTION_MAX_CHARS ? "#c00" : "#666" }}>
+
+          <div className="st-field-label">
+            <label htmlFor={`${fieldId}-meta-description`}>Meta Description</label>
+            <Surface surfaceRole="well">
+              <textarea
+                id={`${fieldId}-meta-description`}
+                data-testid="seo-description"
+                className="st-field rs-blog-field"
+                value={seoDescription}
+                onChange={(e) => onSeoDescriptionChange(e.target.value)}
+                placeholder="Auto-generated from content..."
+              />
+            </Surface>
+            <span className="rs-blog-counter" data-over={seoDescription.length > SEO_DESCRIPTION_MAX_CHARS}>
               {seoDescription.length}/{SEO_DESCRIPTION_MAX_CHARS}
             </span>
           </div>
-          <div>
-            <label htmlFor={`${fieldId}-url-slug`} style={{ fontSize: 13, fontWeight: "bold", display: "block", marginBottom: 4 }}>URL Slug</label>
-            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <span style={{ fontSize: 13, color: "#666" }}>/blog/</span>
-              <input id={`${fieldId}-url-slug`} data-testid="seo-slug" type="text" value={slug}
-                onChange={(e) => onSlugChange(e.target.value)}
-                style={{ flex: 1, padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4 }} />
+
+          <div className="st-field-label">
+            <label htmlFor={`${fieldId}-url-slug`}>URL Slug</label>
+            <div className="rs-row">
+              <span className="rs-small">/blog/</span>
+              <Surface surfaceRole="well" className="rs-grow">
+                <input
+                  id={`${fieldId}-url-slug`}
+                  data-testid="seo-slug"
+                  className="st-field rs-blog-field"
+                  type="text"
+                  value={slug}
+                  onChange={(e) => onSlugChange(e.target.value)}
+                />
+              </Surface>
             </div>
           </div>
-        </div>
+        </Panel>
       )}
     </div>
   );

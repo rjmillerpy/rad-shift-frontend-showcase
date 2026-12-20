@@ -23,6 +23,7 @@ describe("Soft Touch registry", () => {
 
   it("preserves theme order and mood", () => {
     expect(THEMES.map(({ id, mood }) => [id, mood])).toEqual([
+      ["white", "light"],
       ["plum", "dark"],
       ["graphite", "dark"],
       ["teal", "dark"],
@@ -41,11 +42,10 @@ describe("Soft Touch registry", () => {
     },
   );
 
-  it("uses the system preference only for an absent theme", () => {
-    expect(resolveTheme(null, true)).toBe("oat");
-    expect(resolveTheme(null, false)).toBe("plum");
-    expect(resolveTheme("removed", true)).toBe("plum");
-    expect(resolveTheme("graphite", true)).toBe("graphite");
+  it("starts everyone on white marble and keeps a saved choice", () => {
+    expect(resolveMaterial(null)).toBe("marble");
+    expect(resolveTheme(null)).toBe("white");
+    expect(resolveTheme("graphite")).toBe("graphite");
     expect(resolveMaterial("aluminium")).toBe("aluminium");
   });
 });

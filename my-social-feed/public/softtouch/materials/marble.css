@@ -196,4 +196,111 @@
 :root[data-material="marble"] :is(.label,.own,.day,.reaction-face,.mark,.emblem,.groupbadge)>.depth{
  visibility:hidden;
 }
+
+/* White: no warm undertone, and lettering on the accent stays clear of the polish. */
+:root[data-material="marble"][data-theme="white"] {
+  --mat-ground: #f7f9f8;
+  --mat-panel: #fdfefe;
+  --mat-raised: #f5f8f7;
+  --mat-well: #e9efed;
+
+  --marble-flash: #ffffff96;
+  --marble-bevel: #fffffff2;
+  --marble-foot: #afbdb8;
+
+  --marble-secondary: var(--muted);
+  --marble-accent: var(--accent);
+  --marble-counter: var(--ink);
+
+  --sample-blend: difference;
+  --sample-opacity: .22;
+  --frame-grain: .24;
+  --marble-panel-grain: .22;
+  --marble-key-grain: .21;
+  --marble-recess-grain: .18;
+
+  --field:
+    linear-gradient(
+      116deg,
+      #ffffff55,
+      transparent 35%,
+      #ffffff25 62%,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse at 72% 28%,
+      var(--mat-panel),
+      var(--mat-ground) 78%
+    );
+
+  --well-light:
+    linear-gradient(
+      180deg,
+      #203e3619,
+      transparent 7px,
+      transparent calc(100% - 5px),
+      #ffffff59
+    );
+
+  --pressed-light:
+    linear-gradient(
+      180deg,
+      #203e3621,
+      transparent 8px,
+      transparent calc(100% - 6px),
+      #ffffff63
+    );
+
+  --sink:
+    inset 2px 4px 6px -1px #203e3630,
+    inset 0 -3px 4px -2px #ffffffbf;
+
+  --lift:
+    0 3px 1px var(--marble-foot),
+    1px 5px 6px var(--shadow);
+
+  --plate:
+    0 3px 2px var(--marble-foot),
+    1px 8px 13px var(--shadow);
+
+  --hover-shadow:
+    0 4px 1px var(--marble-foot),
+    2px 9px 11px var(--shadow);
+}
+
+/* Keep the white lettering clear of the strong polished reflection.
+   The original marble scan continues across the entire accent face. */
+:root[data-material="marble"][data-theme="white"]
+  .surface[data-role="pill"]:not(.is-down) {
+  --face: var(--accent);
+  --alpha: 100%;
+  --local-grain: .10;
+  --light: none;
+  --reflection:
+    inset 0 3px 4px -2px #ffffff30,
+    inset 0 -4px 5px -2px #001b184d;
+  color: var(--on-accent);
+}
+
+:root[data-material="marble"][data-theme="white"]
+  .surface[data-role="pill"]:not(.is-down) > .depth > .skin {
+  background-color: var(--accent);
+  background-blend-mode: multiply;
+}
+
+:root[data-material="marble"][data-theme="white"]
+  .surface[data-role="pill"]:not(.is-down) > .depth > .skin::before {
+  background-image: none;
+}
+
+:root[data-material="marble"][data-theme="white"]
+  .surface[data-role="pill"]:not(.is-down) > .depth > .skin::after {
+  opacity: .10;
+  mix-blend-mode: difference;
+}
+
+:root[data-material="marble"][data-theme="white"]
+  .surface[data-role="pill"].is-down {
+  color: var(--accent);
+}
 }

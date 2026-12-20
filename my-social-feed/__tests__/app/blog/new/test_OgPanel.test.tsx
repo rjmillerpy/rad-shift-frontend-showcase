@@ -113,19 +113,19 @@ describe("OgPanel", () => {
   });
 
   test.each([
-    ["the OG title at the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS) }, OG_TITLE_MAX_CHARS, "#666"],
-    ["the OG title one over the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS + 1) }, OG_TITLE_MAX_CHARS + 1, "#c00"],
-    ["the post title as a fallback, over the limit", { title: "p".repeat(OG_TITLE_MAX_CHARS + 5) }, OG_TITLE_MAX_CHARS + 5, "#c00"],
-  ])("the title counter counts %s", (_name, values, length, color) => {
+    ["the OG title at the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS) }, OG_TITLE_MAX_CHARS, "false"],
+    ["the OG title one over the limit", { ogTitle: "t".repeat(OG_TITLE_MAX_CHARS + 1) }, OG_TITLE_MAX_CHARS + 1, "true"],
+    ["the post title as a fallback, over the limit", { title: "p".repeat(OG_TITLE_MAX_CHARS + 5) }, OG_TITLE_MAX_CHARS + 5, "true"],
+  ])("the title counter counts %s", (_name, values, length, over) => {
     setup(values);
-    expect(screen.getByText(`${length}/${OG_TITLE_MAX_CHARS}`)).toHaveStyle({ color });
+    expect(screen.getByText(`${length}/${OG_TITLE_MAX_CHARS}`)).toHaveAttribute("data-over", over);
   });
 
   test.each([
-    ["at the limit", OG_DESCRIPTION_MAX_CHARS, "#666"],
-    ["one over the limit", OG_DESCRIPTION_MAX_CHARS + 1, "#c00"],
-  ])("colours the description counter %s", (_name, length, color) => {
+    ["at the limit", OG_DESCRIPTION_MAX_CHARS, "false"],
+    ["one over the limit", OG_DESCRIPTION_MAX_CHARS + 1, "true"],
+  ])("marks the description counter %s", (_name, length, over) => {
     setup({ ogDescription: "d".repeat(length) });
-    expect(screen.getByText(`${length}/${OG_DESCRIPTION_MAX_CHARS}`)).toHaveStyle({ color });
+    expect(screen.getByText(`${length}/${OG_DESCRIPTION_MAX_CHARS}`)).toHaveAttribute("data-over", over);
   });
 });

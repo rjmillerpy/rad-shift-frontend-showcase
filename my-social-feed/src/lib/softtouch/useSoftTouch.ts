@@ -56,13 +56,9 @@ function write(key: string, value: string): void {
 }
 
 function readPreferences(): SoftTouchPreferences {
-  const theme = read(STORAGE_KEYS.theme);
-  const light = theme === null &&
-    Boolean(window.matchMedia?.("(prefers-color-scheme: light)").matches);
-
   return {
     material: resolveMaterial(read(STORAGE_KEYS.material)),
-    theme: resolveTheme(theme, light),
+    theme: resolveTheme(read(STORAGE_KEYS.theme)),
   };
 }
 
@@ -127,22 +123,6 @@ export function SoftTouchProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useLayoutEffect(() => {
-    const media = window.matchMedia?.("(prefers-color-scheme: light)");
-
-    function syncSystem() {
-      if (read(STORAGE_KEYS.theme) !== null) return;
-
-      const next = {
-        ...(saved.current ?? readPreferences()),
-        theme: resolveTheme(null, Boolean(media?.matches)),
-      };
-
-      saved.current = next;
-      if (!isGallery()) {
-        setPreferences((current) => ({ ...current, theme: next.theme }));
-      }
-    }
-
     function syncStorage(event: StorageEvent) {
       if (
         event.key !== null &&
@@ -157,11 +137,9 @@ export function SoftTouchProvider({ children }: { children: ReactNode }) {
     }
 
     window.addEventListener("storage", syncStorage);
-    media?.addEventListener?.("change", syncSystem);
 
     return () => {
       window.removeEventListener("storage", syncStorage);
-      media?.removeEventListener?.("change", syncSystem);
     };
   }, []);
 

@@ -96,13 +96,13 @@ describe("SoftTouchProvider", () => {
     localStorage.setItem("rs.material", "slate");
     localStorage.setItem("rs.theme", "retired");
     mount();
-    expect(screen.getByText("rubber/plum/dark")).toBeInTheDocument();
+    expect(screen.getByText("marble/white/light")).toBeInTheDocument();
   });
 
-  it("does not store a system-derived preference", () => {
+  it("does not store the default look", () => {
     mockScheme(true);
     mount();
-    expect(screen.getByText("rubber/oat/light")).toBeInTheDocument();
+    expect(screen.getByText("marble/white/light")).toBeInTheDocument();
     expect(localStorage.getItem("rs.theme")).toBeNull();
   });
 
@@ -117,7 +117,7 @@ describe("SoftTouchProvider", () => {
     mount();
     fireEvent.click(screen.getByText("Lilac"));
 
-    expect(screen.getByText("rubber/lilac/light")).toBeInTheDocument();
+    expect(screen.getByText("marble/lilac/light")).toBeInTheDocument();
     expect(document.documentElement.dataset.theme).toBe("lilac");
   });
 
@@ -130,7 +130,7 @@ describe("SoftTouchProvider", () => {
       newValue: "tomato",
     }));
 
-    expect(screen.getByText("rubber/tomato/dark")).toBeInTheDocument();
+    expect(screen.getByText("marble/tomato/dark")).toBeInTheDocument();
   });
 });
 
@@ -153,10 +153,10 @@ describe("pre-paint bootstrap", () => {
     });
   });
 
-  it("uses the light system preference for a new visitor", () => {
-    mockScheme(true);
+  it("starts a new visitor on white, whatever the device prefers", () => {
+    mockScheme(false);
     bootstrap();
-    expect(document.documentElement.dataset.theme).toBe("oat");
+    expect(document.documentElement.dataset.theme).toBe("white");
   });
 
   it("rejects unknown ids before first paint", () => {
@@ -166,9 +166,9 @@ describe("pre-paint bootstrap", () => {
     bootstrap();
 
     expect(document.documentElement.dataset).toMatchObject({
-      material: "rubber",
-      theme: "plum",
-      mood: "dark",
+      material: "marble",
+      theme: "white",
+      mood: "light",
     });
   });
 });

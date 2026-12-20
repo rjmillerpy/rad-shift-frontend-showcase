@@ -27,6 +27,7 @@ afterEach(() => {
 describe("Soft Touch switchers", () => {
   it("opens with focus on the selection and supports keyboard navigation", async () => {
     const user = userEvent.setup();
+    localStorage.setItem("rs.material", "rubber");
     mount();
 
     const trigger = screen.getByRole("button", { name: /Material, Soft rubber/i });

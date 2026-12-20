@@ -6,13 +6,26 @@ import { quotedBrief } from "@/components/feedMode/postSafety";
 import { Surface } from "@/components/softtouch/Surface";
 
 type Props = {
-  quotedPost: QuotedPost;
+  quotedPost?: QuotedPost | null;
   full?: boolean;
+  unavailable?: boolean;
 };
 
 const QUOTE_TRUNCATE_AT = 160;
 
-export default function QuotedPostPreview({ quotedPost, full = false }: Props) {
+export default function QuotedPostPreview({
+  quotedPost, full = false, unavailable = false,
+}: Props) {
+  if (unavailable) {
+    return (
+      <Surface surfaceRole="well" className="rs-inset rs-unavailable" role="note">
+        <span className="rs-small">This post isn&apos;t available</span>
+      </Surface>
+    );
+  }
+
+  if (!quotedPost) return null;
+
   const text = quotedBrief(quotedPost);
   const preview = !full && text.length > QUOTE_TRUNCATE_AT
     ? `${text.slice(0, QUOTE_TRUNCATE_AT)}…`

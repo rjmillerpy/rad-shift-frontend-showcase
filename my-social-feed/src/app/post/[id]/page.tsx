@@ -17,6 +17,7 @@ import PostBody from "./PostBody";
 import QuoteComposer from "./QuoteComposer";
 import ReplyComposer from "./ReplyComposer";
 import { REPLY_TREE_MAX_DEPTH } from "./constants";
+import usePostChanges from "@/components/social/usePostChanges";
 
 export default function PostDetailPage() {
   const { id } = useParams();
@@ -25,7 +26,10 @@ export default function PostDetailPage() {
   const quoteRequested = searchParams.get("quote") === "1";
   const replyRequested = searchParams.get("reply") === "1";
   const { token } = useAuth();
-  const [post, setPost] = useState<Post | null>(null);
+  const [sourcePost, setPost] = useState<Post | null>(null);
+  const { controls: changes, status: changeStatus } = usePostChanges();
+  const currentPost = sourcePost ? changes.read(sourcePost) : null;
+  const deleted = Boolean(sourcePost && !currentPost);
   const [openReplies, setOpenReplies] = useState<Record<number, boolean>>({});
   const [repliesByPost, setRepliesByPost] = useState<Record<number, Post[]>>({});
   const [expandedMetadata, setExpandedMetadata] = useState(true);
@@ -34,6 +38,16 @@ export default function PostDetailPage() {
   const [quoteMode, setQuoteMode] = useState(false);
   const [replyMode, setReplyMode] = useState(false);
   const version = useRef(0);
+  const directReplies = (currentPost && repliesByPost[currentPost.id]) ?? [];
+  const deletedReplies = directReplies.length - changes.list(directReplies).length;
+  // The server's count can include replies this reader isn't shown.
+  const post = currentPost && deletedReplies > 0
+    ? { ...currentPost, replies_count: Math.max(0, (currentPost.replies_count ?? 0) - deletedReplies) }
+    : currentPost;
+
+  useEffect(() => {
+    if (deleted) router.replace("/");
+  }, [deleted, router]);
 
   const fetchReplies = useCallback(async function loadReplies(
     postId: number,
@@ -79,7 +93,12 @@ export default function PostDetailPage() {
       const response = await api.get(`/posts/${postId}`);
       if (request !== version.current) return;
       const value = response.data.post;
-      setPost({ ...normalizePost(value), is_me: value.is_me ?? false });
+      setPost({
+        ...normalizePost(value),
+        is_me: value.is_me ?? false,
+        edited_at: value.edited_at ?? null,
+        quote_unavailable: value.quote_unavailable ?? false,
+      });
       setOpenReplies({ [Number(postId)]: true });
       await fetchReplies(Number(postId), 0, request);
     } catch (error) {
@@ -127,7 +146,8 @@ export default function PostDetailPage() {
         </Link>
       </div>
 
-      {loading ? (
+      {changeStatus}
+      {deleted ? null : loading ? (
         <FeedState state="loading" title="Loading post..." />
       ) : !post ? (
         <FeedState
@@ -144,6 +164,7 @@ export default function PostDetailPage() {
             expandedMetadata={expandedMetadata}
             onToggleMetadata={() => setExpandedMetadata((prev) => !prev)}
             {...actions}
+            changes={changes}
             onQuote={() => setQuoteMode(true)}
             onToggleReplies={handleToggleReplies}
           />
@@ -187,6 +208,7 @@ export default function PostDetailPage() {
               onToggleReplies={handleToggleReplies}
               onFetchReplies={(postId) => fetchReplies(postId)}
               {...actions}
+              changes={changes}
             />
           </section>
         </>

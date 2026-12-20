@@ -1,6 +1,8 @@
 "use client";
 import React from "react";
 import dynamic from "next/dynamic";
+import { Panel } from "@/components/softtouch/Panel";
+import { Surface } from "@/components/softtouch/Surface";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 const SeoToolkit = dynamic(() => import("@/components/SeoToolkit"), { ssr: false });
@@ -38,51 +40,47 @@ export default function PreviewColumn({
   const showAds = monetized && adPlacement !== "none";
 
   return (
-    <div style={{ width: 380, flexShrink: 0 }}>
+    <div className="rs-stack rs-blog-preview">
       {showPreview && (
-        <div data-testid="live-preview" style={{ border: "1px solid #ddd", borderRadius: 6, padding: 16, marginBottom: 16, background: "#fff" }}>
-          <h3 style={{ margin: "0 0 12px 0", fontSize: 14, color: "#888" }}>Live Preview</h3>
+        <Panel data-testid="live-preview" className="rs-blog-card rs-stack">
+          <h3>Live Preview</h3>
 
           {/* Link card preview */}
-          <div data-testid="link-card-preview" style={{ border: "1px solid #e0e0e0", borderRadius: 8, overflow: "hidden", marginBottom: 16 }}>
-            {featuredImage && <img src={featuredImage} alt="" style={{ width: "100%", height: 120, objectFit: "cover" }} />}
-            <div style={{ padding: 12 }}>
-              <div style={{ fontSize: 11, color: "#888", marginBottom: 2 }}>{currentHost()}/blog/{slug}</div>
-              <div style={{ fontSize: 14, fontWeight: "bold", marginBottom: 4, lineHeight: 1.3 }}>{seoTitle || title || "Untitled"}</div>
-              <div style={{ fontSize: 12, color: "#666", lineHeight: 1.4 }}>
-                {seoDescription || plainText.slice(0, LINK_CARD_PREVIEW_CHARS) || "No description"}
-              </div>
+          <Surface surfaceRole="well" data-testid="link-card-preview" className="rs-inset rs-blog-link-card">
+            {featuredImage && <img src={featuredImage} alt="" />}
+            <div className="rs-small">{currentHost()}/blog/{slug}</div>
+            <div className="rs-preview-title">{seoTitle || title || "Untitled"}</div>
+            <div className="rs-small">
+              {seoDescription || plainText.slice(0, LINK_CARD_PREVIEW_CHARS) || "No description"}
             </div>
-          </div>
+          </Surface>
 
           {/* Content preview with ads */}
-          <div style={{ fontFamily: "'Georgia', serif", fontSize: 13, lineHeight: 1.6, maxHeight: 400, overflow: "auto" }}>
-            {showAds && (
-              <div style={{ background: "#f0f8ff", padding: 6, marginBottom: 8, textAlign: "center", fontSize: 10, color: "#888", border: "1px solid #d0e8ff", borderRadius: 4 }}>[Header Ad]</div>
-            )}
+          <div className="rs-blog-preview-scroll">
+            {showAds && <div className="rs-blog-ad">[Header Ad]</div>}
             {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml - DOMPurify-sanitised (sanitizeHtml) */}
-            <div dangerouslySetInnerHTML={{ __html: contentHtml ? sanitizeHtml(contentHtml) : "<p style='color:#ccc'>Start writing to see preview...</p>" }} />
-            {showAds && (
-              <div style={{ background: "#f0f8ff", padding: 6, marginTop: 8, textAlign: "center", fontSize: 10, color: "#888", border: "1px solid #d0e8ff", borderRadius: 4 }}>[Footer Ad]</div>
-            )}
+            <div className="rs-blog-prose" dangerouslySetInnerHTML={{ __html: contentHtml ? sanitizeHtml(contentHtml) : "<p>Start writing to see preview...</p>" }} />
+            {showAds && <div className="rs-blog-ad">[Footer Ad]</div>}
           </div>
-        </div>
+        </Panel>
       )}
 
-      <SeoToolkit
-        title={title}
-        contentHtml={contentHtml}
-        seoTitle={seoTitle}
-        seoDescription={seoDescription}
-        slug={slug}
-        tags={tags}
-        targetKeyword={targetKeyword}
-        onTargetKeywordChange={onTargetKeywordChange}
-        ogTitle={ogTitle}
-        ogDescription={ogDescription}
-        ogImage={ogImage}
-        featuredImage={featuredImage}
-      />
+      <Panel className="rs-blog-card rs-blog-analysis">
+        <SeoToolkit
+          title={title}
+          contentHtml={contentHtml}
+          seoTitle={seoTitle}
+          seoDescription={seoDescription}
+          slug={slug}
+          tags={tags}
+          targetKeyword={targetKeyword}
+          onTargetKeywordChange={onTargetKeywordChange}
+          ogTitle={ogTitle}
+          ogDescription={ogDescription}
+          ogImage={ogImage}
+          featuredImage={featuredImage}
+        />
+      </Panel>
     </div>
   );
 }

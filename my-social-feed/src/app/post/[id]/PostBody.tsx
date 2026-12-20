@@ -4,6 +4,8 @@ import type { Post } from "@/types/post";
 import { Panel } from "@/components/softtouch/Panel";
 import PostAuthor from "@/components/social/PostAuthor";
 import PostCover from "@/components/social/PostCover";
+import EditablePostText from "@/components/social/EditablePostText";
+import usePostChanges, { type PostChanges } from "@/components/social/usePostChanges";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import CommunityNote from "@/components/CommunityNote";
 import PostActions from "@/components/PostActions";
@@ -16,6 +18,7 @@ import { FEED_IMAGE_SIZES, srcSetFor } from "@/lib/imageVariants";
 
 type Props = {
   post: Post;
+  changes?: PostChanges;
   token: string | null;
   expandedMetadata: boolean;
   onToggleMetadata: () => void;
@@ -32,22 +35,40 @@ type Props = {
 };
 
 export default function PostBody({
-  post, token, expandedMetadata, onToggleMetadata, onFollowToggle, ...actions
+  post: original, token, expandedMetadata, onToggleMetadata, onFollowToggle,
+  changes: sharedChanges, ...actions
 }: Props) {
+  const local = usePostChanges();
+  const changes = sharedChanges ?? local.controls;
+  const post = changes.read(original);
+  if (!post) return sharedChanges ? null : local.status;
+
   const metadata = post.post_metadata;
   const showMetadata = expandedMetadata && hasExpandableMetadata(metadata);
 
   return (
+    <>
+    {!sharedChanges && local.status}
     <Panel as="article" id={`post-${post.id}`} className="rs-post rs-post-detail">
       <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
       <AiLabelBadge label={post.ai_label} />
 
       <PostCover key={post.id} warning={post.content_warning}>
-        <p className="rs-words">{post.text}</p>
+        <EditablePostText
+          key={post.id}
+          post={post}
+          token={token}
+          changes={changes}
+          subject={post.parent_post_id != null ? "reply" : "post"}
+        >
+          <p className="rs-words">{post.text}</p>
+        </EditablePostText>
 
-        {post.quoted_post && (
-          <QuotedPostPreview quotedPost={post.quoted_post} full />
-        )}
+        <QuotedPostPreview
+          quotedPost={post.quoted_post}
+          unavailable={post.quote_unavailable}
+          full
+        />
 
         {post.widget && <WidgetEmbed widget={post.widget} />}
 
@@ -108,5 +129,6 @@ export default function PostBody({
         onToggleMetadata={onToggleMetadata}
       />
     </Panel>
+    </>
   );
 }

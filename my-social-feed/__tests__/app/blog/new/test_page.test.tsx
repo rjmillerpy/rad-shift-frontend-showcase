@@ -19,6 +19,7 @@ jest.mock("@/lib/api", () => ({
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 jest.mock("next/dynamic", () => () => {

@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import DraftList from "@/app/profile/DraftList";
+import ManagedDraftList from "@/app/profile/DraftList";
+import usePostChanges from "@/components/social/usePostChanges";
 import type { Post } from "@/types/post";
 
 const makeDraft = (id: number, overrides: Partial<Post> = {}): Post => ({
@@ -15,6 +16,12 @@ const makeDraft = (id: number, overrides: Partial<Post> = {}): Post => ({
   unix_timestamp: 1700000000 + id * 60,
   ...overrides,
 });
+
+/** As the profile page renders it: signed in, with the shared change tracking. */
+function DraftList(props: { drafts: Post[]; onPublish: (id: number) => void }) {
+  const { controls } = usePostChanges();
+  return <ManagedDraftList {...props} token="t" changes={controls} />;
+}
 
 describe("DraftList", () => {
   it("says there are no drafts when the list is empty", () => {

@@ -71,6 +71,8 @@ export interface Post {
   slop_count?: number;
   reposted_by?: string[];
   unix_timestamp: number;
+  edited_at?: number | null;
+  quote_unavailable?: boolean;
   saved_by_me?: boolean;
   parent_post_id?: number | null;
   media_metadata?: MediaMetadata | null;

@@ -80,18 +80,18 @@ describe("SeoPanel", () => {
   });
 
   test.each([
-    ["at the limit", SEO_TITLE_MAX_CHARS, "#666"],
-    ["one over the limit", SEO_TITLE_MAX_CHARS + 1, "#c00"],
-  ])("colours the title counter %s", (_name, length, color) => {
+    ["at the limit", SEO_TITLE_MAX_CHARS, "false"],
+    ["one over the limit", SEO_TITLE_MAX_CHARS + 1, "true"],
+  ])("marks the title counter %s", (_name, length, over) => {
     setup({ seoTitle: "t".repeat(length) });
-    expect(screen.getByText(`${length}/${SEO_TITLE_MAX_CHARS}`)).toHaveStyle({ color });
+    expect(screen.getByText(`${length}/${SEO_TITLE_MAX_CHARS}`)).toHaveAttribute("data-over", over);
   });
 
   test.each([
-    ["at the limit", SEO_DESCRIPTION_MAX_CHARS, "#666"],
-    ["one over the limit", SEO_DESCRIPTION_MAX_CHARS + 1, "#c00"],
-  ])("colours the description counter %s", (_name, length, color) => {
+    ["at the limit", SEO_DESCRIPTION_MAX_CHARS, "false"],
+    ["one over the limit", SEO_DESCRIPTION_MAX_CHARS + 1, "true"],
+  ])("marks the description counter %s", (_name, length, over) => {
     setup({ seoDescription: "d".repeat(length) });
-    expect(screen.getByText(`${length}/${SEO_DESCRIPTION_MAX_CHARS}`)).toHaveStyle({ color });
+    expect(screen.getByText(`${length}/${SEO_DESCRIPTION_MAX_CHARS}`)).toHaveAttribute("data-over", over);
   });
 });

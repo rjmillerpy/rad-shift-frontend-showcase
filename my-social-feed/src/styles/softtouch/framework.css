@@ -9,6 +9,36 @@
  --rubber-light:#ffffff13;--glaze-light:#ffffffa8;--glaze-pool:#17072991;
  --ambient:#100b1852;--focus-base:#211b29;
 }
+[data-theme="white"]{
+ --ground:#ffffff;
+ --panel:#ffffff;
+ --raised:#f5f8f7;
+ --well:#e9efed;
+ --ink:#161d24;
+ --muted:#36404b;
+ --accent:#064739;
+ --on-accent:#ffffff;
+ --mint:#124438;
+ --iris:#393461;
+ --gold:#543807;
+ --shade:#344b46;
+ --shadow-alpha:24%;
+ --light-alpha:94%;
+ --field-a:#16725b;
+ --field-b:#77aa98;
+ --field-c:#315e53;
+ --canvas:#edf2f0;
+ --caption:#192e28;
+ --caption-sub:#364842;
+ --scroll:#49675e;
+ --grain-strength:.18;
+ --fleck-strength:.16;
+ --rubber-light:#ffffffa8;
+ --glaze-light:#fffffffa;
+ --glaze-pool:#164b382e;
+ --ambient:#344b4629;
+ --focus-base:#ffffff;
+}
 [data-theme="graphite"]{
  --ground:#17191a;--panel:#272a2c;--raised:#333638;--well:#151718;
  --ink:#fff;--muted:#c3cbcc;--accent:#82edc2;--mint:#9bdcff;

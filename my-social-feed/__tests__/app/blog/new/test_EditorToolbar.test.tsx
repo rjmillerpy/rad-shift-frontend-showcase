@@ -52,6 +52,6 @@ describe("EditorToolbar", () => {
     ["Code Block", { fontFamily: "monospace" }],
   ])("styles the %s button after what it inserts", (title, style) => {
     render(<EditorToolbar onInsert={jest.fn()} />);
-    expect(screen.getByTitle(title)).toHaveStyle(style);
+    expect(screen.getByTitle(title).querySelector(".rs-blog-tool-icon")).toHaveStyle(style);
   });
 });

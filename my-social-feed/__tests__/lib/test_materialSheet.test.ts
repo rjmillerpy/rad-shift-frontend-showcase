@@ -64,7 +64,7 @@ describe("Soft Touch material loading", () => {
 
     expect(activeLink()).toBe(old);
     expect(old.isConnected).toBe(true);
-    expect(document.documentElement).toHaveAttribute("data-material", "rubber");
+    expect(document.documentElement).toHaveAttribute("data-material", "marble");
     expect(commit).not.toHaveBeenCalled();
 
     candidate.dispatchEvent(new Event("load"));
@@ -80,7 +80,7 @@ describe("Soft Touch material loading", () => {
   it("ignores superseded loads", () => {
     bootstrap();
 
-    swapMaterialSheet("marble");
+    swapMaterialSheet("rubber");
     const stale = pendingLink();
 
     swapMaterialSheet("carbon");
@@ -89,7 +89,7 @@ describe("Soft Touch material loading", () => {
     expect(stale.isConnected).toBe(false);
 
     stale.dispatchEvent(new Event("load"));
-    expect(document.documentElement).toHaveAttribute("data-material", "rubber");
+    expect(document.documentElement).toHaveAttribute("data-material", "marble");
 
     latest.dispatchEvent(new Event("load"));
     expect(activeLink()).toBe(latest);
@@ -105,7 +105,7 @@ describe("Soft Touch material loading", () => {
     pendingLink().dispatchEvent(new Event("error"));
 
     expect(activeLink()).toBe(old);
-    expect(document.documentElement).toHaveAttribute("data-material", "rubber");
+    expect(document.documentElement).toHaveAttribute("data-material", "marble");
     expect(failure).toHaveBeenCalledTimes(1);
   });
 
@@ -115,7 +115,7 @@ describe("Soft Touch material loading", () => {
 
     swapMaterialSheet("ceramic");
     const candidate = pendingLink();
-    swapMaterialSheet("rubber");
+    swapMaterialSheet("marble");
 
     candidate.dispatchEvent(new Event("load"));
 
@@ -127,7 +127,7 @@ describe("Soft Touch material loading", () => {
     localStorage.setItem(STORAGE_KEYS.material, "../../other");
     bootstrap();
 
-    expect(activeLink()).toHaveAttribute("href", "/softtouch/materials/rubber.css");
+    expect(activeLink()).toHaveAttribute("href", "/softtouch/materials/marble.css");
   });
 
   it("uses gallery query values before paint without changing storage", () => {
@@ -161,7 +161,7 @@ describe("Soft Touch material loading", () => {
 
     bootstrap();
 
-    expect(activeLink()).toHaveAttribute("href", "/softtouch/materials/rubber.css");
+    expect(activeLink()).toHaveAttribute("href", "/softtouch/materials/marble.css");
     expect(document.documentElement.dataset.theme).not.toBe("lilac");
   });
 });

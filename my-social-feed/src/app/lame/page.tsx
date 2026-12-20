@@ -22,6 +22,7 @@ import LoadMoreButton from "./LoadMoreButton";
 import ProfileAvatarButton from "./ProfileAvatarButton";
 import { SHARE_ANIMATION_MS } from "./constants";
 import { usePlainFeed, type FeedTab } from "./usePlainFeed";
+import usePostChanges from "@/components/social/usePostChanges";
 
 const headings: Record<FeedTab, string> = {
   algo: "Algo Feed",
@@ -41,7 +42,9 @@ export default function Home() {
   const router = useRouter();
   const { token, emailVerified, logout } = useAuth();
   const feed = usePlainFeed(token);
-  const { posts, setPosts, activeTab, status } = feed;
+  const { posts: sourcePosts, setPosts, activeTab, status } = feed;
+  const { controls: changes, status: changeStatus } = usePostChanges();
+  const posts = changes.list(sourcePosts);
   const [profilePic, setProfilePic] = useState<string | null>(null);
   const [quotePreview, setQuotePreview] = useState<Post | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -137,6 +140,7 @@ export default function Home() {
       {token && !emailVerified && <EmailVerificationBanner />}
 
       <h3 className="rs-section-title">{headings[activeTab]}</h3>
+      {changeStatus}
 
       {activeTab === "random" && (
         <Panel className="rs-random rs-row rs-between">
@@ -184,6 +188,7 @@ export default function Home() {
               {...actions}
               onShare={handleShare}
               {...replyProps}
+              changes={changes}
             />
           ))}
         </div>
@@ -204,8 +209,8 @@ export default function Home() {
       {composerOpen && token && (
         <ComposerModal
           token={token}
-          quotePreview={quotePreview}
-          quotePostId={quotePreview?.id ?? null}
+          quotePreview={quotePreview ? changes.read(quotePreview) : null}
+          quotePostId={quotePreview ? changes.read(quotePreview)?.id ?? null : null}
           onClearQuote={() => setQuotePreview(null)}
           onPostCreated={() => { closeComposer(); feed.reload(); }}
           onClose={closeComposer}

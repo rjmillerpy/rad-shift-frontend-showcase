@@ -3,6 +3,7 @@ import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
 import type { Post } from "@/types/post";
 import SocialButton from "./SocialButton";
+import PostHistory from "./PostHistory";
 
 type Props = {
   post: Post;
@@ -14,7 +15,7 @@ export default function PostAuthor({ post, token, onFollowToggle }: Props) {
   const followed = Boolean(post.is_followed_by_me);
   const label = followed ? "Unfollow" : "Follow";
   const href = `/profile/${post.username}`;
-  const date = new Date(post.unix_timestamp * 1000);
+
 
   return (
     <>
@@ -32,12 +33,7 @@ export default function PostAuthor({ post, token, onFollowToggle }: Props) {
         </Link>
         <div className="rs-byline-name">
           <Link className="rs-author" href={href}>{post.username}</Link>
-          <time
-            dateTime={Number.isNaN(date.getTime()) ? undefined : date.toISOString()}
-            suppressHydrationWarning
-          >
-            {date.toLocaleString()}
-          </time>
+          <PostHistory key={post.id} post={post} />
         </div>
         {token && post.username !== undefined && !post.is_me && (
           <SocialButton

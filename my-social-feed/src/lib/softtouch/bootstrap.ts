@@ -31,10 +31,7 @@ export const SOFT_TOUCH_SCRIPT = `(()=>{
   if(!materials.includes(material))material=${JSON.stringify(DEFAULT_MATERIAL)};
 
   const selected=themes.find(item=>item[0]===theme)||
-    themes.find(item=>item[0]===(
-      theme===null&&window.matchMedia?.("(prefers-color-scheme: light)").matches
-        ?"oat":${JSON.stringify(DEFAULT_THEME)}
-    ));
+    themes.find(item=>item[0]===${JSON.stringify(DEFAULT_THEME)});
 
   root.dataset.material=material;
   root.dataset.theme=selected[0];

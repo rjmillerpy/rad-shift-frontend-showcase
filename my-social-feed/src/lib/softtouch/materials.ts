@@ -29,6 +29,10 @@ export const MATERIALS = [
 
 export const THEMES = [
   {
+    id: "white", name: "White & malachite",
+    ground: "#ffffff", accent: "#064739", mood: "light",
+  },
+  {
     id: "plum", name: "Plum night",
     ground: "#211b29", accent: "#ffad90", mood: "dark",
   },
@@ -60,8 +64,8 @@ export type Theme = (typeof THEMES)[number];
 export type ThemeId = Theme["id"];
 export type Mood = Theme["mood"];
 
-export const DEFAULT_MATERIAL: MaterialId = "rubber";
-export const DEFAULT_THEME: ThemeId = "plum";
+export const DEFAULT_MATERIAL: MaterialId = "marble";
+export const DEFAULT_THEME: ThemeId = "white";
 
 export const STORAGE_KEYS = {
   material: "rs.material",
@@ -77,8 +81,7 @@ export function resolveMaterial(value: unknown): MaterialId {
   return MATERIALS.find((item) => item.id === value)?.id ?? DEFAULT_MATERIAL;
 }
 
-export function resolveTheme(value: unknown, light = false): ThemeId {
-  if (value == null && light) return "oat";
+export function resolveTheme(value: unknown): ThemeId {
   return THEMES.find((item) => item.id === value)?.id ?? DEFAULT_THEME;
 }
 

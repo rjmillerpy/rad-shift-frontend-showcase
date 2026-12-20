@@ -1,6 +1,12 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import { deleteBlog } from "@/lib/postChanges";
+import OwnerActions from "@/components/social/OwnerActions";
+import useBlogOwner from "@/components/social/useBlogOwner";
+import { useChangeNotice } from "@/components/social/usePostChanges";
+import { Panel } from "@/components/softtouch/Panel";
 import api from "@/lib/api";
 import Link from "next/link";
 import ReportButton from "@/components/ReportButton";
@@ -35,14 +41,41 @@ interface BlogPost {
 
 export default function BlogReaderPage() {
   const { slug } = useParams();
+  const router = useRouter();
+  const { token } = useAuth();
+  const owner = useBlogOwner(token);
+  const { announce, status } = useChangeNotice();
+  const [deleted, setDeleted] = useState(false);
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [readStart] = useState(Date.now());
   const viewRecorded = useRef(false);
 
   useEffect(() => {
-    if (slug) void fetchPost(String(slug));
+    if (!slug) return;
+    let current = true;
+    setLoading(true);
+    setPost(null);
+    setDeleted(false);
+    viewRecorded.current = false;
+
+    api.get(`/blog/slug/${encodeURIComponent(String(slug))}`).then(
+      (response) => {
+        if (current) setPost(response.data.blog_post);
+      },
+      (reason) => {
+        if (current) console.error("Error fetching blog post:", reason);
+      },
+    ).finally(() => {
+      if (current) setLoading(false);
+    });
+
+    return () => { current = false; };
   }, [slug]);
+
+  useEffect(() => {
+    if (deleted) router.replace("/blog");
+  }, [deleted, router]);
 
   // Inject OG meta tags
   useEffect(() => {
@@ -96,19 +129,9 @@ export default function BlogReaderPage() {
     };
   }, [post]);
 
-  const fetchPost = async (s: string) => {
-    try {
-      const res = await api.get(`/blog/slug/${s}`);
-      setPost(res.data.blog_post);
-    } catch (e) {
-      console.error("Error fetching blog post:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) return <div style={{ padding: 40, textAlign: "center", color: "#888" }}>Loading...</div>;
-  if (!post) return <div style={{ padding: 40, textAlign: "center", color: "#888" }}>Post not found.</div>;
+  if (deleted) return <main className="rs-page">{status}</main>;
+  if (loading) return <div className="rs-page rs-load">Loading...</div>;
+  if (!post) return <div className="rs-page rs-load">Post not found.</div>;
 
   // Inject inline ads for monetized posts.
   // "minimal" placement means header + footer only, no inline ads — use a
@@ -129,7 +152,7 @@ export default function BlogReaderPage() {
       if (!p.trim()) return;
       parts.push(p + "</p>");
       if (i > 0 && i % adInterval === 0 && i < paragraphs.length - 1) {
-        parts.push(`<div class="blog-ad" data-testid="inline-ad" style="padding:16px;margin:20px 0;background:#f0f8ff;border:1px solid #d0e8ff;border-radius:6px;text-align:center;color:#888;font-size:13px;">
+        parts.push(`<div class="blog-ad" data-testid="inline-ad" style="padding:16px;margin:20px 0;text-align:center;font-size:13px;">
           [Ad Placement — Revenue goes to @${post.username}]
         </div>`);
       }
@@ -139,45 +162,37 @@ export default function BlogReaderPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#fff" }}>
+    <div className="rs-blog-page">
       <FloatingButtons hideComposer />
 
       {/* Header ad for monetized posts */}
       {post.monetized && post.ad_placement !== "none" && (
-        <div data-testid="header-ad" style={{ background: "#f0f8ff", padding: "12px", textAlign: "center", borderBottom: "1px solid #d0e8ff", fontSize: 13, color: "#888" }}>
+        <div data-testid="header-ad" className="rs-blog-ad">
           [Ad Placement — Revenue goes to @{post.username}]
         </div>
       )}
 
       {/* Featured image */}
       {post.featured_image_url && (
-        <div style={{ maxHeight: 400, overflow: "hidden" }}>
-          <img src={post.featured_image_url} alt={post.title}
-            style={{ width: "100%", objectFit: "cover", maxHeight: 400 }} />
-        </div>
+        <img className="rs-blog-cover" src={post.featured_image_url} alt={post.title} />
       )}
 
-      <article style={{ maxWidth: 720, margin: "0 auto", padding: "32px 20px" }}>
-        {/* Breadcrumb */}
-        <div style={{ marginBottom: 16, fontSize: 13 }}>
-          <Link href="/blog" style={{ color: "#007bff", textDecoration: "none" }}>Blog</Link>
-          {post.category && <> &gt; <span style={{ color: "#666" }}>{post.category}</span></>}
+      <article className="rs-page rs-blog-reader">
+        {status}
+        <div className="rs-row rs-small">
+          <Link href="/blog" className="rs-link">Blog</Link>
+          {post.category && <> &gt; <span>{post.category}</span></>}
         </div>
 
-        {/* Title */}
-        <h1 style={{ fontSize: 36, lineHeight: 1.2, marginBottom: 12, fontFamily: "'Georgia', serif" }}>
-          {post.title}
-        </h1>
+        <h1 className="rs-blog-heading">{post.title}</h1>
 
-        {/* Meta */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24, fontSize: 14, color: "#666" }}>
-          <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
-            style={{ width: 36, height: 36, objectFit: "cover", borderRadius: "50%" }} />
+        <div className="rs-blog-byline">
+          <img className="rs-avatar" src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt="" />
           <div>
-            <Link href={`/profile/${post.username}`} style={{ color: "#333", textDecoration: "none", fontWeight: "bold" }}>
+            <Link href={`/profile/${post.username}`} className="rs-link">
               {post.username}
             </Link>
-            <div style={{ fontSize: 12, color: "#999" }}>
+            <div className="rs-small">
               {post.published_at && new Date(post.published_at * 1000).toLocaleDateString()}
               {" · "}
               {post.reading_time_minutes} min read
@@ -187,49 +202,58 @@ export default function BlogReaderPage() {
           </div>
         </div>
 
+        {token && owner.username && owner.username === post.username && (
+          <Panel className="rs-post rs-blog-owner">
+            <OwnerActions
+              subject="blog post"
+              onDelete={async () => {
+                await deleteBlog(post.id);
+                viewRecorded.current = true;
+                announce("Blog post deleted.");
+                setDeleted(true);
+              }}
+            >
+              <Link
+                className="rs-link"
+                href={`/blog/new?edit=${encodeURIComponent(post.slug)}`}
+              >
+                Edit
+              </Link>
+            </OwnerActions>
+          </Panel>
+        )}
+
         {/* Tags */}
         {post.tags && post.tags.length > 0 && (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
-            {post.tags.map((tag) => (
-              <span key={tag} style={{ background: "#eef", padding: "2px 10px", borderRadius: 12, fontSize: 12, color: "#555" }}>
-                {tag}
-              </span>
-            ))}
+          <div className="rs-row rs-small rs-blog-topics">
+            {post.tags.map((tag) => <span key={tag}>{tag}</span>)}
           </div>
         )}
 
         {/* Content */}
-        <div style={{
-          fontFamily: "'Georgia', serif",
-          fontSize: 18,
-          lineHeight: 1.8,
-          color: "#333",
-        }}>
+        <div className="rs-blog-prose">
           {renderContent()}
         </div>
 
         {/* Footer ad */}
         {post.monetized && post.ad_placement !== "none" && (
-          <div data-testid="footer-ad" style={{ padding: 16, margin: "32px 0", background: "#f0f8ff", border: "1px solid #d0e8ff", borderRadius: 6, textAlign: "center", color: "#888", fontSize: 13 }}>
+          <div data-testid="footer-ad" className="rs-blog-ad">
             [Ad Placement — Revenue goes to @{post.username}]
           </div>
         )}
 
         {/* Author card */}
-        <div style={{ marginTop: 40, padding: 20, border: "1px solid #eee", borderRadius: 8, display: "flex", gap: 16, alignItems: "center" }}>
-          <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
-            style={{ width: 64, height: 64, objectFit: "cover", borderRadius: "50%" }} />
+        <Panel className="rs-blog-card rs-blog-byline rs-blog-author">
+          <img className="rs-avatar" src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt="" />
           <div>
-            <div style={{ fontWeight: "bold", fontSize: 16 }}>
-              <Link href={`/profile/${post.username}`} style={{ color: "#333", textDecoration: "none" }}>{post.username}</Link>
-            </div>
-            <div style={{ fontSize: 13, color: "#666", marginTop: 4 }}>
+            <Link href={`/profile/${post.username}`} className="rs-link">{post.username}</Link>
+            <div className="rs-small">
               {post.monetized ? "This post earns revenue through ads and subscription pool." : "Free post — no monetization."}
             </div>
           </div>
-        </div>
+        </Panel>
 
-        <p style={{ marginTop: 16 }}>
+        <p className="rs-blog-report">
           <ReportButton endpoint={`/blog/${post.id}/report`} subject="blog post" />
         </p>
       </article>

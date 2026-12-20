@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Panel } from "@/components/softtouch/Panel";
 import PostAuthor from "@/components/social/PostAuthor";
 import PostCover from "@/components/social/PostCover";
+import EditablePostText from "@/components/social/EditablePostText";
+import usePostChanges, { type PostChanges } from "@/components/social/usePostChanges";
 import SocialButton from "@/components/social/SocialButton";
 import PostActions from "@/components/PostActions";
 import { postActionState } from "@/components/postActionState";
@@ -29,6 +31,7 @@ const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
 
 type PostCardProps = {
   post: Post;
+  changes?: PostChanges;
   index: number;
   token: string | null;
   onToggleLike: (postId: number) => void | Promise<void>;
@@ -47,7 +50,8 @@ type PostCardProps = {
 };
 
 function PostCard({
-  post,
+  post: original,
+  changes: sharedChanges,
   index,
   token,
   onFollowToggle,
@@ -56,28 +60,47 @@ function PostCard({
   repliesByPost,
   ...actions
 }: PostCardProps) {
+  const local = usePostChanges();
+  const changes = sharedChanges ?? local.controls;
+  const post = changes.read(original);
   const [expandedMetadata, setExpandedMetadata] = useState(false);
   const [showActions, setShowActions] = useState(false);
+
+  if (!post) return sharedChanges ? null : local.status;
+
   const source = post.post_metadata?.source;
   const linkCard = post.post_metadata?.link_card;
 
   return (
-    <Panel as="article" id={`post-${post.id}`} className="rs-post">
+    <>
+      {!sharedChanges && local.status}
+      <Panel as="article" id={`post-${post.id}`} className="rs-post">
       <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
       <AiLabelBadge label={post.ai_label} />
 
       <PostCover key={post.id} warning={post.content_warning}>
         {source && !linkCard && <PostSourceBadge source={source} />}
 
-        {linkCard ? (
-          <LinkCard linkCard={linkCard} source={source} bodyText={post.text} />
-        ) : (
-          <Link href={`/post/${post.id}`} className="rs-words-link">
-            <p className="rs-words">{post.text}</p>
-          </Link>
-        )}
+        <EditablePostText
+          key={post.id}
+          post={post}
+          token={token}
+          changes={changes}
+          subject={post.parent_post_id != null ? "reply" : "post"}
+        >
+          {linkCard ? (
+            <LinkCard linkCard={linkCard} source={source} bodyText={post.text} />
+          ) : (
+            <Link href={`/post/${post.id}`} className="rs-words-link">
+              <p className="rs-words">{post.text}</p>
+            </Link>
+          )}
+        </EditablePostText>
 
-        {post.quoted_post && <QuotedPostPreview quotedPost={post.quoted_post} />}
+        <QuotedPostPreview
+          quotedPost={post.quoted_post}
+          unavailable={post.quote_unavailable}
+        />
         {post.widget && <WidgetEmbed widget={post.widget} />}
 
         {post.image_urls && post.image_urls.length > 1 ? (
@@ -152,8 +175,10 @@ function PostCard({
         openReplies={openReplies}
         repliesByPost={repliesByPost}
         onFetchReplies={onFetchReplies}
+        changes={changes}
       />
-    </Panel>
+      </Panel>
+    </>
   );
 }
 

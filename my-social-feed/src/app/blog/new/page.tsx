@@ -1,6 +1,11 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useState, useEffect, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { updateBlog } from "@/lib/postChanges";
+import useBlogOwner from "@/components/social/useBlogOwner";
+import SocialButton from "@/components/social/SocialButton";
+import { Panel } from "@/components/softtouch/Panel";
+import { Surface } from "@/components/softtouch/Surface";
 import api from "@/lib/api";
 import Link from "next/link";
 import FloatingButtons from "@/components/FloatingButtons";
@@ -31,33 +36,146 @@ function slugify(title: string): string {
     .slice(0, 200);
 }
 
+type ExistingBlog = {
+  id: number;
+  username: string;
+  slug: string;
+  title: string;
+  content_html: string;
+  featured_image_url: string | null;
+  tags: string[];
+  category: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  og_title: string | null;
+  og_description: string | null;
+  og_image: string | null;
+  monetized: boolean;
+  ad_placement: string;
+  is_published: boolean;
+};
+
 export default function BlogEditorPage() {
+  return (
+    <Suspense fallback={<p role="status">Loading editor…</p>}>
+      <EditorRoute />
+    </Suspense>
+  );
+}
+
+function EditorRoute() {
+  const search = useSearchParams();
+  const editSlug = search.get("edit");
+  const { token } = useAuth();
+
+  if (editSlug === null) return <BlogEditor key="create" />;
+
+  if (!token) {
+    return (
+      <div className="rs-page">
+        <p>Please <Link className="rs-link" href="/login">log in</Link> to edit a blog post.</p>
+      </div>
+    );
+  }
+
+  return <LoadBlog key={editSlug} slug={editSlug} token={token} />;
+}
+
+function LoadBlog({ slug, token }: { slug: string; token: string }) {
+  const owner = useBlogOwner(token);
+  const [post, setPost] = useState<ExistingBlog | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    setPost(null);
+    setError("");
+
+    if (!slug.trim()) {
+      setError("A blog post address is required.");
+      return;
+    }
+
+    api.get(`/blog/slug/${encodeURIComponent(slug)}`).then(
+      (response) => {
+        if (!current) return;
+        const value = response.data.blog_post as ExistingBlog | undefined;
+        if (!value || !Number.isInteger(value.id)) {
+          setError("Blog post not found.");
+          return;
+        }
+        setPost(value);
+      },
+      (reason: unknown) => {
+        if (current) setError(extractApiErrorDetail(reason) || "Couldn’t load this blog post.");
+      },
+    );
+
+    return () => { current = false; };
+  }, [slug, token, attempt]);
+
+  if (error) {
+    return (
+      <main className="rs-page rs-stack">
+        <p role="alert" className="rs-error">{error}</p>
+        <div className="rs-row">
+          <SocialButton onClick={() => setAttempt((previous) => previous + 1)}>
+            Try again
+          </SocialButton>
+          <Link className="rs-link" href="/blog">Back to blog</Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (owner.loading || !post) {
+    return <main className="rs-page" role="status">Loading blog post…</main>;
+  }
+
+  if (!owner.username || owner.username !== post.username) {
+    return (
+      <main className="rs-page rs-stack">
+        <p role="alert">
+          {owner.username
+            ? "You can only edit your own blog posts."
+            : "Couldn’t verify your account. Please try again."}
+        </p>
+        <Link className="rs-link" href="/blog">Back to blog</Link>
+      </main>
+    );
+  }
+
+  return <BlogEditor key={post.id} initial={post} />;
+}
+
+function BlogEditor({ initial }: { initial?: ExistingBlog }) {
   const router = useRouter();
   const { token } = useAuth();
 
   // Content
-  const [title, setTitle] = useState("");
-  const [contentHtml, setContentHtml] = useState("");
-  const [featuredImage, setFeaturedImage] = useState("");
-  const [tags, setTags] = useState("");
-  const [category, setCategory] = useState("");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [contentHtml, setContentHtml] = useState(initial?.content_html ?? "");
+  const [featuredImage, setFeaturedImage] = useState(initial?.featured_image_url ?? "");
+  const [tags, setTags] = useState(initial?.tags?.join(", ") ?? "");
+  const [category, setCategory] = useState(initial?.category ?? "");
 
   // SEO
-  const [seoTitle, setSeoTitle] = useState("");
-  const [seoDescription, setSeoDescription] = useState("");
-  const [slug, setSlug] = useState("");
+  const [seoTitle, setSeoTitle] = useState(initial?.seo_title ?? "");
+  const [seoDescription, setSeoDescription] = useState(initial?.seo_description ?? "");
+  const [slug, setSlug] = useState(initial?.slug ?? "");
   const [showSeo, setShowSeo] = useState(false);
   const [targetKeyword, setTargetKeyword] = useState("");
 
   // Open Graph
-  const [ogTitle, setOgTitle] = useState("");
-  const [ogDescription, setOgDescription] = useState("");
-  const [ogImage, setOgImage] = useState("");
+  const [ogTitle, setOgTitle] = useState(initial?.og_title ?? "");
+  const [ogDescription, setOgDescription] = useState(initial?.og_description ?? "");
+  const [ogImage, setOgImage] = useState(initial?.og_image ?? "");
   const [showOg, setShowOg] = useState(false);
 
   // Monetization
-  const [monetized, setMonetized] = useState(false);
-  const [adPlacement, setAdPlacement] = useState("none");
+  const [monetized, setMonetized] = useState(initial?.monetized ?? false);
+  const [adPlacement, setAdPlacement] = useState(initial?.ad_placement ?? "none");
 
   // Social sharing
   const [autoShare, setAutoShare] = useState(false);
@@ -75,8 +193,10 @@ export default function BlogEditorPage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
-  // Auto-slug from title
-  useEffect(() => { setSlug(slugify(title)); }, [title]);
+  // Keep an existing post's address stable while its title changes.
+  useEffect(() => {
+    if (!initial) setSlug(slugify(title));
+  }, [title, initial]);
 
   // Derived: word/character stats + AI cliché check
   const plainText = useMemo(() => htmlToPlainText(contentHtml), [contentHtml]);
@@ -92,7 +212,8 @@ export default function BlogEditorPage() {
   };
 
   const handleSave = async (isDraft: boolean) => {
-    if (!token) return;
+    if (!token || saving) return;
+    setSaved(false);
     if (!title.trim()) { setError("Title is required"); return; }
     if (!contentHtml.trim()) { setError("Content is required"); return; }
     if (!isDraft && aiClichesFound.length > 0) {
@@ -103,7 +224,7 @@ export default function BlogEditorPage() {
     setSaving(true);
 
     try {
-      const res = await api.post("/blog/create", {
+      const fields = {
         title: title.trim(),
         content_html: contentHtml,
         featured_image_url: featuredImage || null,
@@ -115,15 +236,31 @@ export default function BlogEditorPage() {
         ad_placement: monetized ? adPlacement : "none",
         og_title: ogTitle || null,
         og_description: ogDescription || null,
-        og_image: ogImage || featuredImage || null,
+        og_image: ogImage || (initial ? null : featuredImage || null),
         is_draft: isDraft,
-      });
+      };
 
-      setSaved(true);
-      const blogSlug = res.data.blog_post.slug;
-      if (!isDraft) router.push(`/blog/${blogSlug}`);
+      if (initial) {
+        const result = await updateBlog(initial.id, fields);
+        const response = result as unknown as {
+          slug?: string;
+          blog_post?: { slug?: string };
+        };
+        const blogSlug = response.blog_post?.slug ?? response.slug ?? initial.slug;
+        setSaved(true);
+        setSlug(blogSlug);
+        if (!isDraft) router.push(`/blog/${encodeURIComponent(blogSlug)}`);
+      } else {
+        const res = await api.post("/blog/create", fields);
+        setSaved(true);
+        const blogSlug = res.data.blog_post.slug;
+        if (!isDraft) router.push(`/blog/${blogSlug}`);
+      }
     } catch (e) {
-      setError(extractApiErrorDetail(e) || "Failed to save");
+      setError(
+        extractApiErrorDetail(e) ||
+        (initial && e instanceof Error ? e.message : "Failed to save"),
+      );
     } finally {
       setSaving(false);
     }
@@ -138,57 +275,105 @@ export default function BlogEditorPage() {
   };
 
   if (!token) return (
-    <div style={{ padding: 20, maxWidth: 800, margin: "auto" }}>
-      <p>Please <a href="/login">log in</a> to create a blog post.</p>
+    <div className="rs-page">
+      <p>Please <a className="rs-link" href="/login">log in</a> to create a blog post.</p>
     </div>
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8f9fa", color: "#222" }}>
+    <div className="rs-blog-editor">
       <FloatingButtons hideComposer />
-      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
-        <Link href="/blog" style={{ color: "#0056b3", textDecoration: "none", fontSize: 14 }}>&larr; Blog</Link>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, marginBottom: 16 }}>
-          <h1 style={{ margin: 0 }}>Create Blog Post</h1>
-          <button data-testid="toggle-preview" onClick={() => setShowPreview(!showPreview)}
-            style={{ padding: "6px 14px", background: showPreview ? "#007bff" : "#fff", color: showPreview ? "#fff" : "#333", border: "1px solid #ddd", borderRadius: 4, cursor: "pointer", fontSize: 13 }}>
+      <Panel className="rs-compose rs-blog-workspace">
+        <div className="rs-row">
+          <Link href="/blog" className="rs-link">&larr; Blog</Link>
+        </div>
+        <div className="rs-row rs-between">
+          <h1 className="rs-blog-heading">{initial ? "Edit Blog Post" : "Create Blog Post"}</h1>
+          <SocialButton
+            data-testid="toggle-preview"
+            aria-expanded={showPreview}
+            onClick={() => setShowPreview(!showPreview)}
+          >
             {showPreview ? "Hide Preview" : "Show Preview"}
-          </button>
+          </SocialButton>
         </div>
 
         {error && (
-          <div data-testid="error-msg" style={{ background: "#fee", border: "1px solid #c00", padding: "8px 12px", borderRadius: 4, marginBottom: 16, color: "#c00", fontSize: 14 }}>
+          <div data-testid="error-msg" className="rs-error" role="alert">
             {error}
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 20 }}>
+        <div className="rs-blog-columns">
           {/* Editor column */}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <input data-testid="blog-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)}
-              placeholder="Post title..." style={{ width: "100%", padding: "14px 16px", fontSize: "24px", border: "1px solid #ddd", borderRadius: 6, marginBottom: 12, fontWeight: "bold" }} />
+          <div className="rs-stack rs-blog-writing">
+            <Surface surfaceRole="well">
+              <input
+                data-testid="blog-title"
+                type="text"
+                className="st-field rs-blog-field rs-blog-title"
+                aria-label="Post title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Post title..."
+              />
+            </Surface>
 
-            <input data-testid="featured-image" type="text" value={featuredImage} onChange={(e) => setFeaturedImage(e.target.value)}
-              placeholder="Featured image URL (optional)" style={{ width: "100%", padding: "8px 12px", fontSize: 14, border: "1px solid #ddd", borderRadius: 4, marginBottom: 12 }} />
+            <Surface surfaceRole="well">
+              <input
+                data-testid="featured-image"
+                type="text"
+                className="st-field rs-blog-field"
+                aria-label="Featured image URL (optional)"
+                value={featuredImage}
+                onChange={(e) => setFeaturedImage(e.target.value)}
+                placeholder="Featured image URL (optional)"
+              />
+            </Surface>
 
-            {featuredImage && <img src={featuredImage} alt="Featured" style={{ maxWidth: "100%", maxHeight: 200, borderRadius: 6, marginBottom: 12, objectFit: "cover" }} />}
+            {featuredImage && <img src={featuredImage} alt="Featured" className="rs-blog-featured" />}
 
             <EditorToolbar onInsert={insertContent} />
 
-            <textarea data-testid="blog-content" value={contentHtml} onChange={(e) => setContentHtml(e.target.value)}
-              placeholder="Write your blog post content (HTML supported)..."
-              style={{ width: "100%", minHeight: "300px", padding: "12px", fontSize: 15, border: "1px solid #ddd", borderRadius: "0 0 6px 6px", fontFamily: "'Georgia', serif", lineHeight: 1.7, resize: "vertical" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#666", marginTop: 4 }}>
+            <Surface surfaceRole="well">
+              <textarea
+                data-testid="blog-content"
+                className="st-field rs-blog-field rs-blog-content"
+                aria-label="Blog content"
+                value={contentHtml}
+                onChange={(e) => setContentHtml(e.target.value)}
+                placeholder="Write your blog post content (HTML supported)..."
+              />
+            </Surface>
+            <div className="rs-row rs-between rs-small">
               <span>{wordCount} words</span>
               <span>{readingTime} min read</span>
             </div>
 
             {/* Tags & Category */}
-            <div style={{ display: "flex", gap: 12, marginBottom: 16, marginTop: 12 }}>
-              <input data-testid="blog-tags" type="text" value={tags} onChange={(e) => setTags(e.target.value)}
-                placeholder="Tags (comma-separated)" style={{ flex: 1, padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4, fontSize: 14 }} />
-              <input data-testid="blog-category" type="text" value={category} onChange={(e) => setCategory(e.target.value)}
-                placeholder="Category" style={{ width: 200, padding: "8px 12px", border: "1px solid #ddd", borderRadius: 4, fontSize: 14 }} />
+            <div className="rs-row rs-blog-tags">
+              <Surface surfaceRole="well" className="rs-grow">
+                <input
+                  data-testid="blog-tags"
+                  type="text"
+                  className="st-field rs-blog-field rs-grow"
+                  aria-label="Tags (comma-separated)"
+                  value={tags}
+                  onChange={(e) => setTags(e.target.value)}
+                  placeholder="Tags (comma-separated)"
+                />
+              </Surface>
+              <Surface surfaceRole="well" className="rs-grow">
+                <input
+                  data-testid="blog-category"
+                  type="text"
+                  className="st-field rs-blog-field rs-grow"
+                  aria-label="Category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Category"
+                />
+              </Surface>
             </div>
 
             <SeoPanel
@@ -240,17 +425,34 @@ export default function BlogEditorPage() {
             />
 
             {/* Actions */}
-            <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
-              <button data-testid="save-draft" onClick={() => handleSave(true)} disabled={saving}
-                style={{ padding: "10px 24px", background: "#6c757d", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 14 }}>
-                {saving ? "Saving..." : "Save Draft"}
-              </button>
-              <button data-testid="publish-btn" onClick={() => handleSave(false)} disabled={saving}
-                style={{ padding: "10px 24px", background: "#28a745", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 14 }}>
-                {saving ? "Publishing..." : scheduleEnabled ? "Schedule" : "Publish"}
-              </button>
+            <div className="rs-row rs-blog-actions">
+              {!initial?.is_published && (
+                <SocialButton
+                  data-testid="save-draft"
+                  onClick={() => void handleSave(true)}
+                  disabled={saving}
+                  aria-busy={saving}
+                >
+                  {saving ? "Saving..." : "Save Draft"}
+                </SocialButton>
+              )}
+              <SocialButton
+                data-testid="publish-btn"
+                onClick={() => void handleSave(false)}
+                disabled={saving}
+                aria-busy={saving}
+              >
+                {initial?.is_published
+                  ? saving ? "Saving..." : "Save changes"
+                  : saving ? "Publishing..." : scheduleEnabled ? "Schedule" : "Publish"}
+              </SocialButton>
+              {initial && (
+                <Link className="rs-link" href={`/blog/${encodeURIComponent(initial.slug)}`}>
+                  Cancel
+                </Link>
+              )}
             </div>
-            {saved && <p style={{ color: "#187536", marginTop: 8, fontSize: 13 }}>Saved!</p>}
+            {saved && <p role="status" className="rs-small">Saved!</p>}
           </div>
 
           <PreviewColumn
@@ -272,7 +474,7 @@ export default function BlogEditorPage() {
             adPlacement={adPlacement}
           />
         </div>
-      </div>
+      </Panel>
     </div>
   );
 }
