@@ -47,15 +47,15 @@ describe("Outdoor ground and surface details", () => {
     [T.ROAD, P.road],
     [T.CROSSWALK, P.road],
     [T.BUILDING_COMMERCIAL, P.brick],
-    [T.BUILDING_RESIDENTIAL, "#aa8063"],
+    [T.BUILDING_RESIDENTIAL, P.woodLight],
     [T.BUILDING_MUNICIPAL, P.stone],
-    [T.PARK_PATH, "#d1ba89"],
+    [T.PARK_PATH, P.path],
     [T.WATER, P.water],
     [T.FENCE, P.wood],
-    [T.TRAIN_PLATFORM, "#93999a"],
-    [T.TRAIN_TRACK, "#9cae89"],
-    [T.TRAIN, "#9cae89"],
-    [T.TRAIN_BLUE, "#9cae89"],
+    [T.TRAIN_PLATFORM, P.roadLight],
+    [T.TRAIN_TRACK, P.grass],
+    [T.TRAIN, P.grass],
+    [T.TRAIN_BLUE, P.grass],
   ];
 
   it.each(bases)("gives tile %i one opaque base in %s", (id, color) => {
@@ -64,19 +64,54 @@ describe("Outdoor ground and surface details", () => {
     ]);
   });
 
-  it("varies grass density without changing the underlying grass", () => {
-    const lush = surface(T.GRASS, "detail", 0).paint;
-    const sparse = surface(T.GRASS, "detail", 1).paint;
-    const bare = surface(T.GRASS, "detail", 3).paint;
+  it("paints sparse, deterministic grass clusters over unchanged grass", () => {
+    const densities = new Set<number>();
+    let total = 0;
 
-    expect(lush).toHaveLength(5);
-    expect(lush).toContainEqual(rect(P.grassLight, 21, 23, 4, 2));
-    expect(lush).toContainEqual(rect(P.grassDark, 24, 21, 2, 2));
-    expect(sparse).toHaveLength(3);
-    expect(sparse).toContainEqual(rect(P.grassDark, 4, 18, 2, 3));
-    expect(bare).toEqual([]);
-    expect(surface(T.GRASS, "ground", 3).paint)
-      .toEqual([rect(P.grass, 0, 0, 32, 32)]);
+    for (let row = 0; row < 24; row += 1) {
+      for (let col = 0; col < 24; col += 1) {
+        const paint = surface(T.GRASS, "detail", col, row).paint;
+        expect(surface(T.GRASS, "detail", col, row).paint).toEqual(paint);
+        expect(surface(T.GRASS, "ground", col, row).paint)
+          .toEqual([rect(P.grass, 0, 0, 32, 32)]);
+
+        const tufts = paint.filter((p) => p.color === P.grassLight);
+        densities.add(tufts.length);
+        total += tufts.length;
+        if (paint.length === 0) continue;
+
+        expect(tufts.length).toBeGreaterThanOrEqual(2);
+        expect(paint.some((p) => p.color === P.grassDark)).toBe(true);
+        expect(paint.every(({ args: [x, y, w, h] }) =>
+          x >= 0 && y >= 0 && x + w <= 32 && y + h <= 32,
+        )).toBe(true);
+        const xs = tufts.map((p) => p.args[0]);
+        const ys = tufts.map((p) => p.args[1]);
+        expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(7);
+        expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(9);
+      }
+    }
+
+    expect(densities).toEqual(new Set([0, 2, 3]));
+    expect(total / (24 * 24)).toBeGreaterThan(0.8);
+    expect(total / (24 * 24)).toBeLessThan(1.2);
+  });
+
+  it("never repeats a visible grass cluster within a 3 × 3 block", () => {
+    for (let row = -3; row < 12; row += 1) {
+      for (let col = -3; col < 12; col += 1) {
+        const patterns = new Set<string>();
+        for (let y = row; y < row + 3; y += 1) {
+          for (let x = col; x < col + 3; x += 1) {
+            const paint = surface(T.GRASS, "detail", x, y).paint;
+            if (paint.length === 0) continue;
+            const pattern = JSON.stringify(paint);
+            expect(patterns.has(pattern)).toBe(false);
+            patterns.add(pattern);
+          }
+        }
+      }
+    }
   });
 
   it("draws sidewalk seams, occasional chips and road wear", () => {
@@ -84,27 +119,43 @@ describe("Outdoor ground and surface details", () => {
     const intact = surface(T.SIDEWALK, "detail", 1).paint;
 
     expect(chipped).toContainEqual(rect(P.seam, 6, 23, 3, 1));
-    expect(intact).toHaveLength(5);
-    expect(intact).toContainEqual(rect(P.seam, 0, 0, 1, 32));
-    expect(intact).toContainEqual(rect("#c9c5b6", 0, 15, 32, 1));
+    expect(intact).not.toContainEqual(rect(P.seam, 6, 23, 3, 1));
+    for (const y of [0, 16]) {
+      expect(intact).toContainEqual(rect(P.seam, 0, y, 32, 1));
+      expect(intact).toContainEqual(rect(P.stoneLight, 0, y + 1, 32, 1));
+      for (const x of [0, 16]) {
+        expect(intact).toContainEqual(rect(P.seam, x, y, 1, 16));
+        expect(intact).toContainEqual(rect(P.stoneLight, x + 1, y + 1, 1, 15));
+      }
+    }
 
-    expect(surface(T.ROAD, "detail").paint).toEqual([
-      rect(P.roadLight, 4, 7, 3, 1),
-      rect("#656c76", 19, 20, 4, 1),
-    ]);
-    expect(surface(T.ROAD, "detail", 2).paint).toEqual([]);
+    const wear = surface(T.ROAD, "detail").paint;
+    expect(wear.some((p) => p.color === P.roadLight)).toBe(true);
+    expect(wear.some((p) => p.color === P.roadDark)).toBe(true);
+    expect(surface(T.ROAD, "detail", 2).paint).not.toEqual(wear);
+
+    const edge = recordingContext();
+    paintTile(edge.ctx, T.ROAD, "detail", 0, 0, true, true, {
+      north: true, east: false, south: false, west: true,
+      occupied: false, counter: false,
+    });
+    expect(edge.paint).toContainEqual(rect(P.roadDark, 31, 0, 1, 32));
+    expect(edge.paint).toContainEqual(rect(P.roadDark, 0, 31, 32, 1));
+    expect(edge.paint).not.toContainEqual(rect(P.roadDark, 0, 0, 32, 1));
+    expect(edge.paint).not.toContainEqual(rect(P.roadDark, 0, 0, 1, 32));
   });
 
   it("marks four equally spaced pedestrian stripes over road asphalt", () => {
-    expect(surface(T.CROSSWALK, "detail").paint).toEqual(
+    const paint = surface(T.CROSSWALK, "detail").paint;
+    expect(paint.filter((p) => p.color === P.stoneLight)).toEqual(
       [2, 10, 18, 26].map((x) => rect(P.stoneLight, x, 2, 4, 28)),
     );
   });
 
   it("keeps gravel, ripples, fence boards and platform warnings distinct", () => {
     expect(surface(T.PARK_PATH, "detail", 1).paint).toEqual([
-      rect("#bca476", 6, 9, 3, 2),
-      rect("#ead2a1", 17, 21, 5, 2),
+      rect(P.stoneDark, 6, 9, 3, 2),
+      rect(P.stoneLight, 17, 21, 5, 1),
     ]);
 
     expect(surface(T.WATER, "detail", 1).paint).toEqual([
@@ -114,9 +165,11 @@ describe("Outdoor ground and surface details", () => {
     ]);
 
     const fence = surface(T.FENCE, "detail").paint;
-    expect(fence.slice(2)).toEqual(
-      [3, 11, 19, 27].map((x) => rect(P.woodDark, x, 6, 1, 26)),
-    );
+    for (const x of [3, 11, 19, 27]) {
+      expect(fence).toContainEqual(rect(P.woodDark, x, 6, 1, 25));
+      expect(fence).toContainEqual(rect(P.woodLight, x + 1, 6, 1, 25));
+    }
+    expect(fence).toContainEqual(rect(P.ink, 0, 31, 32, 1));
 
     const platform = surface(T.TRAIN_PLATFORM, "detail").paint;
     expect(platform[platform.length - 1]).toEqual(
@@ -137,28 +190,43 @@ describe("Outdoor ground and surface details", () => {
       const hidden = surface(id, "detail", 0, 0, false).paint;
       const roof = surface(id, "canopy", 0, 0, false).paint;
 
-      expect(hidden.filter((p) => p.args[2] === 32)).toEqual(
+      expect(hidden.filter((p) => p.color === dark && p.args[2] === 32)).toEqual(
         [0, 8, 16, 24].map((y) => rect(dark, 0, y, 32, 1)),
       );
 
-      expect(hidden.filter((p) => p.args[2] === 1)).toEqual(
-        masonry
-          ? [
-              rect(dark, 8, 0, 1, 8),
-              rect(dark, 24, 8, 1, 8),
-              rect(dark, 8, 16, 1, 8),
-              rect(dark, 24, 24, 1, 8),
-            ]
-          : [],
-      );
+      for (const y of [0, 8, 16, 24]) {
+        const joint = y % 16 === 0 ? 4 : 12;
+        if (masonry) {
+          expect(hidden).toContainEqual(rect(dark, joint, y, 1, 8));
+          expect(hidden).toContainEqual(rect(dark, joint + 16, y, 1, 8));
+        } else {
+          expect(hidden).toContainEqual(rect(P.wood, 0, y + 1, 32, 1));
+        }
+        expect(roof).toContainEqual(rect(P.roofDark, 0, y, 32, 1));
+        expect(roof).toContainEqual(rect(P.roofLight, 0, y + 1, 32, 1));
+        expect(roof).toContainEqual(rect(P.roofDark, joint, y + 1, 1, 7));
+      }
 
-      expect(wall).toContainEqual(rect("#8ab4be", 7, 9, 18, 13));
-      expect(wall).toContainEqual(rect(P.stoneLight, 4, 24, 24, 2));
-      expect(hidden.some((p) => p.color === "#8ab4be")).toBe(false);
+      expect(wall).toContainEqual(rect(P.waterLight, 7, 10, 18, 12));
+      expect(wall).toContainEqual(rect(P.stoneLight, 5, 24, 22, 2));
+      expect(hidden.some((p) => p.color === P.waterLight)).toBe(false);
 
       expect(roof[0]).toEqual(rect(P.roof, 0, 0, 32, 32));
-      expect(roof).toContainEqual(rect("#48656b", 24, 10, 1, 6));
       expect(surface(id, "canopy").paint).toEqual([]);
+
+      for (const layer of ["detail", "canopy"] as const) {
+        const edge = recordingContext();
+        paintTile(edge.ctx, id, layer, 0, 0, true, false, {
+          north: false, east: true, south: false, west: false,
+          occupied: false, counter: false,
+        });
+        expect(edge.paint).toContainEqual(rect(P.ink, 0, 0, 32, 1));
+        expect(edge.paint).toContainEqual(rect(P.ink, 0, 0, 1, 32));
+        expect(edge.paint).not.toContainEqual(rect(P.ink, 31, 0, 1, 32));
+        if (layer === "canopy") {
+          expect(edge.paint).toContainEqual(rect(P.ink, 0, 31, 32, 1));
+        }
+      }
     },
   );
 
@@ -172,29 +240,26 @@ describe("Elevated railway", () => {
   it("lays translucent rails and sleepers without leaking opacity", () => {
     const { ctx, paint, stack } = surface(T.TRAIN_TRACK, "canopy");
 
-    expect(paint[0]).toEqual({
-      kind: "rect",
-      color: "#615749",
-      alpha: 0.55,
-      args: [0, 0, 32, 32],
-    });
+    const atRow = (color: string, y: number) =>
+      paint.filter((p) => p.color === color && p.args[1] === y)
+        .map((p) => p.args);
 
-    expect(paint.slice(1, 3)).toEqual([
-      {
-        kind: "line",
-        color: "#2f3539",
-        alpha: 0.55,
-        args: [-5, 5, 27, 37, 3],
-      },
-      {
-        kind: "line",
-        color: "#b6b2a0",
-        alpha: 0.55,
-        args: [-5, 5, 27, 37, 1],
-      },
+    expect(atRow(P.ink, 16)).toEqual([
+      [4, 16, 5, 1],
+      [24, 16, 5, 1],
     ]);
-
-    expect(paint.filter((p) => p.color === P.woodDark)).toHaveLength(3);
+    expect(atRow(P.paving, 16)).toEqual([
+      [5, 16, 2, 1],
+      [25, 16, 2, 1],
+    ]);
+    expect(atRow(P.woodDark, 16)).toEqual([
+      [0, 16, 4, 1],
+      [16, 16, 4, 1],
+    ]);
+    expect(paint.every((p) => p.kind === "rect")).toBe(true);
+    expect(paint.every(({ args: [x, y, w, h] }) =>
+      x >= 0 && x + w <= 32 && y >= 0 && y + h <= 32,
+    )).toBe(true);
     expect(paint.every((p) => p.alpha === 0.55)).toBe(true);
     expect(ctx.globalAlpha).toBe(1);
     expect(stack).toHaveLength(0);
@@ -208,19 +273,21 @@ describe("Elevated railway", () => {
     const blue = surface(T.TRAIN_BLUE, "train").paint;
 
     expect(silver).toEqual([
-      rect("#adb9bf", 0, 0, 32, 32),
-      rect("#dce4e4", 0, 0, 32, 4),
-      rect("#62727e", 0, 28, 32, 4),
+      rect(P.paving, 0, 0, 32, 32),
+      rect(P.ink, 0, 0, 32, 1),
+      rect(P.stoneLight, 0, 1, 32, 3),
+      rect(P.roadDark, 0, 28, 32, 3),
+      rect(P.ink, 0, 31, 32, 1),
     ]);
 
-    expect(blue.slice(0, 3)).toEqual(silver);
-    expect(blue[3]).toEqual(rect("#397db6", 0, 7, 32, 18));
-    expect(blue.slice(4)).toEqual([
-      rect("#243e55", 4, 9, 10, 10),
-      rect("#243e55", 18, 9, 10, 10),
-      rect("#a3d5df", 5, 10, 8, 2),
-      rect("#a3d5df", 19, 10, 8, 2),
-    ]);
+    expect(blue.slice(0, silver.length)).toEqual(silver);
+    expect(blue[silver.length]).toEqual(rect(P.waterDark, 0, 7, 32, 18));
+    const windows = blue.slice(silver.length + 1);
+    for (const x of [4, 18]) {
+      expect(windows).toContainEqual(rect(P.ink, x, 9, 10, 10));
+      expect(windows).toContainEqual(rect(P.roofDark, x + 1, 10, 8, 8));
+      expect(windows).toContainEqual(rect(P.waterLight, x + 1, 10, 8, 2));
+    }
 
     for (const id of [T.TRAIN, T.TRAIN_BLUE, T.TRAIN_TRACK]) {
       expect(surface(id, "detail").paint).toEqual([]);
@@ -235,57 +302,48 @@ describe("Outdoor objects and residents", () => {
     const trunk = object("tree");
     const leaves = object("tree", true);
 
-    expect(trunk[0]).toEqual({
-      kind: "ellipse",
-      color: P.shadow,
-      alpha: 0.22,
-      args: [34, 69, 23, 7],
-    });
-    expect(trunk[1]).toEqual(rect(P.woodDark, 25, 33, 14, 37));
+    const shadow = trunk.filter((p) => p.color === P.shadow);
+    expect(shadow).toHaveLength(14);
+    expect(shadow.every((p) => p.kind === "rect" && p.alpha === 0.22))
+      .toBe(true);
+    expect(shadow[0].args).toEqual([25, 62, 18, 1]);
+    expect(trunk).toContainEqual(rect(P.ink, 25, 33, 14, 37));
+    expect(trunk).toContainEqual(rect(P.wood, 26, 34, 12, 35));
     expect(trunk.some((p) => p.color === P.leaf)).toBe(false);
 
-    expect(leaves.filter((p) => p.color === P.leafDark)).toHaveLength(4);
-    expect(leaves.filter((p) => p.color === P.leaf)).toHaveLength(4);
-    expect(leaves.filter((p) => p.color === P.leafLight)).toHaveLength(3);
+    for (const color of [P.ink, P.leafDark, P.leaf, P.leafLight]) {
+      expect(leaves.some((p) => p.color === color)).toBe(true);
+    }
+    expect(leaves.every((p) => p.alpha === 1)).toBe(true);
+    expect(leaves.filter((p) => p.color === P.leafLight)).toHaveLength(8);
     expect(leaves.some((p) => p.color === P.wood)).toBe(false);
-    expect(leaves[leaves.length - 1]).toEqual(
-      rect(P.grassLight, 45, 17, 4, 2),
-    );
+    expect(leaves).toContainEqual(rect(P.leafLight, 23, 8, 10, 3));
   });
 
   it("paints the fountain pool behind its pedestal and two water jets", () => {
     const paint = object("fountain");
     const pool = paint.findIndex((p) => p.color === P.water);
     const column = paint.findIndex((p) =>
-      p.color === P.cream && p.args[0] === 44,
+      p.color === P.stoneLight && p.args[0] === 43 && p.args[1] === 31,
     );
-    const jets = paint.filter((p) => p.kind === "curve");
 
     expect(pool).toBeGreaterThan(0);
     expect(column).toBeGreaterThan(pool);
-    expect(paint.indexOf(jets[0])).toBeGreaterThan(column);
-    expect(jets).toEqual([
-      {
-        kind: "curve",
-        color: P.foam,
-        alpha: 1,
-        args: [43, 28, 29, 31, 31, 51, 2],
-      },
-      {
-        kind: "curve",
-        color: P.foam,
-        alpha: 1,
-        args: [53, 28, 67, 31, 65, 51, 2],
-      },
-    ]);
+    const jets = paint.slice(column + 1).filter((p) => p.color === P.foam);
+    for (const side of [-1, 1]) {
+      expect(jets).toContainEqual(rect(P.foam, 47 + side * 17, 43, 2, 8));
+      expect(jets).toContainEqual(rect(P.foam, 46 + side * 17, 50, 5, 2));
+      expect(jets).toContainEqual(rect(P.foam, 47 + side * 5, 27, 2, 2));
+    }
+    expect(jets).toContainEqual(rect(P.foam, 47, 12, 2, 12));
   });
 
   const features: [ObjectKind, string, number[]][] = [
-    ["bench", P.woodLight, [3, 21, 26, 2]],
+    ["bench", P.woodLight, [3, 22, 26, 2]],
     ["lamp", P.gold, [9, 11, 14, 11]],
     ["door", P.gold, [21, 24, 3, 3]],
     ["sign", P.cream, [7, 8, 18, 10]],
-    ["table", P.cream, [10, 7, 10, 8]],
+    ["table", P.cream, [11, 8, 8, 6]],
     ["inlay", P.roof, [14, 14, 4, 4]],
     ["marker", P.purple, [7, 8, 18, 14]],
     ["venue", P.mint, [7, 8, 18, 14]],
@@ -294,20 +352,29 @@ describe("Outdoor objects and residents", () => {
   it.each(features)("draws the distinctive feature of %s", (kind, color, args) => {
     const paint = object(kind);
     expect(paint).toContainEqual(rect(color, ...args));
-    expect(paint.filter((p) => p.kind === "rect")
-      .every((p) => p.alpha === 1)).toBe(true);
+    expect(paint.every((p) =>
+      p.alpha === (p.color === P.shadow ? 0.22 : 1),
+    )).toBe(true);
   });
 
   it("places gold centres over both colours of flower", () => {
     const flowers = object("flowers");
-    expect(flowers.filter((p) => p.color === P.coral)).toHaveLength(2);
-    expect(flowers.filter((p) => p.color === P.cream)).toHaveLength(2);
+    expect(flowers.filter((p) => p.color === P.coral)).toHaveLength(4);
+    expect(flowers.filter((p) => p.color === P.cream)).toHaveLength(4);
     expect(flowers.filter((p) => p.color === P.gold)).toHaveLength(4);
 
-    expect(flowers.slice(2, 4)).toEqual([
-      rect(P.coral, 5, 10, 6, 4),
-      rect(P.gold, 7, 11, 2, 2),
-    ]);
+    for (const [x, y] of [[7, 12], [16, 20], [24, 9], [9, 23]]) {
+      const petals = x % 2 ? P.coral : P.cream;
+      const petal = flowers.findIndex((p) =>
+        p.color === petals && p.args[0] === x - 2 && p.args[1] === y - 1,
+      );
+      const center = flowers.findIndex((p) =>
+        p.color === P.gold && p.args[0] === x && p.args[1] === y - 1,
+      );
+      expect(petal).toBeGreaterThanOrEqual(0);
+      expect(center).toBeGreaterThan(petal);
+      expect(flowers[center]).toEqual(rect(P.gold, x, y - 1, 2, 2));
+    }
   });
 
   it("gives a reader lowered eyes, bent arms and fingers over the pages", () => {
@@ -318,12 +385,12 @@ describe("Outdoor objects and residents", () => {
     paintResident(walker.ctx, 1, false);
 
     for (const recording of [reader, walker]) {
-      expect(recording.paint[0]).toEqual({
-        kind: "ellipse",
-        color: P.shadow,
-        alpha: 0.22,
-        args: [16, 37, 10, 2],
-      });
+      const shadow = recording.paint.filter((p) => p.color === P.shadow);
+      expect(shadow).toHaveLength(4);
+      expect(shadow.every((p) => p.kind === "rect" && p.alpha === 0.22))
+        .toBe(true);
+      expect(shadow.map((p) => p.args[1])).toEqual([35, 36, 37, 38]);
+      expect(recording.stack).toHaveLength(0);
       expect(recording.paint).toContainEqual(
         rect("#302b35", 8, 35, 7, 3),
       );

@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { setArtDensity } from "./pixelArt";
 import { TILE_IDS, TILE_SIZE_PX, type TileId } from "../data/tileset";
 import { TOWN } from "../data/town";
 import { buildingName, tileCenter } from "../systems/places";
@@ -36,6 +37,18 @@ import {
 
 const CHUNK_TILES = 8;
 const CHUNK_PX = CHUNK_TILES * TILE_SIZE_PX;
+// Match the avatar's source-to-display ratio without changing world units.
+// One texture pixel per art pixel. The art is laid out on a 32-unit grid
+// per 32-px tile, and the camera scales it up with nearest-neighbour
+// sampling, so it stays blocky at any zoom. (PREVIEW_HEIGHT_PX is the
+// character creator's CSS size, not the avatar art's resolution: using it
+// here made every chunk texture 6.25 times wider and taller.)
+export const ART_DENSITY = 1;
+
+function artPx(worldPx: number): number {
+  return Math.round(worldPx * ART_DENSITY);
+}
+
 /** Each chunk repeats its last row and column under the next one, so no seam shows at fractional zoom. */
 const CHUNK_OVERLAP_PX = 1;
 const CULL_MARGIN = 64;
@@ -91,6 +104,17 @@ function structural(tile: number): boolean {
   return tile === TILE_IDS.BUILDING_COMMERCIAL ||
     tile === TILE_IDS.BUILDING_MUNICIPAL ||
     tile === TILE_IDS.BUILDING_RESIDENTIAL;
+}
+
+function railway(tile: number): boolean {
+  return tile === TILE_IDS.TRAIN_TRACK ||
+    tile === TILE_IDS.TRAIN ||
+    tile === TILE_IDS.TRAIN_BLUE;
+}
+
+function asphalt(tile: number): boolean {
+  return tile === TILE_IDS.ROAD ||
+    tile === TILE_IDS.CROSSWALK;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -245,14 +269,18 @@ export class LayeredWorld {
 
     if (foreground && !this.hasForeground(col, row, width, height)) return;
 
+    const artWidth = artPx(width);
+    const artHeight = artPx(height);
+
     const texture = this.createTexture(
       key,
-      width + CHUNK_OVERLAP_PX,
-      height + CHUNK_OVERLAP_PX,
+      artWidth + CHUNK_OVERLAP_PX,
+      artHeight + CHUNK_OVERLAP_PX,
     );
 
     const ctx = texture.getContext();
     ctx.imageSmoothingEnabled = false;
+    setArtDensity(ctx, ART_DENSITY);
 
     for (const layer of layers) {
       if (
@@ -276,9 +304,9 @@ export class LayeredWorld {
         ) continue;
 
         ctx.save();
-        ctx.translate(left - x, top - y);
+        ctx.translate(artPx(left - x), artPx(top - y));
         ctx.beginPath();
-        ctx.rect(0, 0, spec.size.width, spec.size.height);
+        ctx.rect(0, 0, artPx(spec.size.width), artPx(spec.size.height));
         ctx.clip();
 
         this.paintVisual(ctx, pass);
@@ -290,20 +318,24 @@ export class LayeredWorld {
 
     ctx.drawImage(
       canvas,
-      width - 1, 0, 1, height,
-      width, 0, CHUNK_OVERLAP_PX, height,
+      artWidth - 1, 0, 1, artHeight,
+      artWidth, 0, CHUNK_OVERLAP_PX, artHeight,
     );
 
     ctx.drawImage(
       canvas,
-      0, height - 1, width + CHUNK_OVERLAP_PX, 1,
-      0, height, width + CHUNK_OVERLAP_PX, CHUNK_OVERLAP_PX,
+      0, artHeight - 1, artWidth + CHUNK_OVERLAP_PX, 1,
+      0, artHeight, artWidth + CHUNK_OVERLAP_PX, CHUNK_OVERLAP_PX,
     );
 
     texture.refresh();
 
     const image = this.scene.add.image(x, y, key)
       .setOrigin(0, 0)
+      .setDisplaySize(
+        width + CHUNK_OVERLAP_PX / ART_DENSITY,
+        height + CHUNK_OVERLAP_PX / ART_DENSITY,
+      )
       .setDepth(foreground ? DEPTH.canopy : DEPTH.ground);
 
     this.chunks.push({ x, y, width, height, image });
@@ -370,15 +402,42 @@ export class LayeredWorld {
 
         if (layer === "canopy" && structural(tile) && occupied) continue;
 
+        // Read the complete map so edges continue across texture boundaries.
+        const joins = (nx: number, ny: number): boolean => {
+          const neighbour = map.layers.ground[ny]?.[nx];
+
+          if (asphalt(tile)) return asphalt(neighbour);
+          if (railway(tile)) return railway(neighbour);
+
+          if (!structural(neighbour)) return false;
+          if (layer !== "canopy") return true;
+
+          return structural(map.layers.ground[ny + 1]?.[nx]) &&
+            !this.occupied.has(ny * map.width + nx);
+        };
+
+        const cell = !outdoors
+          ? interiorCell(map, x, y, occupied)
+          : structural(tile) || asphalt(tile) || railway(tile)
+            ? {
+                north: joins(x, y - 1),
+                east: joins(x + 1, y),
+                south: joins(x, y + 1),
+                west: joins(x - 1, y),
+                occupied,
+                counter: false,
+              }
+            : undefined;
+
         ctx.save();
 
         ctx.translate(
-          (x - col) * map.tileWidth,
-          (y - row) * map.tileHeight,
+          artPx((x - col) * map.tileWidth),
+          artPx((y - row) * map.tileHeight),
         );
 
         ctx.beginPath();
-        ctx.rect(0, 0, map.tileWidth, map.tileHeight);
+        ctx.rect(0, 0, artPx(map.tileWidth), artPx(map.tileHeight));
         ctx.clip();
 
         paintTile(
@@ -389,7 +448,7 @@ export class LayeredWorld {
           y,
           outdoors,
           exposedSouth,
-          outdoors ? undefined : interiorCell(map, x, y, occupied),
+          cell,
         );
 
         ctx.restore();
@@ -420,10 +479,10 @@ export class LayeredWorld {
           frame.cutY,
           frame.cutWidth,
           frame.cutHeight,
-          frame.x,
-          frame.y,
-          frame.cutWidth,
-          frame.cutHeight,
+          artPx(frame.x),
+          artPx(frame.y),
+          artPx(frame.cutWidth),
+          artPx(frame.cutHeight),
         );
 
         return;

@@ -3,6 +3,7 @@ jest.mock("@/app/amble/data/town", () =>
 );
 
 jest.mock("@/app/amble/character/composeAvatar", () => ({
+  composeAvatarSheetToCanvas: jest.fn(),
   composeAvatarToCanvas: jest.fn(),
 }));
 
@@ -11,6 +12,7 @@ import type { EntityAnchor } from "@/app/amble/data/schema";
 import { TILE_IDS as T } from "@/app/amble/data/tileset";
 import { TOWN } from "@/app/amble/data/town";
 import {
+  ART_DENSITY,
   createWorldRenderer,
   LayeredWorld,
 } from "@/app/amble/rendering/layeredWorld";
@@ -33,6 +35,12 @@ import {
 } from "../../../test-utils/ambleOutdoorScene";
 
 let world: OutdoorHarness;
+
+const artPx = (value: number) => Math.round(value * ART_DENSITY);
+
+function logicalArgs(args: number[]): number[] {
+  return args.map((value) => Math.round(value / ART_DENSITY));
+}
 
 beforeEach(() => {
   world = outdoorHarness();
@@ -83,6 +91,12 @@ function insideView(label: Display, expectedScale = 1) {
 }
 
 describe("Outdoor chunk composition", () => {
+  it("keeps one texture pixel per art pixel, so chunk textures stay chunk-sized", () => {
+    // A larger density multiplies texture memory by its square: 6.25 made
+    // the town take over 30 s to upload and over a gigabyte of textures.
+    expect(ART_DENSITY).toBe(1);
+  });
+
   it("repeats edge pixels on full and partial chunks to avoid zoom seams", () => {
     const renderer = createWorldRenderer(world.scene, fixture(9, 10));
     expect(renderer.layered).toBe(true);
@@ -98,31 +112,37 @@ describe("Outdoor chunk composition", () => {
     for (const [x, y, w, h] of sizes) {
       const image = chunk("back", x, y);
       const texture = world.imageTexture(image);
+      const aw = artPx(w);
+      const ah = artPx(h);
 
       expect(image).toMatchObject({
         originX: 0,
         originY: 0,
         depth: DEPTH.ground,
       });
-      expect(texture.source.width).toBe(w + 1);
-      expect(texture.source.height).toBe(h + 1);
+      expect(texture.source.width).toBe(aw + 1);
+      expect(texture.source.height).toBe(ah + 1);
+      expect(image.width).toBeCloseTo(w + 1 / ART_DENSITY);
+      expect(image.height).toBeCloseTo(h + 1 / ART_DENSITY);
       expect(texture.ctx.imageSmoothingEnabled).toBe(false);
       expect(texture.stack).toHaveLength(0);
+      expect(texture.ctx.globalAlpha).toBe(1);
       expect(texture.refresh).toHaveBeenCalledTimes(1);
       expect(texture.setFilter).toHaveBeenCalledWith(
         Phaser.Textures.FilterMode.NEAREST,
       );
 
       expect(texture.copies.map((copy) => copy.args)).toEqual([
-        [w - 1, 0, 1, h, w, 0, 1, h],
-        [0, h - 1, w + 1, 1, 0, h, w + 1, 1],
+        [aw - 1, 0, 1, ah, aw, 0, 1, ah],
+        [0, ah - 1, aw + 1, 1, 0, ah, aw + 1, 1],
       ]);
 
       expect(texture.copies.every((copy) => copy.source === texture.source))
         .toBe(true);
 
       const bases = texture.paint.filter((p) =>
-        p.kind === "rect" && p.args[2] === 32 && p.args[3] === 32,
+        p.kind === "rect" && p.alpha === 1 &&
+        p.args[2] === artPx(32) && p.args[3] === artPx(32),
       );
       expect(bases).toHaveLength((w / 32) * (h / 32));
     }
@@ -141,9 +161,10 @@ describe("Outdoor chunk composition", () => {
 
     const groundEnd = back.map((p) => p.color).lastIndexOf(P.grass);
     const flower = back.findIndex((p) => p.color === P.coral);
-    const trunk = back.findIndex((p) =>
-      p.color === P.woodDark && p.args[2] === 14 && p.args[3] === 37,
-    );
+    const trunk = back.findIndex((p) => {
+      const [, , width, height] = logicalArgs(p.args);
+      return p.color === P.ink && width === 14 && height === 37;
+    });
 
     expect(groundEnd).toBe(63);
     expect(flower).toBeGreaterThan(groundEnd);
@@ -153,11 +174,15 @@ describe("Outdoor chunk composition", () => {
     expect(front.some((p) => p.color === P.woodDark)).toBe(false);
 
     const adjacent = world.imageTexture(chunk("front", 256, 0));
-    expect(adjacent.paint).toContainEqual(expect.objectContaining({
-      kind: "ellipse",
-      color: P.leafDark,
-      args: [-5, 111, 18, 15],
-    }));
+    const crossing = adjacent.paint.filter((p) =>
+      p.kind === "rect" && p.color === P.leafDark &&
+      p.args[0] < 0 && p.args[0] + p.args[2] > 0,
+    );
+    expect(crossing.length).toBeGreaterThan(0);
+    expect(crossing.every((p) => p.alpha === 1)).toBe(true);
+    expect(adjacent.stack).toHaveLength(0);
+    expect(adjacent.ctx.globalAlpha).toBe(1);
+    expect(adjacent.ctx.imageSmoothingEnabled).toBe(false);
 
     expect(world.images.filter((image) => image.texture.includes("-front-")))
       .toHaveLength(2);
@@ -191,17 +216,16 @@ describe("Outdoor chunk composition", () => {
     const colors = (x: number) =>
       world.imageTexture(chunk("front", x, 0)).paint.map((p) => p.color);
 
-    expect(colors(0)).toContain("#615749");
-    expect(colors(256)).toContain("#adb9bf");
-    expect(colors(256)).not.toContain("#397db6");
-    expect(colors(512)).toContain("#397db6");
+    expect(colors(0)).toContain(P.woodDark);
+    expect(colors(0)).toContain(P.ink);
+    expect(colors(256)).toContain(P.paving);
+    expect(colors(256)).not.toContain(P.waterDark);
+    expect(colors(512)).toContain(P.waterDark);
     expect(colors(768)).toContain(P.roof);
 
-    expect(world.imageTexture(chunk("back", 1024, 0)).paint)
-      .toContainEqual(expect.objectContaining({
-        color: "#8ab4be",
-        args: [7, 9, 18, 13],
-      }));
+    const wall = world.imageTexture(chunk("back", 1024, 0)).paint;
+    expect(wall.filter((p) => p.color === P.waterLight)
+      .map((p) => logicalArgs(p.args))).toContainEqual([7, 10, 18, 12]);
   });
 
   it("keeps an occupied doorway uncovered across a chunk boundary", () => {
@@ -224,19 +248,15 @@ describe("Outdoor chunk composition", () => {
     const roof = world.imageTexture(chunk("front", 0, 0)).paint
       .filter((p) => p.color === P.roof);
 
-    expect(roof.map((p) => p.args)).toEqual([[96, 224, 32, 32]]);
+    expect(roof.map((p) => logicalArgs(p.args))).toEqual([[96, 224, 32, 32]]);
 
     const background = world.imageTexture(chunk("back", 0, 0)).paint;
-    expect(background).toContainEqual(expect.objectContaining({
-      color: P.gold,
-      args: [85, 240, 3, 3],
-    }));
+    expect(background.filter((p) => p.color === P.gold)
+      .map((p) => logicalArgs(p.args))).toContainEqual([85, 240, 3, 3]);
 
     const south = world.imageTexture(chunk("back", 0, 256)).paint;
-    expect(south).toContainEqual(expect.objectContaining({
-      color: "#8ab4be",
-      args: [71, 9, 18, 13],
-    }));
+    expect(south.filter((p) => p.color === P.waterLight)
+      .map((p) => logicalArgs(p.args))).toContainEqual([71, 10, 18, 12]);
   });
 
   it("composites train bodies after translucent tracks in the same chunk", () => {
@@ -244,14 +264,23 @@ describe("Outdoor chunk composition", () => {
     map.layers.ground[0] = [T.TRAIN_BLUE, T.TRAIN_TRACK, T.TRAIN, T.GRASS];
 
     createWorldRenderer(world.scene, map);
-    const paint = world.imageTexture(chunk("front", 0, 0)).paint;
-    const railEnd = paint.map((p) => p.kind).lastIndexOf("line");
-    const carriage = paint.findIndex((p) => p.color === "#adb9bf");
+    const texture = world.imageTexture(chunk("front", 0, 0));
+    const { paint } = texture;
+    const railEnd = paint.map((p) => p.alpha).lastIndexOf(0.55);
+    const carriage = paint.findIndex((p) =>
+      p.color === P.paving && p.alpha === 1 &&
+      p.args[2] === artPx(32) && p.args[3] === artPx(32),
+    );
 
     expect(railEnd).toBeGreaterThan(0);
     expect(carriage).toBeGreaterThan(railEnd);
+    expect(paint.slice(0, railEnd + 1).every((p) => p.alpha === 0.55))
+      .toBe(true);
     expect(paint[carriage].alpha).toBe(1);
-    expect(paint[carriage].args).toEqual([0, 0, 32, 32]);
+    expect(logicalArgs(paint[carriage].args)).toEqual([0, 0, 32, 32]);
+    expect(texture.ctx.globalAlpha).toBe(1);
+    expect(texture.ctx.imageSmoothingEnabled).toBe(false);
+    expect(texture.stack).toHaveLength(0);
   });
 
   it("releases partial textures and paints usable legacy art after allocation failure", () => {
@@ -275,8 +304,11 @@ describe("Outdoor chunk composition", () => {
     expect(world.layer(0).operations).toHaveLength(18);
     expect(world.texts[0].text).toBe("Café");
 
+    expect(world.events.listenerCount(Phaser.Scenes.Events.POST_UPDATE)).toBe(0);
     renderer.createPlayer(50, 60);
     expect(world.avatar()).toMatchObject({ x: 50, y: 60, depth: 23 });
+    expect(world.events.listenerCount(Phaser.Scenes.Events.POST_UPDATE)).toBe(1);
+    world.shutdown();
     expect(world.events.listenerCount(Phaser.Scenes.Events.POST_UPDATE)).toBe(0);
   });
 
@@ -626,8 +658,9 @@ describe("Outdoor renderer teardown", () => {
       );
 
       expect(owned).toHaveLength(3);
+      // One renderer listener and one player walk listener.
       expect(world.events.listenerCount(Phaser.Scenes.Events.POST_UPDATE))
-        .toBe(1);
+        .toBe(2);
 
       const actors = world.images.filter((image) =>
         image.texture.startsWith("amble-world-"),
@@ -635,6 +668,8 @@ describe("Outdoor renderer teardown", () => {
       const label = world.texts[0];
 
       world.events.emit(event);
+      expect(world.events.listenerCount(Phaser.Scenes.Events.POST_UPDATE))
+        .toBe(0);
       world.events.emit(Phaser.Scenes.Events.SHUTDOWN);
       world.events.emit(Phaser.Scenes.Events.DESTROY);
 

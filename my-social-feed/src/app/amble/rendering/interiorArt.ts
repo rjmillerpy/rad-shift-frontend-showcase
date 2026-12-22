@@ -1,5 +1,6 @@
 import { TILE_IDS, type TileId } from "../data/tileset";
 import type { ObjectKind, WorldMap } from "./worldModel";
+import { MATERIALS as M, outlinedBox, pixelBox as box } from "./pixelArt";
 
 type Context = CanvasRenderingContext2D;
 
@@ -21,44 +22,32 @@ export type InteriorCell = {
 };
 
 export const INDOOR_COLORS = {
-  floor: "#dfc9a5",
-  floorLight: "#ecdaba",
-  floorSeam: "#cbb18e",
-  rug: "#507a77",
-  rugDark: "#315654",
-  rugLight: "#79a09a",
-  runner: "#a76052",
-  runnerDark: "#77463e",
-  runnerLight: "#c88469",
-  trim: "#eac783",
-  wall: "#b9ad96",
-  wallLight: "#d3c7ac",
-  wallDark: "#847968",
-  slate: "#626c73",
-  slateLight: "#78848a",
-  slateDark: "#454e58",
-  wood: "#976044",
-  woodLight: "#c88b58",
-  woodDark: "#593d33",
-  ink: "#2c343e",
-  paper: "#fff0c8",
-  shadow: "#403b42",
-  brass: "#e5b661",
+  floor: "#e1c49b",
+  floorLight: M.stoneLight,
+  floorSeam: "#bc986f",
+  rug: M.roof,
+  rugDark: M.roofDark,
+  rugLight: M.mint,
+  runner: M.brick,
+  runnerDark: M.brickDark,
+  runnerLight: M.coral,
+  trim: M.gold,
+  wall: M.stone,
+  wallLight: M.stoneLight,
+  wallDark: M.stoneDark,
+  slate: M.roof,
+  slateLight: M.roofLight,
+  slateDark: M.roofDark,
+  wood: M.wood,
+  woodLight: M.woodLight,
+  woodDark: M.woodDark,
+  ink: M.ink,
+  paper: M.cream,
+  shadow: M.shadow,
+  brass: M.gold,
 } as const;
 
 const C = INDOOR_COLORS;
-
-function box(
-  ctx: Context,
-  color: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-): void {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
-}
 
 function contact(
   ctx: Context,
@@ -138,7 +127,7 @@ function floor(
   }
 
   if ((col * 7 + row * 3) % 5 === 0) {
-    box(ctx, "#d4b994", 9, 13, 6, 1);
+    box(ctx, C.floorSeam, 9, 13, 6, 1);
   }
 }
 
@@ -164,6 +153,11 @@ function textile(
   if (!cell.south) box(ctx, dark, 0, 30, 32, 2);
   if (!cell.west) box(ctx, dark, 0, 0, 2, 32);
   if (!cell.east) box(ctx, dark, 30, 0, 2, 32);
+
+  if (!cell.north) box(ctx, C.ink, 0, 0, 32, 1);
+  if (!cell.south) box(ctx, C.ink, 0, 31, 32, 1);
+  if (!cell.west) box(ctx, C.ink, 0, 0, 1, 32);
+  if (!cell.east) box(ctx, C.ink, 31, 0, 1, 32);
 
   if (!cell.north) box(ctx, C.trim, left, 3, right - left, 1);
   if (!cell.south) box(ctx, C.trim, left, 28, right - left, 1);
@@ -191,9 +185,9 @@ function wall(
   const timber = tile === TILE_IDS.BUILDING_RESIDENTIAL;
   const brick = tile === TILE_IDS.BUILDING_COMMERCIAL;
 
-  const base = timber ? "#937057" : brick ? "#a46b55" : C.wall;
-  const light = timber ? "#b48d69" : brick ? "#bf8368" : C.wallLight;
-  const dark = timber ? "#684c3e" : brick ? "#764e43" : C.wallDark;
+  const base = timber ? C.wood : brick ? M.brick : C.wall;
+  const light = timber ? C.woodLight : brick ? M.coral : C.wallLight;
+  const dark = timber ? C.woodDark : brick ? M.brickDark : C.wallDark;
 
   box(ctx, base, 0, 0, 32, 32);
 
@@ -216,16 +210,18 @@ function wall(
   if (!cell.north) {
     box(ctx, dark, 0, 0, 32, 3);
     box(ctx, light, 0, 3, 32, 2);
+    box(ctx, C.ink, 0, 0, 32, 1);
   }
-
-  if (!cell.west) box(ctx, dark, 0, 0, 2, 32);
-  if (!cell.east) box(ctx, dark, 30, 0, 2, 32);
 
   if (!cell.south) {
     box(ctx, dark, 0, 25, 32, 7);
     box(ctx, light, 0, 25, 32, 2);
-    box(ctx, C.woodDark, 0, 30, 32, 2);
+    box(ctx, C.woodDark, 0, 29, 32, 2);
+    box(ctx, C.ink, 0, 31, 32, 1);
   }
+
+  if (!cell.west) box(ctx, C.ink, 0, 0, 1, 32);
+  if (!cell.east) box(ctx, C.ink, 31, 0, 1, 32);
 }
 
 function slate(
@@ -300,9 +296,9 @@ export function paintInteriorTile(
       return;
 
     case TILE_IDS.WATER:
-      box(ctx, "#396b78", 0, 0, 32, 32);
-      box(ctx, "#60929a", 5, 9, 10, 1);
-      box(ctx, "#60929a", 18, 22, 8, 1);
+      box(ctx, M.waterDark, 0, 0, 32, 32);
+      box(ctx, M.waterLight, 5, 9, 10, 1);
+      box(ctx, M.waterLight, 18, 22, 8, 1);
 
       if (!cell.north) box(ctx, C.slateDark, 0, 0, 32, 3);
       if (!cell.south) box(ctx, C.slateLight, 0, 29, 32, 3);
@@ -363,10 +359,10 @@ export function paintInteriorProp(
   switch (prop) {
     case "notice":
       contact(ctx, 6, 7, 23, 20);
-      box(ctx, C.woodDark, 4, 4, 24, 20);
-      box(ctx, C.woodLight, 5, 5, 22, 18);
+      outlinedBox(ctx, C.woodLight, 4, 4, 24, 20);
+      box(ctx, C.woodDark, 5, 21, 22, 2);
       box(ctx, C.paper, 7, 7, 18, 14);
-      box(ctx, "#a95f48", 9, 9, 12, 2);
+      box(ctx, M.brick, 9, 9, 12, 2);
       box(ctx, C.wallDark, 9, 13, 13, 1);
       box(ctx, C.wallDark, 9, 16, 9, 1);
       box(ctx, C.brass, 15, 6, 2, 2);
@@ -375,24 +371,23 @@ export function paintInteriorProp(
     case "plaque":
       // Fits entirely on the top plane of a counter.
       contact(ctx, 8, 10, 17, 3);
-      box(ctx, C.woodDark, 7, 3, 18, 9);
-      box(ctx, C.brass, 8, 4, 16, 6);
+      outlinedBox(ctx, C.brass, 7, 3, 18, 9);
       box(ctx, C.paper, 9, 4, 14, 1);
       box(ctx, C.woodDark, 11, 6, 10, 1);
       box(ctx, C.woodDark, 11, 8, 6, 1);
-      box(ctx, C.woodDark, 6, 11, 20, 2);
+      box(ctx, C.ink, 6, 11, 20, 2);
       return;
 
     case "leaflets":
       contact(ctx, 7, 26, 20, 4);
-      box(ctx, C.woodDark, 8, 8, 16, 19);
+      outlinedBox(ctx, C.woodDark, 8, 8, 16, 19);
       box(ctx, C.wood, 10, 9, 12, 16);
-      box(ctx, C.woodDark, 6, 25, 20, 3);
+      outlinedBox(ctx, C.wood, 6, 25, 20, 3);
 
       for (const y of [5, 13]) {
-        box(ctx, C.paper, 9, y, 7, 8);
-        box(ctx, "#d8e8d5", 17, y + 1, 6, 7);
-        box(ctx, "#a95f48", 10, y + 2, 4, 1);
+        outlinedBox(ctx, C.paper, 8, y, 8, 9);
+        outlinedBox(ctx, M.foam, 16, y + 1, 8, 8);
+        box(ctx, M.brick, 10, y + 2, 4, 1);
         box(ctx, C.rug, 18, y + 3, 4, 1);
         box(ctx, C.woodLight, 7, y + 7, 18, 2);
         box(ctx, C.woodDark, 7, y + 9, 18, 1);
@@ -401,14 +396,14 @@ export function paintInteriorProp(
 
     case "book":
       contact(ctx, 5, 25, 23, 4);
-      box(ctx, C.woodDark, 11, 15, 10, 12);
+      outlinedBox(ctx, C.woodDark, 11, 15, 10, 12);
       box(ctx, C.wood, 13, 17, 6, 9);
-      box(ctx, C.woodDark, 7, 25, 18, 3);
-      box(ctx, C.woodDark, 4, 8, 24, 13);
+      outlinedBox(ctx, C.wood, 7, 25, 18, 3);
+      box(ctx, C.ink, 4, 8, 24, 13);
       box(ctx, C.woodLight, 5, 9, 22, 10);
-      box(ctx, "#7f4745", 6, 7, 20, 12);
+      outlinedBox(ctx, M.brickDark, 6, 5, 20, 14);
       box(ctx, C.paper, 7, 6, 8, 11);
-      box(ctx, "#f4dfb6", 16, 7, 9, 10);
+      box(ctx, M.stoneLight, 16, 7, 9, 10);
       box(ctx, C.wallDark, 15, 8, 1, 10);
 
       for (const y of [9, 12]) {
@@ -416,36 +411,34 @@ export function paintInteriorProp(
         box(ctx, C.wallDark, 18, y + 1, 5, 1);
       }
 
-      box(ctx, "#b55046", 20, 16, 2, 4);
+      box(ctx, M.coral, 20, 16, 2, 4);
       return;
 
     case "planter":
       contact(ctx, 7, 25, 19, 4);
-      box(ctx, "#704938", 9, 16, 14, 11);
-      box(ctx, "#ba7050", 10, 18, 12, 8);
-      box(ctx, "#da9062", 11, 19, 3, 6);
-      box(ctx, "#704938", 7, 14, 18, 5);
-      box(ctx, "#d48a61", 8, 15, 16, 2);
-      box(ctx, "#31584b", 15, 7, 2, 9);
-      box(ctx, "#31584b", 7, 8, 7, 5);
-      box(ctx, "#42795c", 8, 7, 5, 4);
-      box(ctx, "#31584b", 17, 6, 8, 6);
-      box(ctx, "#60986a", 18, 5, 6, 5);
-      box(ctx, "#42795c", 12, 3, 6, 8);
-      box(ctx, "#8db378", 13, 3, 3, 4);
-      box(ctx, "#60986a", 11, 11, 8, 4);
+      outlinedBox(ctx, M.brick, 9, 16, 14, 11);
+      box(ctx, M.brickDark, 19, 18, 3, 8);
+      box(ctx, M.coral, 11, 19, 2, 6);
+      outlinedBox(ctx, M.woodLight, 7, 14, 18, 5);
+      box(ctx, M.leafDark, 15, 7, 2, 9);
+      outlinedBox(ctx, M.leaf, 7, 7, 8, 6);
+      outlinedBox(ctx, M.leaf, 17, 5, 8, 7);
+      outlinedBox(ctx, M.leaf, 12, 3, 7, 9);
+      box(ctx, M.leafLight, 13, 4, 3, 4);
+      box(ctx, M.leafLight, 18, 6, 4, 2);
+      outlinedBox(ctx, M.leaf, 11, 10, 9, 5);
       return;
 
     case "inscription":
       contact(ctx, 6, 10, 22, 16);
-      box(ctx, C.slateDark, 5, 7, 22, 17);
-      box(ctx, "#899398", 6, 8, 20, 14);
-      box(ctx, "#a8b0ab", 7, 9, 18, 1);
+      outlinedBox(ctx, C.slateLight, 5, 7, 22, 17);
+      box(ctx, C.slateDark, 6, 21, 20, 2);
+      box(ctx, C.wallLight, 7, 9, 18, 1);
 
       for (const x of [10, 15, 20]) {
         box(ctx, C.slateDark, x, 12, 2, 6);
         box(ctx, C.slateDark, x + 1, 11, 2, 3);
-        box(ctx, "#bbc0ae", x + 2, 14, 1, 5);
+        box(ctx, C.wallLight, x + 2, 14, 1, 5);
       }
 
       box(ctx, C.brass, 8, 19, 15, 1);
@@ -460,41 +453,41 @@ export function paintCounter(
   contact(ctx, 0, 27, 32, 5);
 
   // Recessed toe kick and inset cabinet face.
-  box(ctx, C.woodDark, 0, 10, 32, 19);
+  box(ctx, C.ink, 0, 10, 32, 19);
   box(ctx, C.wood, 1, 14, 30, 13);
-  box(ctx, "#704632", 3, 16, 26, 10);
-  box(ctx, "#ad704b", 4, 17, 24, 8);
+  box(ctx, C.woodDark, 3, 16, 26, 10);
+  box(ctx, C.wood, 4, 17, 24, 8);
   box(ctx, C.woodLight, 5, 17, 22, 1);
-  box(ctx, C.woodDark, 13, 19, 6, 3);
+  box(ctx, C.ink, 13, 19, 6, 3);
   box(ctx, C.brass, 14, 19, 4, 2);
-  box(ctx, "#48372f", 2, 27, 28, 2);
+  box(ctx, C.woodDark, 2, 27, 28, 1);
 
   // Continuous top with a projecting lip and undershadow.
-  box(ctx, C.woodDark, 0, 1, 32, 13);
+  box(ctx, C.ink, 0, 1, 32, 13);
   box(ctx, C.woodLight, 0, 2, 32, 9);
-  box(ctx, "#e5b77c", 0, 2, 32, 2);
-  box(ctx, "#b77c50", 0, 8, 32, 2);
-  box(ctx, "#edc18a", 0, 10, 32, 2);
-  box(ctx, C.woodDark, 0, 12, 32, 2);
+  box(ctx, C.floorLight, 0, 2, 32, 1);
+  box(ctx, C.wood, 0, 8, 32, 2);
+  box(ctx, C.woodLight, 0, 10, 32, 2);
+  box(ctx, C.woodDark, 0, 12, 32, 1);
 
-  if (!cell.west) box(ctx, C.woodDark, 0, 2, 2, 10);
-  if (!cell.east) box(ctx, C.woodDark, 30, 2, 2, 10);
+  if (!cell.west) box(ctx, C.ink, 0, 2, 1, 11);
+  if (!cell.east) box(ctx, C.ink, 31, 2, 1, 11);
 }
 
 export function paintShelf(ctx: Context): void {
   contact(ctx, 3, 42, 28, 5);
-  box(ctx, C.woodDark, 2, 4, 28, 40);
-  box(ctx, "#50392f", 5, 8, 22, 32);
+  outlinedBox(ctx, C.woodDark, 2, 4, 28, 40);
+  box(ctx, C.ink, 5, 8, 22, 32);
 
   for (const y of [9, 19, 29]) {
-    const spines = ["#b96150", "#d5ae69", "#578572", "#e3d2ab", "#597590"];
+    const spines = [M.coral, C.brass, M.mint, C.paper, M.roofLight];
 
     for (let i = 0; i < spines.length; i += 1) {
       const x = 6 + i * 4;
       const offset = (i + y) % 3;
 
       box(ctx, spines[i], x, y + offset, 3, 7 - offset);
-      box(ctx, "#e5c994", x, y + 3, 3, 1);
+      box(ctx, C.paper, x, y + 3, 3, 1);
     }
 
     box(ctx, C.woodDark, 4, y + 7, 24, 3);
@@ -503,35 +496,35 @@ export function paintShelf(ctx: Context): void {
 
   box(ctx, C.wood, 3, 7, 2, 34);
   box(ctx, C.woodLight, 27, 7, 2, 34);
-  box(ctx, C.woodDark, 1, 2, 30, 6);
-  box(ctx, C.woodLight, 2, 2, 28, 4);
-  box(ctx, "#e6ba80", 2, 2, 28, 1);
+  outlinedBox(ctx, C.wood, 1, 2, 30, 6);
+  box(ctx, C.woodLight, 2, 3, 28, 2);
+  box(ctx, C.woodDark, 2, 6, 28, 1);
   box(ctx, C.wood, 3, 40, 26, 2);
-  box(ctx, "#42352e", 4, 42, 24, 2);
+  box(ctx, C.ink, 4, 42, 24, 2);
 }
 
 export function paintExit(ctx: Context): void {
   // The deep recess sits behind the avatar. Both jambs and the
   // threshold remain visible while the player occupies the doorway.
-  box(ctx, C.woodDark, 2, 3, 28, 26);
-  box(ctx, "#26343d", 5, 5, 22, 22);
-  box(ctx, "#40545a", 7, 6, 18, 15);
-  box(ctx, "#50696a", 8, 7, 16, 2);
+  box(ctx, C.ink, 2, 3, 28, 26);
+  box(ctx, C.ink, 5, 5, 22, 22);
+  box(ctx, C.slateDark, 7, 6, 18, 15);
+  box(ctx, C.slate, 8, 7, 16, 2);
 
   for (const x of [2, 26]) {
-    box(ctx, C.woodDark, x, 3, 4, 25);
+    box(ctx, C.ink, x, 3, 4, 25);
     box(ctx, C.woodLight, x + 1, 5, 2, 20);
     box(ctx, C.brass, x, 21, 4, 2);
-    box(ctx, C.woodDark, x - 1, 25, 6, 3);
+    outlinedBox(ctx, C.wood, x - 1, 25, 6, 3);
   }
 
-  box(ctx, C.woodDark, 1, 1, 30, 5);
+  box(ctx, C.ink, 1, 1, 30, 5);
   box(ctx, C.woodLight, 2, 2, 28, 2);
   box(ctx, C.brass, 12, 3, 8, 2);
 
   box(ctx, C.wallDark, 3, 25, 26, 5);
   box(ctx, C.wallLight, 3, 25, 26, 2);
-  box(ctx, C.rugDark, 5, 21, 22, 10);
+  box(ctx, C.ink, 5, 21, 22, 10);
   box(ctx, C.rug, 6, 22, 20, 8);
   box(ctx, C.trim, 7, 23, 18, 1);
   box(ctx, C.trim, 7, 28, 18, 1);

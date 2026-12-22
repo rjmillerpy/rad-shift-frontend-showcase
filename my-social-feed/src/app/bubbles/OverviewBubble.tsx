@@ -17,6 +17,7 @@ type Props = {
 
 const LONG_PRESS_MS = 600;
 const MOVE_TOLERANCE = 10;
+const MIN_LABEL_PX = 11;
 
 export default function OverviewBubble({
   bubble,
@@ -61,14 +62,23 @@ export default function OverviewBubble({
       if (disposed || !label || !button || !button.clientWidth) return;
 
       const available = Math.floor(button.clientWidth * 0.88);
-      const maximum = Math.min(16, Math.max(11, button.clientWidth * 0.12));
+      const maximum = Math.min(16, Math.max(MIN_LABEL_PX, button.clientWidth * 0.12));
 
-      let low = 6;
+      let low = MIN_LABEL_PX;
       let high = maximum;
 
+      // Measure unwrapped text again after a resize or font change.
+      delete label.dataset.wrap;
       label.style.fontSize = `${maximum}px`;
 
       if (label.scrollWidth <= available) return;
+
+      label.style.fontSize = `${MIN_LABEL_PX}px`;
+
+      if (label.scrollWidth > available) {
+        label.dataset.wrap = "true";
+        return;
+      }
 
       for (let step = 0; step < 8; step++) {
         const candidate = (low + high) / 2;

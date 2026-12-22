@@ -6,6 +6,11 @@ import type {
 } from "@/app/amble/data/schema";
 import { TILE_IDS, type TileId } from "@/app/amble/data/tileset";
 import { AmbleScene } from "@/app/amble/scenes/AmbleScene";
+import {
+  avatarSheetImage,
+  avatarSheetTexture,
+  supportPlayerWalkEvents,
+} from "./ambleAvatarSheet";
 
 export const tile = (tileX: number, tileY: number): TilePosition => ({
   tileX,
@@ -180,6 +185,7 @@ function texture(width: number, height: number) {
 
   return {
     ...recording,
+    ...avatarSheetTexture(source, recording.ctx),
     source,
     getSourceImage: () => source,
     getContext: () => recording.ctx,
@@ -275,8 +281,12 @@ function display(
   y: number,
   name: string,
   kind: "image" | "text" | "rectangle",
+  frame?: string | number,
 ) {
+  const imageEvents = avatarSheetImage(frame);
+
   const object = {
+    ...imageEvents,
     scene: scene as Phaser.Scene | null,
     kind,
     x,
@@ -335,12 +345,16 @@ function display(
     },
 
     destroy: jest.fn(function (this: { scene: Phaser.Scene | null }) {
+      if (!this.scene) return;
+
+      imageEvents.emit(Phaser.GameObjects.Events.DESTROY, this);
+      imageEvents.removeAllListeners();
       this.scene = null;
     }),
   };
 
   // The roamer renderer uses instanceof to select the sprite foot offset.
-  // Keep the recorded methods and data as own properties.
+  // Keep the recorded methods and initialized emitter as own properties.
   if (kind === "image") {
     Object.setPrototypeOf(object, Phaser.GameObjects.Image.prototype);
   }
@@ -440,8 +454,8 @@ export function outdoorHarness(width = 960, height = 640) {
       return drawing;
     },
 
-    image(x: number, y: number, name: string) {
-      const image = display(scene, x, y, name, "image");
+    image(x: number, y: number, name: string, frame?: string | number) {
+      const image = display(scene, x, y, name, "image", frame);
       images.push(image);
       return image;
     },
@@ -516,6 +530,8 @@ export function outdoorHarness(width = 960, height = 640) {
     scene: { start },
   });
 
+  supportPlayerWalkEvents({ scene });
+
   function boot(data?: Parameters<AmbleScene["init"]>[0]) {
     scene.init(data);
     scene.create();
@@ -559,8 +575,8 @@ export function outdoorHarness(width = 960, height = 640) {
     camera.emit(Phaser.Cameras.Scene2D.Events.PRE_RENDER, camera);
   }
 
-  function postUpdate() {
-    events.emit(Phaser.Scenes.Events.POST_UPDATE);
+  function postUpdate(time = 0, deltaMs = 0) {
+    events.emit(Phaser.Scenes.Events.POST_UPDATE, time, deltaMs);
     if (!stopped) preRender();
   }
 

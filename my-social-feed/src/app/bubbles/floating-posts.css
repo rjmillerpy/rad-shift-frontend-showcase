@@ -222,6 +222,20 @@
   line-height: 1.15;
 }
 
+.rs-bubbles .floating-topic .bubble-topic > span[data-wrap="true"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-height: 2.3em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-wrap: balance;
+  text-overflow: clip;
+}
+
 .rs-bubbles .floating-topic .bubble-topic:hover,
 .rs-bubbles .floating-topic .bubble-topic:focus-visible {
   scale: 1;

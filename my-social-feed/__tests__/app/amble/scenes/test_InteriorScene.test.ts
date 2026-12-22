@@ -16,8 +16,8 @@ import {
   SCENE_KEYS,
 } from "@/app/amble/data/constants";
 import {
-  PREVIEW_HEIGHT_PX,
-  PREVIEW_WIDTH_PX,
+  AVATAR_FRAME_HEIGHT,
+  AVATAR_SHEET_WIDTH,
 } from "@/app/amble/character/constants";
 import { TOWN } from "@/app/amble/data/town";
 import type { InteriorMap } from "@/app/amble/data/schema";
@@ -143,7 +143,7 @@ describe("InteriorScene", () => {
     expect(images.filter((image) => image.texture === "amble-player")).toHaveLength(1);
     expect(avatar()).toMatchObject({ x, y, texture: "amble-player" });
     expect(textures.createCanvas).toHaveBeenCalledWith(
-      "amble-player", PREVIEW_WIDTH_PX, PREVIEW_HEIGHT_PX,
+      "amble-player", AVATAR_SHEET_WIDTH, AVATAR_FRAME_HEIGHT,
     );
     expect(texture.refresh).toHaveBeenCalledTimes(1);
     expect(texture.setFilter).toHaveBeenCalledWith(Phaser.Textures.FilterMode.NEAREST);

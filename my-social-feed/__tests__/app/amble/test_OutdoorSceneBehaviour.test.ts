@@ -3,7 +3,9 @@ jest.mock("@/app/amble/data/town", () =>
 );
 
 jest.mock("@/app/amble/character/composeAvatar", () => ({
+  composeAvatarSheetToCanvas: jest.fn(),
   composeAvatarToCanvas: jest.fn(),
+  composeResidentSheetToCanvas: jest.fn(),
 }));
 
 import * as Phaser from "phaser";

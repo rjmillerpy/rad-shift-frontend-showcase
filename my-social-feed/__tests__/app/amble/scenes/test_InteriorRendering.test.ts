@@ -55,6 +55,8 @@ function recordTile(
   tile: TileId,
   outdoors: boolean,
   cell: InteriorCell = isolated,
+  col = 0,
+  row = 0,
 ): Fill[] {
   const fills: Fill[] = [];
 
@@ -83,7 +85,7 @@ function recordTile(
   const ctx = recording as unknown as CanvasRenderingContext2D;
 
   for (const layer of STATIC_LAYERS) {
-    paintTile(ctx, tile, layer, 0, 0, outdoors, true, cell);
+    paintTile(ctx, tile, layer, col, row, outdoors, true, cell);
   }
 
   return fills;
@@ -97,8 +99,12 @@ describe("Indoor surface drawing", () => {
   ];
 
   it("still draws grass and grass tufts outdoors", () => {
-    const colors = recordTile(TILE_IDS.GRASS, true)
-      .map((fill) => fill.color);
+    // Tufts are sparse and clustered, so look across a block of tiles.
+    const colors = [0, 1, 2, 3, 4, 5].flatMap((col) =>
+      [0, 1, 2, 3, 4, 5].flatMap((row) =>
+        recordTile(TILE_IDS.GRASS, true, isolated, col, row),
+      ),
+    ).map((fill) => fill.color);
 
     expect(colors).toEqual(expect.arrayContaining(outdoorGrass));
   });
@@ -119,9 +125,7 @@ describe("Indoor surface drawing", () => {
 
       expect(fills.filter((fill) =>
         outdoorGrass.some((color) => color === fill.color) ||
-        fill.color === "#d1ba89" ||
-        fill.color === "#bca476" ||
-        fill.color === "#ead2a1",
+        fill.color === PALETTE.path,
       )).toEqual([]);
 
       expect(fills.filter((fill) =>
@@ -277,6 +281,13 @@ describe("Indoor surface drawing", () => {
         );
 
         expect(ground).toHaveLength(room.width * room.height);
+        const positions = new Set(ground.map(({ x, y }) => `${x},${y}`));
+        expect(positions.size).toBe(room.width * room.height);
+        for (let row = 0; row < room.height; row += 1) {
+          for (let col = 0; col < room.width; col += 1) {
+            expect(positions.has(`${col * TILE},${row * TILE}`)).toBe(true);
+          }
+        }
       } finally {
         world.shutdown();
       }
@@ -490,7 +501,7 @@ describe("Interior exit visibility", () => {
 
         // Door recess and mat remain separate visible elements.
         expect(fills).toContainEqual({
-          color: "#26343d",
+          color: INDOOR_COLORS.ink,
           x: player.x - 11,
           y: player.y - 11,
           width: 22,
@@ -498,12 +509,33 @@ describe("Interior exit visibility", () => {
         });
 
         expect(fills).toContainEqual({
-          color: INDOOR_COLORS.rugDark,
+          color: INDOOR_COLORS.ink,
           x: player.x - 11,
           y: player.y + 5,
           width: 22,
           height: 10,
         });
+
+        expect(fills).toContainEqual({
+          color: INDOOR_COLORS.rug,
+          x: player.x - 10,
+          y: player.y + 6,
+          width: 20,
+          height: 8,
+        });
+
+        // Check the final visible background at the recess and mat,
+        // including any later object fills that might obscure either.
+        const visibleColor = (x: number, y: number) =>
+          [...fills].reverse().find((fill) =>
+            x >= fill.x && x < fill.x + fill.width &&
+            y >= fill.y && y < fill.y + fill.height,
+          )?.color;
+
+        expect(visibleColor(player.x, player.y))
+          .toBe(INDOOR_COLORS.slateDark);
+        expect(visibleColor(player.x, player.y + 10))
+          .toBe(INDOOR_COLORS.rug);
       } finally {
         world.shutdown();
       }

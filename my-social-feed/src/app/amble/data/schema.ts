@@ -1,10 +1,18 @@
 import { z } from "zod";
 
+// Newer avatar options (2026-12-22): optional, so avatars saved before load as they were.
+const OptionalAvatarAttributeSchema = z.string().min(1).max(32).optional();
+
 export const AvatarHalfSchema = z.object({
   gender: z.enum(["boy", "girl"]),
   skin_tone: z.string().min(1).max(32),
   hairstyle: z.string().min(1).max(32),
   clothing: z.string().min(1).max(32),
+  hair_color: OptionalAvatarAttributeSchema,
+  clothing_color: OptionalAvatarAttributeSchema,
+  eye_color: OptionalAvatarAttributeSchema,
+  accessory: OptionalAvatarAttributeSchema,
+  facial_hair: OptionalAvatarAttributeSchema,
 });
 export type AvatarHalf = z.infer<typeof AvatarHalfSchema>;
 

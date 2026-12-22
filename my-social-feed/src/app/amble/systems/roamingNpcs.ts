@@ -8,7 +8,18 @@ import {
   CHARACTER_WIDTH,
   characterDepth,
 } from "../rendering/worldModel";
-import { paintResident } from "../rendering/placeholderArt";
+import { composeResidentSheetToCanvas } from "../character/composeAvatar";
+import {
+  createAvatarTexture,
+  paintAvatarTexture,
+} from "../rendering/avatarTexture";
+import {
+  advanceWalk,
+  facingFromDisplacement,
+  initialWalkState,
+  motionPreference,
+  type WalkState,
+} from "./avatarWalk";
 
 const ROAMER_ANCHOR_ID = "wanderer";
 const DEFAULT_MAX_ROAMERS = 250;
@@ -70,6 +81,8 @@ type Roamer = {
   colorArgb: number;
   targetDoorX?: number;
   targetDoorY?: number;
+  walk: WalkState;
+  displayedFrame: number;
 };
 
 type QueuedSpawn = {
@@ -117,6 +130,8 @@ export class RoamingNpcSystem {
   private readonly mapHeightTiles: number;
   private readonly parkBounds: TileBounds | null;
   private readonly layered: boolean;
+  private readonly preference = motionPreference();
+
   /** Reduced motion: residents stand where they are, and none arrive or leave. */
   private still = false;
 
@@ -171,6 +186,13 @@ export class RoamingNpcSystem {
 
   setStill(still: boolean): void {
     this.still = still;
+
+    if (still) {
+      for (const r of this.roamers) {
+        r.walk = initialWalkState(r.walk.facing);
+        this.presentRoamer(r);
+      }
+    }
   }
 
   update(deltaMs: number, isBlocked: CollisionCheck): void {
@@ -228,6 +250,7 @@ export class RoamingNpcSystem {
 
   private moveRoamers(deltaMs: number, isBlocked: CollisionCheck): void {
     const step = (SPEED_PX_PER_SEC * deltaMs) / 1000;
+    const reducedMotion = this.preference?.matches ?? false;
 
     for (const r of this.roamers) {
       r.dirHoldMs -= deltaMs;
@@ -247,6 +270,8 @@ export class RoamingNpcSystem {
         }
       }
 
+      const previousX = r.x;
+      const previousY = r.y;
       const nx = r.x + r.dx * step;
       const ny = r.y + r.dy * step;
 
@@ -259,36 +284,56 @@ export class RoamingNpcSystem {
         r.stuckCount = 0;
       }
 
+      const dx = r.x - previousX;
+      const dy = r.y - previousY;
+      const moving = dx !== 0 || dy !== 0;
+
+      r.walk = advanceWalk(
+        r.walk,
+        facingFromDisplacement(
+          r.walk.facing,
+          moving ? dx : r.dx,
+          moving ? dy : r.dy,
+        ),
+        moving,
+        deltaMs,
+        reducedMotion,
+      );
+
       this.presentRoamer(r);
     }
   }
 
   private presentRoamer(r: Roamer): void {
-    if (!this.layered) {
-      r.gfx.x = r.x;
-      r.gfx.y = r.y;
-      return;
+    if (this.layered) {
+      const view = this.scene.cameras.main.worldView;
+
+      const visible =
+        view.width <= 0 ||
+        view.height <= 0 ||
+        (
+          r.x >= view.x - CULL_MARGIN &&
+          r.y >= view.y - CULL_MARGIN &&
+          r.x <= view.x + view.width + CULL_MARGIN &&
+          r.y <= view.y + view.height + CULL_MARGIN
+        );
+
+      if (r.gfx.visible !== visible) r.gfx.setVisible(visible);
+      if (!visible) return;
     }
-
-    const view = this.scene.cameras.main.worldView;
-
-    const visible =
-      view.width <= 0 ||
-      view.height <= 0 ||
-      (
-        r.x >= view.x - CULL_MARGIN &&
-        r.y >= view.y - CULL_MARGIN &&
-        r.x <= view.x + view.width + CULL_MARGIN &&
-        r.y <= view.y + view.height + CULL_MARGIN
-      );
-
-    if (r.gfx.visible !== visible) r.gfx.setVisible(visible);
-    if (!visible) return;
 
     r.gfx.x = r.x;
     r.gfx.y = r.y;
 
-    const feetOffset = r.gfx instanceof Phaser.GameObjects.Image
+    const isImage = r.gfx instanceof Phaser.GameObjects.Image;
+    if (r.gfx instanceof Phaser.GameObjects.Image && r.displayedFrame !== r.walk.frame) {
+      r.gfx.setFrame(String(r.walk.frame));
+      r.displayedFrame = r.walk.frame;
+    }
+
+    if (!this.layered) return;
+
+    const feetOffset = isImage
       ? CHARACTER_FEET_OFFSET
       : ROAMER_HALF_SIZE_PX;
 
@@ -624,41 +669,49 @@ export class RoamingNpcSystem {
   }
 
   private createVisual(spec: QueuedSpawn): RoamerVisual {
-    if (this.layered) {
-      let key = this.textures.get(spec.colorArgb);
+    let key = this.textures.get(spec.colorArgb);
 
-      if (!key) {
-        const nextKey = `${this.texturePrefix}-${spec.colorArgb}`;
-        const texture = this.scene.textures.createCanvas(nextKey, 32, 40);
+    if (
+      !key &&
+      typeof this.scene.textures?.createCanvas === "function" &&
+      typeof this.scene.add.image === "function"
+    ) {
+      const nextKey = `${this.texturePrefix}-${spec.colorArgb}`;
+
+      try {
+        const texture = createAvatarTexture(this.scene, nextKey);
 
         if (texture) {
-          try {
-            const context = texture.getContext();
-            context.imageSmoothingEnabled = false;
+          paintAvatarTexture(texture, (canvas) => {
+            composeResidentSheetToCanvas(canvas, spec.colorArgb);
+          });
 
-            paintResident(context, spec.colorArgb, false);
-
-            texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-            texture.refresh();
-
-            key = nextKey;
-            this.textures.set(spec.colorArgb, key);
-          } catch {
-            this.scene.textures.remove(nextKey);
-          }
+          key = nextKey;
+          this.textures.set(spec.colorArgb, key);
         }
-      }
-
-      if (key) {
-        return this.scene.add.image(spec.x, spec.y, key)
-          .setDisplaySize(CHARACTER_WIDTH, CHARACTER_HEIGHT)
-          .setDepth(characterDepth(
-            spec.y + CHARACTER_FEET_OFFSET,
-            this.mapHeightPx,
-          ));
+      } catch {
+        if (this.scene.textures.exists(nextKey)) {
+          this.scene.textures.remove(nextKey);
+        }
       }
     }
 
+    if (key) {
+      const facing = facingFromDisplacement("south", spec.dx, spec.dy);
+      const frame = initialWalkState(facing).frame;
+
+      return this.scene.add.image(spec.x, spec.y, key, String(frame))
+        .setDisplaySize(CHARACTER_WIDTH, CHARACTER_HEIGHT)
+        .setDepth(this.layered
+          ? characterDepth(
+              spec.y + CHARACTER_FEET_OFFSET,
+              this.mapHeightPx,
+            )
+          : ROAMER_DEPTH,
+        );
+    }
+
+    // Retain the rectangle fallback for unavailable canvas renderers.
     const gfx = this.scene.add.rectangle(
       spec.x,
       spec.y,
@@ -677,6 +730,9 @@ export class RoamingNpcSystem {
 
   private spawn(spec: QueuedSpawn): void {
     const gfx = this.createVisual(spec);
+    const walk = initialWalkState(
+      facingFromDisplacement("south", spec.dx, spec.dy),
+    );
 
     const roamer: Roamer = {
       id: `roamer-${this.nextRoamerId++}`,
@@ -691,6 +747,8 @@ export class RoamingNpcSystem {
       colorArgb: spec.colorArgb,
       targetDoorX: spec.targetDoorX,
       targetDoorY: spec.targetDoorY,
+      walk,
+      displayedFrame: walk.frame,
     };
 
     this.roamers.push(roamer);

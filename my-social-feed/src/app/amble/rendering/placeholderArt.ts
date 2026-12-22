@@ -1,6 +1,13 @@
 import { TILE_IDS, type TileId } from "../data/tileset";
 import type { ObjectKind, StaticLayer } from "./worldModel";
 import {
+  MATERIALS,
+  artDensity,
+  outlinedBox,
+  pixelBox as rect,
+  pixelOval as ellipse,
+} from "./pixelArt";
+import {
   paintCounter,
   paintExit,
   paintInteriorTile,
@@ -11,66 +18,19 @@ import {
 type Context = CanvasRenderingContext2D;
 
 export const PALETTE = {
-  ink: "#293b40",
-  shadow: "#344951",
-  grass: "#91be86",
-  grassLight: "#a7ce92",
-  grassDark: "#649b72",
-  leaf: "#438665",
-  leafLight: "#77ad70",
-  leafDark: "#315f53",
-  stone: "#ddd1b4",
-  stoneLight: "#f4e8ca",
-  stoneDark: "#a49a85",
-  paving: "#d9d4c4",
-  seam: "#b9b6a7",
-  road: "#717881",
-  roadLight: "#828992",
-  brick: "#b66e57",
-  brickDark: "#8a5145",
-  wood: "#986346",
-  woodLight: "#cb9062",
-  woodDark: "#674736",
-  roof: "#557379",
-  roofLight: "#729196",
-  water: "#539fb4",
-  waterDark: "#347b98",
-  waterLight: "#a9e3e2",
-  foam: "#e3f8e9",
-  gold: "#f3c76f",
-  cream: "#fff1ce",
-  coral: "#e9826b",
-  mint: "#72c5ac",
-  purple: "#a38abc",
+  ...MATERIALS,
+  grass: "#91bf80",
+  grassLight: "#b5d991",
+  grassDark: "#60976a",
+  paving: "#ded8c4",
+  seam: "#b6ae9c",
+  road: "#727985",
+  roadLight: "#9295a0",
+  roadDark: "#555d6c",
+  path: "#d9b982",
 } as const;
 
 const P = PALETTE;
-
-function rect(
-  ctx: Context,
-  color: string,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): void {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, width, height);
-}
-
-function ellipse(
-  ctx: Context,
-  color: string,
-  x: number,
-  y: number,
-  radiusX: number,
-  radiusY: number,
-): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
 
 function line(
   ctx: Context,
@@ -81,12 +41,33 @@ function line(
   y2: number,
   width = 1,
 ): void {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
+  const scale = artDensity(ctx);
+  let x = Math.round(x1 * scale);
+  let y = Math.round(y1 * scale);
+  const endX = Math.round(x2 * scale);
+  const endY = Math.round(y2 * scale);
+  const dx = Math.abs(endX - x);
+  const dy = -Math.abs(endY - y);
+  const sx = x < endX ? 1 : -1;
+  const sy = y < endY ? 1 : -1;
+  const size = Math.max(1, Math.round(width * scale));
+  const inset = Math.floor(size / 2);
+  let error = dx + dy;
+
+  ctx.fillStyle = color;
+  for (;;) {
+    ctx.fillRect(x - inset, y - inset, size, size);
+    if (x === endX && y === endY) break;
+    const twice = error * 2;
+    if (twice >= dy) {
+      error += dy;
+      x += sx;
+    }
+    if (twice <= dx) {
+      error += dx;
+      y += sy;
+    }
+  }
 }
 
 function shadow(
@@ -99,6 +80,77 @@ function shadow(
   ctx.save();
   ctx.globalAlpha *= 0.22;
   ellipse(ctx, P.shadow, x, y, rx, ry);
+  ctx.restore();
+}
+
+function tileSeed(col: number, row: number): number {
+  let value = Math.imul(col + 1, 374761393) + Math.imul(row + 1, 668265263);
+  value = Math.imul(value ^ (value >>> 13), 1274126177);
+  return (value ^ (value >>> 16)) >>> 0;
+}
+
+function paintGrass(ctx: Context, col: number, row: number): void {
+  const seed = tileSeed(col, row);
+  // Leave three tiles in five bare; the rest carry two or three tufts.
+  const density = seed % 5;
+  if (density < 3) return;
+  const count = density - 1;
+
+  // Distinct anchor residues prevent repeated clusters in any 3 × 3 block.
+  const ax = ((col % 3) + 3) % 3;
+  const ay = ((row % 3) + 3) % 3;
+  const anchorX = 1 + ax + 3 * ((seed >>> 4) % 7);
+  const anchorY = 7 + ay + 3 * ((seed >>> 10) % 6);
+  const side = (seed & 1) ? 1 : -1;
+
+  for (let i = 0; i < count; i += 1) {
+    const bits = tileSeed(col * 5 + i, row * 7 + i);
+    const dx = i === 0 ? 0 : i === 1 ? 6 + bits % 2 : 1 + bits % 3;
+    const dy = i === 0 ? 0 : i === 1 ? (bits >>> 8) % 4 : -5 - ((bits >>> 8) % 2);
+    const x = anchorX + dx;
+    const y = anchorY + side * dy;
+    const height = 2 + ((bits >>> 16) & 1);
+
+    rect(ctx, P.grassDark, x, y, 1, 2);
+    rect(ctx, P.grassDark, x + 1, y + 1, 2, 1);
+    rect(ctx, P.grassDark, x + 2, y + 2 - height, 1, height);
+    rect(ctx, P.grassLight, x + 1, y - 1, 1, 2);
+  }
+}
+
+/**
+ * The authored diagonal occupies three adjoining tiles per row.
+ * Rasterise one continuous pair of rails in that shared coordinate system.
+ * Each scanline is clipped locally, including at chunk boundaries.
+ */
+function paintTrack(ctx: Context, cell?: InteriorCell): void {
+  const offset = cell?.east && !cell.west
+    ? 32
+    : cell?.west && !cell.east ? -32 : 0;
+
+  ctx.save();
+  ctx.globalAlpha *= 0.55;
+
+  for (let y = 0; y < 32; y += 1) {
+    const center = y + offset;
+    const span = (color: string, start: number, end: number) => {
+      const left = Math.max(0, start);
+      const right = Math.min(32, end);
+      if (right > left) rect(ctx, color, left, y, right - left, 1);
+    };
+
+    // Sleepers run perpendicular to the rails, at a constant world phase.
+    for (let sum = -16; sum <= 80; sum += 16) {
+      const x = sum - y + offset;
+      span(P.woodDark, Math.max(center - 16, x), Math.min(center + 17, x + 4));
+    }
+
+    for (const rail of [center - 10, center + 10]) {
+      span(P.ink, rail - 2, rail + 3);
+      span(P.paving, rail - 1, rail + 1);
+    }
+  }
+
   ctx.restore();
 }
 
@@ -143,7 +195,7 @@ export function paintTile(
         return;
 
       case TILE_IDS.BUILDING_RESIDENTIAL:
-        rect(ctx, "#aa8063", 0, 0, 32, 32);
+        rect(ctx, P.woodLight, 0, 0, 32, 32);
         return;
 
       case TILE_IDS.BUILDING_MUNICIPAL:
@@ -151,7 +203,7 @@ export function paintTile(
         return;
 
       case TILE_IDS.PARK_PATH:
-        rect(ctx, "#d1ba89", 0, 0, 32, 32);
+        rect(ctx, P.path, 0, 0, 32, 32);
         return;
 
       case TILE_IDS.WATER:
@@ -163,62 +215,64 @@ export function paintTile(
         return;
 
       case TILE_IDS.TRAIN_PLATFORM:
-        rect(ctx, "#93999a", 0, 0, 32, 32);
+        rect(ctx, P.roadLight, 0, 0, 32, 32);
         return;
 
       case TILE_IDS.TRAIN_TRACK:
       case TILE_IDS.TRAIN:
       case TILE_IDS.TRAIN_BLUE:
-        rect(ctx, "#9cae89", 0, 0, 32, 32);
+        rect(ctx, P.grass, 0, 0, 32, 32);
         return;
     }
   }
 
   if (layer === "detail") {
     switch (tile) {
-      case TILE_IDS.GRASS: {
-        if (variant > 7) return;
-
-        const x = 4 + (variant * 7) % 21;
-        const y = 5 + (variant * 11) % 20;
-
-        rect(ctx, P.grassDark, x, y, 2, 3);
-        rect(ctx, P.grassDark, x + 3, y - 2, 2, 4);
-        rect(ctx, P.grassLight, x + 1, y - 1, 2, 2);
-
-        if (variant === 0) {
-          rect(ctx, P.grassLight, 21, 23, 4, 2);
-          rect(ctx, P.grassDark, 24, 21, 2, 2);
-        }
+      case TILE_IDS.GRASS:
+        paintGrass(ctx, col, row);
         return;
-      }
 
       case TILE_IDS.SIDEWALK:
-        rect(ctx, P.seam, 0, 0, 32, 1);
-        rect(ctx, P.seam, 0, 0, 1, 32);
-        rect(ctx, P.stoneLight, 1, 1, 30, 1);
-        rect(ctx, "#c9c5b6", 15, 0, 1, 32);
-        rect(ctx, "#c9c5b6", 0, 15, 32, 1);
+        for (const y of [0, 16]) {
+          rect(ctx, P.seam, 0, y, 32, 1);
+          rect(ctx, P.stoneLight, 0, y + 1, 32, 1);
+          for (const x of [0, 16]) {
+            rect(ctx, P.seam, x, y, 1, 16);
+            rect(ctx, P.stoneLight, x + 1, y + 1, 1, 15);
+          }
+        }
 
         if (variant < 3) rect(ctx, P.seam, 6 + variant, 23, 3, 1);
         return;
 
       case TILE_IDS.ROAD:
-        if (variant < 6) {
-          rect(ctx, P.roadLight, 4 + variant * 3, 7, 3, 1);
-          rect(ctx, "#656c76", 19, 20 + variant, 4, 1);
+      case TILE_IDS.CROSSWALK: {
+        const seed = tileSeed(col, row);
+        for (let i = 0; i < 3 + seed % 3; i += 1) {
+          const bits = tileSeed(col * 7 + i, row * 5 + i);
+          const x = 3 + bits % 25;
+          const y = 3 + (bits >>> 8) % 26;
+          rect(ctx, i % 2 ? P.roadDark : P.roadLight, x, y, 1 + (bits & 1), 1);
         }
-        return;
 
-      case TILE_IDS.CROSSWALK:
-        for (let x = 2; x < 32; x += 8) {
-          rect(ctx, P.stoneLight, x, 2, 4, 28);
+        if (cell) {
+          if (!cell.north) rect(ctx, P.roadDark, 0, 0, 32, 1);
+          if (!cell.south) rect(ctx, P.roadDark, 0, 31, 32, 1);
+          if (!cell.west) rect(ctx, P.roadDark, 0, 0, 1, 32);
+          if (!cell.east) rect(ctx, P.roadDark, 31, 0, 1, 32);
+        }
+
+        if (tile === TILE_IDS.CROSSWALK) {
+          for (let x = 2; x < 32; x += 8) {
+            rect(ctx, P.stoneLight, x, 2, 4, 28);
+          }
         }
         return;
+      }
 
       case TILE_IDS.PARK_PATH:
-        rect(ctx, "#bca476", 3 + variant, 9, 3, 2);
-        rect(ctx, "#ead2a1", 17, 21, 5, 2);
+        rect(ctx, P.stoneDark, 3 + variant, 9, 3, 2);
+        rect(ctx, P.stoneLight, 17, 21, 5, 1);
         return;
 
       case TILE_IDS.WATER:
@@ -228,17 +282,20 @@ export function paintTile(
         return;
 
       case TILE_IDS.TRAIN_PLATFORM:
-        rect(ctx, "#727d81", 0, 0, 32, 1);
-        rect(ctx, "#727d81", 0, 0, 1, 32);
+        rect(ctx, P.roadDark, 0, 0, 32, 1);
+        rect(ctx, P.roadDark, 0, 0, 1, 32);
         rect(ctx, P.gold, 0, 26, 32, 3);
         return;
 
       case TILE_IDS.FENCE:
-        rect(ctx, P.woodDark, 0, 0, 32, 3);
-        rect(ctx, P.woodLight, 0, 4, 32, 2);
+        rect(ctx, P.ink, 0, 0, 32, 1);
+        rect(ctx, P.woodLight, 0, 1, 32, 4);
+        rect(ctx, P.ink, 0, 5, 32, 1);
         for (let x = 3; x < 32; x += 8) {
-          rect(ctx, P.woodDark, x, 6, 1, 26);
+          rect(ctx, P.woodDark, x, 6, 1, 25);
+          rect(ctx, P.woodLight, x + 1, 6, 1, 25);
         }
+        rect(ctx, P.ink, 0, 31, 32, 1);
         return;
 
       case TILE_IDS.BUILDING_COMMERCIAL:
@@ -254,18 +311,36 @@ export function paintTile(
         for (let y = 0; y < 32; y += 8) {
           rect(ctx, dark, 0, y, 32, 1);
           if (masonry) {
-            rect(ctx, dark, y % 16 === 0 ? 8 : 24, y, 1, 8);
+            const joint = y % 16 === 0 ? 4 : 12;
+            rect(ctx, dark, joint, y, 1, 8);
+            rect(ctx, dark, joint + 16, y, 1, 8);
+          } else {
+            rect(ctx, P.wood, 0, y + 1, 32, 1);
           }
         }
 
         if (exposedSouth) {
-          rect(ctx, P.ink, 5, 7, 22, 18);
-          rect(ctx, "#8ab4be", 7, 9, 18, 13);
-          rect(ctx, "#bbe0d8", 8, 10, 7, 2);
-          rect(ctx, P.ink, 15, 9, 2, 14);
-          rect(ctx, P.stoneLight, 4, 24, 24, 2);
-          rect(ctx, dark, 0, 29, 32, 3);
+          rect(ctx, P.ink, 0, 0, 32, 1);
+          rect(ctx, dark, 0, 1, 32, 2);
+          rect(ctx, dark, 0, 29, 32, 2);
+          rect(ctx, P.ink, 0, 31, 32, 1);
+
+          if (!cell?.occupied) {
+            outlinedBox(ctx, P.waterDark, 5, 7, 22, 18);
+            rect(ctx, P.waterLight, 7, 10, 18, 12);
+            rect(ctx, P.foam, 8, 10, 5, 1);
+            rect(ctx, P.foam, 8, 11, 2, 2);
+            rect(ctx, P.foam, 19, 10, 3, 1);
+            rect(ctx, P.ink, 15, 8, 1, 16);
+            rect(ctx, P.ink, 6, 15, 20, 1);
+            rect(ctx, P.ink, 4, 24, 24, 3);
+            rect(ctx, P.stoneLight, 5, 24, 22, 2);
+          }
         }
+
+        if (cell && !cell.north) rect(ctx, P.ink, 0, 0, 32, 1);
+        if (cell && !cell.west) rect(ctx, P.ink, 0, 0, 1, 32);
+        if (cell && !cell.east) rect(ctx, P.ink, 31, 0, 1, 32);
         return;
       }
 
@@ -276,20 +351,7 @@ export function paintTile(
 
   if (layer === "canopy") {
     if (tile === TILE_IDS.TRAIN_TRACK) {
-      ctx.save();
-      ctx.globalAlpha = 0.55;
-      rect(ctx, "#615749", 0, 0, 32, 32);
-
-      for (const offset of [-5, 5]) {
-        line(ctx, "#2f3539", offset, -offset, 32 + offset, 32 - offset, 3);
-        line(ctx, "#b6b2a0", offset, -offset, 32 + offset, 32 - offset, 1);
-      }
-
-      for (const offset of [5, 16, 27]) {
-        line(ctx, P.woodDark, offset - 7, offset + 7, offset + 7, offset - 7, 3);
-      }
-
-      ctx.restore();
+      paintTrack(ctx, cell);
       return;
     }
 
@@ -304,10 +366,20 @@ export function paintTile(
       rect(ctx, P.roof, 0, 0, 32, 32);
 
       for (let y = 0; y < 32; y += 8) {
-        rect(ctx, "#435d65", 0, y, 32, 2);
-        rect(ctx, P.roofLight, 0, y + 2, 32, 1);
-        rect(ctx, "#48656b", y % 16 === 0 ? 8 : 24, y + 2, 1, 6);
+        const joint = y % 16 === 0 ? 4 : 12;
+        rect(ctx, P.roofDark, 0, y, 32, 1);
+        rect(ctx, P.roofLight, 0, y + 1, 32, 1);
+        for (const x of [joint, joint + 16]) {
+          rect(ctx, P.roofDark, x, y + 1, 1, 7);
+          rect(ctx, P.roofDark, x - 2, y + 7, 2, 1);
+        }
       }
+
+      // Outline the building perimeter, never individual roof tiles.
+      if (cell && !cell.north) rect(ctx, P.ink, 0, 0, 32, 1);
+      if (cell && !cell.south) rect(ctx, P.ink, 0, 31, 32, 1);
+      if (cell && !cell.west) rect(ctx, P.ink, 0, 0, 1, 32);
+      if (cell && !cell.east) rect(ctx, P.ink, 31, 0, 1, 32);
     }
     return;
   }
@@ -316,16 +388,18 @@ export function paintTile(
     layer === "train" &&
     (tile === TILE_IDS.TRAIN || tile === TILE_IDS.TRAIN_BLUE)
   ) {
-    rect(ctx, "#adb9bf", 0, 0, 32, 32);
-    rect(ctx, "#dce4e4", 0, 0, 32, 4);
-    rect(ctx, "#62727e", 0, 28, 32, 4);
+    rect(ctx, P.paving, 0, 0, 32, 32);
+    rect(ctx, P.ink, 0, 0, 32, 1);
+    rect(ctx, P.stoneLight, 0, 1, 32, 3);
+    rect(ctx, P.roadDark, 0, 28, 32, 3);
+    rect(ctx, P.ink, 0, 31, 32, 1);
 
     if (tile === TILE_IDS.TRAIN_BLUE) {
-      rect(ctx, "#397db6", 0, 7, 32, 18);
-      rect(ctx, "#243e55", 4, 9, 10, 10);
-      rect(ctx, "#243e55", 18, 9, 10, 10);
-      rect(ctx, "#a3d5df", 5, 10, 8, 2);
-      rect(ctx, "#a3d5df", 19, 10, 8, 2);
+      rect(ctx, P.waterDark, 0, 7, 32, 18);
+      for (const x of [4, 18]) {
+        outlinedBox(ctx, P.roofDark, x, 9, 10, 10);
+        rect(ctx, P.waterLight, x + 1, 10, 8, 2);
+      }
     }
   }
 }
@@ -333,81 +407,107 @@ export function paintTile(
 function paintTree(ctx: Context, foreground: boolean): void {
   if (!foreground) {
     shadow(ctx, 34, 69, 23, 7);
-    rect(ctx, P.woodDark, 25, 33, 14, 37);
-    rect(ctx, P.wood, 27, 34, 9, 35);
-    rect(ctx, P.woodLight, 28, 42, 3, 23);
-    rect(ctx, P.woodDark, 21, 67, 22, 4);
-    rect(ctx, P.wood, 23, 66, 17, 3);
+    outlinedBox(ctx, P.wood, 25, 33, 14, 37);
+    rect(ctx, P.woodDark, 35, 40, 3, 28);
+    rect(ctx, P.woodLight, 27, 48, 3, 17);
+    rect(ctx, P.woodDark, 30, 56, 2, 5);
+    rect(ctx, P.ink, 23, 64, 18, 6);
+    rect(ctx, P.ink, 20, 67, 24, 4);
+    rect(ctx, P.wood, 24, 64, 16, 5);
+    rect(ctx, P.wood, 21, 68, 22, 2);
+    rect(ctx, P.woodLight, 24, 66, 5, 2);
+    rect(ctx, P.woodDark, 35, 65, 4, 4);
     return;
   }
 
-  for (const [x, y, radius] of [
-    [20, 32, 17], [43, 31, 18], [32, 20, 18], [31, 38, 18],
-  ]) {
-    ellipse(ctx, P.leafDark, x, y, radius, radius - 3);
+  // Draw the complete silhouette before filling the overlapping leaf
+  // clusters. This keeps the outer ink continuous across the crown.
+  const crown = [
+    [31, 17, 17, 15],
+    [18, 29, 15, 14],
+    [44, 28, 17, 15],
+    [31, 38, 19, 15],
+  ];
+  const inset = 1 / artDensity(ctx);
+
+  for (const [x, y, rx, ry] of crown) {
+    ellipse(ctx, P.ink, x, y, rx, ry);
+  }
+  for (const [x, y, rx, ry] of crown) {
+    ellipse(ctx, P.leafDark, x, y, rx - inset, ry - inset);
+  }
+  for (const [x, y, rx, ry] of crown) {
+    ellipse(ctx, P.leaf, x - 1, y - 2, rx - 2, ry - 3);
   }
 
-  for (const [x, y, radius] of [
-    [18, 28, 15], [43, 26, 16], [31, 17, 15], [31, 34, 15],
+  for (const [x, y, w] of [
+    [23, 8, 10], [19, 11, 14], [17, 14, 10],
+    [10, 22, 9], [8, 25, 8], [35, 17, 9],
+    [38, 20, 11], [25, 30, 7],
   ]) {
-    ellipse(ctx, P.leaf, x, y, radius, radius - 3);
+    rect(ctx, P.leafLight, x, y, w, 3);
   }
 
-  ellipse(ctx, P.leafLight, 24, 15, 11, 7);
-  ellipse(ctx, P.leafLight, 13, 26, 8, 6);
-  ellipse(ctx, P.leafLight, 39, 20, 8, 5);
-
-  for (const [x, y] of [[13, 22], [24, 10], [33, 30], [45, 17]]) {
-    rect(ctx, P.grassLight, x, y, 4, 2);
+  for (const [x, y] of [[18, 33], [36, 39], [47, 29], [29, 43]]) {
+    rect(ctx, P.leafDark, x, y, 4, 2);
+    rect(ctx, P.leafDark, x + 3, y - 2, 3, 2);
   }
 }
 
 function paintFountain(ctx: Context): void {
-  rect(ctx, P.stoneDark, 4, 0, 88, 96);
-  rect(ctx, P.stoneDark, 0, 4, 96, 88);
-  rect(ctx, P.stoneLight, 5, 2, 86, 91);
-  rect(ctx, P.stoneLight, 2, 5, 92, 85);
-
-  rect(ctx, P.waterDark, 7, 7, 82, 82);
-  rect(ctx, P.water, 9, 10, 78, 76);
+  // Stepped corners and a raised stone lip around the pool.
+  rect(ctx, P.ink, 4, 0, 88, 96);
+  rect(ctx, P.ink, 0, 4, 96, 88);
+  rect(ctx, P.ink, 2, 2, 92, 92);
+  rect(ctx, P.stoneDark, 5, 1, 86, 94);
+  rect(ctx, P.stoneDark, 1, 5, 94, 86);
+  rect(ctx, P.stoneDark, 3, 3, 90, 90);
+  rect(ctx, P.stoneLight, 5, 1, 86, 90);
+  rect(ctx, P.stoneLight, 1, 5, 94, 84);
+  outlinedBox(ctx, P.waterDark, 6, 6, 84, 84);
+  rect(ctx, P.water, 9, 10, 78, 77);
 
   for (let i = 0; i < 5; i += 1) {
     const offset = 12 + i * 17;
-    rect(ctx, P.stoneDark, offset, 2, 1, 5);
-    rect(ctx, P.stoneDark, offset, 89, 1, 4);
-    rect(ctx, P.stoneDark, 2, offset, 5, 1);
-    rect(ctx, P.stoneDark, 89, offset, 5, 1);
+    rect(ctx, P.stoneDark, offset, 1, 1, 5);
+    rect(ctx, P.stoneDark, offset, 90, 1, 4);
+    rect(ctx, P.stoneDark, 1, offset, 5, 1);
+    rect(ctx, P.stoneDark, 90, offset, 5, 1);
   }
 
   for (const [x, y, width] of [
     [12, 18, 15], [64, 26, 12], [15, 66, 16],
     [62, 75, 13], [33, 79, 9], [17, 36, 8],
   ]) {
-    rect(ctx, P.waterLight, x, y, width, 2);
+    rect(ctx, P.waterLight, x, y, width, 1);
+    rect(ctx, P.waterLight, x + width - 3, y - 1, 4, 1);
   }
 
   shadow(ctx, 50, 61, 29, 12);
+  ellipse(ctx, P.ink, 48, 57, 27, 14);
   ellipse(ctx, P.stoneDark, 48, 57, 26, 13);
+  ellipse(ctx, P.ink, 48, 53, 27, 13);
   ellipse(ctx, P.stoneLight, 48, 53, 26, 12);
   ellipse(ctx, P.waterDark, 48, 52, 22, 9);
   ellipse(ctx, P.water, 48, 51, 20, 7);
 
-  rect(ctx, P.stoneDark, 42, 31, 12, 23);
+  outlinedBox(ctx, P.stoneDark, 41, 31, 14, 24);
   rect(ctx, P.stoneLight, 43, 31, 8, 21);
-  rect(ctx, P.cream, 44, 32, 3, 19);
+  rect(ctx, P.ink, 40, 52, 16, 4);
+  rect(ctx, P.stoneLight, 41, 52, 14, 2);
 
+  ellipse(ctx, P.ink, 48, 32, 16, 8);
   ellipse(ctx, P.stoneDark, 48, 32, 15, 7);
+  ellipse(ctx, P.ink, 48, 29, 16, 7);
   ellipse(ctx, P.stoneLight, 48, 29, 15, 6);
   ellipse(ctx, P.waterDark, 48, 28, 12, 4);
   ellipse(ctx, P.waterLight, 48, 27, 10, 3);
 
   for (const side of [-1, 1]) {
-    ctx.strokeStyle = P.foam;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(48 + side * 5, 28);
-    ctx.quadraticCurveTo(48 + side * 19, 31, 48 + side * 17, 51);
-    ctx.stroke();
+    line(ctx, P.foam, 48 + side * 5, 28, 48 + side * 11, 30, 2);
+    line(ctx, P.foam, 48 + side * 11, 30, 48 + side * 15, 35, 2);
+    line(ctx, P.foam, 48 + side * 15, 35, 48 + side * 17, 43, 2);
+    rect(ctx, P.foam, 47 + side * 17, 43, 2, 8);
 
     rect(ctx, P.foam, 46 + side * 17, 50, 5, 2);
     rect(ctx, P.foam, 47 + side * 8, 59, 3, 2);
@@ -442,8 +542,8 @@ export function paintObject(
       }
 
       for (const y of [6, 11, 17, 21]) {
-        rect(ctx, P.woodDark, 2, y, 28, 4);
-        rect(ctx, P.woodLight, 3, y, 26, 2);
+        outlinedBox(ctx, P.woodLight, 2, y, 28, 4);
+        rect(ctx, P.wood, 3, y + 2, 26, 1);
       }
 
       rect(ctx, P.ink, 2, 15, 3, 7);
@@ -453,40 +553,42 @@ export function paintObject(
     case "lamp":
       shadow(ctx, 17, 58, 9, 3);
       rect(ctx, P.ink, 13, 17, 6, 40);
-      rect(ctx, "#617678", 14, 18, 2, 36);
-      rect(ctx, P.ink, 9, 54, 14, 5);
-      rect(ctx, P.ink, 7, 9, 18, 16);
+      rect(ctx, P.roof, 14, 18, 2, 36);
+      outlinedBox(ctx, P.roofDark, 9, 54, 14, 5);
+      outlinedBox(ctx, P.roofDark, 7, 9, 18, 16);
       rect(ctx, P.gold, 9, 11, 14, 11);
       rect(ctx, P.cream, 10, 12, 8, 8);
-      rect(ctx, P.ink, 15, 10, 2, 13);
-      rect(ctx, P.ink, 5, 7, 22, 4);
-      rect(ctx, P.ink, 10, 4, 12, 4);
-      rect(ctx, P.gold, 15, 1, 2, 4);
+      rect(ctx, P.ink, 15, 10, 1, 13);
+      outlinedBox(ctx, P.roof, 5, 7, 22, 4);
+      outlinedBox(ctx, P.roofDark, 10, 4, 12, 4);
+      outlinedBox(ctx, P.gold, 14, 1, 4, 5);
       return;
 
     case "door":
-      rect(ctx, P.ink, 3, 3, 26, 36);
-      rect(ctx, P.woodDark, 5, 5, 22, 32);
-      rect(ctx, P.wood, 7, 7, 18, 28);
-      rect(ctx, P.gold, 9, 9, 14, 13);
+      outlinedBox(ctx, P.woodDark, 3, 3, 26, 36);
+      rect(ctx, P.woodLight, 4, 4, 24, 2);
+      rect(ctx, P.woodLight, 4, 6, 2, 30);
+      outlinedBox(ctx, P.wood, 6, 6, 20, 31);
+      outlinedBox(ctx, P.gold, 8, 8, 16, 15);
       rect(ctx, P.cream, 10, 10, 5, 5);
-      rect(ctx, P.woodDark, 15, 9, 2, 13);
-      rect(ctx, P.woodDark, 9, 15, 14, 2);
-      rect(ctx, P.woodDark, 9, 25, 14, 8);
-      rect(ctx, P.woodLight, 10, 26, 12, 5);
-      rect(ctx, P.gold, 21, 24, 3, 3);
-      rect(ctx, P.stoneDark, 1, 36, 30, 4);
-      rect(ctx, P.stoneLight, 1, 36, 30, 2);
+      rect(ctx, P.ink, 15, 9, 1, 13);
+      rect(ctx, P.ink, 9, 15, 14, 1);
+      outlinedBox(ctx, P.woodLight, 9, 25, 14, 8);
+      rect(ctx, P.wood, 10, 30, 12, 2);
+      outlinedBox(ctx, P.gold, 20, 23, 5, 5);
+      rect(ctx, P.cream, 21, 24, 1, 1);
+      outlinedBox(ctx, P.stoneDark, 1, 36, 30, 4);
+      rect(ctx, P.stoneLight, 2, 37, 28, 1);
       return;
 
     case "sign":
       shadow(ctx, 16, 26, 7, 2);
-      rect(ctx, P.woodDark, 14, 15, 4, 12);
+      outlinedBox(ctx, P.wood, 13, 15, 6, 12);
       rect(ctx, P.woodLight, 15, 16, 1, 10);
-      rect(ctx, P.woodDark, 5, 6, 22, 14);
+      outlinedBox(ctx, P.wood, 5, 6, 22, 14);
       rect(ctx, P.cream, 7, 8, 18, 10);
-      rect(ctx, P.wood, 9, 10, 13, 2);
-      rect(ctx, P.wood, 9, 14, 9, 1);
+      rect(ctx, P.woodDark, 9, 10, 13, 2);
+      rect(ctx, P.woodDark, 9, 14, 9, 1);
       return;
 
     case "counter":
@@ -499,27 +601,30 @@ export function paintObject(
 
     case "table":
       shadow(ctx, 17, 26, 14, 4);
-      rect(ctx, P.woodDark, 5, 17, 4, 10);
-      rect(ctx, P.woodDark, 23, 17, 4, 10);
-      rect(ctx, P.woodDark, 2, 7, 28, 15);
-      rect(ctx, P.woodLight, 2, 5, 28, 14);
+      outlinedBox(ctx, P.wood, 5, 17, 4, 10);
+      outlinedBox(ctx, P.wood, 23, 17, 4, 10);
+      outlinedBox(ctx, P.wood, 2, 7, 28, 15);
+      outlinedBox(ctx, P.woodLight, 2, 5, 28, 14);
       rect(ctx, P.wood, 3, 11, 26, 1);
-      rect(ctx, P.cream, 10, 7, 10, 8);
+      outlinedBox(ctx, P.cream, 10, 7, 10, 8);
       rect(ctx, P.roof, 12, 9, 6, 1);
       return;
 
     case "flowers":
       for (const [x, y] of [[7, 12], [16, 20], [24, 9], [9, 23]]) {
-        rect(ctx, P.leaf, x, y, 2, 5);
-        rect(ctx, P.leaf, x - 2, y + 2, 4, 2);
-        rect(ctx, x % 2 ? P.coral : P.cream, x - 2, y - 2, 6, 4);
+        const petals = x % 2 ? P.coral : P.cream;
+        rect(ctx, P.leaf, x, y, 2, 6);
+        rect(ctx, P.leaf, x - 2, y + 3, 4, 2);
+        rect(ctx, P.ink, x - 2, y - 2, 6, 4);
+        rect(ctx, P.ink, x - 1, y - 3, 4, 6);
+        rect(ctx, petals, x - 1, y - 2, 4, 4);
+        rect(ctx, petals, x - 2, y - 1, 6, 2);
         rect(ctx, P.gold, x, y - 1, 2, 2);
       }
       return;
 
     case "inlay":
-      rect(ctx, P.stoneDark, 11, 11, 10, 10);
-      rect(ctx, P.stoneLight, 12, 12, 8, 8);
+      outlinedBox(ctx, P.stoneLight, 11, 11, 10, 10);
       rect(ctx, P.roof, 14, 14, 4, 4);
       return;
 
@@ -539,8 +644,8 @@ export function paintObject(
     case "marker":
     case "venue":
       shadow(ctx, 17, 25, 11, 4);
-      rect(ctx, P.ink, 5, 6, 22, 19);
-      rect(ctx, kind === "venue" ? P.mint : P.purple, 7, 8, 18, 14);
+      outlinedBox(ctx, P.roofDark, 5, 6, 22, 19);
+      outlinedBox(ctx, kind === "venue" ? P.mint : P.purple, 6, 7, 20, 16);
       rect(ctx, P.cream, 10, 11, 12, 3);
       rect(ctx, P.cream, 10, 16, 7, 2);
       return;

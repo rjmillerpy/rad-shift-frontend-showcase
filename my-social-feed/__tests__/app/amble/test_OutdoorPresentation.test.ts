@@ -3,11 +3,15 @@ jest.mock("@/app/amble/data/town", () =>
 );
 
 jest.mock("@/app/amble/character/composeAvatar", () => ({
+  composeAvatarSheetToCanvas: jest.fn(),
   composeAvatarToCanvas: jest.fn(),
 }));
 
 import * as Phaser from "phaser";
-import { composeAvatarToCanvas } from "@/app/amble/character/composeAvatar";
+import {
+  composeAvatarSheetToCanvas,
+  composeAvatarToCanvas,
+} from "@/app/amble/character/composeAvatar";
 import {
   DEFAULT_HALF,
   PREVIEW_HEIGHT_PX,
@@ -17,6 +21,7 @@ import { INTERACT_HINT_EVENT } from "@/app/amble/data/constants";
 import type { Avatar, EntityAnchor } from "@/app/amble/data/schema";
 import { TILE_IDS as T } from "@/app/amble/data/tileset";
 import { TOWN } from "@/app/amble/data/town";
+import { createAvatarTexture } from "@/app/amble/rendering/avatarTexture";
 import {
   AVATAR_EVENT,
   DESTINATION_EVENT,
@@ -39,11 +44,15 @@ import {
   tile,
   type OutdoorHarness,
 } from "../../../test-utils/ambleOutdoorScene";
+import {
+  expectAvatarSheetFrames,
+} from "../../../test-utils/ambleAvatarSheet";
 
 let world: OutdoorHarness;
 
 beforeEach(() => {
   world = outdoorHarness();
+  jest.mocked(composeAvatarSheetToCanvas).mockClear();
   jest.mocked(composeAvatarToCanvas).mockClear();
 });
 
@@ -80,15 +89,18 @@ describe("Outdoor player texture", () => {
 
     expect(world.textures.createCanvas).toHaveBeenCalledWith(
       "amble-player",
-      PREVIEW_WIDTH_PX,
-      PREVIEW_HEIGHT_PX,
+      512,
+      40,
     );
 
-    expect(composeAvatarToCanvas).toHaveBeenCalledWith(texture.source, {
+    expectAvatarSheetFrames(texture);
+
+    expect(composeAvatarSheetToCanvas).toHaveBeenCalledWith(texture.source, {
       left: DEFAULT_HALF,
       right: DEFAULT_HALF,
     });
 
+    expect(composeAvatarToCanvas).not.toHaveBeenCalled();
     expect(texture.refresh).toHaveBeenCalledTimes(1);
     expect(texture.setFilter).toHaveBeenCalledWith(
       Phaser.Textures.FilterMode.NEAREST,
@@ -101,7 +113,10 @@ describe("Outdoor player texture", () => {
 
     const texture = world.imageTexture(world.avatar());
 
-    expect(composeAvatarToCanvas).toHaveBeenCalledWith(texture.source, avatar);
+    expect(composeAvatarSheetToCanvas).toHaveBeenCalledWith(
+      texture.source,
+      avatar,
+    );
 
     send(AVATAR_EVENT);
     send(AVATAR_EVENT, { avatar: { left: null } });
@@ -110,7 +125,7 @@ describe("Outdoor player texture", () => {
     const changed: Avatar = { left: avatar.right, right: avatar.left };
     send(AVATAR_EVENT, { avatar: changed });
 
-    expect(composeAvatarToCanvas).toHaveBeenLastCalledWith(
+    expect(composeAvatarSheetToCanvas).toHaveBeenLastCalledWith(
       texture.source,
       changed,
     );
@@ -122,14 +137,134 @@ describe("Outdoor player texture", () => {
   });
 
   it("repaints a cached player texture instead of allocating a second one", () => {
-    const cached = world.textures.createCanvas("amble-player", 32, 40);
+    const cached = createAvatarTexture(world.scene, "amble-player");
     expect(cached).not.toBeNull();
 
     createPlayer(world.scene, 10, 20);
 
     expect(world.textures.createCanvas).toHaveBeenCalledTimes(1);
+    expect(world.textures.createCanvas).toHaveBeenCalledWith(
+      "amble-player",
+      512,
+      40,
+    );
     expect(world.imageTexture(world.avatar())).toBe(cached);
+    expectAvatarSheetFrames(cached!);
     expect(cached!.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["new", "cached"])(
+    "uses one still avatar when a %s texture has no frame API",
+    (mode) => {
+      const allocate = world.textures.createCanvas.getMockImplementation()!;
+
+      world.textures.createCanvas.mockImplementationOnce((key, w, h) => {
+        const texture = allocate(key, w, h);
+
+        if (texture) {
+          Reflect.deleteProperty(texture, "add");
+        }
+
+        return texture;
+      });
+
+      if (mode === "cached") {
+        world.textures.createCanvas("amble-player", 512, 40);
+      }
+
+      world.host.dataset.avatar = JSON.stringify(avatar);
+      const before = world.events.listenerCount(
+        Phaser.Scenes.Events.POST_UPDATE,
+      );
+
+      createPlayer(world.scene, 80, 96);
+
+      const player = world.avatar();
+      const texture = world.imageTexture(player);
+
+      expect(world.textures.createCanvas).toHaveBeenCalledTimes(1);
+      expect(world.textures.remove).not.toHaveBeenCalled();
+      expect(player).toMatchObject({
+        x: 80,
+        y: 96,
+        width: 25.6,
+        height: 32,
+        depth: 23,
+      });
+      expect(player.frame).toBeUndefined();
+      expect(texture.source.width).toBe(PREVIEW_WIDTH_PX);
+      expect(texture.source.height).toBe(PREVIEW_HEIGHT_PX);
+      expect(composeAvatarToCanvas).toHaveBeenCalledWith(
+        texture.source,
+        avatar,
+      );
+      expect(composeAvatarSheetToCanvas).not.toHaveBeenCalled();
+      expect(texture.refresh).toHaveBeenCalledTimes(1);
+
+      expect(world.events.listenerCount(Phaser.Scenes.Events.POST_UPDATE))
+        .toBe(before);
+      expect(player.listenerCount(Phaser.GameObjects.Events.DESTROY)).toBe(0);
+
+      player.setPosition(120, 100);
+      world.postUpdate(200, 200);
+      expect(player.setFrame).not.toHaveBeenCalled();
+
+      send(AVATAR_EVENT, { avatar });
+      expect(texture.refresh).toHaveBeenCalledTimes(1);
+
+      const changed: Avatar = { left: avatar.right, right: avatar.left };
+      send(AVATAR_EVENT, { avatar: changed });
+
+      expect(composeAvatarToCanvas).toHaveBeenLastCalledWith(
+        texture.source,
+        changed,
+      );
+      expect(texture.refresh).toHaveBeenCalledTimes(2);
+
+      world.shutdown();
+      send(AVATAR_EVENT, { avatar });
+      expect(texture.refresh).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("detaches the walk listener when the image is destroyed", () => {
+    const event = Phaser.Scenes.Events.POST_UPDATE;
+    const before = world.events.listenerCount(event);
+
+    createPlayer(world.scene, 24, 32);
+    const player = world.avatar();
+
+    expect(world.events.listenerCount(event)).toBe(before + 1);
+    expect(player.listenerCount(Phaser.GameObjects.Events.DESTROY)).toBe(1);
+
+    player.destroy();
+
+    expect(world.events.listenerCount(event)).toBe(before);
+    expect(player.listenerCount(Phaser.GameObjects.Events.DESTROY)).toBe(0);
+
+    world.shutdown();
+    expect(world.events.listenerCount(event)).toBe(before);
+  });
+
+  it("removes a partially registered sheet and preserves the original error", () => {
+    const allocate = world.textures.createCanvas.getMockImplementation()!;
+    const failure = new Error("Frame registration failed");
+
+    world.textures.createCanvas.mockImplementationOnce((key, w, h) => {
+      const texture = allocate(key, w, h);
+
+      texture?.add.mockImplementationOnce(() => {
+        throw failure;
+      });
+
+      return texture;
+    });
+
+    expect(() => createPlayer(world.scene, 0, 0)).toThrow(failure);
+    expect(world.textures.remove).toHaveBeenCalledWith("amble-player");
+    expect(world.store.has("amble-player")).toBe(false);
+    expect(world.images).toHaveLength(0);
+    expect(composeAvatarToCanvas).not.toHaveBeenCalled();
   });
 
   it("reports an unavailable avatar texture before drawing a broken player", () => {
@@ -137,6 +272,7 @@ describe("Outdoor player texture", () => {
     expect(() => createPlayer(world.scene, 0, 0))
       .toThrow("Unable to create the avatar texture");
     expect(world.images).toHaveLength(0);
+    expect(composeAvatarSheetToCanvas).not.toHaveBeenCalled();
     expect(composeAvatarToCanvas).not.toHaveBeenCalled();
   });
 });

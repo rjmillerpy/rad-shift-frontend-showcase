@@ -1,11 +1,27 @@
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from "../rendering/worldModel";
 import * as Phaser from "phaser";
-import { composeAvatarToCanvas } from "../character/composeAvatar";
+import {
+  composeAvatarSheetToCanvas,
+  composeAvatarToCanvas,
+} from "../character/composeAvatar";
 import {
   DEFAULT_HALF,
   PREVIEW_HEIGHT_PX,
   PREVIEW_WIDTH_PX,
+  type AvatarFacing,
 } from "../character/constants";
+import {
+  createAvatarTexture,
+  paintAvatarTexture,
+  supportsAvatarFrames,
+} from "../rendering/avatarTexture";
+import {
+  advanceWalk,
+  facingFromDisplacement,
+  initialWalkState,
+  isAvatarFacing,
+  motionPreference,
+} from "../systems/avatarWalk";
 import { INTERACT_HINT_EVENT } from "../data/constants";
 import type { Avatar, EntityAnchor, TilePosition } from "../data/schema";
 import { AvatarSchema } from "../data/schema";
@@ -42,6 +58,17 @@ function storedAvatar(scene: Phaser.Scene): Avatar {
   }
 }
 
+const paintedAvatars = new WeakMap<Phaser.Textures.CanvasTexture, string>();
+
+function sceneFacing(
+  scene: Phaser.Scene,
+  fallback: AvatarFacing,
+): AvatarFacing {
+  // Both scenes maintain a TypeScript facing property in their update loop.
+  const facing: unknown = Reflect.get(scene, "facing");
+  return isAvatarFacing(facing) ? facing : fallback;
+}
+
 export function createPlayer(
   scene: Phaser.Scene,
   x: number,
@@ -49,34 +76,118 @@ export function createPlayer(
 ): Phaser.GameObjects.Image {
   const texture = scene.textures.exists(PLAYER_TEXTURE)
     ? scene.textures.get(PLAYER_TEXTURE) as Phaser.Textures.CanvasTexture
-    : scene.textures.createCanvas(
-        PLAYER_TEXTURE,
-        PREVIEW_WIDTH_PX,
-        PREVIEW_HEIGHT_PX,
-      );
+    : createAvatarTexture(scene, PLAYER_TEXTURE);
 
   if (!texture) throw new Error("Unable to create the avatar texture");
 
+  const animated = supportsAvatarFrames(texture);
+
   const paint = (avatar: Avatar) => {
-    composeAvatarToCanvas(texture.getSourceImage() as HTMLCanvasElement, avatar);
-    texture.refresh();
-    texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const signature = `${animated ? "sheet" : "still"}:${JSON.stringify(avatar)}`;
+    if (paintedAvatars.get(texture) === signature) return;
+
+    if (!animated) {
+      // A texture without named frames must contain just one avatar.
+      // Keep Phaser's source dimensions in sync when resizing is available.
+      const canvas = texture.getSourceImage() as HTMLCanvasElement;
+
+      if (
+        canvas.width !== PREVIEW_WIDTH_PX ||
+        canvas.height !== PREVIEW_HEIGHT_PX
+      ) {
+        if (typeof texture.setSize === "function") {
+          texture.setSize(PREVIEW_WIDTH_PX, PREVIEW_HEIGHT_PX);
+        } else {
+          canvas.width = PREVIEW_WIDTH_PX;
+          canvas.height = PREVIEW_HEIGHT_PX;
+        }
+      }
+    }
+
+    paintAvatarTexture(texture, (canvas) => {
+      if (animated) {
+        composeAvatarSheetToCanvas(canvas, avatar);
+      } else {
+        composeAvatarToCanvas(canvas, avatar);
+      }
+    });
+
+    paintedAvatars.set(texture, signature);
   };
 
   paint(storedAvatar(scene));
 
-  const player = scene.add.image(x, y, PLAYER_TEXTURE)
+  const listenForAvatarChanges = () => {
+    listenUntilShutdown(scene, {
+      [AVATAR_EVENT]: (event) => {
+        const parsed = AvatarSchema.safeParse(
+          (event as CustomEvent<{ avatar: Avatar }>).detail?.avatar,
+        );
+        if (parsed.success) paint(parsed.data);
+      },
+    });
+  };
+
+  if (!animated) {
+    const player = scene.add.image(x, y, PLAYER_TEXTURE)
+      .setDisplaySize(CHARACTER_WIDTH, CHARACTER_HEIGHT)
+      .setDepth(23);
+
+    listenForAvatarChanges();
+    return player;
+  }
+
+  let walk = initialWalkState(sceneFacing(scene, "south"));
+  const preference = motionPreference();
+
+  const player = scene.add.image(x, y, PLAYER_TEXTURE, String(walk.frame))
     .setDisplaySize(CHARACTER_WIDTH, CHARACTER_HEIGHT)
     .setDepth(23);
 
-  listenUntilShutdown(scene, {
-    [AVATAR_EVENT]: (event) => {
-      const parsed = AvatarSchema.safeParse(
-        (event as CustomEvent<{ avatar: Avatar }>).detail?.avatar,
-      );
-      if (parsed.success) paint(parsed.data);
-    },
-  });
+  let previousX = x;
+  let previousY = y;
+
+  // Observe the completed scene update so collisions, dash and input
+  // ownership all use the same animation path.
+  const updateWalk = (_time: number, deltaMs: number) => {
+    const dx = player.x - previousX;
+    const dy = player.y - previousY;
+    previousX = player.x;
+    previousY = player.y;
+
+    const facing = sceneFacing(
+      scene,
+      facingFromDisplacement(walk.facing, dx, dy),
+    );
+
+    const next = advanceWalk(
+      walk,
+      facing,
+      dx !== 0 || dy !== 0,
+      deltaMs,
+      preference?.matches ?? false,
+    );
+
+    if (next.frame !== walk.frame) {
+      player.setFrame(String(next.frame));
+    }
+
+    walk = next;
+  };
+
+  const detachWalk = () => {
+    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, updateWalk);
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, detachWalk);
+    scene.events.off(Phaser.Scenes.Events.DESTROY, detachWalk);
+    player.off(Phaser.GameObjects.Events.DESTROY, detachWalk);
+  };
+
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, updateWalk);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, detachWalk);
+  scene.events.once(Phaser.Scenes.Events.DESTROY, detachWalk);
+  player.once(Phaser.GameObjects.Events.DESTROY, detachWalk);
+
+  listenForAvatarChanges();
 
   return player;
 }

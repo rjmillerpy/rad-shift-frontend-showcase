@@ -183,7 +183,7 @@ describe("OverviewBubble", () => {
     );
   });
 
-  it("reduces the label font when its measured width exceeds the circle", () => {
+  it("keeps the label at 11px or more and wraps it when it can't fit on one line", () => {
     const { rerender } = render(
       <OverviewBubble
         bubble={makeBubble()}
@@ -213,9 +213,46 @@ describe("OverviewBubble", () => {
       />,
     );
 
-    expect(parseFloat(label.style.fontSize)).toBeLessThan(11);
-    expect(label.scrollWidth).toBeLessThanOrEqual(65);
+    expect(parseFloat(label.style.fontSize)).toBe(11);
+    expect(label.dataset.wrap).toBe("true");
     expect(button).toHaveAccessibleName("photography");
+  });
+
+  it("shrinks a label that fits at 11px without wrapping it", () => {
+    const { rerender } = render(
+      <OverviewBubble
+        bubble={makeBubble()}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
+    const button = screen.getByTitle("Technology");
+    const label = button.querySelector("span")!;
+
+    Object.defineProperty(button, "clientWidth", {
+      configurable: true,
+      value: 100,
+    });
+
+    Object.defineProperty(label, "scrollWidth", {
+      configurable: true,
+      get: () => Math.ceil(parseFloat(label.style.fontSize || "12") * 8),
+    });
+
+    rerender(
+      <OverviewBubble
+        bubble={makeBubble({ label: "photography" })}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
+    const size = parseFloat(label.style.fontSize);
+    expect(size).toBeGreaterThanOrEqual(11);
+    expect(size).toBeLessThan(12);
+    expect(label.dataset.wrap).toBeUndefined();
+    expect(label.scrollWidth).toBeLessThanOrEqual(88);
   });
 
   it("holds the simulated circle during hover and focus", () => {

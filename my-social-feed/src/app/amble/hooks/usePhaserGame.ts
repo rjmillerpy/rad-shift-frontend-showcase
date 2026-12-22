@@ -52,12 +52,7 @@ export function usePhaserGame(
         // Phaser 3's ESM build exposes named exports only — no default.
         // Use the module namespace directly to access Game, AUTO, etc.
         const Phaser = phaserModule;
-        // Smoother edges: enable canvas anti-aliasing and opt out of
-        // pixel-art rounding (which snaps sprites to whole pixels and
-        // disables interpolation), so tile edges and rail/tie diagonals
-        // get sub-pixel smoothing instead of aliased steps. (Phaser 3.90
-        // has no `resolution` option, so HiDPI rendering would need a
-        // different approach.)
+        // World textures and avatars share a nearest-neighbour pixel grid.
         gameInstance = new Phaser.Game({
           type: Phaser.AUTO,
           width: PHASER_WIDTH_PX,
@@ -66,15 +61,15 @@ export function usePhaserGame(
           parent: container,
           physics: { default: "arcade", arcade: { gravity: { x: 0, y: 0 } } },
           scene: [bootModule.BootScene, ambleModule.AmbleScene, interiorModule.InteriorScene],
-          pixelArt: false,
-          antialias: true,
-          antialiasGL: true,
-          roundPixels: false,
+          pixelArt: true,
+          antialias: false,
+          antialiasGL: false,
+          roundPixels: true,
           render: {
-            pixelArt: false,
-            antialias: true,
-            antialiasGL: true,
-            roundPixels: false,
+            pixelArt: true,
+            antialias: false,
+            antialiasGL: false,
+            roundPixels: true,
           },
         });
         setStatus("ready");

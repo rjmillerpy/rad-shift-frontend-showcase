@@ -13,6 +13,10 @@ import {
   tile,
   type OutdoorHarness,
 } from "../../../test-utils/ambleOutdoorScene";
+import {
+  expectAvatarSheetFrames,
+  supportAvatarSheets,
+} from "../../../test-utils/ambleAvatarSheet";
 
 const clear = () => false;
 
@@ -31,6 +35,8 @@ afterEach(() => {
 
 describe("Walking residents", () => {
   it("walks south at the authored speed and moves its interaction and collision area", () => {
+    supportAvatarSheets(world);
+
     // Edge visitor, no street preference, north edge, halfway across.
     randomSequence([0.8, 0.9, 0, 0.5, 0.1, 0, 0.5]);
 
@@ -68,6 +74,8 @@ describe("Walking residents", () => {
   });
 
   it("limits arrivals to the spawn interval and shares art for matching coats", () => {
+    supportAvatarSheets(world);
+
     randomSequence([], 0.5);
     residents = new RoamingNpcSystem(
       world.scene,
@@ -86,8 +94,9 @@ describe("Walking residents", () => {
     expect(world.textures.createCanvas).toHaveBeenCalledTimes(1);
 
     const texture = world.imageTexture(world.images[0]);
-    expect(texture.source.width).toBe(32);
+    expect(texture.source.width).toBe(512);
     expect(texture.source.height).toBe(40);
+    expectAvatarSheetFrames(texture);
     expect(texture.ctx.imageSmoothingEnabled).toBe(false);
     expect(texture.refresh).toHaveBeenCalledTimes(1);
 
@@ -106,6 +115,8 @@ describe("Walking residents", () => {
   });
 
   it("hides distant sprite work while the resident continues crossing the map", () => {
+    supportAvatarSheets(world);
+
     randomSequence([0.8, 0.9, 0.5, 0.5, 0.1, 0.2, 0.5]);
     const map = fixture(30, 20);
     residents = new RoamingNpcSystem(world.scene, map, {
@@ -151,6 +162,7 @@ describe("Walking residents", () => {
   it("pauses when boxed in, then walks again after the direction hold expires", () => {
     // Non-purposeful park walker moving east, with a three-second hold.
     randomSequence([0.25, 0, 0, 0, 0, 0], 0);
+    world.textures.createCanvas.mockReturnValue(null);
 
     residents = new RoamingNpcSystem(world.scene, fixture(), {
       maxRoamers: 1,
@@ -177,6 +189,7 @@ describe("Walking residents", () => {
 
   it("turns into the only open direction when the next step is blocked", () => {
     randomSequence([0.25, 0, 0, 0, 0, 0], 0.5);
+    world.textures.createCanvas.mockReturnValue(null);
     residents = new RoamingNpcSystem(world.scene, fixture(), {
       maxRoamers: 1,
       parkBounds: { minCol: 4, maxCol: 4, minRow: 4, maxRow: 4 },
@@ -194,6 +207,7 @@ describe("Walking residents", () => {
 
   it("keeps walking straight on a street after a non-purposeful hold expires", () => {
     randomSequence([0.25, 0, 0, 0, 0, 0], 0);
+    world.textures.createCanvas.mockReturnValue(null);
     residents = new RoamingNpcSystem(
       world.scene,
       fixture(20, 10, [], T.SIDEWALK),
@@ -212,6 +226,7 @@ describe("Walking residents", () => {
 
   it("removes a persistently trapped resident after seven blocked steps", () => {
     randomSequence([0.8, 0.9, 0.5, 0.5, 0.1, 0.2, 0.5]);
+    world.textures.createCanvas.mockReturnValue(null);
     residents = new RoamingNpcSystem(world.scene, fixture(), {
       maxRoamers: 1,
     });
@@ -240,6 +255,8 @@ describe("Residents visiting buildings", () => {
   };
 
   it("walks toward a door, disappears inside and comes out after the delay", () => {
+    supportAvatarSheets(world);
+
     // The visitor starts three tiles west of the door. The seventh
     // random value selects the minimum three-second indoor visit.
     randomSequence([0, 0, 0, 0, 0.25, 0, 0], 0.5);
@@ -295,6 +312,7 @@ describe("Residents visiting buildings", () => {
     "steers a visitor from direction roll %s toward the entrance",
     (roll, x, y, nextX, nextY) => {
       randomSequence([0, 0, 0, roll, 0.1, 0.5]);
+      world.textures.createCanvas.mockReturnValue(null);
       residents = new RoamingNpcSystem(world.scene, fixture(12, 12, [door]), {
         maxRoamers: 1,
       });
@@ -310,6 +328,7 @@ describe("Residents visiting buildings", () => {
 
   it("falls back to a walkable edge when the selected park is blocked", () => {
     randomSequence([0.25], 0.5);
+    world.textures.createCanvas.mockReturnValue(null);
     residents = new RoamingNpcSystem(
       world.scene,
       fixture(10, 10, [], T.ROAD),
@@ -352,6 +371,7 @@ describe("Residents returning from the edge", () => {
     "returns a purposeful walker at edge roll %s with the same coat and reverse direction",
     (edge, x, y, nextX, nextY) => {
       randomSequence([0.8, 0.9, edge, 0.5, 0, 0.3, 0.5], 0.5);
+      world.textures.createCanvas.mockReturnValue(null);
       residents = new RoamingNpcSystem(world.scene, fixture(), {
         maxRoamers: 1,
       });
@@ -375,6 +395,7 @@ describe("Residents returning from the edge", () => {
 
   it("discards a blocked return instead of materialising inside an obstacle", () => {
     randomSequence([0.8, 0.9, 0.5, 0.5, 0, 0.3, 0.5], 0.5);
+    world.textures.createCanvas.mockReturnValue(null);
     residents = new RoamingNpcSystem(world.scene, fixture(), {
       maxRoamers: 1,
     });
@@ -417,15 +438,19 @@ describe("Resident rendering failures", () => {
   });
 
   it("removes a partially painted texture before using the fallback", () => {
+    supportAvatarSheets(world);
+
     randomSequence([0.8, 0.9, 0, 0.5, 0, 0, 0.5]);
 
     const allocate = world.textures.createCanvas.getMockImplementation()!;
+    const unavailable = jest.fn(() => {
+      throw new Error("Canvas unavailable");
+    });
+
     world.textures.createCanvas.mockImplementationOnce((key, w, h) => {
       const created = allocate(key, w, h);
       if (created) {
-        jest.spyOn(created, "getContext").mockImplementation(() => {
-          throw new Error("Canvas unavailable");
-        });
+        Object.assign(created.source, { getContext: unavailable });
       }
       return created;
     });
@@ -437,6 +462,7 @@ describe("Resident rendering failures", () => {
 
     residents.update(0, clear);
 
+    expect(unavailable).toHaveBeenCalled();
     expect(world.store.size).toBe(0);
     expect(world.textures.remove).toHaveBeenCalledTimes(1);
     expect(world.images).toHaveLength(0);

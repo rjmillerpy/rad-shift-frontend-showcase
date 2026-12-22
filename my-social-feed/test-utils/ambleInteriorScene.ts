@@ -5,6 +5,7 @@
  */
 import * as Phaser from "phaser";
 import { InteriorScene } from "@/app/amble/scenes/InteriorScene";
+import { ART_DENSITY } from "@/app/amble/rendering/layeredWorld";
 import type { InteriorMap } from "@/app/amble/data/schema";
 import { TOWN } from "@/app/amble/data/town";
 import {
@@ -24,6 +25,11 @@ import {
   interiorPropFor,
   type InteriorProp,
 } from "@/app/amble/rendering/interiorArt";
+import {
+  avatarSheetImage,
+  avatarSheetTexture,
+  supportPlayerWalkEvents,
+} from "./ambleAvatarSheet";
 
 export const TILE = 32;
 export const centre = (tile: number) => tile * TILE + TILE / 2;
@@ -42,6 +48,20 @@ type RecordedRect = {
 type PaintedRect = RecordedRect & {
   color: string;
 };
+
+// Chunk traces use texture pixels. Scene assertions use logical world pixels.
+function worldRect<T extends RecordedRect>(
+  rect: T,
+  image: { x: number; y: number },
+): T {
+  return {
+    ...rect,
+    x: image.x + Math.round(rect.x / ART_DENSITY),
+    y: image.y + Math.round(rect.y / ART_DENSITY),
+    width: Math.round(rect.width / ART_DENSITY),
+    height: Math.round(rect.height / ART_DENSITY),
+  };
+}
 
 function makeGraphics() {
   return {
@@ -111,9 +131,13 @@ function makeImage(
   x: number,
   y: number,
   texture: string,
+  frame?: string | number,
 ) {
+  const imageEvents = avatarSheetImage(frame);
+
   return {
-    scene,
+    ...imageEvents,
+    scene: scene as InteriorScene | null,
     x,
     y,
     texture,
@@ -134,7 +158,13 @@ function makeImage(
       this.y = nextY;
       return this;
     },
-    destroy: jest.fn(),
+    destroy: jest.fn(function (this: { scene: InteriorScene | null }) {
+      if (!this.scene) return;
+
+      imageEvents.emit(Phaser.GameObjects.Events.DESTROY, this);
+      imageEvents.removeAllListeners();
+      this.scene = null;
+    }),
   };
 }
 
@@ -159,6 +189,7 @@ function makeContext() {
   return {
     rects,
     painted,
+    stack,
     imageSmoothingEnabled: true,
     globalAlpha: 1,
     fillStyle: "",
@@ -222,6 +253,8 @@ function makeTexture(width: number, height: number) {
   const context = makeContext();
 
   return {
+    ...avatarSheetTexture(source, context),
+    source,
     getSourceImage: () => source,
     getContext: () => context,
     refresh: jest.fn(),
@@ -388,8 +421,13 @@ export function boot(data: BootData) {
         texts.push(label);
         return label;
       },
-      image: (x: number, y: number, name: string) => {
-        const image = makeImage(scene, x, y, name);
+      image: (
+        x: number,
+        y: number,
+        name: string,
+        frame?: string | number,
+      ) => {
+        const image = makeImage(scene, x, y, name, frame);
         images.push(image);
         return image;
       },
@@ -400,12 +438,14 @@ export function boot(data: BootData) {
     events,
   });
 
+  supportPlayerWalkEvents({ scene });
+
   function preRender() {
     camera.emit(Phaser.Cameras.Scene2D.Events.PRE_RENDER, camera);
   }
 
-  function postUpdate() {
-    events.emit(Phaser.Scenes.Events.POST_UPDATE);
+  function postUpdate(time = 0, deltaMs = 0) {
+    events.emit(Phaser.Scenes.Events.POST_UPDATE, time, deltaMs);
     if (!stopped) preRender();
   }
 
@@ -440,11 +480,8 @@ export function boot(data: BootData) {
           throw new Error(`Missing background texture ${image.texture}`);
         }
 
-        return texture.getContext().rects.map((rect) => ({
-          ...rect,
-          x: image.x + rect.x,
-          y: image.y + rect.y,
-        }));
+        return texture.getContext().rects.map((rect) =>
+          worldRect(rect, image));
       });
 
   const backgroundPaint = (): PaintedRect[] =>
@@ -457,11 +494,8 @@ export function boot(data: BootData) {
           throw new Error(`Missing background texture ${image.texture}`);
         }
 
-        return texture.getContext().painted.map((rect) => ({
-          ...rect,
-          x: image.x + rect.x,
-          y: image.y + rect.y,
-        }));
+        return texture.getContext().painted.map((rect) =>
+          worldRect(rect, image));
       });
 
   return {
@@ -550,6 +584,9 @@ export function expectLayeredInterior(
     const texture = textures.get(chunk.texture);
     expect(texture).toBeDefined();
     expect(texture!.refresh).toHaveBeenCalledTimes(1);
+    expect(texture!.getContext().imageSmoothingEnabled).toBe(false);
+    expect(texture!.getContext().stack).toHaveLength(0);
+    expect(texture!.getContext().globalAlpha).toBe(1);
     expect(texture!.setFilter).toHaveBeenCalledWith(
       Phaser.Textures.FilterMode.NEAREST,
     );
