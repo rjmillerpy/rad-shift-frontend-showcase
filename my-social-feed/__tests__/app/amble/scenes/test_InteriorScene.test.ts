@@ -109,7 +109,7 @@ describe("InteriorScene", () => {
       height: 26,
     });
 
-    expect(texts.filter((label) => label.text === "Exit")).toEqual([
+    expect(texts.filter((label) => label.text === "exit")).toEqual([
       expect.objectContaining({ x, y: y - 16, depth: DEPTH.labels }),
     ]);
 

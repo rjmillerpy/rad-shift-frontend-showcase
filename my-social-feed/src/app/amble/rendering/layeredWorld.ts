@@ -596,7 +596,7 @@ export class LayeredWorld {
         stair.tileY === map.exitTile.tileY,
       )) {
         const { x, y } = tileCenter(map, map.exitTile);
-        label(x, y - 16, "Exit", true, y);
+        label(x, y - 16, "exit", true, y);
       }
 
       for (const stair of stairs) {
@@ -727,7 +727,6 @@ export class LayeredWorld {
         // A fountain above and a camera edge below can block both
         // vertical placements. Keep the name beside its marker.
         labelX = anchorX + sideOffset;
-        labelY = sideY;
       } else if (fits(anchorX - sideOffset, sideY)) {
         labelX = anchorX - sideOffset;
         labelY = sideY;
@@ -808,7 +807,6 @@ export class LayeredWorld {
     const viewKey = `${left}:${top}:${right}:${bottom}:${this.reducedMotion}`;
 
     if (viewKey === this.lastView) return;
-
     this.lastView = viewKey;
 
     for (const chunk of this.chunks) {

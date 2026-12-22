@@ -124,7 +124,7 @@ export function drawGround(scene: Phaser.Scene, map: WalkableMap): void {
               .lineBetween(x + offset, y - offset, x + w + offset, y + h - offset);
           }
           for (const offset of [5, 16, 27]) {
-            tracks.lineStyle(2, 0x583d28, 0.9)
+            tracks.lineStyle(1, 0x583d28, 0.9)
               .lineBetween(x + offset - 7, y + offset + 7, x + offset + 7, y + offset - 7);
           }
         }
@@ -159,8 +159,7 @@ export function drawGround(scene: Phaser.Scene, map: WalkableMap): void {
       } else if (tile === TILE_IDS.BUILDING_RESIDENTIAL) {
         details.lineStyle(0.8, 0x4d382c, 0.4);
         for (let i = 0; i < 4; i += 1) {
-          const top = y + i * h / 4;
-          details.lineBetween(x, top, x + w, top);
+          details.lineBetween(x, y + i * h / 4, x + w, y + i * h / 4);
         }
       } else if (tile === TILE_IDS.BUILDING_MUNICIPAL) {
         details.lineStyle(0.7, 0x645844, 0.35)
@@ -238,7 +237,7 @@ export function drawAnchors(scene: Phaser.Scene, map: WalkableMap): void {
     if (!stairs.some((stair) => sameTile(stair, map.exitTile))) {
       const { x, y } = tileCenter(map, map.exitTile);
       g.fillStyle(0x145d48).fillRoundedRect(x - 14, y - 13, 28, 26, 3);
-      plaque(scene, x, y - 13, "Exit", true);
+      plaque(scene, x, y - 13, "exit", true);
     }
 
     for (const stair of stairs) {

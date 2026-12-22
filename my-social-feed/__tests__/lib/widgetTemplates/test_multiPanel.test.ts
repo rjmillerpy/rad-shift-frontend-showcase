@@ -73,6 +73,12 @@ describe("starter templates run as written", () => {
   it("game: counts clicks on the canvas", () => {
     mount("game");
     const canvas = document.getElementById("canvas") as HTMLCanvasElement;
+    const ctx = canvas.getContext("2d");
+    const prompts = (ctx as unknown as { __getDrawCalls(): { type: string; props: { text?: string } }[] })
+      .__getDrawCalls()
+      .filter((call) => call.type === "fillText")
+      .map((call) => call.props.text);
+    expect(prompts).toEqual(["click canvas to start!"]);
     fireEvent.click(canvas);
     fireEvent.click(canvas);
     expect(document.getElementById("score")?.textContent).toBe("Score: 2");
@@ -103,6 +109,6 @@ describe("starter templates run as written", () => {
       .__getDrawCalls()
       .filter((call) => call.type === "fillText")
       .map((call) => call.props.text);
-    expect(labels).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    expect(labels).toEqual(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
   });
 });

@@ -446,7 +446,7 @@ describe("Interior exit visibility", () => {
         const right = view.x + view.width;
         const bottom = view.y + view.height;
 
-        const labels = world.texts.filter((text) => text.text === "Exit");
+        const labels = world.texts.filter((text) => text.text === "exit");
 
         expect(labels).toHaveLength(1);
 

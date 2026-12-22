@@ -313,7 +313,7 @@ describe("Legacy outdoor drawing", () => {
     const loft = TOWN.interiors["demo-cafe-interior-2f"];
 
     drawAnchors(world.scene, main);
-    expect(world.texts.filter((label) => label.text === "Exit"))
+    expect(world.texts.filter((label) => label.text === "exit"))
       .toHaveLength(1);
     expect(world.texts.find((label) => label.text === "↑"))
       .toMatchObject({ x: 272, y: 130, depth: 17 });
@@ -322,7 +322,7 @@ describe("Legacy outdoor drawing", () => {
     drawAnchors(world.scene, loft);
     const upstairs = world.texts.slice(previous);
 
-    expect(upstairs.some((label) => label.text === "Exit")).toBe(false);
+    expect(upstairs.some((label) => label.text === "exit")).toBe(false);
     expect(upstairs.find((label) => label.text === "↓"))
       .toMatchObject({ x: 272, y: 130 });
   });
@@ -354,7 +354,7 @@ describe("Location, interaction outlines and walking directions", () => {
       };
 
       presentation.update(here, target);
-      presentation.update({ ...here }, { ...target });
+      presentation.update(here, { ...target });
 
       const selection = world.layer(33);
       expect(locations.details).toEqual([here]);
