@@ -130,7 +130,7 @@ export default function GardenPage() {
                     >
                       <PlantIllustration species={species} stage={stage} seed={post.id} />
                       <span className="garden-marker">
-                        <span>@{post.username}</span>
+                        <span className="keep-case">@{post.username}</span>
                       </span>
                       {selected && (
                         <span className="garden-check" aria-hidden="true">✓</span>
@@ -168,7 +168,7 @@ export default function GardenPage() {
 
               <div className="rs-post-byline garden-byline">
                 Planted by{" "}
-                <Link href={`/profile/${open.username}`}>@{open.username}</Link>
+                <Link className="keep-case" href={`/profile/${open.username}`}>@{open.username}</Link>
               </div>
 
               <SafePost
@@ -210,7 +210,7 @@ export default function GardenPage() {
                   />
                 )}
 
-                {open.text && <p className="garden-words">{open.text}</p>}
+                {open.text && <p className="garden-words keep-case">{open.text}</p>}
               </SafePost>
 
               <div className="garden-reader-footer">

@@ -7,6 +7,11 @@ import {
   waitFor,
 } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import {
+  moreAction,
+  pickPlainSave,
+  saveKey,
+} from "../../../../test-utils/postToolbar";
 import EngagementBar, { EngagementProvider } from "../ui/EngagementBar";
 import type { AmblePost } from "../data/schema";
 import {
@@ -48,17 +53,19 @@ afterEach(() => {
 test("preserves saved state and all three established action hooks", () => {
   render(<EngagementBar post={post} />);
 
+  expect(screen.getByTestId("amble-engagement-save"))
+    .toHaveAttribute("data-selected", "true");
+
+  expect(saveKey()).toHaveAccessibleName("saved");
+  expect(saveKey()).toHaveTextContent("4");
+
+  // Like and repost moved under "more".
+  expect(moreAction("Like")).toHaveAttribute("data-testid", "amble-engagement-like");
   expect(screen.getByTestId("amble-engagement-like"))
     .toHaveAttribute("aria-pressed", "false");
 
   expect(screen.getByTestId("amble-engagement-repost"))
     .toHaveTextContent("2");
-
-  expect(screen.getByTestId("amble-engagement-save"))
-    .toHaveAttribute("aria-pressed", "true");
-
-  expect(screen.getByRole("button", { name: "Save" }))
-    .toHaveTextContent("4");
 });
 
 test("optimistically likes, blocks duplicate mutations and reconciles counts", async () => {
@@ -72,16 +79,17 @@ test("optimistically likes, blocks duplicate mutations and reconciles counts", a
 
   render(<EngagementBar post={post} />);
 
-  const like = screen.getByRole("button", { name: "Like" });
+  fireEvent.click(moreAction("Like"));
 
-  fireEvent.click(like);
+  // Picking closes "more"; reopen it to look at the pending keys.
+  const like = moreAction("Like");
 
   expect(like).toHaveTextContent("4");
   expect(like).toHaveAttribute("aria-pressed", "true");
   expect(like).toBeDisabled();
 
-  expect(screen.getByRole("button", { name: "Repost" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  expect(moreAction("Repost")).toBeDisabled();
+  expect(saveKey()).toBeDisabled();
 
   fireEvent.click(like);
   expect(toggleLike).toHaveBeenCalledTimes(1);
@@ -90,8 +98,8 @@ test("optimistically likes, blocks duplicate mutations and reconciles counts", a
     finish({ likes: 9, liked_by_me: true });
   });
 
-  expect(like).toHaveTextContent("9");
-  expect(like).toBeEnabled();
+  expect(moreAction("Like")).toHaveTextContent("9");
+  expect(moreAction("Like")).toBeEnabled();
 });
 
 test.each([
@@ -105,16 +113,25 @@ test.each([
 
   render(<EngagementBar post={post} />);
 
-  const button = screen.getByRole("button", { name });
+  const find = () => name === "Save" ? saveKey() : moreAction(name);
 
-  fireEvent.click(button);
+  fireEvent.click(find());
+  if (name === "Save") pickPlainSave();
 
   expect(await screen.findByRole("alert"))
     .toHaveTextContent(/Couldn't update/);
 
+  const button = find();
+
   expect(button).toHaveTextContent(count);
-  expect(button).toHaveAttribute("aria-pressed", pressed);
   expect(button).toBeEnabled();
+
+  if (name === "Save") {
+    expect(button).toHaveAttribute("data-selected", pressed);
+    expect(button).toHaveAccessibleName(pressed === "true" ? "saved" : "save");
+  } else {
+    expect(button).toHaveAttribute("aria-pressed", pressed);
+  }
 });
 
 test("a confirmed change survives leaving and reopening a cached post", async () => {
@@ -129,11 +146,11 @@ test("a confirmed change survives leaving and reopening a cached post", async ()
     </EngagementProvider>,
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(saveKey());
+  pickPlainSave();
 
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Save" }))
-      .toHaveAttribute("aria-pressed", "false");
+    expect(saveKey()).toHaveAttribute("data-selected", "false");
   });
 
   rerender(
@@ -142,8 +159,7 @@ test("a confirmed change survives leaving and reopening a cached post", async ()
     </EngagementProvider>,
   );
 
-  expect(screen.getByRole("button", { name: "Save" }))
-    .toHaveAttribute("aria-pressed", "true");
+  expect(saveKey()).toHaveAttribute("data-selected", "true");
 
   rerender(
     <EngagementProvider>
@@ -151,14 +167,13 @@ test("a confirmed change survives leaving and reopening a cached post", async ()
     </EngagementProvider>,
   );
 
-  expect(screen.getByRole("button", { name: "Save" }))
-    .toHaveAttribute("aria-pressed", "false");
+  expect(saveKey()).toHaveAttribute("data-selected", "false");
 });
 
 test("unknown save state is never presented as unsaved", () => {
   render(<EngagementBar post={{ ...post, saved_by_me: undefined }} />);
 
-  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^saved?$/ })).toBeNull();
 
   expect(screen.getByRole("link", { name: "Save on the original post" }))
     .toHaveAttribute("href", "/post/27");
@@ -171,7 +186,7 @@ test("a failed report retains its reason and can be retried", async () => {
 
   render(<EngagementBar post={post} expanded />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Report" }));
+  fireEvent.click(moreAction("Report"));
 
   const reason = screen.getByRole("textbox");
 

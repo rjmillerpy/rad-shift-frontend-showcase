@@ -52,9 +52,9 @@ export function accuse(state: CaseState, suspect: string): CaseState {
   return next;
 }
 
-/** One line on how the case stands. */
+/** One line on how the case stands, preserving the suspects' usernames. */
 export function verdictLine(state: CaseState): string {
-  if (state.solved) return `Case closed: it was @${state.case.culprit}.`;
-  if (state.cleared.length > 0) return `Not ${state.cleared.map((u) => `@${u}`).join(" or ")}. Keep looking.`;
-  return "Who wrote it?";
+  if (state.solved) return `case closed: it was @${state.case.culprit}.`;
+  if (state.cleared.length > 0) return `not ${state.cleared.map((u) => `@${u}`).join(" or ")}. keep looking.`;
+  return "who wrote it?";
 }

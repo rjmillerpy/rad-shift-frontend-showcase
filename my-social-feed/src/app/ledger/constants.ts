@@ -133,7 +133,7 @@ export type SheetConfig = {
 };
 
 export const SHEETS: SheetConfig[] = [
-  { key: "algo",       label: "Algo",       endpoint: "/posts/algo",       requiresAuth: false, responseKey: "posts" },
+  { key: "algo",       label: "my algo",    endpoint: "/posts/algo",       requiresAuth: false, responseKey: "posts" },
   { key: "following",  label: "Following",  endpoint: "/posts/following",  requiresAuth: true,  responseKey: "posts" },
   { key: "saved",      label: "Saved",      endpoint: "/posts/saved",      requiresAuth: true,  responseKey: "posts" },
   { key: "drafts",     label: "Drafts",     endpoint: "/posts/drafts",     requiresAuth: true,  responseKey: "drafts" },

@@ -45,7 +45,7 @@ export default function ActDialog({ chat, act, onClose, onDone }: Readonly<Props
 
   return (
     <Modal label={title} onClose={onClose} panelStyle={panel}>
-      <h2 style={{ marginTop: 0, fontSize: 18 }}>{title}</h2>
+      <h2 style={{ marginTop: 0, fontSize: 18 }}>{TITLES[act.kind]} <span className="keep-case">{act.username}</span></h2>
       <RulePicker chatRules={chat.rules} value={rule} onChange={setRule} />
       {act.kind === "mute" && (
         <label>

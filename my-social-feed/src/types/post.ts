@@ -1,5 +1,28 @@
 import type { ImageVariants } from "@/lib/imageVariants";
 
+export const REACTION_LABELS = {
+  helpful: "helpful",
+  good_sources: "good sources",
+  fair_point: "fair point",
+  made_me_think: "made me think",
+  same_question: "same question",
+} as const;
+
+export type ReactionKind = keyof typeof REACTION_LABELS;
+export type ReactionCounts = Partial<Record<ReactionKind, number>>;
+
+export interface ReactionResult {
+  reactions: ReactionCounts;
+  mine: ReactionKind | null;
+}
+
+export interface PostReaction {
+  username: string;
+  kind: ReactionKind;
+  note?: string | null;
+  created_at: number | string;
+}
+
 export interface PostSourceMetadata {
   platform: string;
   name: string;
@@ -12,8 +35,6 @@ export interface PostLinkCard {
   title?: string | null;
   image?: string | null;
   hostname?: string | null;
-  // When true, ``image`` is a thumbnail and the source link points to a video.
-  // The card renders a centered play-button overlay over the thumbnail.
   is_video?: boolean;
 }
 
@@ -29,7 +50,6 @@ export interface QuotedPost {
   id: number;
   username: string;
   text: string;
-  // The quoted post's own safety labels (backend serializer.build_quoted_post).
   content_warning?: string | null;
   ai_label?: AiLabel | null;
 }
@@ -47,12 +67,10 @@ export interface Post {
   id: number;
   text: string;
   username: string;
-  /** The author's posts are made by a program. */
   automated?: boolean;
   profile_picture_url?: string | null;
   image_url?: string | null;
   image_urls?: string[];
-  /** Every width each image is available at (lib/imageVariants.ts). */
   image_variants?: ImageVariants | null;
   video_url?: string | null;
   audio_url?: string | null;
@@ -62,6 +80,8 @@ export interface Post {
   reposted_by_me?: boolean;
   is_followed_by_me?: boolean;
   is_me?: boolean;
+  reactions?: ReactionCounts;
+  my_reaction?: ReactionKind | null;
   likes: number;
   reposts: number;
   shares: number;
@@ -79,16 +99,10 @@ export interface Post {
   parent_post_id?: number | null;
   media_metadata?: MediaMetadata | null;
   quoted_post?: QuotedPost | null;
-  // Shown in place of the post until the reader chooses to see it.
   content_warning?: string | null;
-  // The community note shown under the post, once raters who usually
-  // disagree both found it helpful (backend app/community_notes/).
   community_note?: CommunityNoteSummary | null;
-  // Why the post is labelled AI-generated, or null (backend posts.ai_label).
   ai_label?: AiLabel | null;
-  // The sign the author chose to show in the Astrology mode, or null (backend users.zodiac_sign).
   zodiac_sign?: string | null;
-  // A store widget shared in the post, played inside it (backend posts.widget_id).
   widget?: SharedWidget | null;
 }
 

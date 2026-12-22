@@ -1,3 +1,4 @@
+import { fullText } from "../../../test-utils/fullText";
 import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import api from "@/lib/api";
@@ -67,7 +68,7 @@ describe("WidgetsPage", () => {
     await act(async () => { render(<WidgetsPage />); });
     const categories = ["All", "Games", "Tools", "API Connectors", "Display Modifiers", "Lambda", "Visualization", "Social"];
     categories.forEach((cat) => {
-      expect(screen.getByText(cat)).toBeInTheDocument();
+      expect(screen.getByText(fullText(cat))).toBeInTheDocument();
     });
   });
 

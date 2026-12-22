@@ -67,7 +67,7 @@ export default function UserProfilePage() {
       <ProfileShowcase profile={profile} />
       {token && me && me !== profile.username && <PersonActions username={profile.username} />}
 
-      <h3>{profile.username}&apos;s Posts</h3>
+      <h3><span className="keep-case">{profile.username}</span>&apos;s Posts</h3>
       {profile.posts?.length > 0 ? (
         profile.posts.map((post: Post, index: number) => (
           <PostCard key={post.id || index} post={post} index={index} {...actions} {...replyProps} />

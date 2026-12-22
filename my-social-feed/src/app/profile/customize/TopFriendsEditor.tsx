@@ -72,7 +72,7 @@ export default function TopFriendsEditor({ friends, onSaved }: Props) {
         <ol aria-label="Your Top Friends" style={{ margin: 0, paddingLeft: 22 }}>
           {chosen.map((friend, index) => (
             <li key={friend.username} style={{ padding: "3px 0" }}>
-              <span style={{ display: "inline-block", minWidth: 120 }}>{friend.username}</span>
+              <span className="keep-case" style={{ display: "inline-block", minWidth: 120 }}>{friend.username}</span>
               <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${friend.username} up`}>↑</button>{" "}
               <button type="button" onClick={() => move(index, 1)} disabled={index === chosen.length - 1} aria-label={`Move ${friend.username} down`}>↓</button>{" "}
               <button type="button" onClick={() => setChosen(chosen.filter((f) => f.username !== friend.username))} aria-label={`Remove ${friend.username}`}>Remove</button>
@@ -88,10 +88,10 @@ export default function TopFriendsEditor({ friends, onSaved }: Props) {
         {results.map((person) => (
           <li key={person.username} style={{ padding: "2px 0" }}>
             {chosenNames.has(person.username) ? (
-              <span style={{ fontSize: 14, color: "var(--muted)" }}>✓ {person.username} (added)</span>
+              <span style={{ fontSize: 14, color: "var(--muted)" }}>✓ <span className="keep-case">{person.username}</span> (added)</span>
             ) : (
               <button type="button" disabled={full} onClick={() => setChosen([...chosen, person])} aria-label={`Add ${person.username}`}>
-                + {person.username}
+                + <span className="keep-case">{person.username}</span>
               </button>
             )}
           </li>

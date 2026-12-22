@@ -4,7 +4,7 @@ import FeedTabs from "@/app/lame/FeedTabs";
 
 describe("FeedTabs", () => {
   test.each([
-    ["algo", "Algo"],
+    ["algo", "my algo"],
     ["following", "Following"],
     ["trending", "trending"],
     ["random", "Random"],
@@ -17,7 +17,7 @@ describe("FeedTabs", () => {
   it("renders one button per tab in the given order", () => {
     render(<FeedTabs tabs={["following", "algo", "trending"]} activeTab="algo" onChange={jest.fn()} />);
     expect(screen.getAllByRole("button").map((button) => button.textContent))
-      .toEqual(["Following", "Algo", "trending"]);
+      .toEqual(["Following", "my algo", "trending"]);
   });
 
   it("renders no buttons without tabs", () => {
@@ -26,7 +26,7 @@ describe("FeedTabs", () => {
   });
 
   test.each([
-    ["Algo", "algo"],
+    ["my algo", "algo"],
     ["Following", "following"],
     ["trending", "trending"],
   ])("clicking '%s' reports the tab key '%s'", (labelText, tab) => {
@@ -40,13 +40,13 @@ describe("FeedTabs", () => {
   it("reports a click on the active tab too", () => {
     const onChange = jest.fn();
     render(<FeedTabs tabs={["algo", "following"]} activeTab="algo" onChange={onChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Algo" }));
+    fireEvent.click(screen.getByRole("button", { name: "my algo" }));
     expect(onChange).toHaveBeenCalledWith("algo");
   });
 
   test.each([
-    ["algo", "Algo", "Following"],
-    ["following", "Following", "Algo"],
+    ["algo", "my algo", "Following"],
+    ["following", "Following", "my algo"],
   ])("depresses only the active tab and keeps its icon raised", (activeTab, active, inactive) => {
     render(<FeedTabs tabs={["algo", "following"]} activeTab={activeTab} onChange={jest.fn()} />);
     const selected = screen.getByRole("button", { name: active });

@@ -1,4 +1,5 @@
 "use client";
+import Acronyms from "@/components/Acronyms";
 import { UNSTYLED_BUTTON } from "@/lib/a11y";
 import { useState } from "react";
 import Link from "next/link";
@@ -174,7 +175,7 @@ export default function AlgoSettingsPage() {
           <label key={choice.value} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <input type="radio" name="slop_filter" value={choice.value} checked={settings.slop_filter === choice.value}
               onChange={() => setSettings((prev) => ({ ...prev, slop_filter: choice.value }))} data-testid={`slop-filter-${choice.value}`} />
-            <span style={{ fontSize: 14 }}>{choice.label}</span>
+            <span style={{ fontSize: 14 }}><Acronyms text={choice.label} /></span>
           </label>
         ))}
       </div>
@@ -209,13 +210,13 @@ export default function AlgoSettingsPage() {
         </>
       ) : null}
 
-      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>AI-Generated Posts</h3>
+      <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}><span className="keep-case">AI</span>-Generated Posts</h3>
       <div style={{ marginBottom: 16 }}>
         {AI_CONTENT_CHOICES.map((choice) => (
           <label key={choice.value} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <input type="radio" name="ai_content" value={choice.value} checked={settings.ai_content === choice.value}
               onChange={() => setSettings((prev) => ({ ...prev, ai_content: choice.value }))} data-testid={`ai-content-${choice.value}`} />
-            <span style={{ fontSize: 14 }}>{choice.label}</span>
+            <span style={{ fontSize: 14 }}><Acronyms text={choice.label} /></span>
           </label>
         ))}
       </div>

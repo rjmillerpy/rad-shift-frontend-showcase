@@ -10,6 +10,7 @@ import {
   type SignIn,
 } from "@/lib/account";
 import SocialButton from "@/components/social/SocialButton";
+import { FeedSettings } from "@/components/feedMode/ReadingControls";
 import AccountFrame from "./AccountFrame";
 import AccountCredentials from "./AccountCredentials";
 import AccountTwoStep from "./AccountTwoStep";
@@ -45,6 +46,7 @@ export default function AccountSettings() {
           getAccount(),
           listSignIns(),
         ]);
+
         if (!cancelled) setData({ account, devices });
       } catch (reason: unknown) {
         if (cancelled) return;
@@ -59,7 +61,10 @@ export default function AccountSettings() {
     }
 
     void load();
-    return () => { cancelled = true; };
+
+    return () => {
+      cancelled = true;
+    };
   }, [attempt, router]);
 
   function removeDevice(id: number) {
@@ -81,6 +86,7 @@ export default function AccountSettings() {
       {error ? (
         <div className="rs-stack">
           <Feedback error={error} />
+
           <SocialButton
             icon="refresh"
             onClick={() => {
@@ -93,17 +99,33 @@ export default function AccountSettings() {
         </div>
       ) : data ? (
         <>
-          <p className="rs-access-identity">Signed in as <strong>@{data.account.username}</strong></p>
+          <p className="rs-access-identity">
+            Signed in as{" "}
+            <strong className="keep-case">
+              @{data.account.username}
+            </strong>
+          </p>
+
+          <FeedSettings />
+
           <AccountCredentials
             account={data.account}
             onPasswordChanged={removeOtherDevices}
           />
+
           <AccountTwoStep onEnabled={removeOtherDevices} />
-          <AccountDevices devices={data.devices} onRemove={removeDevice} />
+
+          <AccountDevices
+            devices={data.devices}
+            onRemove={removeDevice}
+          />
+
           <AccountData username={data.account.username} />
         </>
       ) : (
-        <p className="rs-access-loading" role="status">Loading your account…</p>
+        <p className="rs-access-loading" role="status">
+          Loading your account…
+        </p>
       )}
     </AccountFrame>
   );

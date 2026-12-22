@@ -5,10 +5,10 @@ import styles from "./ledger.module.css";
 export default function TitleBar() {
   return (
     <header data-testid="ledger-title-bar" className={styles.titleBar}>
-      <strong data-testid="ledger-wordmark">{APP_WORDMARK}</strong>
+      <strong data-testid="ledger-wordmark" className="keep-case">{APP_WORDMARK}</strong>
       <span
         data-testid="ledger-workbook-title"
-        className={styles.filename}
+        className={`${styles.filename} keep-case`}
         title={FAKE_WORKBOOK_TITLE}
       >
         {FAKE_WORKBOOK_TITLE}

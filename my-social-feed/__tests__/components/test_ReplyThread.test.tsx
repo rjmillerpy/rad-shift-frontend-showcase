@@ -1,14 +1,51 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
 import ReplyThread from '@/components/ReplyThread';
 import api from '@/lib/api';
 import type { Post } from '@/types/post';
 
-jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
+jest.mock('@/lib/api', () => ({
+  __esModule: true,
+  default: {
+    get: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+    patch: jest.fn(),
+    interceptors: {
+      request: { use: jest.fn() },
+      response: { use: jest.fn() },
+    },
+    defaults: {
+      baseURL: '',
+      headers: { common: {} },
+    },
+  },
+}));
+
+jest.mock('@/hooks/useReadingSettings', () => ({
+  useReadingSettings: () => ({ readingView: false }),
+}));
+
+jest.mock('@/lib/postCapture', () => ({
+  sanitizeFilename: jest.fn((value: string) => value),
+  extensionFromUrl: jest.fn(),
+  downloadMedia: jest.fn(),
+  capturePostScreenshot: jest.fn().mockResolvedValue(undefined),
+}));
+
 const mockedApi = api as jest.Mocked<typeof api>;
 
 const mockPush = jest.fn();
+
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
 }));
@@ -33,7 +70,8 @@ const defaultProps = {
   repliesByPost: {} as Record<number, Post[]>,
   onToggleReplies: jest.fn(),
   onFetchReplies: jest.fn().mockResolvedValue(undefined),
-  onToggleLike: jest.fn(), onToggleLaugh: jest.fn(),
+  onToggleLike: jest.fn(),
+  onToggleLaugh: jest.fn(),
   onRepost: jest.fn(),
   onShare: jest.fn(),
   onToggleSave: jest.fn().mockResolvedValue(true),
@@ -41,6 +79,34 @@ const defaultProps = {
   onReport: jest.fn(),
   onQuote: jest.fn(),
 };
+
+function renderSingleReply(
+  overrides: Partial<React.ComponentProps<typeof ReplyThread>> = {},
+) {
+  return render(
+    <ReplyThread
+      {...defaultProps}
+      repliesByPost={{ 1: [makeReply()] }}
+      {...overrides}
+    />,
+  );
+}
+
+function replyToolbar() {
+  return within(screen.getByRole('group', { name: 'post actions' }));
+}
+
+function nestedComposer() {
+  const input = screen.getByPlaceholderText('Reply to this reply...');
+  const form = input.closest('form');
+
+  if (!form) throw new Error('Nested reply input has no form');
+
+  return {
+    input,
+    submit: within(form).getByRole('button', { name: 'Reply' }),
+  };
+}
 
 describe('ReplyThread', () => {
   beforeEach(() => {
@@ -83,66 +149,72 @@ describe('ReplyThread', () => {
     );
     expect(screen.getByText('First reply')).toBeInTheDocument();
     expect(screen.getByText('Second reply')).toBeInTheDocument();
-    expect(screen.getByText('@bob')).toBeInTheDocument();
+    expect(screen.getByText('@bob', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText('@charlie')).toBeInTheDocument();
   });
 
   it('sends reply via API', async () => {
+    const user = userEvent.setup();
     mockedApi.post.mockResolvedValueOnce({ data: {} });
 
     render(<ReplyThread {...defaultProps} />);
 
-    await userEvent.type(screen.getByPlaceholderText('Write a reply...'), 'My reply text');
-    fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+    await user.type(screen.getByPlaceholderText('Write a reply...'), 'My reply text');
+    await user.click(screen.getByRole('button', { name: 'Reply' }));
 
     await waitFor(() => {
       expect(mockedApi.post).toHaveBeenCalledWith(
-        expect.stringContaining('/posts/add'),
+        '/posts/add',
         expect.any(FormData)
       );
       expect(defaultProps.onFetchReplies).toHaveBeenCalledWith(1);
     });
   });
 
-  it('does not send empty reply', async () => {
+  it('does not send empty reply', () => {
     render(<ReplyThread {...defaultProps} />);
     fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
     expect(mockedApi.post).not.toHaveBeenCalled();
   });
 
-  it('alerts when trying to reply without token', async () => {
-    const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+  it('sends signed-out readers to login when they ask to reply', async () => {
+    const user = userEvent.setup();
 
-    const replies = [makeReply({ id: 100 })];
-    render(
-      <ReplyThread
-        {...defaultProps}
-        token={null}
-        openReplies={{ 1: true, 100: true }}
-        repliesByPost={{ 1: replies }}
-      />
-    );
+    renderSingleReply({
+      token: null,
+      openReplies: { 1: true, 100: true },
+    });
 
-    // Without token, no reply input at depth 0 and no nested reply input
+    await user.click(replyToolbar().getByRole('button', { name: 'reply' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/login');
     expect(screen.queryByPlaceholderText('Write a reply...')).not.toBeInTheDocument();
     expect(screen.queryByPlaceholderText('Reply to this reply...')).not.toBeInTheDocument();
     expect(mockedApi.post).not.toHaveBeenCalled();
-    alertSpy.mockRestore();
   });
 
   it('handles API error when sending reply gracefully', async () => {
+    const user = userEvent.setup();
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockedApi.post.mockRejectedValueOnce(new Error('Network error'));
+    const error = new Error('Network error');
+    mockedApi.post.mockRejectedValueOnce(error);
 
-    render(<ReplyThread {...defaultProps} />);
+    try {
+      render(<ReplyThread {...defaultProps} />);
 
-    await userEvent.type(screen.getByPlaceholderText('Write a reply...'), 'Will fail');
-    fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+      const input = screen.getByPlaceholderText('Write a reply...');
+      await user.type(input, 'Will fail');
+      await user.click(screen.getByRole('button', { name: 'Reply' }));
 
-    await waitFor(() => {
-      expect(consoleSpy).toHaveBeenCalledWith('Error sending reply:', expect.any(Error));
-    });
-    consoleSpy.mockRestore();
+      expect(await screen.findByRole('alert'))
+        .toHaveTextContent("Couldn't send your reply. Please try again.");
+      expect(consoleSpy).toHaveBeenCalledWith('Error sending reply:', error);
+      expect(input).toHaveValue('Will fail');
+      expect(input).toBeEnabled();
+      expect(defaultProps.onFetchReplies).not.toHaveBeenCalled();
+    } finally {
+      consoleSpy.mockRestore();
+    }
   });
 
   it('shows "View replies" button for each reply', () => {
@@ -180,21 +252,144 @@ describe('ReplyThread', () => {
     expect(defaultProps.onToggleReplies).toHaveBeenCalledWith(100);
   });
 
-  it('toggles action tray for a reply', () => {
-    const replies = [makeReply({ id: 100 })];
-    render(
-      <ReplyThread
-        {...defaultProps}
-        repliesByPost={{ 1: replies }}
-      />
-    );
+  it('shows the compact toolbar immediately and toggles more actions', async () => {
+    const user = userEvent.setup();
+    renderSingleReply();
 
-    // Click "Show interactions" button to open action tray
-    const showBtn = screen.getByText('Show interactions');
-    fireEvent.click(showBtn);
+    const toolbar = replyToolbar();
 
-    // Now the "Hide interactions" button should show
-    expect(screen.getByText('Hide interactions')).toBeInTheDocument();
+    expect(toolbar.getByRole('button', { name: 'react' })).toBeVisible();
+    expect(toolbar.getByRole('button', { name: 'reply' })).toBeVisible();
+    expect(toolbar.getByRole('button', { name: 'save' })).toBeVisible();
+    expect(toolbar.getByRole('button', { name: 'save' }))
+      .toHaveTextContent(/^save$/);
+
+    const more = toolbar.getByRole('button', { name: 'more' });
+
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'more actions' }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByText(/show interactions/i)).not.toBeInTheDocument();
+
+    await user.click(more);
+
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = within(screen.getByRole('group', { name: 'more actions' }));
+    expect(menu.getByRole('button', { name: 'Like' })).toBeVisible();
+    expect(menu.getByRole('button', { name: 'Laugh' }))
+      .toHaveTextContent(/^laugh$/);
+
+    await user.click(more);
+
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'more actions' }))
+      .not.toBeInTheDocument();
+    expect(toolbar.getByRole('button', { name: 'reply' })).toBeVisible();
+  });
+
+  it('saves for later without a page-level save callback', async () => {
+    const user = userEvent.setup();
+    mockedApi.put.mockResolvedValueOnce({
+      data: { saved: true, later: true, return_after: 123 },
+    });
+
+    renderSingleReply();
+
+    await user.click(replyToolbar().getByRole('button', { name: 'save' }));
+    await user.click(screen.getByRole('button', { name: /save for later/ }));
+
+    expect(mockedApi.put).toHaveBeenCalledTimes(1);
+    expect(mockedApi.put).toHaveBeenCalledWith('/posts/save/100/later');
+    expect(defaultProps.onToggleSave).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(replyToolbar().getByRole('button', { name: 'saved' }))
+        .toBeEnabled();
+    });
+
+    const saved = replyToolbar().getByRole('button', { name: 'saved' });
+    expect(saved).toHaveAttribute('data-selected', 'true');
+    expect(within(saved).getByText('1')).toBeVisible();
+
+    await user.click(saved);
+    expect(screen.getByRole('button', { name: /unsave/ })).toBeVisible();
+  });
+
+  it('updates plain saves and unsaves without a parent rerender', async () => {
+    const user = userEvent.setup();
+    const onToggleSave = jest.fn()
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+
+    renderSingleReply({ onToggleSave });
+
+    await user.click(replyToolbar().getByRole('button', { name: 'save' }));
+    await user.click(screen.getByRole('button', {
+      name: 'save just your private list',
+    }));
+
+    await waitFor(() => {
+      expect(replyToolbar().getByRole('button', { name: 'saved' }))
+        .toBeEnabled();
+    });
+
+    expect(onToggleSave).toHaveBeenNthCalledWith(1, 100);
+
+    await user.click(replyToolbar().getByRole('button', { name: 'saved' }));
+    await user.click(screen.getByRole('button', { name: /unsave/ }));
+
+    await waitFor(() => {
+      expect(replyToolbar().getByRole('button', { name: 'save' }))
+        .toBeEnabled();
+    });
+
+    expect(onToggleSave).toHaveBeenNthCalledWith(2, 100);
+    expect(onToggleSave).toHaveBeenCalledTimes(2);
+    expect(mockedApi.put).not.toHaveBeenCalled();
+    expect(replyToolbar().getByRole('button', { name: 'save' }))
+      .toHaveTextContent(/^save$/);
+  });
+
+  it('rolls back a failed save for later', async () => {
+    const user = userEvent.setup();
+    mockedApi.put.mockRejectedValueOnce(new Error('offline'));
+
+    renderSingleReply();
+
+    await user.click(replyToolbar().getByRole('button', { name: 'save' }));
+    await user.click(screen.getByRole('button', { name: /save for later/ }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('try again');
+    expect(replyToolbar().getByRole('button', { name: 'save' }))
+      .toHaveAttribute('data-selected', 'false');
+    expect(replyToolbar().getByRole('button', { name: 'save' }))
+      .toHaveTextContent(/^save$/);
+    expect(screen.getByRole('button', { name: /save for later/ })).toBeEnabled();
+    expect(defaultProps.onToggleSave).not.toHaveBeenCalled();
+  });
+
+  it('restores a saved reply and its count when unsave fails', async () => {
+    const user = userEvent.setup();
+    const onToggleSave = jest.fn().mockRejectedValueOnce(new Error('offline'));
+
+    renderSingleReply({
+      onToggleSave,
+      repliesByPost: {
+        1: [makeReply({ saved_by_me: true, saves: 3 })],
+      },
+    });
+
+    await user.click(replyToolbar().getByRole('button', { name: 'saved' }));
+    await user.click(screen.getByRole('button', { name: /unsave/ }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('try again');
+    expect(onToggleSave).toHaveBeenCalledWith(100);
+
+    const saved = replyToolbar().getByRole('button', { name: 'saved' });
+    expect(saved).toHaveAttribute('data-selected', 'true');
+    expect(within(saved).getByText('3')).toBeVisible();
+    expect(screen.getByRole('button', { name: /unsave/ })).toBeEnabled();
   });
 
   it('renders nested replies recursively', () => {
@@ -211,67 +406,128 @@ describe('ReplyThread', () => {
 
     expect(screen.getByText('Parent reply')).toBeInTheDocument();
     expect(screen.getByText('Child reply')).toBeInTheDocument();
-    expect(screen.getByText('@bob')).toBeInTheDocument();
+    expect(screen.getByText('@bob', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText('@eve')).toBeInTheDocument();
   });
 
   it('shows the nested reply input once the reader asks for it', async () => {
-    const replies = [makeReply({ id: 100 })];
-    render(
-      <ReplyThread
-        {...defaultProps}
-        openReplies={{ 1: true, 100: true }}
-        repliesByPost={{ 1: replies }}
-      />
-    );
+    const user = userEvent.setup();
 
-    expect(screen.queryByPlaceholderText('Reply to this reply...')).not.toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]);
-    expect(screen.getByPlaceholderText('Reply to this reply...')).toBeInTheDocument();
+    renderSingleReply({
+      openReplies: { 1: true, 100: true },
+    });
+
+    expect(screen.queryByPlaceholderText('Reply to this reply...'))
+      .not.toBeInTheDocument();
+
+    await user.click(replyToolbar().getByRole('button', { name: 'reply' }));
+
+    const { input, submit } = nestedComposer();
+
+    expect(input).toBeVisible();
+    expect(submit).toBeEnabled();
+    expect(screen.getByPlaceholderText('Write a reply...')).toBeVisible();
+    expect(defaultProps.onToggleReplies).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByPlaceholderText('Reply to this reply...'))
+      .not.toBeInTheDocument();
+    expect(replyToolbar().getByRole('button', { name: 'reply' })).toBeVisible();
   });
 
   it('sends nested reply via API', async () => {
+    const user = userEvent.setup();
     mockedApi.post.mockResolvedValueOnce({ data: {} });
 
-    const replies = [makeReply({ id: 100 })];
-    render(
-      <ReplyThread
-        {...defaultProps}
-        openReplies={{ 1: true, 100: true }}
-        repliesByPost={{ 1: replies }}
-      />
-    );
+    renderSingleReply({
+      openReplies: { 1: true, 100: true },
+    });
 
-    // Open the reply's own input; its opener then reads "Cancel", so the first
-    // Reply button left is the one that sends it.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]);
-    await userEvent.type(screen.getByPlaceholderText('Reply to this reply...'), 'Nested reply');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]);
+    await user.click(replyToolbar().getByRole('button', { name: 'reply' }));
+
+    const { input, submit } = nestedComposer();
+
+    await user.type(input, 'Nested reply');
+    await user.click(submit);
 
     await waitFor(() => {
-      expect(mockedApi.post).toHaveBeenCalled();
+      expect(mockedApi.post).toHaveBeenCalledTimes(1);
+      expect(mockedApi.post).toHaveBeenCalledWith(
+        '/posts/add',
+        expect.any(FormData),
+      );
       expect(defaultProps.onFetchReplies).toHaveBeenCalledWith(100);
     });
-    const sent = mockedApi.post.mock.calls.at(-1)?.[1] as FormData;
+
+    const sent = mockedApi.post.mock.calls[0][1] as FormData;
+
+    expect(sent.get('text')).toBe('Nested reply');
     expect(sent.get('parent_post_id')).toBe('100');
-    await waitFor(() =>
-      expect(screen.queryByPlaceholderText('Reply to this reply...')).not.toBeInTheDocument(),
-    );
+    expect(sent.get('is_reply')).toBe('true');
+    expect(sent.get('is_draft')).toBe('false');
+    expect(sent.get('post_metadata')).toBe('{}');
+
+    await waitFor(() => {
+      expect(screen.queryByPlaceholderText('Reply to this reply...'))
+        .not.toBeInTheDocument();
+    });
+
+    expect(screen.getByPlaceholderText('Write a reply...')).toHaveValue('');
+    expect(defaultProps.onToggleReplies).not.toHaveBeenCalled();
   });
 
   it('handles reply API error gracefully', async () => {
-    mockedApi.post.mockRejectedValueOnce(new Error('Network error'));
+    const user = userEvent.setup();
+    const error = new Error('Network error');
+    mockedApi.post.mockRejectedValueOnce(error);
+
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    render(<ReplyThread {...defaultProps} />);
+    try {
+      renderSingleReply();
 
-    await userEvent.type(screen.getByPlaceholderText('Write a reply...'), 'Will fail');
-    fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+      await user.click(replyToolbar().getByRole('button', { name: 'reply' }));
 
-    await waitFor(() => {
-      expect(consoleSpy).toHaveBeenCalledWith('Error sending reply:', expect.any(Error));
-    });
+      const { input, submit } = nestedComposer();
 
-    consoleSpy.mockRestore();
+      await user.type(input, 'Will fail');
+      await user.click(submit);
+
+      expect(await screen.findByRole('alert'))
+        .toHaveTextContent("Couldn't send your reply. Please try again.");
+
+      expect(mockedApi.post).toHaveBeenCalledWith(
+        '/posts/add',
+        expect.any(FormData),
+      );
+
+      const sent = mockedApi.post.mock.calls[0][1] as FormData;
+      expect(sent.get('parent_post_id')).toBe('100');
+      expect(sent.get('text')).toBe('Will fail');
+
+      expect(consoleSpy).toHaveBeenCalledWith('Error sending reply:', error);
+      expect(input).toHaveValue('Will fail');
+      expect(input).toBeEnabled();
+      expect(submit).toBeEnabled();
+      expect(defaultProps.onFetchReplies).not.toHaveBeenCalled();
+      expect(defaultProps.onToggleReplies).not.toHaveBeenCalled();
+
+      mockedApi.post.mockResolvedValueOnce({ data: {} });
+
+      await user.click(submit);
+
+      await waitFor(() => {
+        expect(defaultProps.onFetchReplies).toHaveBeenCalledWith(100);
+        expect(defaultProps.onToggleReplies).toHaveBeenCalledWith(100);
+        expect(screen.queryByPlaceholderText('Reply to this reply...'))
+          .not.toBeInTheDocument();
+      });
+
+      expect(mockedApi.post).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    } finally {
+      consoleSpy.mockRestore();
+    }
   });
 });

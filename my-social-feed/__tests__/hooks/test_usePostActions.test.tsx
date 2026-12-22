@@ -117,15 +117,14 @@ describe("usePostActions", () => {
       expect(saved).toBe(false);
     });
 
-    it("returns false on error", async () => {
+    it("rejects on error, so a failed unsave isn't mistaken for a confirmed one", async () => {
       jest.spyOn(console, "error").mockImplementation();
       mockedApi.post.mockRejectedValue(new Error("fail"));
       const { result } = setup();
 
-      let saved: boolean = true;
-      await act(async () => { saved = await result.current.toggleSave(1); });
-
-      expect(saved).toBe(false);
+      await act(async () => {
+        await expect(result.current.toggleSave(1)).rejects.toThrow("fail");
+      });
       (console.error as jest.Mock).mockRestore();
     });
   });

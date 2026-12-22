@@ -46,7 +46,8 @@ export interface Profile {
   top_friends?: TopFriend[];
   /** The owner wrote their own page (HTML and CSS), shown in a locked frame. */
   has_canvas?: boolean;
-  posting_streak?: Streak;
+  /** Days in a row the owner replied, reacted or saved for later. */
+  streak?: Streak;
   badges?: Badge[];
   music_links?: MusicLink[];
   profile_song?: MusicLink | null;

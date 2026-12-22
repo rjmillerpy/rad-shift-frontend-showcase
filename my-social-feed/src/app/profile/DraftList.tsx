@@ -27,7 +27,7 @@ export default function DraftList({ drafts, token, changes, onPublish }: Props) 
             subject="draft"
             onPublish={onPublish}
           >
-            <p className="rs-words">{post.text}</p>
+            <p className="rs-words keep-case">{post.text}</p>
           </EditablePostText>
           {post.image_url && (
             <img src={post.image_url} alt="Draft"

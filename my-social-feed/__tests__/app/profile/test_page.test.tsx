@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import ProfilePage from '@/app/profile/page';
 import api from '@/lib/api';
+import { openMore } from "../../../test-utils/postToolbar";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -65,7 +66,7 @@ describe('ProfilePage', () => {
     await act(async () => {
       render(<ProfilePage />);
     });
-    expect(screen.getByText(/Please/)).toBeInTheDocument();
+    expect(screen.getByText(/please/)).toBeInTheDocument();
     expect(screen.getByText('log in')).toBeInTheDocument();
   });
 
@@ -128,7 +129,7 @@ describe('ProfilePage', () => {
       fireEvent.click(screen.getByText('saved'));
     });
 
-    expect(screen.getByText('No saved posts yet.')).toBeInTheDocument();
+    expect(screen.getByText('no saved posts yet.')).toBeInTheDocument();
   });
 
   it('switches to Drafts tab', async () => {
@@ -245,12 +246,12 @@ describe('ProfilePage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     // Reveal PostActions first
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     // Now toggle metadata

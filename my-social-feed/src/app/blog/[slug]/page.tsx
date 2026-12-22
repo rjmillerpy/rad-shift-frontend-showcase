@@ -141,7 +141,7 @@ export default function BlogReaderPage() {
   const AD_INTERVAL_STANDARD = 3;
   const renderContent = () => {
     if (!post.monetized || post.ad_placement === "none") {
-      return <div data-testid="blog-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content_html) }} />;
+      return <div data-testid="blog-body" className="keep-case" dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content_html) }} />;
     }
 
     const paragraphs = post.content_html.split("</p>");
@@ -158,7 +158,7 @@ export default function BlogReaderPage() {
       }
     });
 
-    return <div data-testid="blog-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(parts.join("")) }} />;
+    return <div data-testid="blog-body" className="keep-case" dangerouslySetInnerHTML={{ __html: sanitizeHtml(parts.join("")) }} />;
   };
 
   return (
@@ -168,7 +168,7 @@ export default function BlogReaderPage() {
       {/* Header ad for monetized posts */}
       {post.monetized && post.ad_placement !== "none" && (
         <div data-testid="header-ad" className="rs-blog-ad">
-          [Ad Placement — Revenue goes to @{post.username}]
+          [Ad Placement — Revenue goes to <span className="keep-case">@{post.username}</span>]
         </div>
       )}
 
@@ -181,15 +181,15 @@ export default function BlogReaderPage() {
         {status}
         <div className="rs-row rs-small">
           <Link href="/blog" className="rs-link">Blog</Link>
-          {post.category && <> &gt; <span>{post.category}</span></>}
+          {post.category && <> &gt; <span className="keep-case">{post.category}</span></>}
         </div>
 
-        <h1 className="rs-blog-heading">{post.title}</h1>
+        <h1 className="rs-blog-heading keep-case">{post.title}</h1>
 
         <div className="rs-blog-byline">
           <img className="rs-avatar" src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt="" />
           <div>
-            <Link href={`/profile/${post.username}`} className="rs-link">
+            <Link href={`/profile/${post.username}`} className="rs-link keep-case">
               {post.username}
             </Link>
             <div className="rs-small">
@@ -226,7 +226,7 @@ export default function BlogReaderPage() {
         {/* Tags */}
         {post.tags && post.tags.length > 0 && (
           <div className="rs-row rs-small rs-blog-topics">
-            {post.tags.map((tag) => <span key={tag}>{tag}</span>)}
+            {post.tags.map((tag) => <span key={tag} className="keep-case">{tag}</span>)}
           </div>
         )}
 
@@ -238,7 +238,7 @@ export default function BlogReaderPage() {
         {/* Footer ad */}
         {post.monetized && post.ad_placement !== "none" && (
           <div data-testid="footer-ad" className="rs-blog-ad">
-            [Ad Placement — Revenue goes to @{post.username}]
+            [Ad Placement — Revenue goes to <span className="keep-case">@{post.username}</span>]
           </div>
         )}
 
@@ -246,7 +246,7 @@ export default function BlogReaderPage() {
         <Panel className="rs-blog-card rs-blog-byline rs-blog-author">
           <img className="rs-avatar" src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt="" />
           <div>
-            <Link href={`/profile/${post.username}`} className="rs-link">{post.username}</Link>
+            <Link href={`/profile/${post.username}`} className="rs-link keep-case">{post.username}</Link>
             <div className="rs-small">
               {post.monetized ? "This post earns revenue through ads and subscription pool." : "Free post — no monetization."}
             </div>

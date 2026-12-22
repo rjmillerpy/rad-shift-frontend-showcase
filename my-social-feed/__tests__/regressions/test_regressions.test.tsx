@@ -7,6 +7,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import api from "@/lib/api";
 import axios from "axios";
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 jest.mock("axios");
@@ -27,6 +28,7 @@ import PostCard from "@/components/PostCard";
 import PostActions from "@/components/PostActions";
 import { proxyIfNeeded } from "@/lib/utils";
 import type { Post } from "@/types/post";
+import { openMore } from "../../test-utils/postToolbar";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -89,6 +91,7 @@ describe("Regression #5: PostActions JSX structure", () => {
 
   it("renders all buttons including quote and reply (was broken)", () => {
     render(<PostActions {...actionsProps} />);
+    openMore();
     expect(screen.getByTitle("Quote")).toBeInTheDocument();
     expect(screen.getByTitle("Show replies")).toBeInTheDocument();
     expect(screen.getByTitle("Like")).toBeInTheDocument();
@@ -97,12 +100,14 @@ describe("Regression #5: PostActions JSX structure", () => {
 
   it("hideLike prop works (was missing from type definition)", () => {
     render(<PostActions {...actionsProps} hideLike />);
+    openMore();
     expect(screen.queryByTitle("Like")).not.toBeInTheDocument();
     expect(screen.getByTitle("Repost")).toBeInTheDocument();
   });
 
   it("hideRepost prop works (was missing from type definition)", () => {
     render(<PostActions {...actionsProps} hideRepost />);
+    openMore();
     expect(screen.queryByTitle("Repost")).not.toBeInTheDocument();
     expect(screen.getByTitle("Like")).toBeInTheDocument();
   });
@@ -147,7 +152,7 @@ describe("Regression #13: Tag button visibility", () => {
       <PostCard post={{ ...basePost, post_metadata: {} }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.queryByTitle("Toggle metadata")).not.toBeInTheDocument();
   });
 
@@ -156,7 +161,7 @@ describe("Regression #13: Tag button visibility", () => {
       <PostCard post={{ ...basePost, post_metadata: { tags: ["test"] } }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByTitle("Toggle metadata")).toBeInTheDocument();
   });
 
@@ -165,7 +170,7 @@ describe("Regression #13: Tag button visibility", () => {
       <PostCard post={{ ...basePost, post_metadata: { location: "NYC" } }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByTitle("Toggle metadata")).toBeInTheDocument();
   });
 
@@ -174,7 +179,7 @@ describe("Regression #13: Tag button visibility", () => {
       <PostCard post={{ ...basePost, post_metadata: { tagged_users: ["alice"] } }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByTitle("Toggle metadata")).toBeInTheDocument();
   });
 
@@ -183,7 +188,7 @@ describe("Regression #13: Tag button visibility", () => {
       <PostCard post={{ ...basePost, post_metadata: { tags: [], tagged_users: [] } }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.queryByTitle("Toggle metadata")).not.toBeInTheDocument();
   });
 });
@@ -211,6 +216,7 @@ describe("Regression #14: Tag button hover state", () => {
     };
 
     const { rerender } = render(<PostActions {...actionsProps} />);
+    openMore();
     const tag = screen.getByRole("button", { name: "Tag" });
     expect(tag).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(tag);
@@ -218,6 +224,7 @@ describe("Regression #14: Tag button hover state", () => {
 
     // Hover is CSS now, so nothing is looked up by index or post id.
     rerender(<PostActions {...actionsProps} metadataExpanded />);
+    openMore();
     expect(screen.getByRole("button", { name: "Tag" })).toHaveAttribute("aria-pressed", "true");
   });
 });
@@ -278,8 +285,8 @@ describe("Regression #16: Reply thread structure", () => {
       expect(screen.getByText("Post with reply")).toBeInTheDocument();
     });
 
-    // Click "Show interactions" to reveal action buttons, then open replies
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Click "more" to reveal action buttons, then open replies
+    openMore();
     fireEvent.click(screen.getByTitle("Show replies"));
 
     await waitFor(() => {
@@ -301,7 +308,7 @@ describe("Regression #17: New counter displays", () => {
       <PostCard post={{ ...basePost, replies_count: 7 }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByText("7")).toBeInTheDocument();
   });
 
@@ -310,7 +317,7 @@ describe("Regression #17: New counter displays", () => {
       <PostCard post={{ ...basePost, quotes_count: 3 }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
@@ -319,7 +326,7 @@ describe("Regression #17: New counter displays", () => {
       <PostCard post={{ ...basePost, slop_count: 2 }}
         index={0} token="t" openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByText("2")).toBeInTheDocument();
   });
 });
@@ -366,7 +373,7 @@ describe("Regression #21: Icon paths are absolute", () => {
         openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
 
-    // "Show interactions" reveals PostActions, but the follow icon is always visible
+    // "more" reveals PostActions, but the follow icon is always visible
     const follow = screen.getByRole("button", { name: "Follow" });
     expect(follow.querySelector("svg")).toBeInTheDocument();
     expect(follow.querySelector("img")).toBeNull();
@@ -627,13 +634,13 @@ describe("Regression #23: Composer is in FAB modal, not inline", () => {
     });
 
     // Open interactions, click Quote
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Quote"));
 
     // Modal should open with quote preview
     await waitFor(() => {
       expect(screen.getByText("Create Post")).toBeInTheDocument();
-      expect(screen.getByText(/Quoting @testuser/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/Quoting @testuser/))).toBeInTheDocument();
     });
   });
 
@@ -687,7 +694,7 @@ describe("Regression #24: Quoted post in feed is linked", () => {
       />
     );
 
-    const link = screen.getByText(/Quoting @quoter/).closest("a");
+    const link = screen.getByText(fullText(/Quoting @quoter/)).closest("a");
     expect(link).toHaveAttribute("href", "/post/77");
   });
 
@@ -699,7 +706,7 @@ describe("Regression #24: Quoted post in feed is linked", () => {
       />
     );
 
-    const quoteEl = screen.getByText(/Quoting @quoter/);
+    const quoteEl = screen.getByText(fullText(/Quoting @quoter/));
     expect(quoteEl.closest("a")).not.toBeNull();
   });
 });
@@ -715,8 +722,8 @@ describe("Algo tab and pagination", () => {
     render(<Home />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Algo" })).toBeInTheDocument();
-      expect(screen.getByText("Algo Feed")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "my algo" })).toBeInTheDocument();
+      expect(screen.getByText("my algo feed")).toBeInTheDocument();
     });
   });
 
@@ -726,7 +733,7 @@ describe("Algo tab and pagination", () => {
     render(<Home />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Algo" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "my algo" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Following" })).not.toBeInTheDocument();
     });
   });
@@ -869,8 +876,8 @@ describe("Regression #27: Report removes post from feed", () => {
       expect(screen.getByText("Test post")).toBeInTheDocument();
     });
 
-    // Show interactions to access report
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Open more to access report
+    openMore();
 
     // The report handler is passed as onReport to PostCard
     // We can verify the handler exists and the PostCard renders
@@ -918,7 +925,7 @@ describe("Regression #29: No Main or Latest tabs", () => {
     render(<Home />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Algo" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "my algo" })).toBeInTheDocument();
     });
 
     expect(screen.queryByRole("button", { name: "Main" })).not.toBeInTheDocument();
@@ -946,7 +953,7 @@ describe("Regression #30: Laugh button exists in PostActions", () => {
       />
     );
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.getByTitle("Laugh")).toBeInTheDocument();
   });
 
@@ -958,7 +965,7 @@ describe("Regression #30: Laugh button exists in PostActions", () => {
       />
     );
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Laugh"));
     expect(mockHandlers.onToggleLaugh).toHaveBeenCalledWith(1);
   });

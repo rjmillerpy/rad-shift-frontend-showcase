@@ -1,4 +1,4 @@
-/** Badges and the posting streak on a profile card. */
+/** Badges and the streak on a profile card. */
 import React from "react";
 import { render, screen, within } from "@testing-library/react";
 import BadgeRow from "@/components/profile/BadgeRow";
@@ -9,7 +9,7 @@ const BADGES = [
 ];
 
 test("nothing to show, nothing drawn", () => {
-  const { container } = render(<BadgeRow badges={[]} postingStreak={{ days: 0, at_risk: false }} />);
+  const { container } = render(<BadgeRow badges={[]} streak={{ days: 0, at_risk: false }} />);
   expect(container).toBeEmptyDOMElement();
 });
 
@@ -23,9 +23,9 @@ test("each badge says what it was for", () => {
   expect(items[0]).toHaveAttribute("title", "Posted for the first time.");
 });
 
-test("the posting streak, with an hourglass before today's post", () => {
-  const { rerender } = render(<BadgeRow badges={[]} postingStreak={{ days: 12, at_risk: false }} />);
-  expect(screen.getByText("🔥 12-day posting streak")).toBeInTheDocument();
-  rerender(<BadgeRow badges={[]} postingStreak={{ days: 12, at_risk: true }} />);
-  expect(screen.getByText("🔥 12-day posting streak ⏳")).toHaveAttribute("title", "Hasn't posted yet today (UTC)");
+test("the streak, with an hourglass while nothing has happened yet today", () => {
+  const { rerender } = render(<BadgeRow badges={[]} streak={{ days: 12, at_risk: false }} />);
+  expect(screen.getByText("🔥 12-day streak")).toHaveAttribute("title", "replied, reacted or saved every day");
+  rerender(<BadgeRow badges={[]} streak={{ days: 12, at_risk: true }} />);
+  expect(screen.getByText("🔥 12-day streak ⏳")).toHaveAttribute("title", "nothing yet today");
 });

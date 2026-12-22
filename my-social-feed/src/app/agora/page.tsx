@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,13 +10,20 @@ import {
   isAiLabelled,
   showsMedia,
 } from "@/components/feedMode/postSafety";
+import { BriefText, WarningLabel } from "@/components/feedMode/BriefText";
 import FloatingButtons from "@/components/FloatingButtons";
-import api from "@/lib/api";
+import {
+  ReadingViewSwitch,
+  StoppingPoint,
+  TuneLink,
+} from "@/components/feedMode/ReadingControls";
+import SavedForLaterCard from "@/components/feedMode/SavedForLaterCard";
+import readingStyles from "@/components/feedMode/reading.module.css";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
-import { normalizePosts } from "@/lib/postUtils";
 import { useAuth } from "@/hooks/useAuth";
-import type { Post } from "@/types/post";
+import { useFeed } from "@/hooks/useFeed";
+import { useReadingSettings } from "@/hooks/useReadingSettings";
 import {
   AGORA_TABS,
   type AgoraTabKey,
@@ -29,61 +36,125 @@ function truncate(text: string, cap: number): string {
   return text.length > cap ? `${text.slice(0, cap)}…` : text;
 }
 
+function splitPreview(text: string) {
+  const newline = text.indexOf("\n");
+
+  if (newline > 0 && newline <= LIST_ROW_PREVIEW_CHARS) {
+    return {
+      subject: text.slice(0, newline),
+      excerpt: truncate(text.slice(newline + 1).trim(), 220),
+    };
+  }
+
+  if (text.length <= LIST_ROW_PREVIEW_CHARS) {
+    return { subject: text, excerpt: "" };
+  }
+
+  const space = text.lastIndexOf(" ", LIST_ROW_PREVIEW_CHARS);
+  const boundary = space > 0 ? space : LIST_ROW_PREVIEW_CHARS;
+
+  return {
+    subject: text.slice(0, boundary),
+    excerpt: truncate(text.slice(boundary).trimStart(), 220),
+  };
+}
+
 export default function AgoraPage() {
   const router = useRouter();
   const { token } = useAuth();
-  const [posts, setPosts] = useState<Post[]>([]);
+  const { readingView, stopAfter } = useReadingSettings();
+
   const [tab, setTab] = useState<AgoraTabKey>("algo");
   const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [pendingPage, setPendingPage] = useState<number | null>(null);
 
-  const fetchPosts = useCallback(async (feedTab: AgoraTabKey, pg: number) => {
-    setLoading(true);
-    try {
-      const endpoint = feedTab === "following" ? "/posts/following" : "/posts/algo";
-      const response = await api.get(endpoint, {
-        params: { offset: pg * POSTS_PER_PAGE, limit: POSTS_PER_PAGE },
-      });
-      setPosts(normalizePosts(response.data.posts));
-      setHasMore(response.data.has_more ?? false);
-      setPage(pg);
-    } catch (error) {
-      console.error("Error fetching posts:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const {
+    posts,
+    loading,
+    loadingMore,
+    error,
+    hasMore,
+    loadMore,
+    atStoppingPoint,
+    showFiveMore,
+  } = useFeed(tab, POSTS_PER_PAGE);
 
   useEffect(() => {
-    void fetchPosts(tab, 0);
-  }, [tab, token, fetchPosts]);
+    setPage(0);
+    setPendingPage(null);
+  }, [tab, token, stopAfter]);
+
+  useEffect(() => {
+    if (pendingPage === null) return;
+
+    if (posts.length > pendingPage * POSTS_PER_PAGE) {
+      setPage(pendingPage);
+      setPendingPage(null);
+    } else if (error || (!hasMore && !loadingMore)) {
+      setPendingPage(null);
+    }
+  }, [pendingPage, posts.length, error, hasMore, loadingMore]);
+
+  const start = page * POSTS_PER_PAGE;
+
+  // With a limit, keep the five newly requested posts in the same list.
+  // With no limit, retain Agora's original page-at-a-time navigation.
+  const visiblePosts = stopAfter === 0
+    ? posts.slice(start, start + POSTS_PER_PAGE)
+    : posts.slice(start);
+
+  const hasBufferedPage = posts.length > start + POSTS_PER_PAGE;
+
+  const showStop = stopAfter !== 0 &&
+    atStoppingPoint &&
+    showFiveMore &&
+    visiblePosts.length > 0 &&
+    start + visiblePosts.length === posts.length;
+
+  function nextPage() {
+    if (loading || loadingMore || pendingPage !== null) return;
+
+    const next = page + 1;
+
+    if (posts.length > next * POSTS_PER_PAGE) {
+      setPage(next);
+      return;
+    }
+
+    if (!hasMore && !error) return;
+
+    setPendingPage(next);
+    loadMore();
+  }
 
   return (
-    <div className={styles.forum}>
+    <div
+      className={styles.forum}
+      data-reading-view={readingView ? "on" : undefined}
+    >
       <FloatingButtons feedSettingsPath="/settings/agora" />
 
       <header className={styles.header}>
         <div className={styles.inner}>
-          <h1>Agora</h1>
+          <h1>agora</h1>
           {token ? (
-            <Link href="/profile">My Profile</Link>
+            <Link href="/profile">my profile</Link>
           ) : (
-            <Link href="/login">Log In / Register</Link>
+            <Link href="/login">log in / register</Link>
           )}
         </div>
       </header>
 
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
         <div className={styles.inner}>
-          <Link href="/">Home</Link>
+          <Link href="/">home</Link>
           <span aria-hidden="true"> &gt; </span>
-          <strong>Agora Forum</strong>
+          <strong>agora forum</strong>
         </div>
       </nav>
 
       <div className={styles.content}>
-        <div className={styles.tabs}>
+        <div className={readingStyles.forumTabs}>
           {AGORA_TABS.map((item) => (
             <button
               type="button"
@@ -91,46 +162,84 @@ export default function AgoraPage() {
               data-testid={`tab-${item.key}`}
               aria-pressed={tab === item.key}
               onClick={() => {
+                if (item.key === tab) return;
                 setTab(item.key);
                 setPage(0);
+                setPendingPage(null);
               }}
             >
               {item.label}
             </button>
           ))}
+
+          <TuneLink />
+
+          <div className={readingStyles.forumSwitch}>
+            <ReadingViewSwitch />
+          </div>
         </div>
+
+        <SavedForLaterCard />
+
+        {error && (
+          <div role="alert" className={styles.empty}>
+            <p>couldn&apos;t load posts.</p>
+            <button
+              type="button"
+              style={{ minWidth: 44, minHeight: 44 }}
+              onClick={loadMore}
+              disabled={loadingMore}
+            >
+              try again
+            </button>
+          </div>
+        )}
 
         <table
           data-testid="forum-table"
-          className={styles.table}
+          className={`${styles.table} ${readingStyles.readingTable}`}
           aria-label="Agora Forum"
-          aria-busy={loading}
+          aria-busy={loading || Boolean(loadingMore)}
         >
           <thead>
             <tr>
-              <th scope="col">#</th>
-              <th scope="col">Post</th>
-              <th scope="col">Author</th>
-              <th scope="col">Stats</th>
-              <th scope="col">Date</th>
+              {!readingView && <th scope="col">#</th>}
+              <th scope="col">post</th>
+              <th scope="col">author</th>
+              {!readingView && <th scope="col">replies</th>}
+              <th scope="col">date</th>
             </tr>
           </thead>
 
           <tbody>
-            {!posts.length ? (
+            {!visiblePosts.length ? (
               <tr>
-                <td colSpan={5} className={styles.empty}>
-                  {loading ? "Loading posts..." : "No posts yet. Be the first!"}
+                <td
+                  colSpan={readingView ? 3 : 5}
+                  className={styles.empty}
+                >
+                  {loading
+                    ? "loading posts…"
+                    : error
+                      ? "couldn’t load posts."
+                      : "no posts yet."}
                 </td>
               </tr>
-            ) : posts.map((post, index) => {
-              const postNum = page * POSTS_PER_PAGE + index + 1;
+            ) : visiblePosts.map((post, index) => {
+              const postNum = start + index + 1;
               const postedAt = new Date(post.unix_timestamp * 1000);
+
               const preview = briefText(
                 post,
                 truncate(post.text, LIST_ROW_PREVIEW_CHARS),
               );
+
+              const readingPreview = splitPreview(
+                briefText(post, post.text) ?? "",
+              );
+
               const media = showsMedia(post);
+              const replyCount = post.replies_count ?? 0;
 
               return (
                 <tr
@@ -138,54 +247,99 @@ export default function AgoraPage() {
                   data-testid={`post-row-${post.id}`}
                   className={styles.row}
                   onClick={(event) => {
-                    if (event.target instanceof Element && event.target.closest("a")) return;
+                    if (
+                      event.target instanceof Element &&
+                      event.target.closest("a")
+                    ) {
+                      return;
+                    }
+
                     router.push(`/agora/${post.id}`);
                   }}
                 >
-                  <td className={styles.number}>{postNum}</td>
+                  {!readingView && (
+                    <td className={styles.number}>{postNum}</td>
+                  )}
 
                   <td className={styles.post}>
                     <Link
-                      className={styles.subject}
+                      className={
+                        readingView
+                          ? `${styles.subject} ${readingStyles.readingSubject}`
+                          : styles.subject
+                      }
                       href={`/agora/${post.id}`}
                     >
-                      {preview || "Open post"}
+                      {readingView ? (
+                        post.content_warning ? (
+                          <WarningLabel warning={post.content_warning} />
+                        ) : readingPreview.subject ? (
+                          <span className="keep-case">
+                            {readingPreview.subject}
+                          </span>
+                        ) : (
+                          "open post"
+                        )
+                      ) : preview ? (
+                        <BriefText
+                          post={post}
+                          text={truncate(post.text, LIST_ROW_PREVIEW_CHARS)}
+                        />
+                      ) : (
+                        "open post"
+                      )}
                     </Link>
-                    <div className={styles.labels}>
-                      {isAiLabelled(post) && <strong>[{AI_TAG}]</strong>}
-                      {post.automated && <strong>[Automated]</strong>}
-                      {media && post.image_url && <span>[img]</span>}
-                      {media && post.video_url && <span>[video]</span>}
-                      {media && post.audio_url && <span>[audio]</span>}
-                    </div>
+
+                    {readingView && !post.content_warning && readingPreview.excerpt && (
+                      <p className={readingStyles.excerpt}>
+                        <span className="keep-case">
+                          {readingPreview.excerpt}
+                        </span>
+                      </p>
+                    )}
+
+                    {!readingView && (
+                      <div className={styles.labels}>
+                        {isAiLabelled(post) && (
+                          <strong className="keep-case">[{AI_TAG}]</strong>
+                        )}
+                        {post.automated && <strong>[automated]</strong>}
+                        {media && post.image_url && <span>[img]</span>}
+                        {media && post.video_url && <span>[video]</span>}
+                        {media && post.audio_url && <span>[audio]</span>}
+                      </div>
+                    )}
                   </td>
 
                   <td className={styles.author}>
                     <Link href={`/profile/${post.username}`}>
-                      <Image
-                        src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR) ?? DEFAULT_AVATAR}
-                        width={30}
-                        height={30}
-                        alt=""
-                        unoptimized
-                      />
-                      <span>{post.username}</span>
+                      {!readingView && (
+                        <Image
+                          src={
+                            proxyIfNeeded(
+                              post.profile_picture_url || DEFAULT_AVATAR,
+                            ) ?? DEFAULT_AVATAR
+                          }
+                          width={30}
+                          height={30}
+                          alt=""
+                          unoptimized
+                        />
+                      )}
+
+                      <span className="keep-case">{post.username}</span>
                     </Link>
                   </td>
 
-                  <td className={styles.stats}>
-                    <div>
-                      <span>❤️ {post.likes}</span>
-                      <span>😂 {post.laughs ?? 0}</span>
-                      <span>🔁 {post.reposts}</span>
-                      {(post.replies_count ?? 0) > 0 && (
+                  {!readingView && (
+                    <td className={styles.stats}>
+                      <div>
                         <span>
-                          💬 {post.replies_count}
-                          {" "}{post.replies_count === 1 ? "reply" : "replies"}
+                          {replyCount} {replyCount === 1 ? "reply" : "replies"}
                         </span>
-                      )}
-                    </div>
-                  </td>
+                      </div>
+                    </td>
+                  )}
 
                   <td className={styles.date}>
                     <time dateTime={postedAt.toISOString()}>
@@ -199,33 +353,72 @@ export default function AgoraPage() {
           </tbody>
         </table>
 
-        <div className={styles.pagination}>
-          <div>
-            <button
-              type="button"
-              data-testid="prev-page"
-              onClick={() => void fetchPosts(tab, Math.max(0, page - 1))}
-              disabled={page === 0 || loading}
-            >
-              « Prev
-            </button>
-            <span>Page {page + 1}</span>
-            <button
-              type="button"
-              data-testid="next-page"
-              onClick={() => void fetchPosts(tab, page + 1)}
-              disabled={!hasMore || loading}
-            >
-              Next »
-            </button>
-          </div>
-          <span>
-            Showing {posts.length > 0 ? page * POSTS_PER_PAGE + 1 : 0}-
-            {page * POSTS_PER_PAGE + posts.length} posts
-          </span>
-        </div>
+        {showStop && showFiveMore ? (
+          <>
+            {page > 0 && (
+              <div className={styles.pagination}>
+                <button
+                  type="button"
+                  data-testid="prev-page"
+                  onClick={() => setPage((previous) => previous - 1)}
+                  disabled={loading || loadingMore}
+                  style={{ minWidth: 44, minHeight: 44 }}
+                >
+                  « prev
+                </button>
 
-        <footer className={styles.footer}>Powered by RadShift Agora</footer>
+                <span aria-current="page" aria-live="polite">
+                  Page {page + 1}
+                </span>
+              </div>
+            )}
+
+            <StoppingPoint
+              count={posts.length}
+              onMore={showFiveMore}
+              forum
+            />
+          </>
+        ) : (
+          !error && (
+            <div className={styles.pagination}>
+              <div>
+                <button
+                  type="button"
+                  data-testid="prev-page"
+                  onClick={() => setPage((previous) =>
+                    Math.max(0, previous - 1),
+                  )}
+                  disabled={page === 0 || loading || loadingMore}
+                  style={{ minWidth: 44, minHeight: 44 }}
+                >
+                  « prev
+                </button>
+
+                <span aria-current="page" aria-live="polite">
+                  Page {page + 1}
+                </span>
+
+                <button
+                  type="button"
+                  data-testid="next-page"
+                  onClick={nextPage}
+                  disabled={
+                    (!hasMore && !hasBufferedPage) ||
+                    loading ||
+                    loadingMore ||
+                    pendingPage !== null
+                  }
+                  style={{ minWidth: 44, minHeight: 44 }}
+                >
+                  {loadingMore ? "loading…" : "next »"}
+                </button>
+              </div>
+            </div>
+          )
+        )}
+
+        <footer className={styles.footer}>agora forum</footer>
       </div>
     </div>
   );

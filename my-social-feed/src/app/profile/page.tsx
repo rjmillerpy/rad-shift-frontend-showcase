@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import api from "@/lib/api";
@@ -11,6 +12,7 @@ import type { Post } from "@/types/post";
 import type { Profile } from "@/types/profile";
 import ProfileHeader from "./ProfileHeader";
 import DraftList from "./DraftList";
+import SavedPosts from "./SavedPosts";
 import usePostChanges from "@/components/social/usePostChanges";
 import SocialButton from "@/components/social/SocialButton";
 import { IconCap } from "@/components/softtouch/IconCap";
@@ -32,40 +34,45 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("posts");
   const [savedPosts, setSavedPosts] = useState<Post[]>([]);
   const [drafts, setDrafts] = useState<Post[]>([]);
+  const [savedRevision, setSavedRevision] = useState(0);
   const { controls: changes, status: changeStatus } = usePostChanges();
 
   const fetchProfile = useCallback(async () => {
     try {
       const res = await api.get("/profile/me");
       const sortedPosts = [...(res.data.posts || [])].sort(
-        (a: Post, b: Post) => b.unix_timestamp - a.unix_timestamp
+        (a: Post, b: Post) => b.unix_timestamp - a.unix_timestamp,
       );
       setProfile({ ...res.data, posts: sortedPosts });
       setBio(res.data.bio || "");
-    } catch (e) {
-      console.error("Error fetching profile:", e);
+    } catch (error) {
+      console.error("Error fetching profile:", error);
     }
   }, []);
 
   const fetchSaved = useCallback(async () => {
     try {
       const res = await api.get("/posts/saved");
-      setSavedPosts((res.data.posts || []).sort(
-        (a: Post, b: Post) => b.unix_timestamp - a.unix_timestamp
-      ));
-    } catch (e) {
-      console.error("Error fetching saved posts:", e);
+      setSavedPosts(
+        [...(res.data.posts || [])].sort(
+          (a: Post, b: Post) => b.unix_timestamp - a.unix_timestamp,
+        ),
+      );
+    } catch (error) {
+      console.error("Error fetching saved posts:", error);
     }
   }, []);
 
   const fetchDrafts = useCallback(async () => {
     try {
       const res = await api.get("/posts/drafts");
-      setDrafts((res.data.drafts || []).sort(
-        (a: Post, b: Post) => b.unix_timestamp - a.unix_timestamp
-      ));
-    } catch (e) {
-      console.error("Error fetching drafts:", e);
+      setDrafts(
+        [...(res.data.drafts || [])].sort(
+          (a: Post, b: Post) => b.unix_timestamp - a.unix_timestamp,
+        ),
+      );
+    } catch (error) {
+      console.error("Error fetching drafts:", error);
     }
   }, []);
 
@@ -79,46 +86,48 @@ export default function ProfilePage() {
 
   const publishDraft = async (postId: number) => {
     if (!token) return;
+
     try {
       await api.post(`/posts/drafts/publish/${postId}`, {});
       setDrafts((previous) => previous.filter((draft) => draft.id !== postId));
       void fetchProfile();
       void fetchDrafts();
-    } catch (e) {
-      console.error("Error publishing draft:", e);
+    } catch (error) {
+      console.error("Error publishing draft:", error);
     }
   };
 
   const handleBioUpdate = async () => {
     if (!token) return;
+
     try {
       await api.put("/profile/me", { bio });
       void fetchProfile();
-    } catch (e) {
-      console.error("Error updating bio:", e);
+    } catch (error) {
+      console.error("Error updating bio:", error);
     }
   };
 
   const handleImageUpload = async () => {
     if (!token || !selectedFile) return;
+
     const formData = new FormData();
     formData.append("file", selectedFile);
+
     try {
       await api.post("/profile/me/upload-profile-pic", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       void fetchProfile();
-    } catch (e) {
-      console.error("Image upload failed:", e);
+    } catch (error) {
+      console.error("Image upload failed:", error);
     }
   };
 
-  // ── Post interaction handlers ──────────────────────────────────────────
-  // usePostActions expects a setter shaped like `(prev => next) => void`. We
-  // fan it out to both `profile.posts` and `savedPosts` so a reaction on either
-  // tab updates the counts everywhere the post appears.
-  const setPosts = useCallback((fn: (prev: Post[]) => Post[]) => {
-    setProfile((prev) => (prev ? { ...prev, posts: fn(prev.posts) } : prev));
+  const setPosts = useCallback((fn: (previous: Post[]) => Post[]) => {
+    setProfile((previous) =>
+      previous ? { ...previous, posts: fn(previous.posts) } : previous,
+    );
     setSavedPosts(fn);
   }, []);
 
@@ -127,26 +136,82 @@ export default function ProfilePage() {
 
   if (!token) {
     return (
-      <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
-        <p>Please <a href="/login">log in</a> to view your profile.</p>
+      <div style={{ padding: 20, maxWidth: 600, margin: "auto" }}>
+        <p>please <a href="/login">log in</a> to view your profile.</p>
       </div>
     );
   }
 
+  function keepSaved(post: Post) {
+    setSavedPosts((previous) =>
+      previous.some((item) => item.id === post.id)
+        ? previous.map((item) =>
+            item.id === post.id ? { ...item, saved_by_me: true } : item,
+          )
+        : [post, ...previous],
+    );
+  }
+
+  const renderPost = (post: Post, index: number) => (
+    <PostCard
+      key={post.id}
+      post={post}
+      index={index}
+      {...actions}
+      {...replyProps}
+      changes={changes}
+      onReactionChange={(result) => {
+        setPosts((previous) =>
+          previous.map((item) =>
+            item.id === post.id
+              ? {
+                  ...item,
+                  reactions: result.reactions,
+                  my_reaction: result.mine,
+                }
+              : item,
+          ),
+        );
+      }}
+      onSaveForLater={() => {
+        keepSaved({ ...post, saved_by_me: true });
+
+        setProfile((previous) =>
+          previous
+            ? {
+                ...previous,
+                posts: previous.posts.map((item) =>
+                  item.id === post.id ? { ...item, saved_by_me: true } : item,
+                ),
+              }
+            : previous,
+        );
+
+        setSavedRevision((value) => value + 1);
+      }}
+      onToggleSave={async (postId) => {
+        const saved = await actions.onToggleSave(postId);
+
+        if (saved) {
+          keepSaved({ ...post, saved_by_me: true });
+        } else if (post.saved_by_me) {
+          // The existing toggle returns false for both errors and unsaves.
+          // Reconcile against the server before removing the card.
+          await fetchSaved();
+        }
+
+        setSavedRevision((value) => value + 1);
+        return saved;
+      }}
+    />
+  );
+
   const renderPostList = (posts: Post[], emptyMessage: string) => {
     const visible = changes.list(posts);
+
     return visible.length > 0 ? (
       <div className="rs-feed-list">
-        {visible.map((post, index) => (
-          <PostCard
-            key={post.id || index}
-            post={post}
-            index={index}
-            {...actions}
-            {...replyProps}
-            changes={changes}
-          />
-        ))}
+        {visible.map(renderPost)}
       </div>
     ) : (
       <p>{emptyMessage}</p>
@@ -154,11 +219,14 @@ export default function ProfilePage() {
   };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
+    <div style={{ padding: 20, maxWidth: 600, margin: "auto" }}>
       <FloatingButtons />
+
       <h2>Your Profile</h2>
+
       <p style={{ margin: "0 0 12px" }}>
-        <Link href="/profile/customize">Customize your profile</Link>: colours, font, banner and Top Friends.
+        <Link href="/profile/customize">Customize your profile</Link>
+        {": colours, font, banner and Top Friends."}
       </p>
 
       <ProfileHeader
@@ -207,10 +275,13 @@ export default function ProfilePage() {
       )}
 
       {activeTab === "saved" && (
-        <>
-          <h3>Saved</h3>
-          {renderPostList(savedPosts, "No saved posts yet.")}
-        </>
+        <SavedPosts
+          posts={savedPosts}
+          renderPost={renderPost}
+          visiblePosts={(posts) => changes.list(posts)}
+          onKeepSaved={keepSaved}
+          refreshKey={savedRevision}
+        />
       )}
 
       {activeTab === "drafts" && (

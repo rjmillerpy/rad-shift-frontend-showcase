@@ -46,7 +46,7 @@ describe("RadioPage", () => {
   it("lists what's up next, warned posts by their warning", async () => {
     await act(async () => { render(<RadioPage />); });
     const upNext = await screen.findByRole("region", { name: "Up next" });
-    expect(upNext).toHaveTextContent("@user2: Content warning: violence");
+    expect(upNext).toHaveTextContent("@user2: content warning: violence");
     expect(upNext).not.toHaveTextContent("Graphic words");
   });
 
@@ -54,7 +54,8 @@ describe("RadioPage", () => {
     Object.assign(window, { speechSynthesis: undefined });
     delete (window as { speechSynthesis?: unknown }).speechSynthesis;
     await act(async () => { render(<RadioPage />); });
-    expect(await screen.findByRole("status")).toHaveTextContent(/can't read aloud/);
+    // Post toolbars carry their own quiet status lines; this is the page's.
+    expect(await screen.findByText(/can't read aloud/)).toHaveAttribute("role", "status");
     fireEvent.click(screen.getByRole("button", { name: "Next post" }));
     expect(within(screen.getByTestId("now-playing")).getByRole("note")).toHaveTextContent("violence");
   });

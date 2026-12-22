@@ -61,7 +61,7 @@ export default function AgoraSettingsPage() {
         <label key={s} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
           <input type="radio" name="sort_by" value={s} checked={settings.sort_by === s}
             onChange={() => setSettings((p) => ({ ...p, sort_by: s }))} data-testid={`sort-${s}`} />
-          <span style={{ textTransform: "capitalize" }}>{s.replace("_", " ")}</span>
+          <span>{s.replace("_", " ")}</span>
         </label>
       ))}
 
@@ -70,7 +70,7 @@ export default function AgoraSettingsPage() {
         {(["classic", "dark", "retro", "modern"] as const).map((t) => (
           <button key={t} onClick={() => setSettings((p) => ({ ...p, theme: t }))} data-testid={`theme-${t}`}
             style={{
-              padding: "6px 14px", borderRadius: 4, cursor: "pointer", fontSize: 12, textTransform: "capitalize",
+              padding: "6px 14px", borderRadius: 4, cursor: "pointer", fontSize: 12,
               border: settings.theme === t ? "2px solid #2d5f4a" : "1px solid #ccc",
               background: t === "classic" ? "#e8e0d0" : t === "dark" ? "#1a1a2e" : t === "retro" ? "#c0d8c0" : "#fff",
               color: t === "dark" ? "#e0e0e0" : "#333",

@@ -9,6 +9,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import api from "@/lib/api";
 import axios from "axios";
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 jest.mock("axios");
@@ -25,6 +26,7 @@ jest.mock("next/link", () => {
 });
 
 import Home from "@/app/lame/page";
+import { openMore, plainSave } from "../../test-utils/postToolbar";
 
 const makePost = (overrides: any = {}) => ({
   id: 1,
@@ -124,8 +126,8 @@ describe("Feed flow integration", () => {
       expect(screen.getByText("Likeable")).toBeInTheDocument();
     });
 
-    // Click "Show interactions" to reveal action buttons
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Click "more" to reveal action buttons
+    openMore();
 
     // Like
     fireEvent.click(screen.getByTitle("Like"));
@@ -196,7 +198,7 @@ describe("Feed flow integration", () => {
       expect(screen.getByText("Share me")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Share"));
 
     await waitFor(() => {
@@ -217,13 +219,13 @@ describe("Feed flow integration", () => {
       expect(screen.getByText("Quotable post")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Quote"));
 
     // Quote action opens the composer modal with the quote preview
     await waitFor(() => {
       expect(screen.getByText("Create Post")).toBeInTheDocument();
-      expect(screen.getByText(/Quoting @testuser/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/Quoting @testuser/))).toBeInTheDocument();
     });
   });
 
@@ -247,7 +249,7 @@ describe("Feed flow integration", () => {
       expect(screen.getByText("Post with replies")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Show replies"));
 
     await waitFor(() => {
@@ -307,11 +309,11 @@ describe("Feed flow integration", () => {
       expect(screen.getByText("Action post")).toBeInTheDocument();
     });
 
-    // Click "Show interactions" to reveal action buttons
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Click "more" to reveal action buttons
+    openMore();
 
     // Test save
-    fireEvent.click(screen.getByTitle("Save (and download media/screenshot)"));
+    plainSave();
     await waitFor(() => {
       expect(mockedApi.post).toHaveBeenCalledWith(
         expect.stringContaining("/posts/save/1")
@@ -332,8 +334,8 @@ describe("Feed flow integration", () => {
       expect(screen.getByText("Sloppy post")).toBeInTheDocument();
     });
 
-    // Click "Show interactions" to reveal action buttons
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Click "more" to reveal action buttons
+    openMore();
 
     // Open slop modal
     fireEvent.click(screen.getByTitle("Mark as Slop"));

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import api from "@/lib/api";
@@ -26,7 +26,7 @@ export default function MessagesApp() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [tab, setTab] = useState<Tab>(params.get("tab") === "requests" ? "requests" : "chats");
   const [openId, setOpenId] = useState<number | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ReactNode>("");
 
   const refresh = useCallback(async () => {
     try {
@@ -61,7 +61,7 @@ export default function MessagesApp() {
         setOpenId(res.data.id);
         await refresh();
       } catch (e) {
-        setError(errorDetail(e, `Couldn't message ${to}`));
+        setError(errorDetail(e, "") || <>Couldn&apos;t message <span className="keep-case">{to}</span></>);
       }
     })();
   }, [device, params, refresh]);
@@ -102,7 +102,7 @@ export default function MessagesApp() {
                   onClick={() => setOpenId(c.id)}
                   style={{ width: "100%", textAlign: "left", padding: 10, border: "none", borderBottom: "1px solid #eee", background: "none", color: "var(--ink)", cursor: "pointer", fontWeight: c.unread ? 700 : 400 }}
                 >
-                  {c.username}
+                  <span className="keep-case">{c.username}</span>
                   {c.status === "request" && c.requested_by_me && <span style={{ color: "var(--muted)" }}> · request sent</span>}
                   {c.unread > 0 && <span style={{ color: "var(--accent)" }}> · {c.unread} new</span>}
                 </button>

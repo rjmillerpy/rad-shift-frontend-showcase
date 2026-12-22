@@ -47,7 +47,7 @@ export default function JoinByLinkPage() {
   return (
     <main style={{ padding: 20, maxWidth: 560, margin: "auto" }}>
       <FloatingButtons />
-      <h1>{preview ? `Join ${preview.name}?` : "Group chat invite"}</h1>
+      <h1>{preview ? <>Join <span className="keep-case">{preview.name}</span>?</> : "Group chat invite"}</h1>
       {!signedIn && (
         <p>You&apos;ve been invited to a group chat. <Link href="/login">Log in</Link> or <Link href="/signup">sign up</Link>, then open this link again.</p>
       )}

@@ -45,7 +45,7 @@ export function PostTooltip({ post, x, y, onReact, onClose }: PostTooltipProps) 
       <div style={{ marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
         <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
           style={{ width: 20, height: 20, objectFit: "cover", clipPath: HEX_AVATAR_CLIP }} />
-        <Link href={`/profile/${post.username}`} style={{ color: "#d4c5a9", textDecoration: "none", fontWeight: "bold" }}>
+        <Link className="keep-case" href={`/profile/${post.username}`} style={{ color: "#d4c5a9", textDecoration: "none", fontWeight: "bold" }}>
           @{post.username}
         </Link>
       </div>

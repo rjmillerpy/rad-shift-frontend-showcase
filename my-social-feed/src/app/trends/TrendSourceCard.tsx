@@ -28,7 +28,7 @@ function TrendSourceCard({ bundle }: Props) {
     <section style={cardStyle} aria-labelledby={`trends-${bundle.source}`}>
       <header style={headerStyle}>
         <div>
-          <h2 id={`trends-${bundle.source}`} style={{ ...titleStyle, color: accent }}>
+          <h2 id={`trends-${bundle.source}`} className="keep-case" style={{ ...titleStyle, color: accent }}>
             {bundle.label}
           </h2>
           <p style={subtitleStyle}>
@@ -56,8 +56,8 @@ function TrendRow({ item, accent }: { item: SourceTrends["items"][number]; accen
   const body = (
     <>
       <span style={{ ...rankStyle, color: accent }}>#{item.rank}</span>
-      <span style={keywordStyle}>{item.keyword}</span>
-      {item.volume && <span style={volumeStyle}>{item.volume}</span>}
+      <span className="keep-case" style={keywordStyle}>{item.keyword}</span>
+      {item.volume && <span className="keep-case" style={volumeStyle}>{item.volume}</span>}
     </>
   );
   if (item.url) {

@@ -21,9 +21,9 @@ function Reading({ post, index, interactions }: { post: Post | undefined; index:
   if (!post) return <p style={{ color: THEME.muted, fontStyle: "italic", margin: 0 }}>The stars are quiet today.</p>;
   return (
     <SafePost post={post} index={index} interactions={interactions} variant={index === 0 ? "standard" : "compact"} coverBackground="#1d2550">
-      <p style={{ margin: "0 0 6px", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{post.text}</p>
+      <p className="keep-case" style={{ margin: "0 0 6px", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{post.text}</p>
       <div className="rs-post-byline" style={{ fontSize: 12 }}>
-        as told by <Link href={`/profile/${post.username}`} style={{ color: "inherit" }}>@{post.username}</Link>
+        as told by <Link className="keep-case" href={`/profile/${post.username}`} style={{ color: "inherit" }}>@{post.username}</Link>
       </div>
     </SafePost>
   );

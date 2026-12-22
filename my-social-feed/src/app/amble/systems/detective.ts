@@ -85,12 +85,13 @@ export function deskBrief(
   detective: TownDetective,
   state: CaseState | null,
 ): BriefEntry[] {
-  if (!state) return ["No case today: it takes three people posting."];
+  if (!state) return ["no case today: it takes three people posting."];
 
   const { case: current } = state;
 
   return [
-    `${current.title}, case no. ${current.number}.`,
+    // The title is generated entirely from site copy, including saved cases.
+    `${current.title.toLowerCase()}, case no. ${current.number}.`,
     { evidence: current.mystery },
     ...current.suspects.map(
       (suspect, index) =>

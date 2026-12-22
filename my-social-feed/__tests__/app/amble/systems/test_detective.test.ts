@@ -175,7 +175,7 @@ describe("suspectAt and deskBrief", () => {
 
     const brief = deskBrief(TOWN_DETECTIVE, state);
 
-    expect(brief[0]).toBe(`${state.case.title}, case no. ${state.case.number}.`);
+    expect(brief[0]).toBe(`${state.case.title.toLowerCase()}, case no. ${state.case.number}.`);
     expect(brief[1]).toEqual({ evidence: state.case.mystery });
 
     expect(brief.slice(2, 5)).toEqual(
@@ -184,7 +184,58 @@ describe("suspectAt and deskBrief", () => {
       ),
     );
 
-    expect(brief[5]).toBe("Who wrote it?");
+    expect(brief[5]).toBe("who wrote it?");
+  });
+
+  it("lowercases a saved site's case title without changing usernames or evidence", () => {
+    const state = todaysCase([
+      post(1, "BookWorm"),
+      post(2, "NightOwl"),
+      post(3, "ReaderABC"),
+    ], DAY)!;
+
+    const mystery = {
+      ...state.case.mystery,
+      text: "My Favourite Book",
+    };
+
+    const saved = {
+      ...state,
+      case: {
+        ...state.case,
+        title: "The Case of the Missing Teaspoon",
+        number: 123,
+        mystery,
+      },
+    };
+
+    const brief = deskBrief(TOWN_DETECTIVE, saved);
+
+    expect(brief[0]).toBe("the case of the missing teaspoon, case no. 123.");
+    expect(brief[1]).toEqual({ evidence: mystery });
+    expect(brief.slice(2, 5)).toEqual(
+      saved.case.suspects.map((suspect, index) =>
+        `@${suspect} is ${TOWN_DETECTIVE.witnesses[index].where}.`,
+      ),
+    );
+    expect(saved.case.title).toBe("The Case of the Missing Teaspoon");
+    expect(saved.case.mystery.text).toBe("My Favourite Book");
+  });
+
+  it("keeps cleared and solved usernames in their original case", () => {
+    const state = todaysCase([
+      post(1, "BookWorm"),
+      post(2, "NightOwl"),
+      post(3, "ReaderABC"),
+    ], DAY)!;
+
+    const innocent = state.case.suspects.find((name) => name !== state.case.culprit)!;
+
+    expect(deskBrief(TOWN_DETECTIVE, { ...state, cleared: [innocent] })[5])
+      .toBe(`not @${innocent}. keep looking.`);
+
+    expect(deskBrief(TOWN_DETECTIVE, { ...state, solved: true })[5])
+      .toBe(`case closed: it was @${state.case.culprit}.`);
   });
 
   it("preserves safety metadata and keeps evidence out of plain-text brief entries", () => {
@@ -193,7 +244,7 @@ describe("suspectAt and deskBrief", () => {
     const mystery: Post = {
       ...state.case.mystery,
       text: "Evidence behind the warning",
-      content_warning: "spiders",
+      content_warning: "TV Spoilers",
       ai_label: "author",
       community_note: { id: 1, text: "Needs context.", source_url: null },
     };
@@ -215,14 +266,15 @@ describe("suspectAt and deskBrief", () => {
 
   it("says there's no case on a quiet day", () => {
     expect(deskBrief(TOWN_DETECTIVE, null)).toEqual([
-      "No case today: it takes three people posting.",
+      "no case today: it takes three people posting.",
     ]);
   });
 
-  it("tags an AI-labelled statement", () => {
-    expect(statementText({ text: "hi", ai_label: "author" }))
-      .toBe("[AI-generated] hi");
+  it("tags an AI-labelled statement without changing the author's words", () => {
+    expect(statementText({ text: "Hello There", ai_label: "author" }))
+      .toBe("[AI-generated] Hello There");
 
-    expect(statementText({ text: "hi", ai_label: null })).toBe("hi");
+    expect(statementText({ text: "Hello There", ai_label: null }))
+      .toBe("Hello There");
   });
 });

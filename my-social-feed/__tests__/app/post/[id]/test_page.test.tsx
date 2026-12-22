@@ -4,6 +4,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import api from "@/lib/api";
+import { fullText } from "../../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -20,6 +21,7 @@ jest.mock("next/link", () => {
 });
 
 import PostDetailPage from "@/app/post/[id]/page";
+import { openMoreWhenReady, plainSave } from "../../../../test-utils/postToolbar";
 
 const makePost = (overrides: any = {}) => ({
   id: 42,
@@ -153,10 +155,10 @@ describe("PostDetailPage", () => {
     render(<PostDetailPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Quoting @bob/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/Quoting @bob/))).toBeInTheDocument();
       expect(screen.getByText(/Original post/)).toBeInTheDocument();
       // Quoted post links to its detail page
-      const quoteLink = screen.getByText(/Quoting @bob/).closest("a");
+      const quoteLink = screen.getByText(fullText(/Quoting @bob/)).closest("a");
       expect(quoteLink).toHaveAttribute("href", "/post/99");
     });
   });
@@ -190,7 +192,7 @@ describe("PostDetailPage", () => {
     });
   });
 
-  it("shows interactions (PostActions) always visible without toggle", async () => {
+  it("shows the toolbar at once, with like, repost and share one tap away under more", async () => {
     mockedApi.get.mockImplementation((url: string) => {
       if (url.includes("/replies")) return Promise.resolve({ data: { replies: [] } });
       return Promise.resolve({ data: { post: makePost() } });
@@ -198,8 +200,9 @@ describe("PostDetailPage", () => {
 
     render(<PostDetailPage />);
 
+    await openMoreWhenReady();
+
     await waitFor(() => {
-      // PostActions should be visible without clicking "Show interactions"
       expect(screen.getByTitle("Like")).toBeInTheDocument();
       expect(screen.getByTitle("Repost")).toBeInTheDocument();
       expect(screen.getByTitle("Share")).toBeInTheDocument();
@@ -231,6 +234,8 @@ describe("PostDetailPage", () => {
 
     render(<PostDetailPage />);
 
+    await openMoreWhenReady();
+
     await waitFor(() => {
       expect(screen.getByTitle("Like")).toBeInTheDocument();
     });
@@ -253,6 +258,8 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockResolvedValue({ data: { share_url: "/posts/42", shares: 6 } });
 
     render(<PostDetailPage />);
+
+    await openMoreWhenReady();
 
     await waitFor(() => {
       expect(screen.getByTitle("Share")).toBeInTheDocument();
@@ -346,6 +353,7 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockResolvedValue({ data: { reposts: 4, action: "re-posted" } });
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Repost")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Repost"));
     await waitFor(() => {
@@ -365,7 +373,7 @@ describe("PostDetailPage", () => {
 
     render(<PostDetailPage />);
     await waitFor(() => expect(screen.getByTitle("Save (and download media/screenshot)")).toBeInTheDocument());
-    fireEvent.click(screen.getByTitle("Save (and download media/screenshot)"));
+    plainSave();
     await waitFor(() => {
       expect(mockedApi.post).toHaveBeenCalledWith(
         expect.stringContaining("/posts/save/42")
@@ -382,6 +390,7 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockResolvedValue({ data: { status: "ok" } });
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Mark as Slop")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Mark as Slop"));
     await waitFor(() => expect(screen.getByText("Mark as Slop", { selector: "h4" })).toBeInTheDocument());
@@ -403,6 +412,7 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockResolvedValue({ data: { status: "ok" } });
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Report")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Report"));
     await waitFor(() => expect(screen.getByText("Report Post")).toBeInTheDocument());
@@ -441,6 +451,7 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockRejectedValue(new Error("Network error"));
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Like")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Like"));
     await waitFor(() => {
@@ -457,6 +468,7 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockRejectedValue(new Error("Network error"));
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Repost")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Repost"));
     await waitFor(() => {
@@ -473,6 +485,7 @@ describe("PostDetailPage", () => {
     mockedApi.post.mockRejectedValue(new Error("Network error"));
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Share")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Share"));
     await waitFor(() => {
@@ -490,7 +503,7 @@ describe("PostDetailPage", () => {
 
     render(<PostDetailPage />);
     await waitFor(() => expect(screen.getByTitle("Save (and download media/screenshot)")).toBeInTheDocument());
-    fireEvent.click(screen.getByTitle("Save (and download media/screenshot)"));
+    plainSave();
     await waitFor(() => {
       expect(console.error).toHaveBeenCalledWith("Save failed", expect.any(Error));
     });
@@ -504,6 +517,7 @@ describe("PostDetailPage", () => {
     });
 
     render(<PostDetailPage />);
+    await openMoreWhenReady();
     await waitFor(() => expect(screen.getByTitle("Mark as Slop")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Mark as Slop"));
     await waitFor(() => expect(screen.getByText("Submit")).toBeInTheDocument());
@@ -521,7 +535,7 @@ describe("PostDetailPage", () => {
     render(<PostDetailPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Reposted by bob, charlie/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/Reposted by bob, charlie/))).toBeInTheDocument();
     });
   });
 

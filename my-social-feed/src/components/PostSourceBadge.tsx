@@ -12,7 +12,7 @@ export default function PostSourceBadge({ source }: Props) {
   if (source.url) {
     return (
       <a
-        className="rs-source rs-link"
+        className="rs-source rs-link keep-case"
         href={source.url}
         target="_blank"
         rel="noopener noreferrer"
@@ -23,5 +23,5 @@ export default function PostSourceBadge({ source }: Props) {
     );
   }
 
-  return <span className="rs-source">{source.label}</span>;
+  return <span className="rs-source keep-case">{source.label}</span>;
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { QuotedPost } from "@/types/post";
-import { quotedBrief } from "@/components/feedMode/postSafety";
+import { QuotedBrief } from "@/components/feedMode/BriefText";
 import { Surface } from "@/components/softtouch/Surface";
 
 type Props = {
@@ -26,10 +26,6 @@ export default function QuotedPostPreview({
 
   if (!quotedPost) return null;
 
-  const text = quotedBrief(quotedPost);
-  const preview = !full && text.length > QUOTE_TRUNCATE_AT
-    ? `${text.slice(0, QUOTE_TRUNCATE_AT)}…`
-    : text;
 
   return (
     <Link
@@ -38,8 +34,8 @@ export default function QuotedPostPreview({
       onClick={(event) => event.stopPropagation()}
     >
       <Surface surfaceRole="well" className="rs-inset">
-        <strong>Quoting @{quotedPost.username}</strong>
-        <div className="rs-quote-copy">❝{preview}❞</div>
+        <strong>Quoting <span className="keep-case">@{quotedPost.username}</span></strong>
+        <div className="rs-quote-copy">❝<QuotedBrief quoted={quotedPost} limit={full ? undefined : QUOTE_TRUNCATE_AT} />❞</div>
       </Surface>
     </Link>
   );

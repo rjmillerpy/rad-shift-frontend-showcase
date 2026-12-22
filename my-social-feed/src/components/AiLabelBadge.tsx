@@ -1,3 +1,4 @@
+import Acronyms from "@/components/Acronyms";
 import type { AiLabel } from "@/types/post";
 
 const REASONS: Record<AiLabel, string> = {
@@ -11,7 +12,7 @@ export default function AiLabelBadge({ label }: { label: AiLabel | null | undefi
 
   return (
     <p className="rs-ai">
-      <strong>AI-generated</strong> <span>· {REASONS[label]}</span>
+      <strong className="keep-case">AI-generated</strong> <span>· <Acronyms text={REASONS[label]} /></span>
     </p>
   );
 }

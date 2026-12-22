@@ -10,9 +10,12 @@ import type { Post } from "@/types/post";
 
 type Labelled = Pick<Post, "content_warning" | "ai_label">;
 
-/** "Content warning: …" for a post that has one, else null. */
+/** Site copy shared by plain-text and React brief views. */
+export const WARNING_PREFIX = "content warning:";
+
+/** "content warning: …" for a post that has one, else null. */
 export function warningLabel(post: Labelled): string | null {
-  return post.content_warning ? `Content warning: ${post.content_warning}` : null;
+  return post.content_warning ? `${WARNING_PREFIX} ${post.content_warning}` : null;
 }
 
 /** What a brief view may print for the post: its words (or the given excerpt), or its warning. */

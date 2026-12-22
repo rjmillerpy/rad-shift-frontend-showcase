@@ -40,7 +40,7 @@ export default function InvitationCard({ invitation: inv, onJoined, onChanged }:
 
   return (
     <section style={card} aria-label={`Invitation to ${inv.name}`}>
-      <p style={{ marginTop: 0 }}><strong>{inv.invited_by}</strong> {WHY[inv.kind]} <strong>{inv.name}</strong></p>
+      <p style={{ marginTop: 0 }}><strong className="keep-case">{inv.invited_by}</strong> {WHY[inv.kind]} <strong className="keep-case">{inv.name}</strong></p>
       <p style={quiet}>{inv.member_count} {inv.member_count === 1 ? "person" : "people"} in it now</p>
       {inv.has_someone_i_blocked && <p style={quiet}>Someone you&apos;ve blocked is in this chat.</p>}
       <RulesList rules={inv.rules} />

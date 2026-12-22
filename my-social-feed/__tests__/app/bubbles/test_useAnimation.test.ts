@@ -58,7 +58,7 @@ describe("useAllTopics", () => {
   it("builds 2 feed bubbles followed by the 18 general topics", () => {
     const bubbles = renderHook(() => useAllTopics(VIEW, none)).result.current;
     expect(bubbles).toHaveLength(20);
-    expect(bubbles.filter((b) => b.isFeed).map((b) => b.label)).toEqual(["Algo", "Following"]);
+    expect(bubbles.filter((b) => b.isFeed).map((b) => b.label)).toEqual(["my algo", "Following"]);
     expect(bubbles.filter((b) => b.isFeed).every((b) => b.size === 90)).toBe(true);
   });
 
@@ -72,8 +72,8 @@ describe("useAllTopics", () => {
   });
 
   it("never hides feed topics", () => {
-    expect(labels({ custom_topics: [], hidden_topics: ["Algo", "Following"] })).toEqual(
-      expect.arrayContaining(["Algo", "Following"]),
+    expect(labels({ custom_topics: [], hidden_topics: ["my algo", "Following"] })).toEqual(
+      expect.arrayContaining(["my algo", "Following"]),
     );
   });
 

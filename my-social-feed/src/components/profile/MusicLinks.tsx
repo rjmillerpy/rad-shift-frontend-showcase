@@ -53,7 +53,7 @@ export default function MusicLinks({ links, song, username }: Props) {
             <li key={link.url}>
               <a href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc"
                 style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 13, textDecoration: "none", border: "1px solid var(--profile-accent)", color: "var(--profile-text)", background: "var(--profile-card)" }}>
-                ♫ {link.service_name} · {KIND_LABEL[link.kind]}
+                ♫ <span className="keep-case">{link.service_name}</span> · {KIND_LABEL[link.kind]}
               </a>
             </li>
           ))}

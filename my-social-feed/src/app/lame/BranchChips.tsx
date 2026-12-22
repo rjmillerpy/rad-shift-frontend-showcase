@@ -28,8 +28,8 @@ export default function BranchChips({ branches, onFollow }: Readonly<Props>) {
         <li key={topic}>
           <Panel className="rs-branch rs-row rs-between">
             <div className="rs-grow">
-              <strong>#{topic}</strong>
-              <span className="rs-small">via #{via} · {posts} posts</span>
+              <strong className="keep-case">#{topic}</strong>
+              <span className="rs-small">via <span className="keep-case">#{via}</span> · {posts} posts</span>
             </div>
             <SocialButton
               icon="plus"

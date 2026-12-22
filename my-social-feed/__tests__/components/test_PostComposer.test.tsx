@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import PostComposer from '@/components/PostComposer';
 import api from '@/lib/api';
 import type { Post } from '@/types/post';
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -116,7 +117,7 @@ describe('PostComposer', () => {
   it('displays quote preview when quotePreview is set', () => {
     const quotePost = makeQuotePost();
     render(<PostComposer {...defaultProps} quotePreview={quotePost} quotePostId={42} />);
-    expect(screen.getByText('Quoting @quoteduser')).toBeInTheDocument();
+    expect(screen.getByText(fullText('Quoting @quoteduser'))).toBeInTheDocument();
     expect(screen.getByText('This is the quoted post text')).toBeInTheDocument();
   });
 

@@ -1,4 +1,5 @@
 "use client";
+import Acronyms from "@/components/Acronyms";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import api from "@/lib/api";
@@ -91,7 +92,7 @@ export default function WidgetsPage() {
                 cursor: "pointer", fontSize: 13, fontFamily: "inherit", transition: "all 0.15s",
               }}
             >
-              {cat}
+              <Acronyms text={cat} />
             </button>
           ))}
         </div>
@@ -113,8 +114,8 @@ export default function WidgetsPage() {
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <span style={{ fontSize: 28 }}>{w.icon_emoji || "\u{1F9E9}"}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.title}</div>
-                        <div style={{ fontSize: 12, color: textSecondary }}>by {w.author_username}</div>
+                        <div className="keep-case" style={{ fontWeight: 600, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.title}</div>
+                        <div style={{ fontSize: 12, color: textSecondary }}>by <span className="keep-case">{w.author_username}</span></div>
                       </div>
                     </div>
                     <p style={{ margin: 0, fontSize: 13, color: textSecondary, lineHeight: 1.4, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>

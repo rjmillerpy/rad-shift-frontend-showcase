@@ -64,6 +64,7 @@ export function LedgerCell({
   return (
     <div
       data-testid={testId}
+      className="keep-case"
       onClick={onClick}
       onDoubleClick={(e) => { e.stopPropagation(); onStartEdit(); }}
       style={{

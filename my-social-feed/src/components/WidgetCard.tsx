@@ -34,10 +34,10 @@ function WidgetCard({ widget, defaultWidth = 400, defaultHeight = 300 }: WidgetC
       <div style={{ padding: "10px 14px", display: "flex", alignItems: "center", gap: 8, borderBottom: `1px solid ${border}` }}>
         <span style={{ fontSize: 22 }}>{widget.icon_emoji || "\u{1F9E9}"}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Link href={`/widgets/${widget.id}`} style={{ fontWeight: 600, fontSize: 14, color: textPrimary, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>
+          <Link className="keep-case" href={`/widgets/${widget.id}`} style={{ fontWeight: 600, fontSize: 14, color: textPrimary, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>
             {widget.title}
           </Link>
-          <div style={{ fontSize: 11, color: textSecondary }}>by {widget.author_username}</div>
+          <div style={{ fontSize: 11, color: textSecondary }}>by <span className="keep-case">{widget.author_username}</span></div>
         </div>
         <span style={{
           fontSize: 11,
@@ -53,7 +53,7 @@ function WidgetCard({ widget, defaultWidth = 400, defaultHeight = 300 }: WidgetC
 
       {/* Description */}
       {widget.description && (
-        <div style={{ padding: "6px 14px", fontSize: 12, color: textSecondary, lineHeight: 1.4, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+        <div className="keep-case" style={{ padding: "6px 14px", fontSize: 12, color: textSecondary, lineHeight: 1.4, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
           {widget.description}
         </div>
       )}

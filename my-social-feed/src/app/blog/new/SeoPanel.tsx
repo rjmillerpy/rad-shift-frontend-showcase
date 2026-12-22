@@ -32,12 +32,12 @@ export default function SeoPanel({
         aria-expanded={open}
         onClick={onToggle}
       >
-        {open ? "▼" : "▶"} SEO Settings
+        {open ? "▼" : "▶"} <span className="keep-case">SEO</span> Settings
       </SocialButton>
       {open && (
         <Panel data-testid="seo-panel" className="rs-blog-card rs-stack">
           <div className="st-field-label">
-            <label htmlFor={`${fieldId}-seo-title`}>SEO Title</label>
+            <label htmlFor={`${fieldId}-seo-title`}><span className="keep-case">SEO</span> Title</label>
             <Surface surfaceRole="well">
               <input
                 id={`${fieldId}-seo-title`}
@@ -72,7 +72,7 @@ export default function SeoPanel({
           </div>
 
           <div className="st-field-label">
-            <label htmlFor={`${fieldId}-url-slug`}>URL Slug</label>
+            <label htmlFor={`${fieldId}-url-slug`}><span className="keep-case">URL</span> Slug</label>
             <div className="rs-row">
               <span className="rs-small">/blog/</span>
               <Surface surfaceRole="well" className="rs-grow">

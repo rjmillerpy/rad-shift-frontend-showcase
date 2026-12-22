@@ -152,7 +152,7 @@ function Visit() {
   if (status === "missing" || !avatar) {
     return (
       <div className="amble-surface amble-entry" data-testid="amble-first-visit">
-        <div className="amble-entry-brand">RADSHIFT</div>
+        <div className="amble-entry-brand keep-case">RADSHIFT</div>
         <h1>Amble</h1>
         <p>Take a walk through town and discover your feeds.</p>
         <AvatarPreview avatar={DEFAULT_AVATAR} scale={0.85} />
@@ -241,9 +241,9 @@ function Visit() {
 
       {!touchOnly && (
         <footer className="amble-footer">
-          <span>Arrow keys / WASD to walk</span>
-          <span>Shift to dash outdoors</span>
-          <span>E to discover</span>
+          <span>Arrow keys / <span className="keep-case">WASD</span> to walk</span>
+          <span><span className="keep-case">Shift</span> to dash outdoors</span>
+          <span><span className="keep-case">E</span> to discover</span>
         </footer>
       )}
 
@@ -283,28 +283,28 @@ function Visit() {
             </dl>
           ) : (
             <dl className="amble-controls">
-              <dt>Arrow keys or WASD</dt>
+              <dt>Arrow keys or <span className="keep-case">WASD</span></dt>
               <dd>Walk and face a person or place.</dd>
 
-              <dt>Shift while moving</dt>
+              <dt><span className="keep-case">Shift</span> while moving</dt>
               <dd>Dash a short distance outdoors.</dd>
 
-              <dt>E</dt>
+              <dt className="keep-case">E</dt>
               <dd>Use the highlighted target. Stand on stairs or an exit to use them.</dd>
 
-              <dt>Space</dt>
+              <dt className="keep-case">Space</dt>
               <dd>Read the next post when the reading area has focus.</dd>
 
-              <dt>Enter</dt>
+              <dt className="keep-case">Enter</dt>
               <dd>Open a venue or close dialogue from the reading area.</dd>
 
-              <dt>Enter or Space on a button</dt>
+              <dt><span className="keep-case">Enter</span> or <span className="keep-case">Space</span> on a button</dt>
               <dd>Activate that button.</dd>
 
-              <dt>Escape</dt>
+              <dt className="keep-case">Escape</dt>
               <dd>Close the current menu, panel or feed.</dd>
 
-              <dt>Tab</dt>
+              <dt className="keep-case">Tab</dt>
               <dd>Move between controls. Select the town canvas to resume walking.</dd>
 
               <dt>Map</dt>

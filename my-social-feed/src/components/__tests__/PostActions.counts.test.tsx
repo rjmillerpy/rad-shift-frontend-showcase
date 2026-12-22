@@ -3,8 +3,9 @@
 import React from "react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
 import PostActions from "../PostActions";
+import { moreMenu, openMore } from "../../../test-utils/postToolbar";
 
 jest.mock("@/lib/postCapture", () => ({
   sanitizeFilename: jest.fn(),
@@ -93,16 +94,21 @@ describe("PostActions reaction counts", () => {
         </div>,
       );
 
-      const like = screen.getByRole("button", { name: "Like" });
+      openMore();
+      const like = moreMenu().getByRole("button", { name: "Like" });
       const count = within(like).getByText("1");
 
       expect(like.classList.contains("rs-action")).toBe(true);
       expect(count.classList.contains("rs-action-count")).toBe(true);
-      expect(count.previousElementSibling?.classList.contains("icon-cap"))
+      // In the "more" menu each key reads cap, caption, count.
+      expect(count.previousElementSibling?.classList.contains("rs-action-caption"))
+        .toBe(true);
+      expect(count.previousElementSibling?.previousElementSibling?.classList.contains("icon-cap"))
         .toBe(true);
 
+      // Like now lives in the toolbar's "more" menu, whatever the variant.
       expect(like.closest(".rs-actions")?.getAttribute("data-variant"))
-        .toBe(variant);
+        .toBe("menu");
 
       expect(css).toContain(`[data-variant="${variant}"]`);
     },
@@ -189,7 +195,8 @@ describe("PostActions reaction counts", () => {
   it("does not add count spacing when counts are hidden", () => {
     render(<PostActions {...props} variant="standard" hideCounts />);
 
-    const like = screen.getByRole("button", { name: "Like" });
+    openMore();
+      const like = moreMenu().getByRole("button", { name: "Like" });
 
     expect(like.querySelector(".rs-action-count")).toBeNull();
     expect(like.querySelector(".icon-cap")).toBeTruthy();

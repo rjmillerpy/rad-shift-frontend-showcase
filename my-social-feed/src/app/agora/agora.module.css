@@ -1,4 +1,5 @@
 .forum {
+  --forum-muted:#39443f;
   min-height:100vh;
   min-width:0;
   background:#e8e0d0;
@@ -170,7 +171,7 @@
 .labels,
 .stats,
 .date {
-  color:#514f48;
+  color:var(--forum-muted);
   font-size:13px;
   font-variant-numeric:tabular-nums;
 }
@@ -239,7 +240,7 @@
 
 .empty {
   padding:24px;
-  color:#514f48;
+  color:var(--forum-muted);
   text-align:center;
 }
 
@@ -276,13 +277,14 @@
 
 .pagination button:disabled {
   background:#e5dfd1;
-  color:#56524a;
+  color:var(--forum-muted);
+  opacity:1;
   cursor:default;
 }
 
 .footer {
   padding:18px 0;
-  color:#514f48;
+  color:var(--forum-muted);
   text-align:center;
   font-size:13px;
 }

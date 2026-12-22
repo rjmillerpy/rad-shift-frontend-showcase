@@ -19,6 +19,35 @@
     line-height: 1.5;
     margin: 0;
     padding: 0;
+    text-transform: lowercase;
+    --ui-text-transform: lowercase;
+  }
+
+  /* Form controls can reset inherited casing in browser styles and Preflight. */
+  button,
+  select,
+  optgroup,
+  option,
+  input:is([type="button"], [type="submit"], [type="reset"]) {
+    text-transform: inherit;
+  }
+
+  /* Preserve entered values, filenames, editable content and literal text. */
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]),
+  code,
+  kbd,
+  pre,
+  samp {
+    text-transform: none;
+  }
+
+  /* Placeholder copy belongs to the UI, even inside a case-preserving field. */
+  input::placeholder,
+  textarea::placeholder,
+  input::file-selector-button {
+    text-transform: var(--ui-text-transform);
   }
 
   input,
@@ -132,5 +161,13 @@
     .share-button.clicked {
       animation: none;
     }
+  }
+}
+
+@layer utilities {
+  /* Preserve authored casing throughout this subtree. */
+  .keep-case {
+    text-transform: none;
+    --ui-text-transform: none;
   }
 }

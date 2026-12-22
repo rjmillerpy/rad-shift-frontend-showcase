@@ -31,6 +31,7 @@ export default function FormulaBar({ coord, rowNumber, cellText }: Props) {
     >
       <div
         data-testid="ledger-name-box"
+        className="keep-case"
         style={{
           width: COORD_WIDTH_PX,
           height: HEIGHT_PX,
@@ -57,6 +58,7 @@ export default function FormulaBar({ coord, rowNumber, cellText }: Props) {
       </div>
       <div
         data-testid="ledger-formula-content"
+        className="keep-case"
         style={{
           flex: 1,
           padding: "0 8px",

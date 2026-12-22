@@ -24,7 +24,7 @@ export default function CanvasEditor({ onSaved }: Props) {
   const [canvas, setCanvas] = useState<Canvas>({ html: "", css: "" });
   const [undo, setUndo] = useState<Canvas | null>(null);
   const [preview, setPreview] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<React.ReactNode>("");
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export default function CanvasEditor({ onSaved }: Props) {
     if (!template) return;
     setUndo(canvas);
     setCanvas({ html: template.html, css: template.css });
-    setStatus(`Started from "${template.name}". Not saved yet.`);
+    setStatus(<>Started from &quot;<span className="keep-case">{template.name}</span>&quot;. Not saved yet.</>);
   };
 
   const save = async (next: Canvas, done: string) => {
@@ -63,7 +63,7 @@ export default function CanvasEditor({ onSaved }: Props) {
 
   return (
     <fieldset style={{ border: "1px solid #ccd", borderRadius: 8, padding: 12, display: "grid", gap: 10 }}>
-      <legend style={{ fontWeight: 600 }}>Your own page (HTML and CSS)</legend>
+      <legend style={{ fontWeight: 600 }}>Your own page (<span className="keep-case">HTML</span> and <span className="keep-case">CSS</span>)</legend>
       <p style={{ margin: 0, fontSize: 13, color: "var(--muted)" }}>
         Shown under your profile card. Anything goes visually: colours, animation, marquees, layouts.
         Scripts, forms and pictures from other sites are removed; use pictures you&apos;ve uploaded to RadShift.
@@ -81,12 +81,12 @@ export default function CanvasEditor({ onSaved }: Props) {
         )}
       </label>
       <label style={{ fontSize: 14 }}>
-        HTML <small>({canvas.html.length.toLocaleString()} / {CANVAS_MAX_CHARS.toLocaleString()})</small>
+        <span className="keep-case">HTML</span> <small>({canvas.html.length.toLocaleString()} / {CANVAS_MAX_CHARS.toLocaleString()})</small>
         <textarea value={canvas.html} maxLength={CANVAS_MAX_CHARS} spellCheck={false} style={box}
           onChange={(e) => setCanvas({ ...canvas, html: e.target.value })} />
       </label>
       <label style={{ fontSize: 14 }}>
-        CSS <small>({canvas.css.length.toLocaleString()} / {CANVAS_MAX_CHARS.toLocaleString()})</small>
+        <span className="keep-case">CSS</span> <small>({canvas.css.length.toLocaleString()} / {CANVAS_MAX_CHARS.toLocaleString()})</small>
         <textarea value={canvas.css} maxLength={CANVAS_MAX_CHARS} spellCheck={false} style={box}
           onChange={(e) => setCanvas({ ...canvas, css: e.target.value })} />
       </label>

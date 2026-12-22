@@ -5,7 +5,7 @@
 // ── Topic definitions ────────────────────────────────────────────────────────
 
 export const FEED_TOPICS = [
-  { label: "Algo", color: "#007bff", isFeed: true, tab: "algo" },
+  { label: "my algo", color: "#007bff", isFeed: true, tab: "algo" },
   { label: "Following", color: "#6f42c1", isFeed: true, tab: "following" },
 ] as const;
 

@@ -107,7 +107,7 @@ afterEach(() => {
 describe("BubblesFeedPage — Overview", () => {
   it("renders all topic bubbles", () => {
     render(<BubblesFeedPage />);
-    expect(screen.getByTitle("Algo")).toBeInTheDocument();
+    expect(screen.getByTitle("my algo")).toBeInTheDocument();
     expect(screen.getByTitle("Following")).toBeInTheDocument();
     expect(screen.getByTitle("Technology")).toBeInTheDocument();
     expect(screen.getByTitle("Music")).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("BubblesFeedPage — Overview", () => {
 
   it("feed bubbles have a distinct border and full cell size", () => {
     render(<BubblesFeedPage />);
-    const algo = screen.getByTitle("Algo");
+    const algo = screen.getByTitle("my algo");
     expect(algo).toHaveClass("bubble-topic");
     expect(algo).toHaveAttribute("data-feed", "true");
     expect(algo.parentElement!.style.getPropertyValue("--topic-size")).toBe("100%");
@@ -252,7 +252,7 @@ describe("BubblesFeedPage — Zoomed View", () => {
 
   it("Algo feed bubble fetches from /posts/algo", async () => {
     render(<BubblesFeedPage />);
-    openTopic("Algo");
+    openTopic("my algo");
 
     await waitFor(() => {
       const algoCalls = mockedApi.get.mock.calls.filter(
@@ -378,12 +378,12 @@ describe("BubblesFeedPage — Zoomed View", () => {
     });
 
     render(<BubblesFeedPage />);
-    openTopic("Algo");
+    openTopic("my algo");
 
     await waitFor(() => {
-      expect(constellation().getByText("Technology")).toBeVisible();
-      expect(constellation().getByText("Science")).toBeVisible();
-      expect(constellation().getByText("Music")).toBeVisible();
+      expect(constellation().getByText("technology")).toBeVisible();
+      expect(constellation().getByText("science")).toBeVisible();
+      expect(constellation().getByText("music")).toBeVisible();
     });
   });
 
@@ -396,8 +396,8 @@ describe("BubblesFeedPage — Zoomed View", () => {
     openTopic();
 
     await waitFor(() => {
-      expect(screen.getByText("Ai")).toBeInTheDocument();
-      expect(screen.getByText("Ml")).toBeInTheDocument();
+      expect(screen.getByText("ai")).toBeInTheDocument();
+      expect(screen.getByText("ml")).toBeInTheDocument();
     });
   });
 
@@ -410,19 +410,19 @@ describe("BubblesFeedPage — Zoomed View", () => {
     });
 
     render(<BubblesFeedPage />);
-    openTopic("Algo");
+    openTopic("my algo");
 
-    const science = await constellation().findByRole("button", { name: "Science" });
+    const science = await constellation().findByRole("button", { name: "science" });
     advance(2100);
     fireEvent.click(science);
     advance(400);
 
     await waitFor(() => {
-      expect(center().getByText("Science")).toBeVisible();
+      expect(center().getByText("science")).toBeVisible();
       expect(mockedApi.get).toHaveBeenCalledWith(
         expect.stringContaining("/search/posts"),
         expect.objectContaining({
-          params: expect.objectContaining({ q: "Science", offset: 0 }),
+          params: expect.objectContaining({ q: "science", offset: 0 }),
         }),
       );
     });
@@ -436,10 +436,10 @@ describe("BubblesFeedPage — Zoomed View", () => {
     });
 
     render(<BubblesFeedPage />);
-    openTopic("Algo");
+    openTopic("my algo");
 
     await waitFor(() => {
-      const techBubble = constellation().getByTitle("Technology");
+      const techBubble = constellation().getByTitle("technology");
       expect(techBubble.style.border).toContain("3px solid");
       expect(techBubble.closest("[data-kind]")).toHaveAttribute("data-kind", "subcategory");
     });
@@ -452,8 +452,8 @@ describe("BubblesFeedPage — Zoomed View", () => {
     await drillIntoPost();
 
     await waitFor(() => {
-      expect(screen.getByText("Ai")).toBeInTheDocument();
-      expect(screen.getByText("Robotics")).toBeInTheDocument();
+      expect(screen.getByText("ai")).toBeInTheDocument();
+      expect(screen.getByText("robotics")).toBeInTheDocument();
     });
   });
 
@@ -707,10 +707,10 @@ describe("BubblesFeedPage — Zoomed View", () => {
     expect(screen.getByTitle("Technology")).toBeVisible();
 
     advance(2100);
-    openTopic("Algo");
+    openTopic("my algo");
 
     await waitFor(() => {
-      const visited = constellation().getByTitle("Technology");
+      const visited = constellation().getByTitle("technology");
       expect(within(visited).getByTestId("visited-indicator")).toHaveTextContent("✓");
     });
   });
@@ -723,10 +723,10 @@ describe("BubblesFeedPage — Zoomed View", () => {
     });
 
     render(<BubblesFeedPage />);
-    openTopic("Algo");
+    openTopic("my algo");
 
     await waitFor(() => {
-      const scienceBubble = constellation().getByTitle("Science");
+      const scienceBubble = constellation().getByTitle("science");
       expect(scienceBubble.style.border).toContain("3px solid");
 
       const postText = screen.getByText(/Tech post about AI/);

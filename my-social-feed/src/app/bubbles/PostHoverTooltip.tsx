@@ -50,9 +50,9 @@ export default function PostHoverTooltip({ post, x, y, viewport }: Props) {
             clipPath: HEX_AVATAR_CLIP,
           }}
         />
-        <span style={{ fontWeight: "bold", color: "#aaa" }}>@{post.username}</span>
+        <span className="keep-case" style={{ fontWeight: "bold", color: "#aaa" }}>@{post.username}</span>
       </div>
-      <div style={{ whiteSpace: "pre-wrap", marginBottom: "8px" }}>{post.text}</div>
+      <div className="keep-case" style={{ whiteSpace: "pre-wrap", marginBottom: "8px" }}>{post.text}</div>
       <div style={{ fontSize: "11px", color: "#888", display: "flex", flexWrap: "wrap", gap: "6px" }}>
         <span>❤️ {post.likes} likes</span>
         <span>😂 {post.laughs ?? 0} laughs</span>

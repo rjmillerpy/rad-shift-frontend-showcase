@@ -168,8 +168,8 @@ describe("useLedgerData", () => {
       useLedgerData({ sheet: "algo", sort: "recent", typeFilter: "all", search: "", token: "t" }),
     );
     await waitFor(() => expect(result.current.rows.length).toBe(25));
-    expect(result.current.hasMore).toBe(true);
     expect(result.current.totalAvailable).toBe(40);
+    expect(result.current.hasMore).toBe(true);
     act(() => { result.current.loadMore(); });
     expect(result.current.rows.length).toBe(40);
     expect(result.current.hasMore).toBe(false);
@@ -194,17 +194,43 @@ describe("useLedgerData", () => {
 
 describe("safety labels in the grid", () => {
   it("shows a warned post's warning, never its words", () => {
-    const row = buildLedgerRow(makePost({ text: "hidden words", content_warning: "gore" }));
-    expect(row.rawText).toBe("Content warning: gore");
-    expect(row.displayText).toContain("Content warning");
+    const row = buildLedgerRow(makePost({ text: "hidden words", content_warning: "Gore" }));
+    expect(row.rawText).toBe("content warning: Gore");
+    expect(row.displayText).toContain("content warning");
+    expect(row.displayText).not.toContain("hidden words");
+  });
+
+  it("preserves the case of the author's words and username", () => {
+    const row = buildLedgerRow(makePost({ username: "BookWorm", text: "Hello World" }));
+    expect(row.rawName).toBe("BookWorm");
+    expect(row.displayName).toBe("BookWorm");
+    expect(row.rawText).toBe("Hello World");
+    expect(row.displayText).toBe("Hello World");
   });
 
   it("tags a post made with AI", () => {
-    expect(shownText(makePost({ text: "generated", ai_label: "author" }))).toBe("[AI-generated] generated");
+    expect(shownText(makePost({ text: "Generated", ai_label: "author" })))
+      .toBe("[AI-generated] Generated");
+  });
+
+  it("preserves the AI acronym and the author's mixed-case warning", () => {
+    const row = buildLedgerRow(makePost({
+      text: "Hidden Words",
+      ai_label: "author",
+      content_warning: "TV Spoilers",
+    }));
+    expect(row.rawText).toBe("[AI-generated] content warning: TV Spoilers");
+    expect(row.displayText).not.toContain("Hidden Words");
   });
 
   it("never finds a warned post by the words it hides", () => {
     const posts = [makePost({ id: 1, text: "secret spiders", content_warning: "spiders" }), makePost({ id: 2, text: "secret cats" })];
     expect(applyClientFilters(posts, "all", "secret").map((p) => p.id)).toEqual([2]);
+  });
+
+  it("still searches the visible warning without regard to case", () => {
+    const posts = [makePost({ content_warning: "TV Spoilers" })];
+    expect(applyClientFilters(posts, "all", "CONTENT WARNING: tv spoilers")).toEqual(posts);
+    expect(shownText(posts[0])).toBe("content warning: TV Spoilers");
   });
 });

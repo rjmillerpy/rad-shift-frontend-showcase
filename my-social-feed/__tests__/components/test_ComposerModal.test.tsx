@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import api from "@/lib/api";
 import ComposerModal from "@/components/ComposerModal";
 import type { Post } from "@/types/post";
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({
   __esModule: true,
@@ -82,7 +83,7 @@ describe("ComposerModal", () => {
 
   it("previews the quoted post and lets the user clear it", () => {
     const { onClearQuote, onClose } = setup({ quotePreview: quoted, quotePostId: 42 });
-    expect(screen.getByText("Quoting @bob")).toBeInTheDocument();
+    expect(screen.getByText(fullText("Quoting @bob"))).toBeInTheDocument();
     expect(screen.getByText("The post being quoted")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear quote" }));

@@ -354,8 +354,13 @@
 }
 
 .rs-access-address {
+  min-width:0;
+  max-width:100%;
   font-size:16px;
   font-weight:650;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
 }
 
 .rs-access-devices {
@@ -621,6 +626,27 @@ a.surface.st-account-link {
     font-size:17px;
   }
 
+  .rs-access-section .rs-row:has(.rs-access-address) {
+    flex-wrap:wrap;
+    row-gap:10px;
+  }
+
+  .rs-access-section .rs-row>.rs-access-address,
+  .rs-access-section .rs-row>.rs-grow:has(.rs-access-address) {
+    flex:0 0 100%;
+    min-width:0;
+    max-width:100%;
+  }
+
+  .rs-access-section .rs-access-address {
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    line-height:1.5;
+    text-wrap:balance;
+    overflow-wrap:anywhere;
+  }
+
   .rs-access-device .rs-grow {
     flex-basis:140px;
   }
@@ -652,10 +678,6 @@ a.surface.st-account-link {
     height:29px;
   }
 
-  .rs-access-form .well {
-    padding-inline:11px;
-  }
-
   .rs-access-device .rs-grow {
     flex-basis:125px;
   }
@@ -675,15 +697,9 @@ a.surface.st-account-link {
     color:CanvasText!important;
   }
 
-  .rs-access .well>.st-field,
-  .rs-access .well>.st-field::placeholder {
+  .rs-access-form .well>.st-field,
+  .rs-access-form .well>.st-field::placeholder {
     color:CanvasText!important;
     -webkit-text-fill-color:CanvasText!important;
-  }
-
-  .rs-access :is(input,button,a):focus-visible,
-  .st-account-link:focus-visible {
-    outline:3px solid Highlight!important;
-    outline-offset:3px!important;
   }
 }

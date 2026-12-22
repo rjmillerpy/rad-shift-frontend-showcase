@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import UserProfilePage from '@/app/profile/[username]/page';
 import api from '@/lib/api';
+import { openMore } from "../../../../test-utils/postToolbar";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -151,12 +152,12 @@ describe('UserProfilePage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     // Reveal PostActions
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {

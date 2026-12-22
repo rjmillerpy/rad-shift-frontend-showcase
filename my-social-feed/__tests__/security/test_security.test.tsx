@@ -33,6 +33,7 @@ import PostCard from "@/components/PostCard";
 import AuthForm from "@/components/AuthForm";
 import { proxyIfNeeded } from "@/lib/utils";
 import type { Post } from "@/types/post";
+import { openMore } from "../../test-utils/postToolbar";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -236,8 +237,8 @@ describe("XSS resistance in rendered content", () => {
         openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
 
-    // Click "Show interactions" to reveal PostActions, then toggle metadata
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Click "more" to reveal PostActions, then toggle metadata
+    openMore();
     fireEvent.click(screen.getByTitle("Toggle metadata"));
 
     expect(screen.getByText(/evil/)).toBeInTheDocument();

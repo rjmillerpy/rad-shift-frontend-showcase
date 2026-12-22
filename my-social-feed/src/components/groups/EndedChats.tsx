@@ -19,7 +19,7 @@ export default function EndedChats({ onRevived }: Readonly<{ onRevived: (chatId:
       <ul style={plainList}>
         {items?.map((chat) => (
           <li key={chat.id} style={{ padding: "6px 0" }}>
-            {chat.name} <button type="button" onClick={() => void revive(chat)}>Revive</button>
+            <span className="keep-case">{chat.name}</span> <button type="button" onClick={() => void revive(chat)}>Revive</button>
             <div style={quiet}>Deleted for good {when(chat.gone_at)}</div>
           </li>
         ))}

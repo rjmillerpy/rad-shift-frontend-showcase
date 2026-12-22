@@ -114,9 +114,9 @@ export default function TarotPage() {
                 variant="standard"
                 coverBackground="#eadfc8"
               >
-                <p className={styles.words}>{post.text}</p>
+                <p className={`${styles.words} keep-case`}>{post.text}</p>
                 <div className={styles.author}>
-                  — <Link href={`/profile/${post.username}`}>@{post.username}</Link>
+                  — <Link className="keep-case" href={`/profile/${post.username}`}>@{post.username}</Link>
                 </div>
               </SafePost>
             </article>

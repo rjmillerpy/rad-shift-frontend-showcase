@@ -4,7 +4,7 @@ import { useState } from "react";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
 import { Surface } from "@/components/softtouch/Surface";
-import { quotedBrief } from "@/components/feedMode/postSafety";
+import { QuotedBrief } from "@/components/feedMode/BriefText";
 import { QUOTED_TEXT_PREVIEW_CHARS } from "./constants";
 import ComposerBox from "./ComposerBox";
 
@@ -40,10 +40,6 @@ export default function QuoteComposer({ post, onClose }: Props) {
     }
   }
 
-  const text = quotedBrief(post);
-  const preview = text.length > QUOTED_TEXT_PREVIEW_CHARS
-    ? `${text.slice(0, QUOTED_TEXT_PREVIEW_CHARS)}…`
-    : text;
 
   return (
     <ComposerBox
@@ -61,7 +57,7 @@ export default function QuoteComposer({ post, onClose }: Props) {
       error={error}
     >
       <Surface surfaceRole="well" className="rs-inset">
-        <p className="rs-quote-copy">{preview}</p>
+        <p className="rs-quote-copy"><QuotedBrief quoted={post} limit={QUOTED_TEXT_PREVIEW_CHARS} /></p>
       </Surface>
     </ComposerBox>
   );

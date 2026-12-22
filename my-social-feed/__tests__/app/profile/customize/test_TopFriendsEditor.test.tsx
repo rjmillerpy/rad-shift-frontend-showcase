@@ -3,6 +3,7 @@ import React from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import TopFriendsEditor, { MAX_TOP_FRIENDS } from "@/app/profile/customize/TopFriendsEditor";
 import api from "@/lib/api";
+import { fullText } from "../../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), put: jest.fn() } }));
 const mockApi = api as unknown as { get: jest.Mock; put: jest.Mock };
@@ -38,7 +39,7 @@ test("add, reorder, remove and save in that order", async () => {
   const onSaved = await renderEditor();
   fireEvent.click(screen.getByRole("button", { name: "Add bob" }));
   expect(screen.queryByRole("button", { name: "Add bob" })).toBeNull();
-  expect(screen.getByText("✓ bob (added)")).toBeInTheDocument();
+  expect(screen.getByText(fullText("✓ bob (added)"))).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Move bob up" }));
   expect(chosenNames()).toEqual(["bob", "dave"]);
   fireEvent.click(screen.getByRole("button", { name: "Add carol" }));

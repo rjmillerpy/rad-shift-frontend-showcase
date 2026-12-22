@@ -26,7 +26,7 @@ export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
       {!chat && error && <p>If an admin decided this, you can <Link href="/groups">start a chat of your own</Link>.</p>}
       {chat && (
         <>
-          <h1 style={{ marginBottom: 4 }}>{chat.name}</h1>
+          <h1 className="keep-case" style={{ marginBottom: 4 }}>{chat.name}</h1>
           <p style={{ ...quiet, marginTop: 0 }}>
             {chat.members.length} {chat.members.length === 1 ? "person" : "people"} · not end-to-end encrypted{" "}
             <button type="button" aria-expanded={about} onClick={() => setAbout((on) => !on)}>{about ? "Back to messages" : "People, rules and log"}</button>

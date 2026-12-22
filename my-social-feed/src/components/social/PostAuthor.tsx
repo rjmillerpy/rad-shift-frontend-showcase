@@ -32,7 +32,7 @@ export default function PostAuthor({ post, token, onFollowToggle }: Props) {
           />
         </Link>
         <div className="rs-byline-name">
-          <Link className="rs-author" href={href}>{post.username}</Link>
+          <Link className="rs-author keep-case" href={href}>{post.username}</Link>
           <PostHistory key={post.id} post={post} />
         </div>
         {token && post.username !== undefined && !post.is_me && (
@@ -48,7 +48,7 @@ export default function PostAuthor({ post, token, onFollowToggle }: Props) {
         )}
       </header>
       {post.reposted_by && post.reposted_by.length > 0 && (
-        <p className="rs-small">Reposted by {post.reposted_by.join(", ")}</p>
+        <p className="rs-small">Reposted by <span className="keep-case">{post.reposted_by.join(", ")}</span></p>
       )}
     </>
   );

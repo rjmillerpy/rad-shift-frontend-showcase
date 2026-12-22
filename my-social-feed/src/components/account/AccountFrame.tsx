@@ -25,12 +25,12 @@ export default function AccountFrame({
           <div className="rs-console-copy">
             {entrance ? (
               <>
-                <strong className="rs-access-brand">{BRAND_NAME}</strong>
+                <strong className="rs-access-brand keep-case">{BRAND_NAME}</strong>
                 <p>One social network. The same posts, many ways to read them.</p>
               </>
             ) : (
               <>
-                <span className="rs-access-wordmark">{BRAND_NAME}</span>
+                <span className="rs-access-wordmark keep-case">{BRAND_NAME}</span>
                 <h1>{title}</h1>
               </>
             )}

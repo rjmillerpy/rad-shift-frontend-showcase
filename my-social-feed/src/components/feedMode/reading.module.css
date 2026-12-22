@@ -1,0 +1,685 @@
+.pause,
+.returnCard,
+.settings,
+.switchButton,
+.tune {
+  --reading-row: #f8f6f0;
+  --reading-ink: #23352e;
+  --reading-muted: #39443f;
+  --reading-line: #b7b2a3;
+  --reading-green: #245541;
+  --reading-deep: #173e32;
+  --reading-mint: #e2eee5;
+  --reading-key: #f5f8f6;
+  --reading-edge: #73877d;
+  --reading-shadow: #b5c5bd;
+  --reading-contrast: #fff;
+  --reading-focus: #b67c00;
+  --reading-stone:
+    linear-gradient(
+      164deg,
+      transparent 37%,
+      #c7d4ce55 38%,
+      transparent 39%
+    ),
+    linear-gradient(115deg, #fff, #e9efec 48%, #fafcfb);
+  box-sizing: border-box;
+}
+
+:global(html[data-mood="dark"]) .pause,
+:global(html[data-mood="dark"]) .returnCard,
+:global(html[data-mood="dark"]) .settings,
+:global(html[data-mood="dark"]) .switchButton,
+:global(html[data-mood="dark"]) .tune,
+:global(html[data-theme="malachite"]) .pause,
+:global(html[data-theme="malachite"]) .returnCard,
+:global(html[data-theme="malachite"]) .settings,
+:global(html[data-theme="malachite"]) .switchButton,
+:global(html[data-theme="malachite"]) .tune {
+  --reading-row: #19392e;
+  --reading-ink: #f4f6ed;
+  --reading-muted: #e4eee7;
+  --reading-line: #587564;
+  --reading-green: #b7e5c4;
+  --reading-deep: #82af90;
+  --reading-mint: #284f3e;
+  --reading-key: #244738;
+  --reading-edge: #90ae9d;
+  --reading-shadow: #0b2119;
+  --reading-contrast: #10271f;
+  --reading-focus: #f5c85a;
+  --reading-stone:
+    linear-gradient(
+      164deg,
+      transparent 37%,
+      #668a7833 38%,
+      transparent 39%
+    ),
+    linear-gradient(115deg, #19392e, #244738 48%, #19392e);
+}
+
+.headerControls,
+.tabGroup,
+.actions,
+.options,
+.settingsRow,
+.settingsSwitch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.headerControls {
+  margin-left: auto;
+  gap: 16px;
+  max-width: 100%;
+}
+
+.tabGroup {
+  gap: 9px;
+  max-width: 100%;
+}
+
+.tabGroup [role="tab"],
+.forumTabs > button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.tabGroup [role="tab"]:focus-visible,
+.forumTabs > button:focus-visible {
+  outline: 3px solid #b67c00;
+  outline-offset: 3px;
+}
+
+.switchButton,
+.equal,
+.option,
+.primary,
+.plain,
+.tune {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  color: var(--reading-green);
+  background: var(--reading-key);
+  border: 1px solid var(--reading-edge);
+  box-shadow:
+    inset 0 2px 2px #ffffff50,
+    0 3px 0 var(--reading-shadow);
+}
+
+.switchButton:focus-visible,
+.equal:focus-visible,
+.option:focus-visible,
+.primary:focus-visible,
+.plain:focus-visible,
+.tune:focus-visible {
+  outline: 3px solid var(--reading-focus);
+  outline-offset: 3px;
+}
+
+.switchButton:disabled,
+.option:disabled,
+.plain:disabled {
+  cursor: default;
+  color: var(--reading-muted);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.switchButton {
+  gap: 9px;
+  font-size: 15px;
+  padding: 8px 12px;
+  white-space: nowrap;
+  box-shadow: inset 0 2px 4px #163c3218;
+}
+
+.switchButton[aria-checked="true"] {
+  background: var(--reading-mint);
+}
+
+.track {
+  display: inline-flex;
+  width: 38px;
+  height: 23px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  background: var(--reading-muted);
+}
+
+.track::after {
+  content: "";
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--reading-contrast);
+}
+
+.switchButton[aria-checked="true"] .track {
+  background: var(--reading-green);
+  justify-content: flex-end;
+}
+
+.tune,
+.plain {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tune {
+  padding: 8px 6px;
+  font-size: 14px;
+  color: inherit;
+}
+
+.forumTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  padding: 6px;
+  background: #2c5e4b;
+  color: #fff;
+}
+
+.forumTabs > button {
+  font: inherit;
+  font-weight: 700;
+  padding: 9px 14px;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.forumTabs > button[aria-pressed="true"] {
+  background: #fff;
+  color: #204c3c;
+  box-shadow: 0 3px #a5bba4;
+}
+
+.forumTabs .tune {
+  color: #fff;
+}
+
+.forumSwitch {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+}
+
+.pause,
+.returnCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 22px;
+  border: 1px solid var(--reading-line);
+  border-radius: 9px;
+  background: var(--reading-row);
+  color: var(--reading-ink);
+  padding: 22px 26px;
+  margin: 20px 0;
+}
+
+.pauseCopy h2 {
+  margin: 0;
+  color: var(--reading-green);
+  font: 700 24px/1.25 Georgia, serif;
+}
+
+.pauseCopy p,
+.returnCopy p,
+.settings p {
+  margin: 5px 0 0;
+  color: var(--reading-muted);
+  line-height: 1.5;
+}
+
+.actions {
+  gap: 13px;
+  justify-content: center;
+}
+
+.equal {
+  min-width: 152px;
+}
+
+.forumPause {
+  display: block;
+  padding: 27px 22px 24px;
+  text-align: center;
+}
+
+.forumPause::before {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 4px;
+  background: #78977c;
+  border-radius: 3px;
+  margin: 0 auto 17px;
+}
+
+.forumPause h2 {
+  font-size: 29px;
+}
+
+.forumPause p {
+  margin: 8px 0 21px;
+}
+
+.settings {
+  margin: 24px 0;
+  padding: 19px 22px;
+  border: 1px solid var(--reading-line);
+  border-radius: 8px;
+  background: var(--reading-stone);
+  color: var(--reading-ink);
+}
+
+.settings h2,
+.settings h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.settings h2 {
+  font-size: 21px;
+  margin-bottom: 16px;
+}
+
+.settings h3 {
+  font-size: 18px;
+}
+
+.settings p {
+  font-size: 14px;
+}
+
+.settingsRow {
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.options {
+  gap: 9px;
+}
+
+.option {
+  padding: 9px 14px;
+}
+
+.option[aria-pressed="true"] {
+  background: var(--reading-mint);
+  border: 2px solid var(--reading-green);
+  box-shadow: inset 0 2px 4px #163c3220;
+}
+
+.option span {
+  margin-left: 4px;
+}
+
+.settingsSwitch {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--reading-line);
+}
+
+.returnCard {
+  margin: 0 0 20px;
+  padding: 21px 24px;
+  border-left: 5px solid #709174;
+  border-radius: 7px;
+}
+
+.returnCopy {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.returnCopy h3 {
+  margin: 0 0 7px;
+  color: var(--reading-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+}
+
+.returnCopy p {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.returnCopy p[role="alert"] {
+  margin-top: 9px;
+  color: var(--reading-ink);
+  font-weight: 600;
+}
+
+.returnSubject {
+  color: var(--reading-green);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.returnCard .actions {
+  gap: 12px;
+}
+
+.returnCard .primary {
+  padding-inline: 18px;
+  font-size: 15px;
+}
+
+.returnCard .plain {
+  padding-inline: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--reading-green);
+  color: var(--reading-contrast);
+  border-color: var(--reading-deep);
+  box-shadow:
+    0 3px 0 var(--reading-deep),
+    inset 0 2px 2px #ffffff25;
+}
+
+:global([data-reading-view="on"]) .readingTable {
+  table-layout: auto;
+}
+
+:global([data-reading-view="on"]) .readingTable tbody td {
+  padding: 22px 18px;
+  vertical-align: top;
+}
+
+:global([data-reading-view="on"]) .readingTable tbody td:first-child {
+  width: 68%;
+}
+
+.readingSubject {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.excerpt {
+  max-width: 62ch;
+  margin: 7px 0 0;
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 680px) {
+  .headerControls {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tabGroup {
+    gap: 5px;
+  }
+
+  .forumTabs {
+    gap: 5px;
+    padding: 9px 6px;
+  }
+
+  .forumTabs > button {
+    padding: 9px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .forumTabs .tune {
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+
+  .switchButton {
+    font-size: 14px;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .track {
+    width: 30px;
+    height: 21px;
+  }
+
+  .track::after {
+    width: 15px;
+    height: 15px;
+  }
+
+  .pause,
+  .forumPause {
+    display: block;
+    text-align: center;
+    padding: 22px 15px;
+  }
+
+  .pauseCopy h2 {
+    font-size: 25px;
+  }
+
+  .pauseCopy p {
+    margin: 8px 0 21px;
+  }
+
+  .pause .actions {
+    display: grid;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .pause .equal {
+    width: 100%;
+  }
+
+  .settings {
+    padding: 15px;
+    margin: 15px 0;
+  }
+
+  .settingsRow {
+    display: block;
+  }
+
+  .options {
+    margin-top: 14px;
+    gap: 7px;
+  }
+
+  .option {
+    padding: 9px 11px;
+  }
+
+  .returnCard {
+    padding: 18px 16px;
+    gap: 17px;
+  }
+
+  .returnSubject {
+    font-size: 19px;
+  }
+
+  .returnCard .actions {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .returnCard .plain {
+    padding-inline: 6px;
+  }
+
+  :global([data-reading-view="on"]) .readingTable,
+  :global([data-reading-view="on"]) .readingTable tbody {
+    display: block;
+    width: 100%;
+  }
+
+  :global([data-reading-view="on"]) .readingTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :global([data-reading-view="on"]) .readingTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 20px 15px;
+    gap: 15px 10px;
+    border-top: 1px solid #b7b2a3;
+  }
+
+  :global([data-reading-view="on"]) .readingTable tbody td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  :global([data-reading-view="on"]) .readingTable tbody td:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  :global([data-reading-view="on"]) .readingTable tbody td:last-child {
+    text-align: right;
+  }
+
+  :global([data-reading-view="on"]) .readingTable time {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .readingSubject {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 480px) {
+  .forumTabs {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 5px;
+  }
+
+  .forumTabs > button,
+  .forumTabs .tune {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .forumSwitch {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+
+  .forumSwitch .switchButton {
+    min-height: 44px;
+    padding: 8px 6px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .forumSwitch .track {
+    width: 28px;
+    height: 20px;
+  }
+
+  .forumSwitch .track::after {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 374px) {
+  .forumTabs {
+    justify-content: space-between;
+    gap: 10px 5px;
+    padding: 10px 8px;
+  }
+
+  .forumTabs > button,
+  .forumTabs .tune {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  .forumSwitch {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause,
+  .returnCard,
+  .settings,
+  .switchButton,
+  .track,
+  .track::after,
+  .option,
+  .equal,
+  .primary,
+  .plain,
+  .tune {
+    animation: none;
+    transition: none;
+  }
+}

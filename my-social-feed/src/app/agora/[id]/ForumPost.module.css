@@ -1,0 +1,183 @@
+.post {
+  --post-muted: #39443f;
+  min-width: 0;
+  padding: 23px 26px;
+  border: 1px solid #b7b2a3;
+  background: #f8f6f0;
+  color: #23352e;
+  font: 16px/1.5 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.reply {
+  background: #fff;
+  padding-left: 52px;
+  border-top: 0;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 4px;
+  font-weight: 700;
+  color: #245541;
+}
+
+.author a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #245541;
+  text-decoration: none;
+}
+
+.author a:hover {
+  text-decoration: underline;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid #85958b;
+  background: #e9efec;
+}
+
+.author time,
+.author .permalink,
+.op {
+  font-size: 14px;
+  color: var(--post-muted);
+  font-weight: 400;
+}
+
+.author .permalink {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.copy {
+  margin: 15px 0 18px;
+  max-width: 69ch;
+  font-size: 18px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.reply .copy {
+  margin: 10px 0 15px;
+  font-size: 17px;
+}
+
+.media {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+.quote {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-left: 3px solid #8faa70;
+  background: #f0eee6;
+  color: #354b40;
+  font-size: 15px;
+}
+
+.action {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  color: #245541;
+  border: 1px solid #73877d;
+  border-radius: 7px;
+  background: #f5f8f6;
+  box-shadow: 0 3px 0 #b5c5bd;
+  cursor: pointer;
+}
+
+.action[aria-pressed="true"] {
+  background: #e2eee5;
+  box-shadow: inset 0 0 0 1px #245541;
+}
+
+.action:disabled {
+  color: var(--post-muted);
+  opacity: 1;
+  cursor: default;
+  box-shadow: none;
+}
+
+.action:focus-visible,
+.author a:focus-visible,
+.replyBox textarea:focus-visible {
+  outline: 3px solid #b67c00;
+  outline-offset: 3px;
+}
+
+.replyBox {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid #b7b2a3;
+}
+
+.replyBox label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.replyBox textarea {
+  width: 100%;
+  min-height: 100px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px solid #73877d;
+  color: #23352e;
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+}
+
+.replyBox textarea::placeholder {
+  color: var(--post-muted);
+  opacity: 1;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .post,
+  .reply {
+    padding: 16px 13px;
+  }
+
+  .copy {
+    margin: 12px 0;
+    font-size: 17px;
+  }
+
+  .author {
+    column-gap: 8px;
+  }
+
+  .author .permalink {
+    font-size: 13px;
+  }
+}

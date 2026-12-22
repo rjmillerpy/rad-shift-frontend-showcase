@@ -31,7 +31,7 @@ describe("ZinePage", () => {
   it("keeps a warned clipping, picture and all, covered until asked", async () => {
     await act(async () => { render(<ZinePage />); });
     const clip = await screen.findByTestId("clipping-2");
-    expect(within(clip).getByRole("note")).toHaveTextContent("Content warning: gore");
+    expect(within(clip).getByRole("note")).toHaveTextContent("content warning: gore");
     expect(clip.querySelector('img[src="https://img.test/g.jpg"]')).toBeNull();
     fireEvent.click(within(clip).getByRole("button", { name: "Show post" }));
     expect(within(clip).getByText("Hidden words")).toBeInTheDocument();

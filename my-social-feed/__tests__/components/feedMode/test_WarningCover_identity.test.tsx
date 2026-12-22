@@ -10,6 +10,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import WarningCover from "@/components/feedMode/WarningCover";
 import SafePost from "@/components/feedMode/SafePost";
 import type { Post } from "@/types/post";
+import { fullText } from "../../../test-utils/fullText";
 
 jest.mock("@/components/PostActions", () => ({ __esModule: true, default: () => null }));
 jest.mock("@/components/CommunityNote", () => ({ __esModule: true, default: () => null }));
@@ -36,7 +37,7 @@ test("revealing one post doesn't reveal the next one swapped into the same place
 
   rerender(<Deck current={post(2, "spoilers")} />);
   expect(screen.queryByText("body 2")).not.toBeInTheDocument();
-  expect(screen.getByText("Content warning: spoilers")).toBeInTheDocument();
+  expect(screen.getByText(fullText("content warning: spoilers"))).toBeInTheDocument();
 });
 
 test("a warning added or changed while on screen covers the post again", () => {
@@ -45,6 +46,7 @@ test("a warning added or changed while on screen covers the post again", () => {
       <p>body 1</p>
     </WarningCover>,
   );
+
   fireEvent.click(screen.getByRole("button", { name: "Show post" }));
   expect(screen.getByText("body 1")).toBeInTheDocument();
 
@@ -53,8 +55,9 @@ test("a warning added or changed while on screen covers the post again", () => {
       <p>body 1</p>
     </WarningCover>,
   );
+
   expect(screen.queryByText("body 1")).not.toBeInTheDocument();
-  expect(screen.getByText("Content warning: graphic violence")).toBeInTheDocument();
+  expect(screen.getByText(fullText("content warning: graphic violence"))).toBeInTheDocument();
 });
 
 test("a post with no warning shows straight away", () => {

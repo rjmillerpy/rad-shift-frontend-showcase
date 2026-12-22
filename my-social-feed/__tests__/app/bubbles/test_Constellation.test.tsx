@@ -82,13 +82,13 @@ describe("Constellation — topic centre", () => {
     expect(onPostClick).toHaveBeenCalledWith(posts[1]);
   });
 
-  it("offers up to 3 capitalised subcategory chips and drills in as a non-feed topic", () => {
+  it("offers up to 3 subcategory chips, in the tag's own case, and drills in as a non-feed topic", () => {
     const { onTopicClick } = setup({ subcategories: ["rust", "gaming", "linux", "extra"] });
-    expect(screen.getByTitle("Rust")).toBeInTheDocument();
-    expect(screen.getByTitle("Linux")).toBeInTheDocument();
-    expect(screen.queryByTitle("Extra")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTitle("Gaming"));
-    expect(onTopicClick).toHaveBeenCalledWith({ label: "Gaming", color: "#2ecc71", isFeed: false });
+    expect(screen.getByTitle("rust")).toBeInTheDocument();
+    expect(screen.getByTitle("linux")).toBeInTheDocument();
+    expect(screen.queryByTitle("extra")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTitle("gaming"));
+    expect(onTopicClick).toHaveBeenCalledWith({ label: "gaming", color: "#2ecc71", isFeed: false });
   });
 
   it("adds micro-category chips for a known topic", () => {
@@ -143,9 +143,9 @@ describe("Constellation — post centre", () => {
 
   it("turns the post's tags into chips and drops duplicate subcategories", () => {
     setup({ selectedPost: selected, subcategories: ["Rust", "art"] });
-    expect(screen.getAllByTitle("Rust")).toHaveLength(1);
-    expect(screen.getByTitle("Gaming")).toBeInTheDocument();
-    expect(screen.getByTitle("Art")).toBeInTheDocument();
+    expect(screen.getAllByTitle("rust")).toHaveLength(1);
+    expect(screen.getByTitle("gaming")).toBeInTheDocument();
+    expect(screen.getByTitle("art")).toBeInTheDocument();
   });
 
   it("truncates a long centre post but keeps the full text as its title", () => {

@@ -4,6 +4,7 @@ import FeedState from "@/components/social/FeedState";
 import PostCover from "@/components/social/PostCover";
 import ReplyThread from "@/components/ReplyThread";
 import type { Post } from "@/types/post";
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -38,7 +39,7 @@ describe("Social feedback", () => {
         <p>The ending</p>
       </PostCover>,
     );
-    expect(screen.getByRole("note")).toHaveTextContent("Content warning: spoilers");
+    expect(screen.getByRole("note")).toHaveTextContent("content warning: spoilers");
     expect(screen.queryByText("The ending")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show post" }));
     expect(screen.getByText("The ending")).toBeInTheDocument();
@@ -83,7 +84,7 @@ describe("Social feedback", () => {
     );
 
     expect(screen.getByText("Reply number 12")).toBeInTheDocument();
-    expect(screen.getByText("in reply to @reader11")).toBeInTheDocument();
+    expect(screen.getByText(fullText("in reply to @reader11"))).toBeInTheDocument();
     expect(container.querySelectorAll('[data-level="deep"]').length).toBeGreaterThan(5);
     expect(screen.getAllByRole("article")).toHaveLength(12);
   });

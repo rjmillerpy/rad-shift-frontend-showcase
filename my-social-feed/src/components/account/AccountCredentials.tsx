@@ -71,7 +71,7 @@ function EmailSection({ account }: { account: Account }) {
       <SectionHeading icon="mail" title="Email address" id={heading} />
       <div className="rs-row rs-between">
         <div className="rs-grow">
-          <p className="rs-access-address">{account.email || "No email address set"}</p>
+          <p className="rs-access-address">{account.email ? <span className="keep-case">{account.email}</span> : "No email address set"}</p>
           {account.email && !account.email_verified && (
             <p className="rs-small">Waiting for verification</p>
           )}

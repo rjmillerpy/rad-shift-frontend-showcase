@@ -109,7 +109,7 @@ export default function WidgetSandboxPage() {
 
         {/* Controls */}
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
-          <label htmlFor="sandbox-config" style={{ fontSize: 13, color: textSecondary }}>Browser / OS:</label>
+          <label htmlFor="sandbox-config" style={{ fontSize: 13, color: textSecondary }}>Browser / <span className="keep-case">OS</span>:</label>
           <select
             id="sandbox-config"
             value={selectedIdx}
@@ -204,7 +204,7 @@ export default function WidgetSandboxPage() {
           <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginTop: 16 }}>
             <h3 style={{ margin: "0 0 12px", fontSize: 14 }}>
               Risk Assessment:{" "}
-              <span style={{ color: riskColors[analysis.risk_level] || textSecondary, textTransform: "uppercase" }}>
+              <span style={{ color: riskColors[analysis.risk_level] || textSecondary }}>
                 {analysis.risk_level}
               </span>
             </h3>

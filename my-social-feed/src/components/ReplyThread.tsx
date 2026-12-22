@@ -102,9 +102,13 @@ function ReplyInput({
         disabled={busy}
         autoFocus={nested}
       />
-      <SocialButton type="submit" disabled={busy} aria-busy={busy}>Reply</SocialButton>
+      <SocialButton type="submit" disabled={busy} aria-busy={busy}>
+        Reply
+      </SocialButton>
       {failed && (
-        <p role="alert" className="rs-error">Couldn&apos;t send your reply. Please try again.</p>
+        <p role="alert" className="rs-error">
+          Couldn&apos;t send your reply. Please try again.
+        </p>
       )}
     </form>
   );
@@ -115,11 +119,24 @@ export default function ReplyThread(props: ReplyThreadProps) {
     parentId, token, openReplies, repliesByPost, onToggleReplies,
     onFetchReplies, depth = 0, parentUsername, changes: sharedChanges, ...actions
   } = props;
+
+  const router = useRouter();
   const local = usePostChanges();
   const changes = sharedChanges ?? local.controls;
-  const [trays, setTrays] = useState<Record<number, boolean>>({});
   const [metadata, setMetadata] = useState<Record<number, boolean>>({});
   const [writing, setWriting] = useState<Record<number, boolean>>({});
+
+  function toggleComposer(postId: number) {
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    setWriting((previous) => ({
+      ...previous,
+      [postId]: !previous[postId],
+    }));
+  }
 
   if (!openReplies[parentId]) return null;
   const replies = changes.list(repliesByPost[parentId] ?? []);
@@ -127,17 +144,20 @@ export default function ReplyThread(props: ReplyThreadProps) {
   return (
     <div className="rs-thread" data-level={depth >= 3 ? "deep" : depth}>
       {!sharedChanges && local.status}
+
       {depth === 0 && replies.length === 0 && (
         <p className="rs-thread-empty">No replies yet.</p>
       )}
 
       {replies.map((reply) => {
         const open = Boolean(openReplies[reply.id]);
-        const showActions = Boolean(trays[reply.id]);
         const expanded = Boolean(metadata[reply.id]);
         const composing = Boolean(writing[reply.id]);
         const children = repliesByPost[reply.id];
-        const visibleChildren = children === undefined ? undefined : changes.list(children);
+        const visibleChildren = children === undefined
+          ? undefined
+          : changes.list(children);
+
         const mayHaveReplies =
           visibleChildren === undefined || visibleChildren.length > 0;
 
@@ -146,22 +166,32 @@ export default function ReplyThread(props: ReplyThreadProps) {
             <Panel as="article" className="rs-reply" id={`post-${reply.id}`}>
               <div className="rs-reply-author">
                 <Icon name="reply" />
-                <strong>@{reply.username}</strong>
-                {parentUsername && <span>in reply to @{parentUsername}</span>}
+                <strong className="keep-case">@{reply.username}</strong>
+                {parentUsername && (
+                  <span>
+                    in reply to{" "}
+                    <span className="keep-case">@{parentUsername}</span>
+                  </span>
+                )}
               </div>
 
               <PostHistory post={reply} />
               <AiLabelBadge label={reply.ai_label} />
               <AutomatedBadge automated={reply.automated} />
+
               <PostCover warning={reply.content_warning}>
                 <EditablePostText
-                  post={{ ...reply, parent_post_id: reply.parent_post_id ?? parentId }}
+                  post={{
+                    ...reply,
+                    parent_post_id: reply.parent_post_id ?? parentId,
+                  }}
                   token={token}
                   changes={changes}
                   subject="reply"
                 >
-                  <p className="rs-words">{reply.text}</p>
+                  <p className="rs-words keep-case">{reply.text}</p>
                 </EditablePostText>
+
                 <QuotedPostPreview
                   quotedPost={reply.quoted_post}
                   unavailable={reply.quote_unavailable}
@@ -174,58 +204,45 @@ export default function ReplyThread(props: ReplyThreadProps) {
                 </div>
               )}
 
-              <div className="rs-row">
-                {token && (
-                  <SocialButton
-                    treatment="flat"
-                    className="rs-quiet"
-                    aria-expanded={composing}
-                    onClick={() => setWriting((prev) => ({
-                      ...prev, [reply.id]: !prev[reply.id],
-                    }))}
-                  >
-                    {composing ? "Cancel" : "Reply"}
-                  </SocialButton>
-                )}
+              <PostActions
+                {...postActionState(visibleChildren === undefined
+                  ? reply
+                  : { ...reply, replies_count: visibleChildren.length })}
+                {...actions}
+                index={reply.id}
+                metadataExpanded={expanded}
+                onToggleMetadata={() => setMetadata((previous) => ({
+                  ...previous,
+                  [reply.id]: !previous[reply.id],
+                }))}
+                onToggleReplies={() => toggleComposer(reply.id)}
+                variant="compact"
+                iconSize={28}
+              />
 
-                {mayHaveReplies && (
-                  <SocialButton
-                    treatment="flat"
-                    className="rs-quiet"
-                    aria-expanded={open}
-                    onClick={() => onToggleReplies(reply.id)}
-                  >
-                    {open ? "Hide replies" : "View replies"}
-                  </SocialButton>
-                )}
+              {(mayHaveReplies || (token && composing)) && (
+                <div className="rs-row">
+                  {mayHaveReplies && (
+                    <SocialButton
+                      treatment="flat"
+                      className="rs-quiet"
+                      aria-expanded={open}
+                      onClick={() => onToggleReplies(reply.id)}
+                    >
+                      {open ? "Hide replies" : "View replies"}
+                    </SocialButton>
+                  )}
 
-                <SocialButton
-                  treatment="flat"
-                  className="rs-quiet"
-                  aria-expanded={showActions}
-                  onClick={() => setTrays((prev) => ({
-                    ...prev, [reply.id]: !prev[reply.id],
-                  }))}
-                >
-                  {showActions ? "Hide interactions" : "Show interactions"}
-                </SocialButton>
-              </div>
-
-              {showActions && (
-                <PostActions
-                  {...postActionState(visibleChildren === undefined
-                    ? reply
-                    : { ...reply, replies_count: visibleChildren.length })}
-                  {...actions}
-                  index={reply.id}
-                  metadataExpanded={expanded}
-                  onToggleMetadata={() => setMetadata((prev) => ({
-                    ...prev, [reply.id]: !prev[reply.id],
-                  }))}
-                  onToggleReplies={onToggleReplies}
-                  variant="compact"
-                  iconSize={28}
-                />
+                  {token && composing && (
+                    <SocialButton
+                      treatment="flat"
+                      className="rs-quiet"
+                      onClick={() => toggleComposer(reply.id)}
+                    >
+                      Cancel
+                    </SocialButton>
+                  )}
+                </div>
               )}
 
               {token && composing && (
@@ -235,7 +252,11 @@ export default function ReplyThread(props: ReplyThreadProps) {
                   onFetchReplies={onFetchReplies}
                   nested
                   onSent={() => {
-                    setWriting((prev) => ({ ...prev, [reply.id]: false }));
+                    setWriting((previous) => ({
+                      ...previous,
+                      [reply.id]: false,
+                    }));
+
                     if (!open) onToggleReplies(reply.id);
                   }}
                 />
@@ -254,7 +275,11 @@ export default function ReplyThread(props: ReplyThreadProps) {
       })}
 
       {depth === 0 && token && (
-        <ReplyInput token={token} replyToId={parentId} onFetchReplies={onFetchReplies} />
+        <ReplyInput
+          token={token}
+          replyToId={parentId}
+          onFetchReplies={onFetchReplies}
+        />
       )}
     </div>
   );

@@ -18,7 +18,7 @@ export default function RulePicker({ chatRules, value, onChange }: Readonly<Prop
         {chatRules.length > 0 && (
           <optgroup label="This chat's rules">
             {chatRules.map((rule, i) => (
-              <option key={rule.id} value={`chat:${rule.id}`}>{i + 1}. {rule.text}</option>
+              <option key={rule.id} className="keep-case" value={`chat:${rule.id}`}>{i + 1}. {rule.text}</option>
             ))}
           </optgroup>
         )}

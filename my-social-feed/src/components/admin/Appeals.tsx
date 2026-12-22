@@ -13,10 +13,10 @@ function AppealCard({ appeal: a, onDecide }: Readonly<{ appeal: Appeal; onDecide
   const [note, setNote] = useState("");
   return (
     <div style={box}>
-      <strong>{a.username}</strong>: {a.what}
-      {a.about && <blockquote>{a.about}</blockquote>}
+      <strong className="keep-case">{a.username}</strong>: {a.what}
+      {a.about && <blockquote className="keep-case">{a.about}</blockquote>}
       <div style={faint}>{a.rule ? `Rule: ${a.rule}. ` : ""}{a.reason}</div>
-      <p>They wrote: {a.text}</p>
+      <p>They wrote: <span className="keep-case">{a.text}</span></p>
       {a.can_decide ? (
         <>
           <label>Your answer (they&apos;ll read this)<textarea style={input} rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>

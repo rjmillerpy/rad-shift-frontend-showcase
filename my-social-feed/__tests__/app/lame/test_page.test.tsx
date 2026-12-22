@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import Home from '@/app/lame/page';
 import api from '@/lib/api';
 import axios from 'axios';
+import { fullText } from "../../../test-utils/fullText";
+import { openMore, plainSave } from "../../../test-utils/postToolbar";
 
 // Mock next/navigation
 const mockPush = jest.fn();
@@ -105,7 +107,7 @@ describe('Home Page', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Logout')).toBeInTheDocument();
-      expect(screen.getByText('Algo')).toBeInTheDocument();
+      expect(screen.getByText('my algo')).toBeInTheDocument();
       expect(screen.getByText('Following')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'New post' })).toBeInTheDocument();
     });
@@ -147,9 +149,9 @@ describe('Home Page', () => {
       expect(screen.getByText('Hello world')).toBeInTheDocument();
     });
 
-    // Click "Show interactions" to reveal action buttons
+    // Click "more" to reveal action buttons
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     const likeBtn = screen.getByTitle('Like');
@@ -178,11 +180,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -211,11 +213,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -247,16 +249,15 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
-    await act(async () => {
-      fireEvent.click(screen.getByTitle('Save (and download media/screenshot)'));
-    });
+    plainSave();
+    await act(async () => {});
 
     await waitFor(() => {
       expect(mockedApi.post).toHaveBeenCalledWith(
@@ -277,11 +278,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     // Open slop modal
@@ -315,11 +316,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -329,7 +330,7 @@ describe('Home Page', () => {
     // Quote action should open the composer modal with the quote preview
     await waitFor(() => {
       expect(screen.getByText('Create Post')).toBeInTheDocument();
-      expect(screen.getByText('Quoting @alice')).toBeInTheDocument();
+      expect(screen.getByText(fullText('Quoting @alice'))).toBeInTheDocument();
     });
   });
 
@@ -376,11 +377,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -612,11 +613,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -645,11 +646,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -678,11 +679,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -711,16 +712,15 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
-    await act(async () => {
-      fireEvent.click(screen.getByTitle('Save (and download media/screenshot)'));
-    });
+    plainSave();
+    await act(async () => {});
 
     await waitFor(() => {
       // Log string comes from usePostActions hook now (was inline "Error saving post:").
@@ -745,11 +745,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -814,11 +814,11 @@ describe('Home Page', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {
@@ -842,13 +842,13 @@ describe('Home Page', () => {
       render(<Home />);
     });
 
-    // First, click "Show interactions" to reveal action buttons
+    // First, click "more" to reveal action buttons
     await waitFor(() => {
-      expect(screen.getByText('Show interactions')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Show interactions'));
+      openMore();
     });
 
     await act(async () => {

@@ -156,6 +156,7 @@ export default function ReaderPost({
       {!evidence && (
         <header className="amble-reader-byline">
           <a
+            className="keep-case"
             data-testid="amble-dialogue-speaker"
             href={`/profile/${encodeURIComponent(current.username)}`}
             target="_blank"
@@ -193,7 +194,7 @@ export default function ReaderPost({
           </div>
         ) : (
           <p
-            className="amble-reader-words"
+            className="amble-reader-words keep-case"
             data-testid="amble-dialogue-post-text"
           >
             {current.text}

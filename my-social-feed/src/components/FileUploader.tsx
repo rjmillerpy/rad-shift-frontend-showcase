@@ -165,7 +165,7 @@ export default function FileUploader({
       >
         <span>
           <span>{dragging ? "Release to upload" : "Drop files here or click to browse"}</span>
-          <small>Max {MAX_FILE_SIZE_MB}MB per file</small>
+          <small>Max {MAX_FILE_SIZE_MB}<span className="keep-case">MB</span> per file</small>
         </span>
       </SocialButton>
 
@@ -177,8 +177,8 @@ export default function FileUploader({
             <Icon name={getFileIcon(getExtension(file.name))} />
           )}
           <div>
-            <div>{file.name}</div>
-            <small role={error ? "alert" : undefined}>{error || formatSize(file.size)}</small>
+            <div className="keep-case">{file.name}</div>
+            <small role={error ? "alert" : undefined}>{error || <span className="keep-case">{formatSize(file.size)}</span>}</small>
           </div>
           <SocialButton
             className="rs-icon-only"

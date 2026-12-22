@@ -1,7 +1,19 @@
-export const NOTIFICATION_KINDS = ["like", "repost", "reply", "follow", "message_request", "chat_invite", "chat_mention"] as const;
-/** What a moderator or a chat's admins did to you: always delivered, so not in the settings. */
+export const NOTIFICATION_KINDS = [
+  "like",
+  "repost",
+  "reply",
+  "follow",
+  "message_request",
+  "chat_invite",
+  "chat_mention",
+] as const;
+
+/** These notices always arrive, independently of notification settings. */
 export type NoticeKind = "moderation" | "chat_action";
-export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+export type NotificationKind =
+  | (typeof NOTIFICATION_KINDS)[number]
+  | "reaction";
 
 export type NotificationGroup = {
   kind: NotificationKind | NoticeKind;

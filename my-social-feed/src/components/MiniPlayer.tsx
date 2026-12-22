@@ -112,6 +112,7 @@ export default function MiniPlayer() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <Link
             href={`/post/${track.postId}`}
+            className="keep-case"
             style={{ textDecoration: "none", color: "#e0e0e0", fontSize: 13, fontWeight: 600 }}
           >
             @{track.username}

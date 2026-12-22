@@ -61,7 +61,7 @@ export default function FeedChooserPage() {
         <header className="rs-console-head">
           <IconCap accent><Icon name="logo" /></IconCap>
           <div className="rs-console-copy">
-            <h1>{BRAND_NAME}</h1>
+            <h1 className="keep-case">{BRAND_NAME}</h1>
             <p>One social network. The same posts, many ways to read them.</p>
           </div>
         </header>

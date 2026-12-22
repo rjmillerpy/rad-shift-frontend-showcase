@@ -55,7 +55,7 @@ export default function LinkCard({ linkCard, source, bodyText }: Props) {
         {(sourceName || showVideoMark) && (
           <div className="rs-attribution">
             {sourceName && <span aria-hidden="true">{badge}</span>}
-            {sourceName && <span>{sourceName}</span>}
+            {sourceName && <span className="keep-case">{sourceName}</span>}
             {showVideoMark && (
               <span role="img" aria-label="Video"><Icon name="play" /></span>
             )}
@@ -63,10 +63,10 @@ export default function LinkCard({ linkCard, source, bodyText }: Props) {
         )}
 
         {title && !(description && isTitleRedundantWithBody(title, description)) && (
-          <p className="rs-preview-title">{truncateTitle(title)}</p>
+          <p className="rs-preview-title keep-case">{truncateTitle(title)}</p>
         )}
 
-        {description && <p className="rs-words">{description}</p>}
+        {description && <p className="rs-words keep-case">{description}</p>}
 
         {image && (
           <img
@@ -80,7 +80,7 @@ export default function LinkCard({ linkCard, source, bodyText }: Props) {
         )}
 
         <div className="rs-row rs-between rs-small">
-          <span>{hostname || ""}</span>
+          <span className="keep-case">{hostname || ""}</span>
           <span className="rs-cta">{cta}</span>
         </div>
       </Surface>

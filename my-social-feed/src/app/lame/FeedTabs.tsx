@@ -5,7 +5,7 @@ import { Icon, type IconName } from "@/components/softtouch/Icon";
 import { IconCap } from "@/components/softtouch/IconCap";
 
 const tabsByKey: Record<string, { label: string; icon: IconName }> = {
-  algo: { label: "Algo", icon: "sliders" },
+  algo: { label: "my algo", icon: "sliders" },
   following: { label: "Following", icon: "people" },
   random: { label: "Random", icon: "shuffle" },
   branches: { label: "Branches", icon: "branches" },

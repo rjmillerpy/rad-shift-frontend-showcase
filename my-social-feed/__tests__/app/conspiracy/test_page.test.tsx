@@ -2,6 +2,7 @@ import React from "react";
 import { act, render, screen, within } from "@testing-library/react";
 import api from "@/lib/api";
 import { feedOf, makePost } from "../_feedModeKit";
+import { fullText } from "../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -29,7 +30,7 @@ describe("ConspiracyPage", () => {
   it("keeps a warned note covered, and never strings it by its words", async () => {
     await act(async () => { render(<ConspiracyPage />); });
     const note = await screen.findByTestId("note-3");
-    expect(within(note).getByText("Content warning: spiders")).toBeInTheDocument();
+    expect(within(note).getByText(fullText("content warning: spiders"))).toBeInTheDocument();
     expect(within(note).queryByText(/Hidden/)).not.toBeInTheDocument();
     expect(screen.getByTestId("connections")).not.toHaveTextContent("user3");
   });

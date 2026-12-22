@@ -13,7 +13,7 @@ export default function Moderators() {
       {items?.length === 0 && <p>No decisions yet.</p>}
       {items?.map((m) => (
         <div key={m.username} style={box}>
-          <strong>{m.username}</strong>{m.needs_review && <strong style={{ color: "#ff9c8f" }}> · needs a review</strong>}
+          <strong className="keep-case">{m.username}</strong>{m.needs_review && <strong style={{ color: "#ff9c8f" }}> · needs a review</strong>}
           <div style={faint}>
             {m.actions} decisions · {m.overturned} of {m.appeals_decided} appeals overturned
             {m.overturned_share !== null && ` (${Math.round(m.overturned_share * 100)}%)`}

@@ -1,4 +1,5 @@
 "use client";
+import Acronyms from "@/components/Acronyms";
 import { useState, useMemo, useId } from "react";
 import { findAiClichesInPost } from "./aiCliches";
 import {
@@ -114,7 +115,7 @@ export default function SeoToolkit({
               fontWeight: activeTab === t.key ? "bold" : "normal",
               color: activeTab === t.key ? "#0056b3" : "#666",
             }}>
-            {t.label}
+            <Acronyms text={t.label} />
           </button>
         ))}
       </div>

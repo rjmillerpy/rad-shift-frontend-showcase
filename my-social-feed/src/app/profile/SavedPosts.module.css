@@ -1,0 +1,106 @@
+.saved {
+  margin-top: 20px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 12px 0;
+}
+
+.heading h3,
+.heading p {
+  margin: 0;
+}
+
+.heading p {
+  margin-left: auto;
+  color: var(--muted, #505b55);
+  font-size: 14px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  margin-bottom: 14px;
+  background: #2c5e4b;
+  border-radius: 7px;
+}
+
+.tabs button,
+.keep,
+.retry {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tabs button {
+  color: #fff;
+  border-radius: 4px;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: #fff;
+  color: #204c3c;
+  box-shadow: 0 3px #a5bba4;
+}
+
+.tabs button:focus-visible,
+.keep:focus-visible,
+.retry:focus-visible {
+  outline: 3px solid #b67c00;
+  outline-offset: 3px;
+}
+
+.item {
+  min-width: 0;
+}
+
+.keep,
+.retry {
+  color: var(--accent, #245541);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-inline: 8px;
+}
+
+.keep {
+  display: block;
+  margin: 4px 0 14px auto;
+}
+
+.keep:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.message {
+  margin: 12px 0;
+  font-size: 15px;
+}
+
+@media (max-width: 520px) {
+  .heading {
+    display: block;
+  }
+
+  .heading p {
+    margin-top: 4px;
+  }
+
+  .keep {
+    margin-left: 0;
+  }
+}

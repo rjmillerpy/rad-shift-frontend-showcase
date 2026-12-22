@@ -6,6 +6,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import api from "@/lib/api";
 import axios from "axios";
+import { openMore } from "../../test-utils/postToolbar";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 jest.mock("axios");
@@ -107,6 +108,7 @@ describe("Smoke: Critical components render", () => {
         captureElementId="post-1" onMarkSlop={jest.fn()} onReport={jest.fn()}
       />
     );
+    openMore();
     expect(screen.getByTitle("Like")).toBeInTheDocument();
     expect(screen.getByTitle("Repost")).toBeInTheDocument();
     expect(screen.getByTitle("Share")).toBeInTheDocument();
@@ -192,14 +194,14 @@ describe("Smoke: Critical user flows", () => {
     render(<Home />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Algo" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "my algo" })).toBeInTheDocument();
     });
   });
 
   it("Bubbles feed page renders without crash", () => {
     const BubblesPage = require("@/app/bubbles/page").default;
     render(<BubblesPage />);
-    expect(screen.getByTitle("Algo")).toBeInTheDocument();
+    expect(screen.getByTitle("my algo")).toBeInTheDocument();
     expect(screen.getByTitle("Technology")).toBeInTheDocument();
   });
 });

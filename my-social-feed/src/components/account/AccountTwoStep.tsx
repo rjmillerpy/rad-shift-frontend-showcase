@@ -78,7 +78,7 @@ function BackupCodeList({
       </p>
       <ul className="rs-two-step-codes" aria-label="Backup codes">
         {codes.map((code) => (
-          <li key={code}>{code}</li>
+          <li key={code} className="keep-case">{code}</li>
         ))}
       </ul>
       <div className="rs-row rs-access-confirm">
@@ -286,7 +286,7 @@ export default function AccountTwoStep({ onEnabled }: Props) {
 
           {view.step === "setup" && (
             <>
-              <p role="status">Scan this QR code with your authenticator app.</p>
+              <p role="status">Scan this <span className="keep-case">QR</span> code with your authenticator app.</p>
               <div
                 className="rs-two-step-qr"
                 role="img"

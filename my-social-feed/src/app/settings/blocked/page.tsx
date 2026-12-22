@@ -38,8 +38,8 @@ export default function BlockedPage() {
       <ul style={{ listStyle: "none", padding: 0 }}>
         {blocks?.map((b) => (
           <li key={b.username} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #eee" }}>
-            <Link href={`/profile/${encodeURIComponent(b.username)}`}>{b.username}</Link>
-            <button onClick={() => void unblock(b.username)}>Unblock {b.username}</button>
+            <Link className="keep-case" href={`/profile/${encodeURIComponent(b.username)}`}>{b.username}</Link>
+            <button onClick={() => void unblock(b.username)}>Unblock <span className="keep-case">{b.username}</span></button>
           </li>
         ))}
       </ul>

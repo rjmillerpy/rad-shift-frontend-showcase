@@ -1,19 +1,27 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import api from "@/lib/api";
 import {
   sanitizeFilename,
   extensionFromUrl,
   downloadMedia,
   capturePostScreenshot,
 } from "@/lib/postCapture";
+import { useReadingSettings } from "@/hooks/useReadingSettings";
+import type {
+  ReactionCounts,
+  ReactionKind,
+  ReactionResult,
+} from "@/types/post";
 import { Icon, type IconName } from "./softtouch/Icon";
 import { IconCap } from "./softtouch/IconCap";
 import { Surface } from "./softtouch/Surface";
 import SlopModal from "./SlopModal";
 import ReportModal from "./ReportModal";
-import MoreMenu from "./MoreMenu";
+import ResponseBar from "./ResponseBar";
+import styles from "./ResponseBar.module.css";
 
 type PostActionsProps = {
   postId: number;
@@ -25,6 +33,13 @@ type PostActionsProps = {
   repostedByMe?: boolean;
   savedByMe?: boolean;
   laughedByMe?: boolean;
+  isMe?: boolean;
+  signedIn?: boolean;
+  reactions?: ReactionCounts;
+  myReaction?: ReactionKind | null;
+  showReactionNotes?: boolean;
+  onReactionChange?: (result: ReactionResult) => void;
+  onSaveForLater?: (postId: number) => void;
   counts: {
     likes: number;
     reposts: number;
@@ -49,7 +64,6 @@ type PostActionsProps = {
   onQuote?: (postId: number) => void;
   onToggleReplies?: (postId: number) => void;
   variant?: "full" | "expanded" | "standard" | "compact";
-  /** A single disclosure for clipped tiles that cannot contain a toolbar. */
   tile?: boolean;
   hideLike?: boolean;
   hideRepost?: boolean;
@@ -61,8 +75,6 @@ type PostActionsProps = {
   hideLaugh?: boolean;
   hideCounts?: boolean;
   iconSize?: number;
-
-  /** Optional integration points for a reader inside another modal. */
   actionTestIdPrefix?: string;
   busy?: boolean;
   showZeroCounts?: boolean;
@@ -79,7 +91,6 @@ type ActionProps = {
   pressed?: boolean;
   id?: string;
   onClick: () => void;
-  caption?: boolean;
   testId?: string;
   disabled?: boolean;
 };
@@ -92,7 +103,6 @@ function Action({
   pressed,
   id,
   onClick,
-  caption,
   testId,
   disabled,
 }: ActionProps) {
@@ -114,23 +124,35 @@ function Action({
       <IconCap accent={pressed}>
         <Icon name={icon} />
       </IconCap>
-
-      {caption && <span className="rs-action-caption">{label}</span>}
-      {count !== undefined && <span className="rs-action-count">{count}</span>}
+      <span className="rs-action-caption">{label.toLowerCase()}</span>
+      {count !== undefined && count > 0 && (
+        <span className="rs-action-count">{count}</span>
+      )}
     </Surface>
   );
 }
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="rs-action-group" role="group" aria-label={label}>
-      <span aria-hidden="true">{label}</span>
-      <div className="rs-action-keys">{children}</div>
-    </div>
-  );
+type SaveState = {
+  saved: boolean;
+  count?: number;
+};
+
+function changeSaved(previous: SaveState, saved: boolean): SaveState {
+  if (previous.saved === saved) return previous;
+
+  return {
+    saved,
+    count: previous.count === undefined
+      ? undefined
+      : Math.max(0, previous.count + (saved ? 1 : -1)),
+  };
 }
 
 export default function PostActions(props: PostActionsProps) {
+  return <PostActionsInstance key={props.postId} {...props} />;
+}
+
+function PostActionsInstance(props: PostActionsProps) {
   const {
     postId,
     index,
@@ -169,24 +191,67 @@ export default function PostActions(props: PostActionsProps) {
     hideLaugh,
     actionTestIdPrefix,
     busy = false,
-    showZeroCounts = false,
     downloadOnSave = true,
     onOpenReport,
     linkTarget,
+    isMe,
+    signedIn,
+    reactions,
+    myReaction,
+    showReactionNotes,
+    onReactionChange,
+    onSaveForLater,
   } = props;
 
+  const { readingView } = useReadingSettings();
   const [slopOpen, setSlopOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const tileDialog = useRef<HTMLDialogElement>(null);
+  const tileTrigger = useRef<HTMLButtonElement>(null);
+
+  const parentSaved = Boolean(savedByMe);
+  const parentCount = counts.saves;
+
+  const [parentSnapshot, setParentSnapshot] = useState<SaveState>({
+    saved: parentSaved,
+    count: parentCount,
+  });
+
+  const [saveState, setSaveState] = useState<SaveState>({
+    saved: parentSaved,
+    count: parentCount,
+  });
+
+  // Adopt actual changes from the parent while preserving a local save
+  // across unrelated rerenders of pages that don't update their post list.
+  if (
+    parentSnapshot.saved !== parentSaved ||
+    parentSnapshot.count !== parentCount
+  ) {
+    setParentSnapshot({
+      saved: parentSaved,
+      count: parentCount,
+    });
+
+    setSaveState((previous) => ({
+      saved: parentSnapshot.saved !== parentSaved
+        ? parentSaved
+        : previous.saved,
+      count: parentSnapshot.count !== parentCount
+        ? parentCount
+        : previous.count,
+    }));
+  }
 
   const expanded = variant === "full" || variant === "expanded";
   const compact = variant === "compact";
+  const quiet = Boolean(hideCounts) || readingView;
 
-  const count = (value?: number) => {
-    if (hideCounts) return undefined;
-    if (!expanded && !showZeroCounts && !value) return undefined;
-    if (showZeroCounts && value === undefined) return undefined;
-    return value ?? 0;
-  };
+  function count(value?: number) {
+    return !quiet && value !== undefined && value > 0
+      ? value
+      : undefined;
+  }
 
   const testId = (name: string) =>
     actionTestIdPrefix ? `${actionTestIdPrefix}-${name}` : undefined;
@@ -194,246 +259,274 @@ export default function PostActions(props: PostActionsProps) {
   const size = iconSize ?? (expanded ? 34 : compact ? 28 : 30);
   const actionStyle = { "--rs-icon-size": `${size}px` } as CSSProperties;
 
-  async function handleSaveClick() {
-    const nowSaved = await onToggleSave(postId);
+  async function handleSaveClick(id: number) {
+    const previous = saveState;
+    const optimistic = changeSaved(previous, !previous.saved);
 
-    if (!downloadOnSave || savedByMe || !nowSaved) return;
+    setSaveState(optimistic);
+
+    let nowSaved: boolean;
+
+    try {
+      nowSaved = await onToggleSave(id);
+    } catch (error) {
+      setSaveState(previous);
+      throw error;
+    }
+
+    // The existing toggle returns the confirmed saved state. A successful
+    // unsave therefore returns false.
+    setSaveState((current) => changeSaved(current, nowSaved));
+
+    if (!downloadOnSave || !nowSaved) return nowSaved;
 
     const media = videoUrl || audioUrl;
 
-    if (media) {
-      const extension = extensionFromUrl(media, videoUrl ? "mp4" : "mp3");
+    try {
+      if (media) {
+        const extension = extensionFromUrl(media, videoUrl ? "mp4" : "mp3");
 
-      downloadMedia(
-        media,
-        `post_${postId}_${sanitizeFilename(posterUsername)}.${extension}`,
-      );
+        downloadMedia(
+          media,
+          `post_${id}_${sanitizeFilename(posterUsername)}.${extension}`,
+        );
+      }
+
+      await capturePostScreenshot(captureElementId, id, posterUsername);
+    } catch (error) {
+      // The server save has already succeeded.
+      console.error("Post download failed", error);
     }
 
-    await capturePostScreenshot(captureElementId, postId, posterUsername);
+    return nowSaved;
   }
 
-  const like = !hideLike && (
-    <Action
-      icon="like"
-      label="Like"
-      pressed={!!likedByMe}
-      caption={tile}
-      count={count(counts.likes)}
-      testId={testId("like")}
-      disabled={busy}
-      onClick={() => onToggleLike(postId)}
-    />
+  async function handleSaveForLater(id: number) {
+    const previous = saveState;
+
+    setSaveState(changeSaved(previous, true));
+
+    try {
+      const { data } = await api.put<{
+        saved?: boolean;
+        saves?: number;
+      }>(`/posts/save/${id}/later`);
+
+      if (data?.saved === false) {
+        throw new Error("Save for later was not confirmed");
+      }
+
+      setSaveState((current) => {
+        const confirmed = changeSaved(current, true);
+
+        return typeof data?.saves === "number"
+          ? { ...confirmed, count: data.saves }
+          : confirmed;
+      });
+    } catch (error) {
+      setSaveState(previous);
+      throw error;
+    }
+  }
+
+  function closeTile() {
+    if (tileDialog.current?.open) {
+      tileDialog.current.close();
+    }
+  }
+
+  const hasMore = Boolean(
+    !hideReport ||
+    !hideLike ||
+    !hideLaugh ||
+    !hideRepost ||
+    !hideShare ||
+    (!hideQuote && onQuote) ||
+    hasMetadata ||
+    !hideSlop,
   );
 
-  const laugh = !hideLaugh && (
-    <Action
-      icon="laugh"
-      label="Laugh"
-      pressed={!!laughedByMe}
-      caption={!expanded}
-      count={count(counts.laughs)}
-      testId={testId("laugh")}
-      disabled={busy}
-      onClick={() => onToggleLaugh(postId)}
-    />
-  );
-
-  const replies = onToggleReplies ? (
-    <Action
-      icon="chat"
-      label="Replies"
-      title="Show replies"
-      caption={tile}
-      count={count(counts.replies)}
-      onClick={() => onToggleReplies(postId)}
-    />
-  ) : !expanded ? (
-    <Surface
-      as={Link}
-      href={`/post/${postId}`}
-      surfaceRole="flat"
-      className="rs-action"
-      title="Show replies"
-      aria-label="Replies"
-      target={linkTarget}
-      rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
+  const more = hasMore ? (
+    <div
+      className="rs-actions"
+      data-variant="menu"
+      style={actionStyle}
     >
-      <IconCap><Icon name="chat" /></IconCap>
-      {tile && <span className="rs-action-caption">Replies</span>}
-
-      {count(counts.replies) !== undefined && (
-        <span className="rs-action-count">{count(counts.replies)}</span>
+      {!hideReport && (
+        <Action
+          icon="flag"
+          label="Report"
+          testId={testId("report")}
+          onClick={() => {
+            closeTile();
+            if (onOpenReport) onOpenReport();
+            else setReportOpen(true);
+          }}
+        />
       )}
-    </Surface>
-  ) : null;
 
-  const repost = !hideRepost && (
-    <Action
-      icon="repost"
-      label="Repost"
-      pressed={!!repostedByMe}
-      caption={compact}
-      count={count(counts.reposts)}
-      testId={testId("repost")}
-      disabled={busy}
-      onClick={() => onRepost(postId)}
-    />
-  );
-
-  const quote = !hideQuote && onQuote && (
-    <Action
-      icon="quote"
-      label="Quote"
-      count={count(counts.quotes)}
-      caption={!expanded}
-      onClick={() => onQuote(postId)}
-    />
-  );
-
-  const share = !hideShare && (
-    <Action
-      icon="share"
-      label="Share"
-      id={`share-btn-${postId}`}
-      caption={compact}
-      count={count(counts.shares)}
-      disabled={busy}
-      onClick={() => onShare(postId)}
-    />
-  );
-
-  const send = !hideShare && (
-    <Surface
-      as={Link}
-      href={`/groups?share=${postId}`}
-      surfaceRole="flat"
-      className="rs-action"
-      title="Send to a group chat"
-      aria-label="Send to a group chat"
-      target={linkTarget}
-      rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
-    >
-      <IconCap><Icon name="people" /></IconCap>
-
-      {!expanded && (
-        <span className="rs-action-caption">Send to a group chat</span>
+      {!hideLike && (
+        <Action
+          icon="like"
+          label="Like"
+          pressed={Boolean(likedByMe)}
+          count={count(counts.likes)}
+          testId={testId("like")}
+          disabled={busy}
+          onClick={() => onToggleLike(postId)}
+        />
       )}
-    </Surface>
-  );
 
-  const save = !hideSave && (
-    <Action
-      icon="save"
-      label="Save"
-      title={downloadOnSave ? "Save (and download media/screenshot)" : "Save"}
-      pressed={!!savedByMe}
-      count={count(counts.saves)}
-      caption={tile}
-      testId={testId("save")}
-      disabled={busy}
-      onClick={handleSaveClick}
-    />
-  );
+      {!hideLaugh && (
+        <Action
+          icon="laugh"
+          label="Laugh"
+          pressed={Boolean(laughedByMe)}
+          count={count(counts.laughs)}
+          testId={testId("laugh")}
+          disabled={busy}
+          onClick={() => onToggleLaugh(postId)}
+        />
+      )}
 
-  const tag = hasMetadata && (
-    <Action
-      icon="tag"
-      label="Tag"
-      title="Toggle metadata"
-      caption={!expanded}
-      pressed={metadataExpanded}
-      onClick={() => onToggleMetadata(index)}
-    />
-  );
+      {!hideRepost && (
+        <Action
+          icon="repost"
+          label="Repost"
+          pressed={Boolean(repostedByMe)}
+          count={count(counts.reposts)}
+          testId={testId("repost")}
+          disabled={busy}
+          onClick={() => onRepost(postId)}
+        />
+      )}
 
-  const slop = !hideSlop && (
-    <Action
-      icon="slop"
-      label="Slop"
-      title="Mark as Slop"
-      caption={!expanded}
-      count={count(counts.slop)}
-      onClick={() => setSlopOpen(true)}
-    />
-  );
+      {!hideQuote && onQuote && (
+        <Action
+          icon="quote"
+          label="Quote"
+          count={count(counts.quotes)}
+          onClick={() => onQuote(postId)}
+        />
+      )}
 
-  const report = !hideReport && (
-    <Action
-      icon="flag"
-      label="Report"
-      caption={!expanded}
-      testId={testId("report")}
-      onClick={() => {
-        if (onOpenReport) onOpenReport();
-        else setReportOpen(true);
-      }}
-    />
-  );
+      {!hideShare && (
+        <>
+          <Action
+            icon="share"
+            label="Share"
+            id={`share-btn-${postId}`}
+            count={count(counts.shares)}
+            disabled={busy}
+            onClick={() => onShare(postId)}
+          />
 
-  const overflow = (
-    <div className="rs-actions" data-variant="menu">
-      {report}
-      {tile && like}
-      {tile && replies}
-      {tile && save}
-      {laugh}
-      {compact && repost}
-      {compact && share}
-      {quote}
-      {send}
-      {tag}
-      {slop}
+          <Surface
+            as={Link}
+            href={`/groups?share=${postId}`}
+            surfaceRole="flat"
+            className="rs-action"
+            title="Send to a group chat"
+            aria-label="Send to a group chat"
+            target={linkTarget}
+            rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
+          >
+            <IconCap><Icon name="people" /></IconCap>
+            <span className="rs-action-caption">send to a group chat</span>
+          </Surface>
+        </>
+      )}
+
+      {hasMetadata && (
+        <Action
+          icon="tag"
+          label="Tag"
+          title="Toggle metadata"
+          pressed={metadataExpanded}
+          onClick={() => onToggleMetadata(index)}
+        />
+      )}
+
+      {!hideSlop && (
+        <Action
+          icon="slop"
+          label="Slop"
+          title="Mark as Slop"
+          count={count(counts.slop)}
+          onClick={() => {
+            closeTile();
+            setSlopOpen(true);
+          }}
+        />
+      )}
     </div>
-  );
+  ) : undefined;
 
-  const hasOverflow = Boolean(
-    report || laugh || quote || send || tag || slop ||
-    (compact && (repost || share)),
+  const toolbar = (
+    <ResponseBar
+      postId={postId}
+      isMe={isMe}
+      signedIn={signedIn}
+      reactions={reactions}
+      myReaction={myReaction}
+      savedByMe={saveState.saved}
+      onToggleSave={handleSaveClick}
+      saveForLater={handleSaveForLater}
+      onSaveForLater={onSaveForLater}
+      onReactionChange={onReactionChange}
+      onReply={onToggleReplies}
+      replyHref={
+        !onToggleReplies && !expanded ? `/post/${postId}` : undefined
+      }
+      replyCount={count(counts.replies)}
+      saveCount={count(saveState.count)}
+      saveTestId={testId("save")}
+      reactTestId={testId("react")}
+      hideSave={hideSave}
+      hideCounts={quiet}
+      showNotes={showReactionNotes}
+      busy={busy}
+      more={more}
+      linkTarget={linkTarget}
+      saveTitle={
+        downloadOnSave ? "Save (and download media/screenshot)" : "Save"
+      }
+    />
   );
 
   return (
     <>
       {tile ? (
-        <MoreMenu label={`More actions for @${posterUsername}`}>
-          {overflow}
-        </MoreMenu>
-      ) : expanded ? (
-        <div className="rs-actions" data-variant={variant} style={actionStyle}>
-          {(like || laugh || replies) && (
-            <Group label="Respond">
-              {like}{laugh}{replies}
-            </Group>
-          )}
+        <>
+          <button
+            ref={tileTrigger}
+            type="button"
+            className="rs-action"
+            aria-haspopup="dialog"
+            aria-label={`more actions for @${posterUsername}`}
+            style={{ minWidth: 44, minHeight: 44 }}
+            onClick={() => tileDialog.current?.showModal()}
+          >
+            more
+          </button>
 
-          {(repost || quote || share) && (
-            <Group label="Share">
-              {repost}{quote}{share}{send}
-            </Group>
-          )}
-
-          {(save || tag) && (
-            <Group label="Keep">
-              {save}{tag}
-            </Group>
-          )}
-
-          {(slop || report) && (
-            <Group label="Moderate">
-              {slop}{report}
-            </Group>
-          )}
-        </div>
-      ) : (
-        <div className="rs-actions" data-variant={variant} style={actionStyle}>
-          {like}
-          {replies}
-          {!compact && repost}
-          {!compact && share}
-          {save}
-          {hasOverflow && <MoreMenu key={postId}>{overflow}</MoreMenu>}
-        </div>
-      )}
+          <dialog
+            ref={tileDialog}
+            className={styles.tileDialog}
+            aria-label={`post actions for @${posterUsername}`}
+            onClose={() => tileTrigger.current?.focus()}
+          >
+            {toolbar}
+            <button
+              type="button"
+              style={{ minHeight: 44, minWidth: 44, marginTop: 16 }}
+              onClick={closeTile}
+            >
+              close
+            </button>
+          </dialog>
+        </>
+      ) : toolbar}
 
       {slopOpen && (
         <SlopModal

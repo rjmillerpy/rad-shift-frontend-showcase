@@ -25,7 +25,7 @@ import { usePlainFeed, type FeedTab } from "./usePlainFeed";
 import usePostChanges from "@/components/social/usePostChanges";
 
 const headings: Record<FeedTab, string> = {
-  algo: "Algo Feed",
+  algo: "my algo feed",
   following: "Following",
   random: "Random",
   branches: "Branches",

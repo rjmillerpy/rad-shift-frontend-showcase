@@ -3,6 +3,8 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import PostBody from "@/app/post/[id]/PostBody";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import type { Post } from "@/types/post";
+import { fullText } from "../../../../test-utils/fullText";
+import { openMore, pickPlainSave } from "../../../../test-utils/postToolbar";
 
 jest.mock("next/link", () => {
   const Link = ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
@@ -62,6 +64,8 @@ describe("PostBody content", () => {
     expect(screen.getByRole("link", { name: "alice" })).toHaveAttribute("href", "/profile/alice");
     expect(screen.getByText("Detailed post content")).toBeInTheDocument();
     expect(screen.getByText(new Date(1700000000 * 1000).toLocaleString())).toBeInTheDocument();
+    // Like, laugh, repost, share, quote and slop counts sit under "more".
+    openMore();
     for (const count of ["10", "4", "3", "5", "2", "6", "1", "7"]) {
       expect(screen.getByText(count)).toBeInTheDocument();
     }
@@ -83,27 +87,27 @@ describe("PostBody content", () => {
     ["a missing reposter list", undefined, null],
   ])("handles %s", (_name, reposted_by, line) => {
     setup(makePost({ reposted_by }));
-    if (line) expect(screen.getByText(line)).toBeInTheDocument();
+    if (line) expect(screen.getByText(fullText(line))).toBeInTheDocument();
     else expect(screen.queryByText(/^Reposted by/)).not.toBeInTheDocument();
   });
 
   it("links the quoted post", () => {
     setup(makePost({ quoted_post: { id: 7, username: "bob", text: "the earlier take" } }));
-    const quote = screen.getByText("Quoting @bob").closest("a");
+    const quote = screen.getByText(fullText("Quoting @bob")).closest("a");
     expect(quote).toHaveAttribute("href", "/post/7");
     expect(quote).toHaveTextContent("❝the earlier take❞");
   });
 
   it("shows a warned quote's warning, never its words", () => {
     setup(makePost({ quoted_post: { id: 7, username: "bob", text: "Hidden words", content_warning: "spiders", ai_label: "author" as const } }));
-    const quote = screen.getByText("Quoting @bob").closest("a");
-    expect(quote).toHaveTextContent("❝[AI-generated] Content warning: spiders❞");
+    const quote = screen.getByText(fullText("Quoting @bob")).closest("a");
+    expect(quote).toHaveTextContent("❝[AI-generated] content warning: spiders❞");
     expect(quote).not.toHaveTextContent("Hidden words");
   });
 
   it("covers a warned post's words and media until the reader asks, and labels AI", () => {
     setup(makePost({ text: "Hidden words", content_warning: "spiders", ai_label: "author", image_url: "https://img.test/a.jpg" }));
-    expect(screen.getByText("Content warning: spiders")).toBeInTheDocument();
+    expect(screen.getByText(fullText("content warning: spiders"))).toBeInTheDocument();
     expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
     expect(document.querySelector('img[alt="Post"]')).toBeNull();
     expect(screen.getByText(/Made with AI|AI-generated/)).toBeInTheDocument();
@@ -191,6 +195,7 @@ describe("PostBody metadata", () => {
     ["hides", {}, false],
   ])("%s the metadata toggle depending on whether there is metadata", (_name, post_metadata, shown) => {
     const { onToggleMetadata } = setup(makePost({ post_metadata }));
+    openMore();
     const toggle = screen.queryByTitle("Toggle metadata");
     expect(!!toggle).toBe(shown);
     if (toggle) {
@@ -210,6 +215,7 @@ describe("PostBody actions", () => {
     ["Show replies", "onToggleReplies"],
   ] as const)("'%s' calls %s with the post id", (title, handler) => {
     const handlers = setup();
+    if (title !== "Show replies") openMore();
     fireEvent.click(screen.getByTitle(title));
     expect(handlers[handler]).toHaveBeenCalledTimes(1);
     expect(handlers[handler]).toHaveBeenCalledWith(42);
@@ -217,7 +223,8 @@ describe("PostBody actions", () => {
 
   it("'Save' asks to toggle the save for this post", async () => {
     const { onToggleSave } = setup();
-    await act(async () => { fireEvent.click(screen.getByTitle(/^Save/)); });
+    fireEvent.click(screen.getByTitle(/^Save/));
+    await act(async () => { pickPlainSave(); });
     expect(onToggleSave).toHaveBeenCalledTimes(1);
     expect(onToggleSave).toHaveBeenCalledWith(42);
   });
@@ -228,6 +235,7 @@ describe("PostBody actions", () => {
   ] as const)("'%s' opens its dialog and submits through %s", async (title, called, notCalled, reason) => {
     const handlers = setup();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    openMore();
     fireEvent.click(screen.getByTitle(title));
     expect(screen.getByRole("combobox")).toHaveValue(reason);
 

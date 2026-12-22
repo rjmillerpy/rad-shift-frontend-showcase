@@ -77,10 +77,10 @@ export default function ReportCard({ report: r, onDone }: Readonly<{ report: Rep
   return (
     <div style={box}>
       <div style={faint}>
-        {kind.name} &middot; reported by <strong>{r.reporter_username ?? "RadShift"}</strong> &middot;{" "}
+        {kind.name} &middot; reported by <strong className="keep-case">{r.reporter_username ?? "RadShift"}</strong> &middot;{" "}
         {new Date(r.unix_timestamp * 1000).toLocaleDateString()}
       </div>
-      <div style={{ marginBottom: 8, fontSize: 14, lineHeight: 1.5 }}>
+      <div className="keep-case" style={{ marginBottom: 8, fontSize: 14, lineHeight: 1.5 }}>
         {r.preview.slice(0, PREVIEW_CHARS)}{r.preview.length > PREVIEW_CHARS ? "..." : ""}
       </div>
       {(r.target_type === "profile_canvas" || r.target_type === "story") && r.owner_username && (
@@ -93,7 +93,7 @@ export default function ReportCard({ report: r, onDone }: Readonly<{ report: Rep
       {r.image_url && (
         <img src={r.image_url} alt="Reported image" style={{ maxWidth: 160, borderRadius: 8, marginBottom: 8 }} />
       )}
-      <div style={faint}>Reason: {r.reason}</div>
+      <div style={faint}>Reason: <span className="keep-case">{r.reason}</span></div>
       {r.has_messages && messages === null && (
         <p><button type="button" style={btn("#2a2a4e")} onClick={() => void attempt(openMessages)}>Read the attached messages (this is logged)</button></p>
       )}

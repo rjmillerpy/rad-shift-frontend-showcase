@@ -59,7 +59,7 @@ function relatedItems(
 
   const categories: OrbitItem[] = [...major, ...related].map((tag) => ({
     type: "subcategory",
-    label: tag.charAt(0).toUpperCase() + tag.slice(1),
+    label: tag,
     tag,
   }));
 

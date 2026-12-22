@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 
 import React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import EngagementBar from "@/app/amble/ui/EngagementBar";
 import type { AmblePost } from "@/app/amble/data/schema";
 import { API_TIMEOUT_MS } from "@/app/amble/data/constants";
@@ -45,7 +45,32 @@ function deferNextRequest(): Deferred {
   return { resolve: (data) => resolve({ data }), reject };
 }
 
-const button = (kind: string) => screen.getByTestId(`amble-engagement-${kind}`);
+// Save sits on the toolbar; like and repost live under "more", which closes
+// after each pick, so reopen it before looking for them.
+function button(kind: string) {
+  const id = `amble-engagement-${kind}`;
+
+  if (kind !== "save" && !screen.queryByTestId(id)) {
+    fireEvent.click(screen.getByRole("button", { name: "more" }));
+  }
+
+  return screen.getByTestId(id);
+}
+
+// Like and repost toggle in one tap. Save opens the save picker, where the
+// plain choice toggles it; a disabled save opens nothing.
+function press(kind: string) {
+  fireEvent.click(button(kind));
+
+  if (kind !== "save") return;
+
+  const picker = screen.queryByRole("region", { name: "save this post" });
+  if (!picker) return;
+
+  fireEvent.click(within(picker).getByRole("button", {
+    name: /^(save just your private list|unsave remove from your private list)$/,
+  }));
+}
 
 const settle = (fn: () => void) => act(async () => {
   fn();
@@ -60,11 +85,21 @@ const KINDS = [
 function expectAction(kind: string, count: number, active: boolean) {
   const control = button(kind);
 
+  if (kind === "save") {
+    expect(control).toHaveAccessibleName(active ? "saved" : "save");
+    expect(control).toHaveTextContent(
+      new RegExp(`^${active ? "saved" : "save"}${count || ""}$`),
+    );
+    expect(control).toHaveAttribute("data-selected", String(active));
+    return;
+  }
+
   expect(control).toHaveAccessibleName(
     kind.charAt(0).toUpperCase() + kind.slice(1),
   );
 
-  expect(control).toHaveTextContent(new RegExp(`^${count}$`));
+  // A zero count isn't shown.
+  expect(control).toHaveTextContent(new RegExp(`^${kind}${Number(count) ? count : ""}$`));
   expect(control).toHaveAttribute("aria-pressed", String(active));
 }
 
@@ -126,7 +161,7 @@ describe("EngagementBar", () => {
     render(<EngagementBar post={post} />);
 
     expect(screen.queryByTestId("amble-engagement-save")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^saved?$/ })).toBeNull();
     expect(screen.getByText(/Save status unavailable/)).toBeInTheDocument();
 
     const original = screen.getByRole("link", {
@@ -146,7 +181,7 @@ describe("EngagementBar", () => {
 
       const request = deferNextRequest();
 
-      fireEvent.click(button(kind));
+      press(kind);
 
       expect(mockedPost).toHaveBeenCalledTimes(1);
       expect(mockedPost).toHaveBeenCalledWith(
@@ -176,10 +211,13 @@ describe("EngagementBar", () => {
 
     const request = deferNextRequest();
 
-    fireEvent.click(button(kind));
+    press(kind);
 
     expectPending(true);
-    expect(button(kind)).toHaveAttribute("aria-pressed", "false");
+    expect(button(kind)).toHaveAttribute(
+      kind === "save" ? "data-selected" : "aria-pressed",
+      "false",
+    );
 
     await settle(() => request.resolve({ [countField]: 0, action: "removed" }));
 
@@ -192,7 +230,7 @@ describe("EngagementBar", () => {
 
     const confirmed = deferNextRequest();
 
-    fireEvent.click(button(kind));
+    press(kind);
 
     await settle(() => confirmed.resolve({ [countField]: 8, action: onAction }));
 
@@ -200,7 +238,7 @@ describe("EngagementBar", () => {
 
     const failing = deferNextRequest();
 
-    fireEvent.click(button(kind));
+    press(kind);
 
     expectPending(true);
     expectAction(kind, 7, false);
@@ -218,7 +256,7 @@ describe("EngagementBar", () => {
 
     const retry = deferNextRequest();
 
-    fireEvent.click(button(kind));
+    press(kind);
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expectPending(true);
@@ -235,7 +273,7 @@ describe("EngagementBar", () => {
 
     const request = deferNextRequest();
 
-    fireEvent.click(button("repost"));
+    press("repost");
 
     await settle(() => request.resolve({ reposts: 3, action: "re-posted" }));
 
@@ -249,12 +287,12 @@ describe("EngagementBar", () => {
 
     const request = deferNextRequest();
 
-    fireEvent.click(button("like"));
+    press("like");
 
     expectPending(true);
 
-    fireEvent.click(button("repost"));
-    fireEvent.click(button("save"));
+    press("repost");
+    press("save");
 
     expect(mockedPost).toHaveBeenCalledTimes(1);
     expectAction("repost", 2, false);
@@ -264,7 +302,7 @@ describe("EngagementBar", () => {
 
     const next = deferNextRequest();
 
-    fireEvent.click(button("save"));
+    press("save");
 
     expect(mockedPost).toHaveBeenLastCalledWith(
       "/posts/save/42",
@@ -284,7 +322,7 @@ describe("EngagementBar", () => {
     for (const [kind, countField, onAction] of KINDS) {
       const request = deferNextRequest();
 
-      fireEvent.click(button(kind));
+      press(kind);
 
       await settle(() => request.resolve({ [countField]: 50, action: onAction }));
     }
@@ -309,7 +347,7 @@ describe("EngagementBar", () => {
 
     const request = deferNextRequest();
 
-    fireEvent.click(button("like"));
+    press("like");
 
     expect(mockedPost).toHaveBeenLastCalledWith(
       "/posts/like/43",
@@ -326,7 +364,7 @@ describe("EngagementBar", () => {
     const { rerender } = render(<EngagementBar post={makePost()} />);
     const stale = deferNextRequest();
 
-    fireEvent.click(button("like"));
+    press("like");
 
     expectPending(true);
 
@@ -342,13 +380,13 @@ describe("EngagementBar", () => {
     const { rerender } = render(<EngagementBar post={makePost()} />);
     const stale = deferNextRequest();
 
-    fireEvent.click(button("like"));
+    press("like");
 
     rerender(<EngagementBar post={makePost({ id: 43, likes: 0 })} />);
 
     const current = deferNextRequest();
 
-    fireEvent.click(button("like"));
+    press("like");
 
     expect(mockedPost).toHaveBeenLastCalledWith(
       "/posts/like/43",
@@ -374,11 +412,13 @@ describe("EngagementBar", () => {
 
     const request = deferNextRequest();
 
-    fireEvent.click(button("like"));
+    press("like");
 
     expectPending(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    if (!screen.queryByRole("group", { name: "more actions" })) {
+      fireEvent.click(screen.getByRole("button", { name: "more" }));
+    }
 
     const report = screen.getByRole("button", { name: "Report" });
 

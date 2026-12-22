@@ -142,10 +142,10 @@ export default function DeckPage() {
                   />
                 )}
 
-                <p className={styles.words}>{post.text}</p>
+                <p className={`${styles.words} keep-case`}>{post.text}</p>
 
                 <div className={styles.author}>
-                  <Link href={`/profile/${post.username}`} style={{ color: ink }}>
+                  <Link className="keep-case" href={`/profile/${post.username}`} style={{ color: ink }}>
                     @{post.username}
                   </Link>
                 </div>

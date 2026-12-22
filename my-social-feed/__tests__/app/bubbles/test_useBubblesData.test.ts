@@ -16,7 +16,7 @@ const algo: TopicDef = { label: "Algo", color: "#007bff", isFeed: true, tab: "al
 const following: TopicDef = { label: "Following", color: "#6f42c1", isFeed: true, tab: "following" };
 const tech: TopicDef = { label: "Technology", color: "#e74c3c" };
 
-/** Route api.get by URL; unknown URLs reject so a wrong endpoint fails loudly. */
+/** Route api.get by URL. Unknown URLs reject so a wrong endpoint fails loudly. */
 const routeGet = (routes: Record<string, unknown>) => {
   mockedApi.get.mockImplementation((url: string) =>
     url in routes ? Promise.resolve({ data: routes[url] }) : Promise.reject(new Error(`unexpected GET ${url}`)));
@@ -76,7 +76,9 @@ describe("useBubblesData — profile and settings", () => {
 
 describe("useBubblesData — fetchSubcategories", () => {
   it("asks the tags endpoint for a feed topic, drops the topic itself and keeps at most 4", async () => {
-    routeGet({ "/posts/tags": { tags: ["ALGO", "rust", "ai", "music", "art", "film"] } });
+    routeGet({
+      "/posts/tags": { tags: ["ALGO", "rust", "ai", "music", "art", "film"] },
+    });
     const { result } = renderHook(() => useBubblesData(null));
     await act(async () => { await result.current.fetchSubcategories(algo); });
     expect(mockedApi.get).toHaveBeenCalledWith("/posts/tags", { params: { feed: "algo", limit: 8 } });
@@ -186,11 +188,22 @@ describe("useBubblesData — fetchTopicPosts", () => {
 
 describe("useBubblesData — safety labels", () => {
   it("receives a warned post as its warning, with no media", async () => {
-    routeGet({ "/posts/algo": { posts: [rawPost(4, { content_warning: "gore", image_url: "https://img.test/x.jpg" })], has_more: false } });
+    routeGet({
+      "/posts/algo": {
+        posts: [rawPost(4, {
+          content_warning: "gore",
+          image_url: "https://img.test/x.jpg",
+        })],
+        has_more: false,
+      },
+    });
+
     const { result } = renderHook(() => useBubblesData(null));
     await act(async () => { await result.current.fetchTopicPosts(algo, 0); });
     await waitFor(() => expect(result.current.posts).toHaveLength(1));
-    expect(result.current.posts[0].text).toBe("Content warning: gore");
+
+    expect(result.current.posts[0].text).toBe("content warning: gore");
+    expect(result.current.posts[0].text).not.toContain("Post 4");
     expect(result.current.posts[0].image_url).toBeNull();
   });
 });

@@ -8,7 +8,6 @@ import PostAuthor from "@/components/social/PostAuthor";
 import PostCover from "@/components/social/PostCover";
 import EditablePostText from "@/components/social/EditablePostText";
 import usePostChanges, { type PostChanges } from "@/components/social/usePostChanges";
-import SocialButton from "@/components/social/SocialButton";
 import PostActions from "@/components/PostActions";
 import { postActionState } from "@/components/postActionState";
 import ReplyThread from "@/components/ReplyThread";
@@ -24,7 +23,7 @@ import AiLabelBadge from "@/components/AiLabelBadge";
 import AutomatedBadge from "@/components/AutomatedBadge";
 import { useSeen } from "@/hooks/useSeen";
 import { proxyIfNeeded } from "@/lib/utils";
-import type { Post } from "@/types/post";
+import type { Post, ReactionResult } from "@/types/post";
 import { FEED_IMAGE_SIZES, srcSetFor } from "@/lib/imageVariants";
 
 const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
@@ -49,6 +48,8 @@ type PostCardProps = {
   onFetchReplies: (postId: number) => Promise<void>;
   openReplies: Record<number, boolean>;
   repliesByPost: Record<number, Post[]>;
+  onSaveForLater?: (postId: number) => void;
+  onReactionChange?: (result: ReactionResult) => void;
 };
 
 function PostCard({
@@ -60,13 +61,14 @@ function PostCard({
   onFetchReplies,
   openReplies,
   repliesByPost,
+  onSaveForLater,
+  onReactionChange,
   ...actions
 }: PostCardProps) {
   const local = usePostChanges();
   const changes = sharedChanges ?? local.controls;
   const post = changes.read(original);
   const [expandedMetadata, setExpandedMetadata] = useState(false);
-  const [showActions, setShowActions] = useState(false);
   const seenRef = useSeen(token && post ? post.id : null);
 
   if (!post) return sharedChanges ? null : local.status;
@@ -78,109 +80,101 @@ function PostCard({
     <>
       {!sharedChanges && local.status}
       <Panel ref={seenRef} as="article" id={`post-${post.id}`} className="rs-post">
-      <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
-      <AiLabelBadge label={post.ai_label} />
-      <AutomatedBadge automated={post.automated} />
+        <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
+        <AiLabelBadge label={post.ai_label} />
+        <AutomatedBadge automated={post.automated} />
 
-      <PostCover key={post.id} warning={post.content_warning}>
-        {source && !linkCard && <PostSourceBadge source={source} />}
+        <PostCover key={post.id} warning={post.content_warning}>
+          {source && !linkCard && <PostSourceBadge source={source} />}
 
-        <EditablePostText
-          key={post.id}
-          post={post}
-          token={token}
-          changes={changes}
-          subject={post.parent_post_id != null ? "reply" : "post"}
-        >
-          {linkCard ? (
-            <LinkCard linkCard={linkCard} source={source} bodyText={post.text} />
-          ) : (
-            <Link href={`/post/${post.id}`} className="rs-words-link">
-              <p className="rs-words">{post.text}</p>
-            </Link>
+          <EditablePostText
+            key={post.id}
+            post={post}
+            token={token}
+            changes={changes}
+            subject={post.parent_post_id != null ? "reply" : "post"}
+          >
+            {linkCard ? (
+              <LinkCard linkCard={linkCard} source={source} bodyText={post.text} />
+            ) : (
+              <Link href={`/post/${post.id}`} className="rs-words-link">
+                <p className="rs-words keep-case">{post.text}</p>
+              </Link>
+            )}
+          </EditablePostText>
+
+          <QuotedPostPreview
+            quotedPost={post.quoted_post}
+            unavailable={post.quote_unavailable}
+          />
+
+          {post.widget && <WidgetEmbed widget={post.widget} />}
+
+          {post.image_urls && post.image_urls.length > 1 ? (
+            <div className="rs-media-slot">
+              <ImageGallery images={post.image_urls} variants={post.image_variants} />
+            </div>
+          ) : post.image_url ? (
+            <img
+              className="rs-media"
+              src={proxyIfNeeded(post.image_url)}
+              srcSet={srcSetFor(post.image_variants, post.image_url, proxyIfNeeded)}
+              sizes={FEED_IMAGE_SIZES}
+              crossOrigin="anonymous"
+              alt="Post"
+              width={800}
+              height={500}
+            />
+          ) : null}
+
+          {post.video_url && (
+            <VideoPlayer src={post.video_url} metadata={post.media_metadata} />
           )}
-        </EditablePostText>
 
-        <QuotedPostPreview
-          quotedPost={post.quoted_post}
-          unavailable={post.quote_unavailable}
-        />
-        {post.widget && <WidgetEmbed widget={post.widget} />}
+          {post.audio_url && (
+            <AudioPlayer
+              src={post.audio_url}
+              postId={post.id}
+              username={post.username}
+              text={post.text}
+              metadata={post.media_metadata}
+            />
+          )}
 
-        {post.image_urls && post.image_urls.length > 1 ? (
-          <div className="rs-media-slot">
-            <ImageGallery images={post.image_urls} variants={post.image_variants} />
-          </div>
-        ) : post.image_url ? (
-          <img
-            className="rs-media"
-            src={proxyIfNeeded(post.image_url)}
-            srcSet={srcSetFor(post.image_variants, post.image_url, proxyIfNeeded)}
-            sizes={FEED_IMAGE_SIZES}
-            crossOrigin="anonymous"
-            alt="Post"
-            width={800}
-            height={500}
-          />
-        ) : null}
-
-        {post.video_url && (
-          <VideoPlayer src={post.video_url} metadata={post.media_metadata} />
-        )}
-
-        {post.audio_url && (
-          <AudioPlayer
-            src={post.audio_url}
+          <CommunityNote
             postId={post.id}
-            username={post.username}
-            text={post.text}
-            metadata={post.media_metadata}
+            note={post.community_note}
+            canAddNote={Boolean(token) && !post.is_me}
           />
-        )}
 
-        <CommunityNote
-          postId={post.id}
-          note={post.community_note}
-          canAddNote={Boolean(token) && !post.is_me}
-        />
-      </PostCover>
+          {post.post_metadata && expandedMetadata && (
+            <div className="rs-meta">
+              <PostMetadataExpansion metadata={post.post_metadata} />
+            </div>
+          )}
 
-      {post.post_metadata && expandedMetadata && (
-        <div className="rs-meta">
-          <PostMetadataExpansion metadata={post.post_metadata} />
-        </div>
-      )}
+          <PostActions
+            {...postActionState(post)}
+            {...actions}
+            index={index}
+            signedIn={Boolean(token)}
+            metadataExpanded={expandedMetadata}
+            onToggleMetadata={() => setExpandedMetadata((previous) => !previous)}
+            showReactionNotes={Boolean(openReplies[post.id])}
+            onSaveForLater={onSaveForLater}
+            onReactionChange={onReactionChange}
+          />
+        </PostCover>
 
-      <SocialButton
-        className="rs-tray-toggle"
-        treatment="flat"
-        icon="sliders"
-        pressed={showActions}
-        aria-expanded={showActions}
-        onClick={() => setShowActions((previous) => !previous)}
-      >
-        {showActions ? "Hide interactions" : "Show interactions"}
-      </SocialButton>
-
-      {showActions && (
-        <PostActions
-          {...postActionState(post)}
+        <ReplyThread
           {...actions}
-          index={index}
-          metadataExpanded={expandedMetadata}
-          onToggleMetadata={() => setExpandedMetadata((previous) => !previous)}
+          parentId={post.id}
+          token={token}
+          openReplies={openReplies}
+          repliesByPost={repliesByPost}
+          onFetchReplies={onFetchReplies}
+          changes={changes}
         />
-      )}
-
-      <ReplyThread
-        {...actions}
-        parentId={post.id}
-        token={token}
-        openReplies={openReplies}
-        repliesByPost={repliesByPost}
-        onFetchReplies={onFetchReplies}
-        changes={changes}
-      />
       </Panel>
     </>
   );

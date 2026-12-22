@@ -4,7 +4,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
-import { AI_TAG, isAiLabelled } from "@/components/feedMode/postSafety";
+import { AiTag, WarningLabel } from "@/components/feedMode/BriefText";
+import { isAiLabelled } from "@/components/feedMode/postSafety";
 import { MOSAIC_PAGE_SIZE } from "@/lib/constants";
 import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
@@ -97,10 +98,10 @@ export default function MosaicPage() {
 
   return (
     <ModeShell
-      title="Mosaic"
+      title="mosaic"
       subtitle={
         <p className={styles.instruction}>
-          Open a tile to read the post. Use ••• for actions.
+          open a tile to read the post. use ••• for actions.
         </p>
       }
       theme={THEME}
@@ -112,7 +113,7 @@ export default function MosaicPage() {
       }}
       feed={feed}
       settingsPath="/settings/mosaic"
-      loadingText="Loading mosaic..."
+      loadingText="loading mosaic..."
     >
       <div
         ref={grid}
@@ -133,7 +134,7 @@ export default function MosaicPage() {
           const mediaLabel = covered ? "" : post.video_url
             ? "▶ Video"
             : post.audio_url
-              ? "♫ Audio"
+              ? "♫ audio"
               : (post.image_urls?.length ?? 0) > 1
                 ? `${post.image_urls?.length} photos`
                 : "";
@@ -162,7 +163,7 @@ export default function MosaicPage() {
                 data-hex-x={x}
                 data-hex-y={y}
                 href={`/post/${post.id}`}
-                aria-label={`Open post by ${post.username}`}
+                aria-label={`open post by ${post.username}`}
                 aria-describedby={`mosaic-description-${post.id}`}
                 onMouseEnter={() => setHovered(post.id)}
                 onFocus={() => setSelected(post.id)}
@@ -190,28 +191,28 @@ export default function MosaicPage() {
                   >
                     {(ai || automated) && (
                       <span className={styles.labels}>
-                        {ai && <span>{AI_TAG}</span>}
-                        {automated && <span>Automated</span>}
+                        {ai && <AiTag />}
+                        {automated && <span>automated</span>}
                       </span>
                     )}
 
-                    {covered ? (
+                    {post.content_warning ? (
                       <span
                         className={styles.words}
                         data-testid={`warning-${post.id}`}
                       >
-                        ⚠ Content warning: {post.content_warning}
+                        ⚠ <WarningLabel warning={post.content_warning} />
                       </span>
                     ) : (
                       <>
                         {mediaLabel && <span className={styles.media}>{mediaLabel}</span>}
                         {(!picture || active) && post.text && (
-                          <span className={styles.words}>{post.text}</span>
+                          <span className={`${styles.words} keep-case`}>{post.text}</span>
                         )}
                       </>
                     )}
 
-                    <span className={styles.author}>@{post.username}</span>
+                    <span className={`${styles.author} keep-case`}>@{post.username}</span>
                   </span>
                 </span>
               </Link>

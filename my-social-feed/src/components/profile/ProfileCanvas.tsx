@@ -29,7 +29,7 @@ export default function ProfileCanvas({ username }: Props) {
   return (
     <section aria-label={`${username}'s page`} style={{ marginTop: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13, marginBottom: 6, padding: "6px 10px", borderRadius: 8, background: "var(--profile-card)", color: "var(--profile-text)" }}>
-        <span style={{ flex: 1 }}>Made by @{username}</span>
+        <span style={{ flex: 1 }}>Made by <span className="keep-case">@{username}</span></span>
         <button type="button" onClick={() => setHidden(!hidden)} aria-pressed={hidden}
           style={{ fontSize: 13, padding: "3px 10px", borderRadius: 6, border: "1px solid var(--profile-accent)", background: "var(--profile-card)", color: "var(--profile-text)", cursor: "pointer" }}>
           {hidden ? "Show their page" : "Plain profile"}
@@ -37,7 +37,7 @@ export default function ProfileCanvas({ username }: Props) {
         <ReportButton endpoint={`${path}/report-canvas`} subject="profile layout" />
       </div>
       {!hidden && (
-        <div style={{ border: "1px dashed #99a", borderRadius: 10, overflow: "hidden" }}>
+        <div className="keep-case" style={{ border: "1px dashed #99a", borderRadius: 10, overflow: "hidden" }}>
           <ResizableFrame frameRef={frameRef} src={`${API_URL}${path}/canvas`} sandbox={CANVAS_SANDBOX}
             title={`${username}'s page`} initialHeight={CANVAS_START_HEIGHT} />
         </div>

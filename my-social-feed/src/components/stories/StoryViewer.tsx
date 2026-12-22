@@ -121,7 +121,7 @@ export default function StoryViewer({ username, onClose }: Props) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#fff", fontSize: 14 }}>
           <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
-            <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>@{username}</strong>
+            <strong className="keep-case" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>@{username}</strong>
             {story && stories && (
               <span style={{ display: "block", fontSize: 12, color: "#d8d8e8", whiteSpace: "nowrap" }}>
                 {ago(story.created_at)} · {index + 1} of {stories.length}
@@ -142,7 +142,7 @@ export default function StoryViewer({ username, onClose }: Props) {
             {story.image_url && (
               <img src={story.image_url} alt={`${username}'s story picture`} style={{ width: "100%", maxHeight: 420, objectFit: "contain", borderRadius: 10 }} />
             )}
-            {story.text && <p style={{ margin: 0, fontSize: 22, fontWeight: 600, textAlign: "center", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{story.text}</p>}
+            {story.text && <p className="keep-case" style={{ margin: 0, fontSize: 22, fontWeight: 600, textAlign: "center", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{story.text}</p>}
             {story.widget && <div style={{ color: "#222" }}><WidgetEmbed widget={story.widget} /></div>}
           </article>
         )}
@@ -165,7 +165,7 @@ export default function StoryViewer({ username, onClose }: Props) {
           <section aria-label="Who saw it" style={{ background: "#fff", color: "#222", borderRadius: 8, padding: 10, maxHeight: 180, overflowY: "auto", fontSize: 14 }}>
             {viewers.length === 0 ? "Nobody yet." : (
               <ul style={{ margin: 0, paddingLeft: 18 }}>
-                {viewers.map((v) => <li key={v.username}>@{v.username} · {ago(v.viewed_at)}</li>)}
+                {viewers.map((v) => <li key={v.username}><span className="keep-case">@{v.username}</span> · {ago(v.viewed_at)}</li>)}
               </ul>
             )}
           </section>

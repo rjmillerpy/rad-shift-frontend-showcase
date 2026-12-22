@@ -13,7 +13,7 @@ import TopFriendsGrid from "./TopFriendsGrid";
 const HEX_CLIP = "polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)";
 
 type Props = Readonly<{
-  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends" | "has_canvas" | "posting_streak" | "badges" | "music_links" | "profile_song" | "story_count" | "stories_seen">;
+  profile: Pick<Profile, "username" | "bio" | "profile_picture_url" | "banner_url" | "theme" | "top_friends" | "has_canvas" | "streak" | "badges" | "music_links" | "profile_song" | "story_count" | "stories_seen">;
   /** The editor's live preview: no report buttons, friends not linked. */
   preview?: boolean;
   children?: React.ReactNode;
@@ -39,11 +39,11 @@ export default function ProfileShowcase({ profile, preview = false, children }: 
               <img src={profile.profile_picture_url} alt={`${profile.username}'s picture`} width={120} height={120}
                 style={{ width: 120, height: 120, objectFit: "cover", clipPath: HEX_CLIP, marginTop: profile.banner_url ? -48 : 0 }} />
             )}
-            <h2 style={{ margin: 0, color: "var(--profile-accent)", overflowWrap: "anywhere" }}>{profile.username}</h2>
+            <h2 className="keep-case" style={{ margin: 0, color: "var(--profile-accent)", overflowWrap: "anywhere" }}>{profile.username}</h2>
             {!preview && <StoryRing username={profile.username} count={profile.story_count ?? 0} seen={profile.stories_seen ?? false} />}
           </div>
-          <p style={{ whiteSpace: "pre-wrap", margin: "12px 0 0" }}>{profile.bio || "No bio yet."}</p>
-          <BadgeRow badges={profile.badges ?? []} postingStreak={profile.posting_streak} />
+          <p style={{ whiteSpace: "pre-wrap", margin: "12px 0 0" }}>{profile.bio ? <span className="keep-case">{profile.bio}</span> : "No bio yet."}</p>
+          <BadgeRow badges={profile.badges ?? []} streak={profile.streak} />
           <MusicLinks links={profile.music_links ?? []} song={profile.profile_song} username={profile.username} />
           <TopFriendsGrid friends={profile.top_friends ?? []} linked={!preview} />
           {!preview && (profile.profile_picture_url || profile.banner_url) && (

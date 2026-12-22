@@ -22,11 +22,11 @@ function TopFriendsGrid({ friends, linked = true }: Readonly<{ friends: TopFrien
                 <img src={friend.profile_picture_url} alt="" width={64} height={64}
                   style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8, display: "block", margin: "0 auto" }} />
               ) : (
-                <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", background: "var(--profile-accent)", color: "var(--profile-card)", fontSize: 28, fontWeight: 700 }}>
+                <span aria-hidden="true" className="keep-case" style={{ width: 64, height: 64, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", background: "var(--profile-accent)", color: "var(--profile-card)", fontSize: 28, fontWeight: 700 }}>
                   {friend.username.charAt(0).toUpperCase()}
                 </span>
               )}
-              <span style={{ display: "block", marginTop: 4, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <span className="keep-case" style={{ display: "block", marginTop: 4, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {friend.username}
               </span>
               {(friend.streak_days ?? 0) > 0 && (

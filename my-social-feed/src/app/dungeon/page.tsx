@@ -273,7 +273,7 @@ export default function DungeonPage() {
 
                   <div className="rs-post-byline dungeon-byline">
                     Scratched into the wall by{" "}
-                    <Link href={`/profile/${post.username}`}>@{post.username}</Link>
+                    <Link className="keep-case" href={`/profile/${post.username}`}>@{post.username}</Link>
                   </div>
 
                   <SafePost
@@ -312,7 +312,7 @@ export default function DungeonPage() {
                       />
                     )}
 
-                    {post.text && <p className="dungeon-words">{post.text}</p>}
+                    {post.text && <p className="dungeon-words keep-case">{post.text}</p>}
                   </SafePost>
                 </section>
               ) : null}

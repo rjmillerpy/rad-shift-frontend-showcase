@@ -141,7 +141,7 @@ export default function ChroniclePage() {
 
         {currentPage === 0 && storyTitle && (
           <div style={{ textAlign: "center", marginBottom: "32px" }}>
-            <h1 style={{
+            <h1 className="keep-case" style={{
               fontFamily: "'Georgia', serif",
               fontSize: "32px",
               color: "#3c2415",
@@ -166,7 +166,6 @@ export default function ChroniclePage() {
           marginBottom: "24px",
           fontWeight: "normal",
           letterSpacing: "3px",
-          textTransform: "uppercase",
         }}>
           Chapter {currentPage + 1}
         </h2>

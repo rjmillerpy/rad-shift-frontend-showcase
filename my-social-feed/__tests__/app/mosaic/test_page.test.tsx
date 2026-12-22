@@ -66,7 +66,7 @@ afterEach(() => {
 describe("MosaicPage", () => {
   it("renders the mosaic header", async () => {
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByText("Mosaic")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("mosaic")).toBeInTheDocument());
   });
 
   it("renders the grid", async () => {
@@ -117,16 +117,16 @@ describe("MosaicPage", () => {
     await act(async () => { render(<MosaicPage />); });
     await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
 
-    // A real link: keyboard-focusable, and middle-click / open-in-new-tab work.
+    // A real link supports keyboard focus and opening in another tab.
     const tile = screen.getByTestId("tile-1");
     expect(tile.tagName).toBe("A");
     expect(tile).toHaveAttribute("href", "/post/1");
   });
 
-  it("shows tabs for Discover and Following", async () => {
+  it("shows tabs for my algo and Following", async () => {
     await act(async () => { render(<MosaicPage />); });
     await waitFor(() => {
-      expect(screen.getByText("Discover")).toBeInTheDocument();
+      expect(screen.getByText("my algo")).toBeInTheDocument();
       expect(screen.getByText("Following")).toBeInTheDocument();
     });
   });
@@ -139,7 +139,7 @@ describe("MosaicPage", () => {
     await act(async () => { fireEvent.click(following); });
 
     expect(mockedApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/posts/following"), expect.any(Object)
+      expect.stringContaining("/posts/following"), expect.any(Object),
     );
   });
 
@@ -162,7 +162,14 @@ describe("MosaicPage", () => {
   });
 
   it("shows multi-image count indicator", async () => {
-    const multiImg = makePost(10, "Multi", { image_url: "https://img.com/1.jpg", image_urls: ["https://img.com/1.jpg", "https://img.com/2.jpg", "https://img.com/3.jpg"] });
+    const multiImg = makePost(10, "Multi", {
+      image_url: "https://img.com/1.jpg",
+      image_urls: [
+        "https://img.com/1.jpg",
+        "https://img.com/2.jpg",
+        "https://img.com/3.jpg",
+      ],
+    });
     mockedApi.get.mockResolvedValue({ data: { posts: [multiImg], has_more: false } });
     await act(async () => { render(<MosaicPage />); });
     const tile = await screen.findByTestId("tile-10");
@@ -172,7 +179,7 @@ describe("MosaicPage", () => {
   it("shows empty state", async () => {
     mockedApi.get.mockResolvedValue({ data: { posts: [], has_more: false } });
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByText(/No posts to display/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/no posts yet/)).toBeInTheDocument());
   });
 
   it("shows text on non-image tiles", async () => {
@@ -181,30 +188,48 @@ describe("MosaicPage", () => {
   });
 
   it("shows engagement stats and reporting in the tile actions menu", async () => {
-    await act(async () => { render(<MosaicPage />); });
+    // jsdom has no modal dialogs. Open and close them the way a browser does.
+    const proto = HTMLDialogElement.prototype;
+    const original = { showModal: proto.showModal, close: proto.close };
+    proto.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    proto.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
 
-    const trigger = await screen.findByRole("button", {
-      name: "More actions for @user1",
-    });
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    try {
+      await act(async () => { render(<MosaicPage />); });
 
-    fireEvent.click(trigger);
+      const trigger = await screen.findByRole("button", {
+        name: "more actions for @user1",
+      });
+      expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
 
-    const menu = await screen.findByRole("group", { name: "More actions" });
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(trigger);
 
-    const like = within(menu).getByRole("button", { name: "Like" });
-    expect(like).toHaveTextContent(/Like\s*1$/);
-    expect(like).toHaveAttribute("aria-pressed", "false");
+      const dialog = await screen.findByRole("dialog", { name: "post actions for @user1" });
+      expect(dialog).toHaveAttribute("open");
 
-    const laugh = within(menu).getByRole("button", { name: "Laugh" });
-    expect(laugh).toHaveTextContent(/Laugh\s*1$/);
+      fireEvent.click(within(dialog).getByRole("button", { name: "more" }));
+      const menu = within(dialog).getByRole("group", { name: "more actions" });
 
-    expect(within(menu).getByRole("button", { name: "Report" })).toBeVisible();
+      const like = within(menu).getByRole("button", { name: "Like" });
+      expect(like).toHaveTextContent(/like\s*1$/);
+      expect(like).toHaveAttribute("aria-pressed", "false");
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("group", { name: "More actions" })).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+      const laugh = within(menu).getByRole("button", { name: "Laugh" });
+      expect(laugh).toHaveTextContent(/laugh\s*1$/);
+
+      expect(within(menu).getByRole("button", { name: "Report" })).toBeVisible();
+
+      fireEvent.click(within(dialog).getByRole("button", { name: "close" }));
+      expect(dialog).not.toHaveAttribute("open");
+      expect(trigger).toHaveFocus();
+    } finally {
+      Object.assign(proto, original);
+    }
   });
 
   describe("Honeycomb layout", () => {
@@ -350,12 +375,28 @@ describe("MosaicPage", () => {
   });
 
   it("shows only the warning on a tile whose post has one", async () => {
-    mockedApi.get.mockResolvedValue({ data: { posts: [makePost(7, "Hidden words", { content_warning: "gore", image_url: "https://img.com/x.jpg" })], has_more: false } });
+    mockedApi.get.mockResolvedValue({
+      data: {
+        posts: [makePost(7, "Hidden words", {
+          content_warning: "gore",
+          image_url: "https://img.com/x.jpg",
+        })],
+        has_more: false,
+      },
+    });
+
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByTestId("warning-7")).toHaveTextContent("Content warning: gore"));
+
+    await waitFor(() => expect(screen.getByTestId("warning-7")).toHaveTextContent("content warning: gore"));
+
+    expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
+    expect(screen.getByTestId("tile-7")).not.toHaveTextContent("Hidden words");
+    expect(screen.getByTestId("tile-7").querySelector("img")).toBeNull();
+
+    fireEvent.mouseEnter(screen.getByTestId("tile-7"));
+
+    expect(screen.queryByTestId("hover-7")).not.toBeInTheDocument();
     expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
     expect(screen.getByTestId("tile-7").querySelector("img")).toBeNull();
-    fireEvent.mouseEnter(screen.getByTestId("tile-7"));
-    expect(screen.queryByTestId("hover-7")).not.toBeInTheDocument();
   });
 });

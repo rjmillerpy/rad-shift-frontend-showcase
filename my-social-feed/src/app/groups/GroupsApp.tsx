@@ -70,7 +70,7 @@ export default function GroupsApp() {
               onClick={() => void open(c.id)}
               style={{ width: "100%", textAlign: "left", padding: 10, border: "none", borderBottom: "1px solid #eee", background: "none", color: "inherit", cursor: "pointer" }}
             >
-              <span style={{ fontWeight: c.unread ? 700 : 500 }}>{c.name}</span>
+              <span className="keep-case" style={{ fontWeight: c.unread ? 700 : 500 }}>{c.name}</span>
               <span style={quiet}> · {c.member_count}</span>
               {c.unread > 0 && <span style={{ color: "#b03020" }}> · {c.unread} new</span>}
               {c.last_message && <span style={{ ...quiet, display: "block" }}>{c.last_message}</span>}

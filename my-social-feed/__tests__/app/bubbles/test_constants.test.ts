@@ -18,7 +18,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 describe("bubbles constants — topics", () => {
   it("defines the two feed topics, each flagged as a feed with its own tab", () => {
-    expect(FEED_TOPICS.map((t) => t.label)).toEqual(["Algo", "Following"]);
+    expect(FEED_TOPICS.map((t) => t.label)).toEqual(["my algo", "Following"]);
     expect(FEED_TOPICS.map((t) => t.tab)).toEqual(["algo", "following"]);
     expect(FEED_TOPICS.every((t) => t.isFeed === true)).toBe(true);
   });

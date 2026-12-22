@@ -1,7 +1,7 @@
 /** Shared constants for the Agora forum feed and thread pages. */
 
 export const AGORA_TABS = [
-  { key: "algo", label: "Algo" },
+  { key: "algo", label: "my algo" },
   { key: "following", label: "Following" },
 ] as const;
 

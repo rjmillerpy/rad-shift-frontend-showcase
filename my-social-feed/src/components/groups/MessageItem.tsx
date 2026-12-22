@@ -9,6 +9,7 @@ import { when } from "@/lib/dates";
 import { isAdmin, outranks, type Chat, type ChatMessage } from "@/types/group";
 import type { Act } from "./ActDialog";
 import SharedPost from "./SharedPost";
+import { systemLine } from "./SystemLine";
 import { linkButton, quiet } from "./styles";
 
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
@@ -47,7 +48,7 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
   };
 
   if (m.kind === "system") {
-    return <li style={{ ...quiet, textAlign: "center", margin: "10px 0" }}>{m.text}</li>;
+    return <li style={{ ...quiet, textAlign: "center", margin: "10px 0" }}>{systemLine(m.text ?? "", [chat.name, ...chat.members.map((p) => p.username)])}</li>;
   }
   const theirRole = chat.members.find((p) => p.username === m.username)?.role ?? "member";
   const readers = m.mine ? chat.members.filter((p) => p.username !== chat.my_username && (p.read_up_to ?? 0) >= m.id) : [];
@@ -58,7 +59,7 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
       style={{ margin: "10px 0", padding: 6, borderRadius: 8, background: m.mentions_me ? "#fff6d9" : undefined, textAlign: m.mine ? "right" : "left" }}
     >
       <div style={quiet}>
-        {m.username && m.state !== "blocked" ? <Link href={`/profile/${encodeURIComponent(m.username)}`} style={{ fontWeight: 700 }}>{m.username}</Link> : "Someone"}
+        {m.username && m.state !== "blocked" ? <Link href={`/profile/${encodeURIComponent(m.username)}`} className="keep-case" style={{ fontWeight: 700 }}>{m.username}</Link> : "Someone"}
         {" · "}{when(m.created_at)}{m.from_before && " · from the earlier chat"}
       </div>
       {m.state !== "ok" ? (
@@ -72,11 +73,11 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
         <>
           {m.reply_to && (
             <a href={`#message-${m.reply_to.id}`} style={{ ...quiet, display: "block", textDecoration: "none" }}>
-              ↪ {m.reply_to.username ?? "Someone"}: {m.reply_to.text ?? "a message you can't see"}
+              ↪ {m.reply_to.username ? <span className="keep-case">{m.reply_to.username}</span> : "Someone"}: {m.reply_to.text ? <span className="keep-case">{m.reply_to.text}</span> : "a message you can't see"}
             </a>
           )}
           {m.text && (
-            <p style={{ display: "inline-block", margin: "4px 0", padding: "6px 10px", borderRadius: 12, maxWidth: "85%", textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: m.mine ? "#2b6cb0" : "#eee", color: m.mine ? "#fff" : "#111" }}>
+            <p className="keep-case" style={{ display: "inline-block", margin: "4px 0", padding: "6px 10px", borderRadius: 12, maxWidth: "85%", textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: m.mine ? "#2b6cb0" : "#eee", color: m.mine ? "#fff" : "#111" }}>
               {m.text}
             </p>
           )}
@@ -105,7 +106,7 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
           ))}
         </>
       )}
-      {readers.length > 0 && <div style={quiet}>Seen by {readers.map((p) => p.username).join(", ")}</div>}
+      {readers.length > 0 && <div style={quiet}>Seen by <span className="keep-case">{readers.map((p) => p.username).join(", ")}</span></div>}
       {error && <p role="alert">{error}</p>}
     </li>
   );

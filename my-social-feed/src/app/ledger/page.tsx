@@ -1,5 +1,6 @@
 "use client";
 
+import Acronyms from "@/components/Acronyms";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
@@ -245,7 +246,7 @@ export default function LedgerPage() {
           <span>♥ {selectedRow.displayLikes}</span>
           <span>↻ {selectedRow.displayReposts}</span>
           <span>{selectedRow.displayWhen}</span>
-          {isAiLabelled(selectedRow.post) && <span>{AI_TAG}</span>}
+          {isAiLabelled(selectedRow.post) && <span className="keep-case">{AI_TAG}</span>}
           {selectedRow.post.automated && <span>Automated</span>}
         </div>
       )}
@@ -359,7 +360,9 @@ export default function LedgerPage() {
           data-testid="ledger-fun-toast"
           className={styles.toast}
         >
-          {funToast}
+          {funToast.split(/(OneDrive)/).map((part, index) => (index % 2 === 1
+            ? <span key={index} className="keep-case">{part}</span>
+            : <Acronyms key={index} text={part} />))}
         </div>
       )}
     </div>

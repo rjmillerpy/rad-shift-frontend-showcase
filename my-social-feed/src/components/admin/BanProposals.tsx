@@ -15,8 +15,8 @@ export default function BanProposals() {
       {items?.length === 0 && <p>No permanent bans are waiting.</p>}
       {items?.map((p) => (
         <div key={p.id} style={box}>
-          <strong>{p.username}</strong>
-          <div style={faint}>{p.proposed_by} asked to ban them. Rule: {p.rule}. {p.reason}</div>
+          <strong className="keep-case">{p.username}</strong>
+          <div style={faint}><span className="keep-case">{p.proposed_by}</span> asked to ban them. Rule: {p.rule}. <span className="keep-case">{p.reason}</span></div>
           {p.mine ? <p>A different moderator has to agree.</p> : <button type="button" style={btn("#b03020")} onClick={() => decide(p, "confirm")}>Agree to the ban</button>}
           <button type="button" style={btn("#555")} onClick={() => decide(p, "reject")}>{p.mine ? "Withdraw" : "Don't ban"}</button>
         </div>

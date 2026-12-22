@@ -48,10 +48,10 @@ export default function PreviewColumn({
           {/* Link card preview */}
           <Surface surfaceRole="well" data-testid="link-card-preview" className="rs-inset rs-blog-link-card">
             {featuredImage && <img src={featuredImage} alt="" />}
-            <div className="rs-small">{currentHost()}/blog/{slug}</div>
-            <div className="rs-preview-title">{seoTitle || title || "Untitled"}</div>
+            <div className="rs-small keep-case">{currentHost()}/blog/{slug}</div>
+            <div className="rs-preview-title">{seoTitle || title ? <span className="keep-case">{seoTitle || title}</span> : "Untitled"}</div>
             <div className="rs-small">
-              {seoDescription || plainText.slice(0, LINK_CARD_PREVIEW_CHARS) || "No description"}
+              {seoDescription || plainText.slice(0, LINK_CARD_PREVIEW_CHARS) ? <span className="keep-case">{seoDescription || plainText.slice(0, LINK_CARD_PREVIEW_CHARS)}</span> : "No description"}
             </div>
           </Surface>
 
@@ -59,7 +59,7 @@ export default function PreviewColumn({
           <div className="rs-blog-preview-scroll">
             {showAds && <div className="rs-blog-ad">[Header Ad]</div>}
             {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml - DOMPurify-sanitised (sanitizeHtml) */}
-            <div className="rs-blog-prose" dangerouslySetInnerHTML={{ __html: contentHtml ? sanitizeHtml(contentHtml) : "<p>Start writing to see preview...</p>" }} />
+            <div className={contentHtml ? "rs-blog-prose keep-case" : "rs-blog-prose"} dangerouslySetInnerHTML={{ __html: contentHtml ? sanitizeHtml(contentHtml) : "<p>Start writing to see preview...</p>" }} />
             {showAds && <div className="rs-blog-ad">[Footer Ad]</div>}
           </div>
         </Panel>

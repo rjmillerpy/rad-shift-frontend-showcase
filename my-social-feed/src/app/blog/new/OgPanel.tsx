@@ -51,7 +51,7 @@ export default function OgPanel({
           </p>
 
           <div className="st-field-label">
-            <label htmlFor={`${fieldId}-og-title`}>OG Title</label>
+            <label htmlFor={`${fieldId}-og-title`}><span className="keep-case">OG</span> Title</label>
             <Surface surfaceRole="well">
               <input
                 id={`${fieldId}-og-title`}
@@ -69,7 +69,7 @@ export default function OgPanel({
           </div>
 
           <div className="st-field-label">
-            <label htmlFor={`${fieldId}-og-description`}>OG Description</label>
+            <label htmlFor={`${fieldId}-og-description`}><span className="keep-case">OG</span> Description</label>
             <Surface surfaceRole="well">
               <textarea
                 id={`${fieldId}-og-description`}
@@ -86,7 +86,7 @@ export default function OgPanel({
           </div>
 
           <div className="st-field-label">
-            <label htmlFor={`${fieldId}-og-image-url`}>OG Image URL</label>
+            <label htmlFor={`${fieldId}-og-image-url`}><span className="keep-case">OG</span> Image <span className="keep-case">URL</span></label>
             <Surface surfaceRole="well">
               <input
                 id={`${fieldId}-og-image-url`}
@@ -106,7 +106,7 @@ export default function OgPanel({
           {/* Twitter Card Preview */}
           <div data-testid="og-twitter-preview" className="rs-og-preview rs-og-twitter">
             {effectiveImage && <img src={effectiveImage} alt="" />}
-            <div className="rs-og-copy">
+            <div className="rs-og-copy keep-case">
               <div className="rs-og-title">{effectiveTitle}</div>
               <div>{effectiveDescription}</div>
               <div className="rs-og-host">🔗 {host}</div>
@@ -116,7 +116,7 @@ export default function OgPanel({
           {/* Facebook Preview */}
           <div data-testid="og-facebook-preview" className="rs-og-preview rs-og-facebook">
             {effectiveImage && <img src={effectiveImage} alt="" />}
-            <div className="rs-og-copy">
+            <div className="rs-og-copy keep-case">
               <div className="rs-og-host">{host}</div>
               <div className="rs-og-title">{effectiveTitle}</div>
               <div>{effectiveDescription}</div>

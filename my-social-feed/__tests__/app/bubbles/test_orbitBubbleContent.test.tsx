@@ -80,10 +80,10 @@ describe("buildBubbleVisual — controls and tags", () => {
     ["micro matching a general topic", "micro", "Photography", "#636e72"],
     ["unknown micro", "micro", "AI", "#555"],
   ] as const)("%s takes colour %s", (_name, type, tag, color) => {
-    const visual = buildBubbleVisual({ type, label: "Label", tag }, 90, CENTER, {});
+    const { visual } = renderContent({ type, label: "Label", tag }, 90);
     expect(visual.tagColor).toBe(color);
     expect(visual.bgColor).toBe(color);
-    expect(visual.content).toBe("Label");
+    expect(screen.getByTestId("host")).toHaveTextContent(/^Label$/);
   });
 
   it("draws micro chips smaller and dashed, subcategories solid", () => {
@@ -178,5 +178,17 @@ describe("buildBubbleVisual — posts", () => {
     renderContent(postItem({ audio_url: AUDIO, text }), 200);
     if (shown) expect(screen.getByText(text)).toBeInTheDocument();
     else expect(screen.queryByText(text)).not.toBeInTheDocument();
+  });
+});
+
+describe("buildBubbleVisual — tag case", () => {
+  it("shows a post's tag in its own case, inside the lower-case UI", () => {
+    renderContent({ type: "subcategory", label: "GardenWins", tag: "GardenWins" });
+    expect(screen.getByText("GardenWins")).toHaveClass("keep-case");
+  });
+
+  it("keeps an acronym's capitals in a site keyword", () => {
+    renderContent({ type: "micro", label: "AI", tag: "AI" });
+    expect(screen.getByText("AI")).toHaveClass("keep-case");
   });
 });

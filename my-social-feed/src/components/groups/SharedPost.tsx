@@ -4,6 +4,7 @@ import Link from "next/link";
 import PostActions from "@/components/PostActions";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import AutomatedBadge from "@/components/AutomatedBadge";
+import { WarningLabel } from "@/components/feedMode/BriefText";
 import { postActionState } from "@/components/postActionState";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { proxyIfNeeded } from "@/lib/utils";
@@ -24,17 +25,17 @@ export default function SharedPost({ post: shared }: Readonly<{ post: Post }>) {
   const covered = Boolean(post.content_warning) && !revealed;
   return (
     <div id={`post-${post.id}`} style={{ ...card, color: "#111", textAlign: "left", maxWidth: 420 }}>
-      <Link href={`/profile/${encodeURIComponent(post.username)}`} style={{ fontWeight: 700, color: "#0056b3" }}>{post.username}</Link>
+      <Link href={`/profile/${encodeURIComponent(post.username)}`} className="keep-case" style={{ fontWeight: 700, color: "#0056b3" }}>{post.username}</Link>
       <AiLabelBadge label={post.ai_label} />
       <AutomatedBadge automated={post.automated} />
       {covered ? (
         <p>
-          Content warning: {post.content_warning}{" "}
+          <WarningLabel warning={post.content_warning ?? ""} />{" "}
           <button type="button" onClick={() => setRevealed(true)}>Show post</button>
         </p>
       ) : (
         <>
-          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{post.text}</p>
+          <p className="keep-case" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{post.text}</p>
           {post.image_url && (
             <img src={proxyIfNeeded(post.image_url)} crossOrigin="anonymous" alt="Post" style={{ maxWidth: "100%", borderRadius: 8 }} />
           )}

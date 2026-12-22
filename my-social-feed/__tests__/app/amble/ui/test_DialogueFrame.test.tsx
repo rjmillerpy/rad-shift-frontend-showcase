@@ -18,6 +18,7 @@ import { todaysCase } from "@/app/detective/caseStore";
 import { localDay } from "@/components/feedMode/seeded";
 import { _resetReaderFeedForTests } from "@/app/amble/systems/feedSlots";
 import type { Post } from "@/types/post";
+import { moreAction } from "../../../../test-utils/postToolbar";
 
 jest.mock("@/lib/api");
 
@@ -122,10 +123,10 @@ describe("DialogueFrame", () => {
     expect(screen.getByTestId("amble-dialogue-post-text")).toHaveTextContent(SINGLE.text);
     expect(screen.getByTestId("amble-dialogue-post-timestamp")).toHaveTextContent("2023");
 
-    const like = screen.getByTestId("amble-engagement-like");
+    const like = moreAction("Like");
 
-    expect(like).toHaveAccessibleName("Like");
-    expect(like).toHaveTextContent(/^0$/);
+    expect(like).toHaveAttribute("data-testid", "amble-engagement-like");
+    expect(like).toHaveTextContent(/^like$/); // a zero count isn't shown
     expect(like).toHaveAttribute("aria-pressed", "false");
 
     expect(hint()).toBe("Enter / Esc to close");
@@ -348,7 +349,7 @@ describe("DialogueFrame", () => {
     render(<DialogueFrame />);
     await open(anchor("warned-npc"));
 
-    expect(screen.getByRole("note")).toHaveTextContent("Content warning: spiders");
+    expect(screen.getByRole("note")).toHaveTextContent("content warning: spiders");
     expect(screen.queryByTestId("amble-dialogue-post-text")).not.toBeInTheDocument();
     expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
     expect(screen.queryByText(/Needs context\./)).not.toBeInTheDocument();
@@ -451,14 +452,14 @@ describe("DialogueFrame", () => {
       await open(anchor(witness, "npc"));
 
       expect(speaker()).toBe(`@${suspect}, a suspect in ${state.case.title}`);
-      expect(screen.getByTestId("amble-case-verdict")).toHaveTextContent("Who wrote it?");
+      expect(screen.getByTestId("amble-case-verdict")).toHaveTextContent("who wrote it?");
 
       fireEvent.click(screen.getByTestId("amble-accuse"));
 
       expect(screen.getByTestId("amble-case-verdict")).toHaveTextContent(
         suspect === state.case.culprit
-          ? `Case closed: it was @${suspect}.`
-          : `Not @${suspect}. Keep looking.`,
+          ? `case closed: it was @${suspect}.`
+          : `not @${suspect}. keep looking.`,
       );
 
       expect(screen.getByTestId("amble-accuse")).toBeDisabled();
@@ -472,7 +473,7 @@ describe("DialogueFrame", () => {
 
       const brief = screen.getByTestId("amble-venue-brief");
 
-      expect(brief).toHaveTextContent(state.case.title);
+      expect(brief).toHaveTextContent(state.case.title.toLowerCase()) // the case title is site-made, so lower case;
       expect(brief).toHaveTextContent(
         `@${state.case.suspects[0]} is ${DETECTIVE!.witnesses[0].where}.`,
       );

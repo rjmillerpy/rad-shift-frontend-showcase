@@ -33,7 +33,7 @@ describe("TarotPage", () => {
     await act(async () => { render(<TarotPage />); });
     fireEvent.click(await screen.findByRole("button", { name: "Turn over the Past card" }));
     const card = screen.getByTestId("tarot-past");
-    expect(within(card).getByRole("note")).toHaveTextContent("Content warning: spiders");
+    expect(within(card).getByRole("note")).toHaveTextContent("content warning: spiders");
     expect(within(card).queryByText("Hidden words")).not.toBeInTheDocument();
   });
 

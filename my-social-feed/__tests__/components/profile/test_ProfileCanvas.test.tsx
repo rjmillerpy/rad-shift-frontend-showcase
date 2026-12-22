@@ -2,6 +2,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import ProfileCanvas, { CANVAS_SANDBOX } from "@/components/profile/ProfileCanvas";
+import { fullText } from "../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { post: jest.fn() } }));
 
@@ -16,9 +17,9 @@ test("loads the page from the API in a sandbox without the site's origin", () =>
 test("the label and controls sit outside the frame", () => {
   localStorage.setItem("token", "t"); // the report button is for signed-in readers
   render(<ProfileCanvas username="ann" />);
-  expect(screen.getByText("Made by @ann")).toBeInTheDocument();
+  expect(screen.getByText(fullText("Made by @ann"))).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Report/ })).toBeInTheDocument();
-  expect(screen.getByTitle("ann's page").contains(screen.getByText("Made by @ann"))).toBe(false);
+  expect(screen.getByTitle("ann's page").contains(screen.getByText(fullText("Made by @ann")))).toBe(false);
   localStorage.removeItem("token");
 });
 

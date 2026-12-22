@@ -48,7 +48,7 @@ export default function ColumnHeaders({ getColWidth }: Props) {
     >
       <div style={{ ...cellStyle, width: ROW_NUMBER_COL_WIDTH_PX }}>{""}</div>
       {COLUMN_KEYS.map((c) => (
-        <div key={c} style={{ ...cellStyle, width: getColWidth(c) }} title={COLUMN_LABELS[c]}>
+        <div key={c} className="keep-case" style={{ ...cellStyle, width: getColWidth(c) }} title={COLUMN_LABELS[c]}>
           {c}
         </div>
       ))}
@@ -56,6 +56,7 @@ export default function ColumnHeaders({ getColWidth }: Props) {
         <div
           key={c}
           data-testid={`ledger-header-pad-${c}`}
+          className="keep-case"
           style={{ ...cellStyle, width: getColWidth(c) }}
         >
           {c}

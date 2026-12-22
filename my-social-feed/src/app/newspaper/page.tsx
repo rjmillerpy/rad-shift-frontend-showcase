@@ -65,12 +65,12 @@ function Article({
 
         <h2 className={styles.headline}>
           <Link href={`/post/${post.id}`}>
-            <span>{headline || (picture ? "Photo post" : "Open post")}</span>
+            {headline ? <span className="keep-case">{headline}</span> : <span>{picture ? "Photo post" : "Open post"}</span>}
           </Link>
         </h2>
 
         <div className={`rs-post-byline ${styles.byline}`}>
-          By <Link href={`/profile/${post.username}`}>@{post.username}</Link>
+          By <Link className="keep-case" href={`/profile/${post.username}`}>@{post.username}</Link>
           {" · "}
           <time dateTime={new Date(post.unix_timestamp * 1000).toISOString()}>
             {time}
@@ -90,7 +90,7 @@ function Article({
           </div>
         )}
 
-        {copy && <p className={styles.body}>{copy}</p>}
+        {copy && <p className={`${styles.body} keep-case`}>{copy}</p>}
 
         {(copy || headline.endsWith("…")) && (
           <Link className={styles.continue} href={`/post/${post.id}`}>

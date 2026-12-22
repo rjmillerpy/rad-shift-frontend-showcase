@@ -57,7 +57,7 @@ function Device({
     <li className="rs-access-device">
       <div className="rs-row rs-between">
         <div className="rs-grow">
-          <strong>{device.device}</strong>
+          <strong className="keep-case">{device.device}</strong>
           <p className="rs-small">
             Last used{" "}
             <time dateTime={new Date(device.last_used_at * 1000).toISOString()}>

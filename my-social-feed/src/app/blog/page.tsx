@@ -81,14 +81,14 @@ export default function BlogListPage() {
                   <img src={post.featured_image_url} alt="" style={{ width: "100%", height: 180, objectFit: "cover" }} />
                 )}
                 <div style={{ padding: 16 }}>
-                  <h3 style={{ margin: "0 0 8px 0", fontSize: 18, lineHeight: 1.3 }}>{post.title}</h3>
-                  <p style={{ color: "#666", fontSize: 14, margin: "0 0 12px 0", lineHeight: 1.5 }}>
+                  <h3 className="keep-case" style={{ margin: "0 0 8px 0", fontSize: 18, lineHeight: 1.3 }}>{post.title}</h3>
+                  <p className="keep-case" style={{ color: "#666", fontSize: 14, margin: "0 0 12px 0", lineHeight: 1.5 }}>
                     {post.preview}...
                   </p>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#666" }}>
                     <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
                       style={{ width: 24, height: 24, borderRadius: "50%", objectFit: "cover" }} />
-                    <span>{post.username}</span>
+                    <span className="keep-case">{post.username}</span>
                     <span>·</span>
                     <span>{post.reading_time_minutes} min</span>
                     <span>·</span>

@@ -55,7 +55,7 @@ export default function SlopModal({ postId, onSubmit, onClose }: SlopModalProps)
         style={{ width: "100%", padding: 6, marginBottom: 8 }}
       >
         {SLOP_OPTIONS.map((opt) => (
-          <option key={opt} value={opt}>
+          <option key={opt} value={opt} className={opt === "AI" ? "keep-case" : undefined}>
             {opt}
           </option>
         ))}

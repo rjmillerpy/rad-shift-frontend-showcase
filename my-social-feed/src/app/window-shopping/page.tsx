@@ -117,7 +117,7 @@ export default function WindowShoppingPage() {
 
                       {post.text && (
                         <p
-                          className="shopping-words"
+                          className="shopping-words keep-case"
                           data-caption={media}
                         >
                           {post.text}
@@ -126,7 +126,7 @@ export default function WindowShoppingPage() {
 
                       <div className="shopping-owner">
                         <span>Kept by</span>
-                        <Link href={`/profile/${post.username}`}>@{post.username}</Link>
+                        <Link className="keep-case" href={`/profile/${post.username}`}>@{post.username}</Link>
                       </div>
                     </SafePost>
                   </div>

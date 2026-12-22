@@ -9,6 +9,7 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), us
 jest.mock("next/link", () => ({ children, href, ...props }: { children: React.ReactNode; href: string }) => React.createElement("a", { href, ...props }, children));
 
 import NewspaperPage from "@/app/newspaper/page";
+import { moreAction } from "../../../test-utils/postToolbar";
 
 const makePost = (id: number, text: string, overrides: object = {}) => ({
   id, text, username: `user${id}`, likes: 0, reposts: 0, shares: 0, saves: 0, laughs: 0,
@@ -61,9 +62,12 @@ describe("NewspaperPage", () => {
   it("keeps a warned story covered until the reader asks", async () => {
     await open();
     const story = screen.getByTestId("story-5");
-    expect(within(story).getByRole("note")).toHaveTextContent("Content warning: violence");
+
+    expect(within(story).getByRole("note")).toHaveTextContent("content warning: violence");
     expect(within(story).queryByText("Something upsetting happened.")).not.toBeInTheDocument();
+
     fireEvent.click(within(story).getByRole("button", { name: "Show post" }));
+
     expect(within(story).getByText("Something upsetting happened.")).toBeInTheDocument();
   });
 
@@ -83,7 +87,9 @@ describe("NewspaperPage", () => {
     localStorage.setItem("token", "t");
     await open();
     const story = screen.getByTestId("story-1");
-    await act(async () => { fireEvent.click(within(story).getAllByRole("button", { name: /like/i })[0]); });
-    await waitFor(() => expect(mockedApi.post.mock.calls[0][0]).toBe("/posts/like/1"));
+    const like = moreAction("Like", within(story));
+    await act(async () => { fireEvent.click(like); });
+    // The page also asks for saved-for-later posts, so look for the like among the calls.
+    await waitFor(() => expect(mockedApi.post.mock.calls.map(([url]) => url)).toContain("/posts/like/1"));
   });
 });

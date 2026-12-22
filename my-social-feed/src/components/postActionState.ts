@@ -1,10 +1,7 @@
 import type { Post } from "@/types/post";
 import { hasExpandableMetadata } from "@/components/PostMetadataExpansion";
 
-/** The state half of PostActions' props, read from a post: who posted it,
-    its media, what the viewer has done to it, and its counts. Spread it and
-    add the handlers: <PostActions {...postActionState(post)} index={i} ... />.
-    (Three components each spelled this out by hand.) */
+/** Shared post state for every PostActions presentation. */
 export function postActionState(post: Post) {
   return {
     postId: post.id,
@@ -15,6 +12,9 @@ export function postActionState(post: Post) {
     repostedByMe: post.reposted_by_me,
     savedByMe: post.saved_by_me,
     laughedByMe: post.laughed_by_me,
+    isMe: post.is_me,
+    reactions: post.reactions,
+    myReaction: post.my_reaction,
     counts: {
       likes: post.likes,
       reposts: post.reposts,

@@ -125,7 +125,7 @@ function SearchContent() {
       {query && (
         <>
           <h2 style={{ fontSize: "18px", marginBottom: "12px" }}>
-            Results for &ldquo;{query}&rdquo;
+            Results for &ldquo;<span className="keep-case">{query}</span>&rdquo;
           </h2>
 
           <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
@@ -184,9 +184,9 @@ function SearchContent() {
                         style={{ width: "48px", height: "48px", objectFit: "cover",
                           clipPath: "polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)" }} />
                       <div>
-                        <div style={{ fontWeight: "bold" }}>@{user.username}</div>
+                        <div className="keep-case" style={{ fontWeight: "bold" }}>@{user.username}</div>
                         {user.bio && (
-                          <div style={{ fontSize: "13px", color: "#666", marginTop: "2px" }}>
+                          <div className="keep-case" style={{ fontSize: "13px", color: "#666", marginTop: "2px" }}>
                             {user.bio.length > BIO_PREVIEW_CHARS ? user.bio.slice(0, BIO_PREVIEW_CHARS) + "\u2026" : user.bio}
                           </div>
                         )}

@@ -6,6 +6,7 @@ import { NOTIFICATION_KINDS, type NotificationKind } from "@/types/notification"
 const LABELS: Record<NotificationKind, string> = {
   like: "Likes",
   repost: "Reposts",
+  reaction: "Reactions",
   reply: "Replies",
   follow: "New followers",
   message_request: "Message requests",

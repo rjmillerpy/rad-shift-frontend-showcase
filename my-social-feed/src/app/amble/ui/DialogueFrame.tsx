@@ -359,11 +359,11 @@ function Dialogue() {
 
         {result?.kind === "line" && (
           <>
-            <h3 data-testid="amble-dialogue-speaker">
+            <h3 data-testid="amble-dialogue-speaker" className="keep-case">
               {result.line.speaker}
             </h3>
 
-            <p data-testid="amble-dialogue-text">{result.line.text}</p>
+            <p data-testid="amble-dialogue-text" className="keep-case">{result.line.text}</p>
           </>
         )}
 
@@ -431,11 +431,11 @@ function Dialogue() {
           data-testid="amble-dialogue-hint"
         >
           {venue ? (
-            <>Enter to {venue.venue.action.toLowerCase()} · Esc to leave</>
+            <><span className="keep-case">Enter</span> to {venue.venue.action.toLowerCase()} · <span className="keep-case">Esc</span> to leave</>
           ) : (
             <>
               {next && <span>Space for next</span>}
-              <span>Enter / Esc to close</span>
+              <span><span className="keep-case">Enter</span> / <span className="keep-case">Esc</span> to close</span>
             </>
           )}
         </div>
@@ -482,7 +482,7 @@ function Suspect({
   return (
     <>
       <h3 data-testid="amble-dialogue-speaker">
-        @{suspect}, a suspect in {state.case.title}
+        <span className="keep-case">@{suspect}</span>, a suspect in {state.case.title}
       </h3>
 
       <div data-testid="amble-suspect-statements">
@@ -512,7 +512,7 @@ function Suspect({
         disabled={done}
         onClick={() => onAccuse(state, suspect)}
       >
-        Accuse @{suspect}
+        Accuse <span className="keep-case">@{suspect}</span>
       </button>
     </>
   );

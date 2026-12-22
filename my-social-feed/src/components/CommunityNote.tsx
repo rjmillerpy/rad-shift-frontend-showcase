@@ -64,7 +64,7 @@ function ShownNote({ note }: { note: CommunityNoteSummary }) {
       aria-label="Readers added context"
     >
       <strong>Readers added context</strong>
-      <p>{note.text}</p>
+      <p className="keep-case">{note.text}</p>
       {note.source_url && (
         <div className="rs-row">
           <a

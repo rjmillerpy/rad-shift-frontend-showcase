@@ -22,7 +22,7 @@ export default function BansPanel({ chat, onVote }: Readonly<{ chat: Chat; onVot
       <ul style={plainList}>
         {items?.map((ban) => (
           <li key={ban.id} style={{ padding: "6px 0", borderBottom: "1px solid #eee" }}>
-            <strong>{ban.username}</strong> · {ban.expires_at === null ? "permanent" : `until ${when(ban.expires_at)}`}
+            <strong className="keep-case">{ban.username}</strong> · {ban.expires_at === null ? "permanent" : `until ${when(ban.expires_at)}`}
             <div style={quiet}>{ban.rule}{ban.awaiting_second_admin && " · a second admin is needed to make it permanent"}</div>
             <div style={row}>
               {isAdmin(chat.my_role) && <button type="button" onClick={() => void run(() => api.delete(`${base}/bans/${ban.id}`))}>Lift</button>}

@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import api from "@/lib/api";
 import StandingPage from "@/app/standing/page";
 import { refusal } from "../../components/groups/_fixtures";
+import { fullText } from "../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() } }));
 const mockApi = api as unknown as { get: jest.Mock; post: jest.Mock; put: jest.Mock; delete: jest.Mock };
@@ -34,7 +35,7 @@ test("appealing once", async () => {
 test("a suspended account sees until when, and can only log out", async () => {
   await open({ suspended_until: 4_000_000_000, decisions: [{ ...decision, until: 4_000_000_000, appeal: { status: "upheld", text: "x", note: "It was an ad" } }] });
   expect(screen.getByRole("alert")).toHaveTextContent(/suspended until/);
-  expect(screen.getByText(/They wrote: It was an ad/)).toBeInTheDocument();
+  expect(screen.getByText(fullText(/They wrote: It was an ad/))).toBeInTheDocument();
   expect(screen.getByText("Log out")).toBeInTheDocument();
   expect(screen.queryByText("Back to RadShift")).not.toBeInTheDocument();
 });

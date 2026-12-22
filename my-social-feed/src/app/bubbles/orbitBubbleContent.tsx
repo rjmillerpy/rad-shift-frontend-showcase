@@ -1,4 +1,5 @@
 "use client";
+import Acronyms from "@/components/Acronyms";
 import React from "react";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { isPlaceholderAvatar, proxyIfNeeded } from "@/lib/utils";
@@ -61,7 +62,7 @@ export function buildBubbleVisual(
       bgColor: tagColor,
       border: item.type === "micro" ? "1px dashed rgba(255,255,255,0.5)" : `3px solid ${tagColor}`,
       fontSize: item.type === "micro" ? "11px" : "13px",
-      content: item.label,
+      content: item.type === "subcategory" ? <span className="keep-case">{item.label}</span> : <Acronyms text={item.label} />,
       baseShadow: `0 0 18px ${tagColor}aa, 0 0 4px ${tagColor}`,
       tagColor,
     };
@@ -185,7 +186,7 @@ function AudioBubbleContent({ size, truncText }: { size: number; truncText: stri
           <div style={{ position: "absolute", bottom: "4px", left: "50%", transform: "translateX(-50%)", width: dotSz + "px", height: dotSz + "px", borderRadius: "50%", background: "#666" }} />
         </div>
       </div>
-      {canFitCaption && <span style={{ fontSize: "10px", lineHeight: 1.1, textAlign: "center", color: "#ccc", maxWidth: "100%" }}>{truncText}</span>}
+      {canFitCaption && <span className="keep-case" style={{ fontSize: "10px", lineHeight: 1.1, textAlign: "center", color: "#ccc", maxWidth: "100%" }}>{truncText}</span>}
       <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "32px", height: "32px", borderRadius: "50%", border: "2px solid #b87333", background: "rgba(0,0,0,0.35)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2, pointerEvents: "none" }}>
         <div style={{ width: 0, height: 0, borderLeft: "10px solid #fff", borderTop: "6px solid transparent", borderBottom: "6px solid transparent", marginLeft: "2px" }} />
       </div>
@@ -199,7 +200,7 @@ function TextBubbleContent({ post, size, truncText }: { post: Post; size: number
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2px", overflow: "hidden" }}>
       <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
         style={{ width: avatarSize, height: avatarSize, objectFit: "cover", flexShrink: 0, clipPath: HEX_AVATAR_CLIP }} />
-      <span style={{ lineHeight: 1.1 }}>{truncText}</span>
+      <span className="keep-case" style={{ lineHeight: 1.1 }}>{truncText}</span>
     </div>
   );
 }

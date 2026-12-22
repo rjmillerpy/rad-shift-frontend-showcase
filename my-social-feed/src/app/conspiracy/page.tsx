@@ -51,7 +51,7 @@ function NoteText({ text }: { text: string }) {
     <>
       <p
         ref={paragraph}
-        className={styles.words}
+        className={`${styles.words} keep-case`}
         data-expanded={expanded}
       >
         {text}
@@ -254,7 +254,7 @@ export default function ConspiracyPage() {
               >
                 <NoteText text={post.text} />
                 <div className={styles.author}>
-                  <Link href={`/profile/${post.username}`}>@{post.username}</Link>
+                  <Link className="keep-case" href={`/profile/${post.username}`}>@{post.username}</Link>
                 </div>
               </SafePost>
             </article>

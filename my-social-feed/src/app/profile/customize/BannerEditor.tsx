@@ -50,7 +50,7 @@ export default function BannerEditor({ bannerUrl, onChange }: Props) {
     <fieldset style={{ border: "1px solid #ccd", borderRadius: 8, padding: 12 }}>
       <legend style={{ fontWeight: 600 }}>Banner</legend>
       <p style={{ fontSize: 13, color: "var(--muted)", margin: "0 0 8px" }}>
-        A wide image across the top of your profile (about 3:1). JPEG, PNG, GIF or WebP. Location and camera details are removed.
+        A wide image across the top of your profile (about 3:1). <span className="keep-case">JPEG</span>, <span className="keep-case">PNG</span>, <span className="keep-case">GIF</span> or <span className="keep-case">WebP</span>. Location and camera details are removed.
       </p>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <label style={{ fontSize: 14 }}>

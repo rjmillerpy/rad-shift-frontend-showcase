@@ -149,25 +149,25 @@ export default function ConversationView({ conversationId, device, onChanged, on
   return (
     <section aria-label={`Conversation with ${conv.username}`}>
       <h2 style={{ marginBottom: 4 }}>
-        <Link href={`/profile/${encodeURIComponent(conv.username)}`}>{conv.username}</Link>
+        <Link className="keep-case" href={`/profile/${encodeURIComponent(conv.username)}`}>{conv.username}</Link>
       </h2>
       <button onClick={() => void showCode()} style={{ fontSize: 13 }}>Safety code</button>
       {code && (
         <p style={{ fontFamily: "monospace" }}>
-          {code}
+          <span className="keep-case">{code}</span>
           <br />
-          <span style={{ fontFamily: "inherit", color: "#555" }}>If {conv.username} sees the same code, nobody is listening in.</span>
+          <span style={{ fontFamily: "inherit", color: "#555" }}>If <span className="keep-case">{conv.username}</span> sees the same code, nobody is listening in.</span>
         </p>
       )}
       {keysChanged && (
         <div role="alert" style={{ background: "#fff4d6", border: "1px solid #e0b54a", padding: 8, margin: "8px 0" }}>
-          {conv.username}&apos;s devices changed since you last talked: a new phone or browser, usually. To be sure, compare
+          <span className="keep-case">{conv.username}</span>&apos;s devices changed since you last talked: a new phone or browser, usually. To be sure, compare
           safety codes with them. <button onClick={acceptKeys}>Got it</button>
         </div>
       )}
       {incoming && (
         <div style={{ background: "#eef3ff", padding: 8, margin: "8px 0" }}>
-          {conv.username} wants to message you. Accept to reply; deleting doesn&apos;t tell them.{" "}
+          <span className="keep-case">{conv.username}</span> wants to message you. Accept to reply; deleting doesn&apos;t tell them.{" "}
           <button onClick={() => void decide("accept")}>Accept</button>{" "}
           <button onClick={() => void decide("delete")}>Delete</button>{" "}
           <button onClick={() => void decide("block")}>Block</button>
@@ -189,7 +189,7 @@ export default function ConversationView({ conversationId, device, onChanged, on
                   overflowWrap: "anywhere",
                 }}
               >
-                {m.text ?? <em>🔒 Can&apos;t be read on this device</em>}
+                {m.text != null ? <span className="keep-case">{m.text}</span> : <em>🔒 Can&apos;t be read on this device</em>}
               </span>
               {!mine && m.text !== null && reporting !== m.id && (
                 <button onClick={() => setReporting(m.id)} style={{ fontSize: 12, background: "none", border: "none", color: "#555", textDecoration: "underline", cursor: "pointer" }}>

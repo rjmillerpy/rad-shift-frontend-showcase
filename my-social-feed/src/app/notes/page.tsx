@@ -57,7 +57,7 @@ export default function NotesPage() {
       <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
         {notes?.map((note) => (
           <li key={note.id} style={{ border: "1px solid #ddd", borderRadius: 8, padding: 12 }}>
-            <p style={{ margin: "0 0 6px" }}>{note.text}</p>
+            <p className="keep-case" style={{ margin: "0 0 6px" }}>{note.text}</p>
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>
               <Link href={`/post/${note.post_id}`}>See the post</Link>
               {note.source_url && (

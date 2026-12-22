@@ -2,6 +2,7 @@ import React from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import api from "@/lib/api";
 import { feedOf, makePost } from "../_feedModeKit";
+import { fullText } from "../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -42,7 +43,7 @@ describe("DungeonPage", () => {
   it("keeps a warned post covered", async () => {
     mockedApi.get.mockResolvedValue(feedOf([makePost(1, "Hidden words", { content_warning: "spiders" })]));
     await act(async () => { render(<DungeonPage />); });
-    expect(await screen.findByText("Content warning: spiders")).toBeInTheDocument();
+    expect(await screen.findByText(fullText("content warning: spiders"))).toBeInTheDocument();
     expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
   });
 });

@@ -14,6 +14,7 @@ import { MaterialDefinitions } from "@/components/softtouch/MaterialDefinitions"
 import AppShell from "@/components/softtouch/AppShell";
 import WelcomeNotice from "@/components/account/WelcomeNotice";
 import { SoftTouchProvider } from "@/lib/softtouch/useSoftTouch";
+import { ReadingSettingsProvider } from "@/hooks/useReadingSettings";
 import { SOFT_TOUCH_SCRIPT } from "@/lib/softtouch/bootstrap";
 import {
   DEFAULT_MATERIAL,
@@ -85,15 +86,17 @@ export default async function RootLayout({
       <body className="antialiased">
         <MaterialDefinitions />
         <SoftTouchProvider>
-          <GlobalAudioProvider>
-            <WelcomeNotice />
-            {children}
-            <AppShell />
-            <MiniPlayer />
-            <PageViewTracker />
-            <AmbleEmbedBridge />
-            <DunkWatcher />
-          </GlobalAudioProvider>
+          <ReadingSettingsProvider>
+            <GlobalAudioProvider>
+              <WelcomeNotice />
+              {children}
+              <AppShell />
+              <MiniPlayer />
+              <PageViewTracker />
+              <AmbleEmbedBridge />
+              <DunkWatcher />
+            </GlobalAudioProvider>
+          </ReadingSettingsProvider>
         </SoftTouchProvider>
       </body>
     </html>

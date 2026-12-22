@@ -43,12 +43,12 @@ export default function DecisionCard({ decision: d, onAppealed }: Readonly<{ dec
       {d.until !== null && <p>Until {when(d.until)}</p>}
       <p>
         {d.rule && <>Rule: <strong>{d.rule}</strong>. </>}
-        {d.reason && <>The moderator wrote: {d.reason}</>}
+        {d.reason && <>The moderator wrote: <span className="keep-case">{d.reason}</span></>}
       </p>
       {d.appeal && (
         <p>
           {OUTCOME[d.appeal.status]}
-          {d.appeal.note && <> They wrote: {d.appeal.note}</>}
+          {d.appeal.note && <> They wrote: <span className="keep-case">{d.appeal.note}</span></>}
         </p>
       )}
       {d.can_appeal && !writing && <button type="button" onClick={() => setWriting(true)}>Appeal</button>}

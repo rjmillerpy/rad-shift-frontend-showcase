@@ -64,9 +64,9 @@ export default function ZinePage() {
                   <img src={picture} srcSet={srcSetFor(post.image_variants, picture)} sizes={GALLERY_CELL_SIZES} alt=""
                     style={{ width: "100%", filter: "grayscale(1) contrast(1.6)", marginBottom: 8 }} />
                 )}
-                <p style={{ margin: "0 0 6px", lineHeight: 1.45, whiteSpace: "pre-wrap" }}>{post.text}</p>
+                <p className="keep-case" style={{ margin: "0 0 6px", lineHeight: 1.45, whiteSpace: "pre-wrap" }}>{post.text}</p>
                 <div style={{ fontSize: 11, textAlign: "right" }}>
-                  — <Link href={`/profile/${post.username}`} style={{ color: ink }}>@{post.username}</Link>
+                  — <Link className="keep-case" href={`/profile/${post.username}`} style={{ color: ink }}>@{post.username}</Link>
                 </div>
               </SafePost>
             </article>

@@ -125,7 +125,7 @@ export default function CenterBubble({
             onCarouselChange={onCarouselChange}
           />
         )}
-        {!isMediaCenter && centerLabel}
+        {!isMediaCenter && (isPostCenter ? <span className="keep-case">{centerLabel}</span> : centerLabel)}
       </div>
     </>
   );
@@ -149,7 +149,7 @@ function AudioCenterContent({ post, centerLabel }: { post: Post; centerLabel: st
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", width: "100%", padding: "8px" }}>
       <div style={{ fontSize: "11px", lineHeight: 1.2, maxHeight: "40px", overflow: "hidden", color: "#ccc" }}>
-        {centerLabel}
+        <span className="keep-case">{centerLabel}</span>
       </div>
       <audio
         src={post.audio_url!}
@@ -202,7 +202,7 @@ function ImageCenterContent({
         </>
       )}
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.7))", padding: "6px 8px" }}>
-        <span style={{ fontSize: "11px", color: "#fff" }}>{centerLabel}</span>
+        <span className="keep-case" style={{ fontSize: "11px", color: "#fff" }}>{centerLabel}</span>
       </div>
     </div>
   );

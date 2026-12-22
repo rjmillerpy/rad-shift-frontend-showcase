@@ -6,7 +6,7 @@ import { quiet } from "./styles";
 export default function RulesList({ rules }: Readonly<{ rules: ChatRule[] }>) {
   return (
     <>
-      {rules.length > 0 && <ol style={{ listStyle: "decimal", paddingLeft: 24 }}>{rules.map((rule) => <li key={rule.id}>{rule.text}</li>)}</ol>}
+      {rules.length > 0 && <ol style={{ listStyle: "decimal", paddingLeft: 24 }}>{rules.map((rule) => <li key={rule.id} className="keep-case">{rule.text}</li>)}</ol>}
       <p style={quiet}>
         {rules.length > 0 ? "As well as these, " : "This chat has no rules of its own. "}
         <Link href="/rules">RadShift&apos;s rules</Link> always apply.

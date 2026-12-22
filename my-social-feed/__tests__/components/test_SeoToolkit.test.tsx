@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import SeoToolkit from "@/components/SeoToolkit";
+import { fullText } from "../../test-utils/fullText";
 
 const defaultProps = {
   title: "How to Build a Blog",
@@ -38,7 +39,7 @@ describe("SeoToolkit", () => {
   describe("Overview tab", () => {
     it("shows SEO score", () => {
       render(<SeoToolkit {...defaultProps} />);
-      expect(screen.getByText("Overall SEO Score")).toBeInTheDocument();
+      expect(screen.getByText(fullText("Overall SEO Score"))).toBeInTheDocument();
     });
 
     it("shows headline score", () => {
@@ -58,12 +59,12 @@ describe("SeoToolkit", () => {
 
     it("checks keyword in slug", () => {
       render(<SeoToolkit {...defaultProps} />);
-      expect(screen.getByText(/Keyword in URL slug/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/Keyword in URL slug/))).toBeInTheDocument();
     });
 
     it("checks AI clichés", () => {
       render(<SeoToolkit {...defaultProps} />);
-      expect(screen.getByText(/AI clichés/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/AI clichés/))).toBeInTheDocument();
     });
   });
 
@@ -84,7 +85,7 @@ describe("SeoToolkit", () => {
     it("shows LSI variations", () => {
       render(<SeoToolkit {...defaultProps} />);
       fireEvent.click(screen.getByTestId("seo-tab-keywords"));
-      expect(screen.getByText("LSI / Natural Variations")).toBeInTheDocument();
+      expect(screen.getByText(fullText("LSI / Natural Variations"))).toBeInTheDocument();
     });
 
     it("shows keyword placement check", () => {
@@ -98,7 +99,7 @@ describe("SeoToolkit", () => {
     it("shows AI cliché check with no clichés", () => {
       render(<SeoToolkit {...defaultProps} />);
       fireEvent.click(screen.getByTestId("seo-tab-content"));
-      expect(screen.getByText(/No AI clichés detected/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/No AI clichés detected/))).toBeInTheDocument();
     });
 
     it("flags AI clichés when present", () => {
@@ -123,7 +124,7 @@ describe("SeoToolkit", () => {
     it("shows readability stats", () => {
       render(<SeoToolkit {...defaultProps} />);
       fireEvent.click(screen.getByTestId("seo-tab-content"));
-      expect(screen.getByText(/min 300 for SEO/)).toBeInTheDocument();
+      expect(screen.getByText(fullText(/min 300 for SEO/))).toBeInTheDocument();
     });
   });
 

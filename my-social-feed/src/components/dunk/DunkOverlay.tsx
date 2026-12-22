@@ -46,15 +46,15 @@ export default function DunkOverlay({ dunk, onDone }: Props) {
         </div>
         <span className="dunk-ball" aria-hidden="true" style={{ display: "inline-block", fontSize: 56, margin: "4px 0" }}>🏀</span>
         <div className="dunk-card" style={{ background: "#fff", color: "#222", borderRadius: 12, padding: 16, textAlign: "left", boxShadow: "0 8px 30px #0008" }}>
-          <div style={{ fontWeight: 700, marginBottom: 6 }}>@{dunk.post_author}</div>
-          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{clip(dunk.post_text)}</p>
+          <div className="keep-case" style={{ fontWeight: 700, marginBottom: 6 }}>@{dunk.post_author}</div>
+          <p className="keep-case" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{clip(dunk.post_text)}</p>
           {youWon && dunk.reply_text && (
             <p style={{ margin: "10px 0 0", paddingLeft: 10, borderLeft: "3px solid #ffb000" }}>
-              <strong>Your reply:</strong> {clip(dunk.reply_text)}
+              <strong>Your reply:</strong> <span className="keep-case">{clip(dunk.reply_text)}</span>
             </p>
           )}
         </div>
-        <p style={{ color: "#fff", fontSize: 18, fontWeight: 700, margin: "14px 0 10px" }}>{caption}</p>
+        <p style={{ color: "#fff", fontSize: 18, fontWeight: 700, margin: "14px 0 10px" }}>{youWon ? <>You ratioed <span className="keep-case">@{dunk.post_author}</span>!</> : caption}</p>
         <button ref={closeRef} type="button" onClick={onDone}>Nice</button>
       </div>
     </div>

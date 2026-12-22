@@ -25,17 +25,17 @@ export default function PostMetadataExpansion({ metadata }: Props) {
       {tags && (
         <div>
           <strong>Tags:</strong>{" "}
-          {Array.isArray(tags) ? tags.join(", ") : tags}
+          <span className="keep-case">{Array.isArray(tags) ? tags.join(", ") : tags}</span>
         </div>
       )}
       {(tagged?.length ?? 0) > 0 && (
         <div>
-          <strong>Tagged:</strong> {tagged!.join(", ")}
+          <strong>Tagged:</strong> <span className="keep-case">{tagged!.join(", ")}</span>
         </div>
       )}
       {location && (
         <div>
-          <strong>Location:</strong> {location}
+          <strong>Location:</strong> <span className="keep-case">{location}</span>
         </div>
       )}
     </div>

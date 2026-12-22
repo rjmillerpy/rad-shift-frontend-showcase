@@ -243,7 +243,7 @@ function AudioPlayer({ src, postId, username, text, metadata, onPlay }: AudioPla
       {/* Metadata line */}
       {metadata && (
         <div style={{ fontSize: 11, color: "#666", display: "flex", gap: 12 }}>
-          {metadata.format && <span>{metadata.format.toUpperCase()}</span>}
+          {metadata.format && <span className="keep-case">{metadata.format.toUpperCase()}</span>}
           {metadata.bitrate && <span>{Math.round(metadata.bitrate / 1000)} kbps</span>}
           {metadata.sample_rate && <span>{(metadata.sample_rate / 1000).toFixed(1)} kHz</span>}
         </div>

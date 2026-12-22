@@ -1,0 +1,511 @@
+.root {
+  /* Soft Touch, including the default plum theme without data-theme. */
+  --response-green: var(--accent, #245541);
+  --response-deep: var(--ink, #173e32);
+  --response-ink: var(--ink, #23352e);
+  --response-muted: var(--muted, #505b55);
+  --response-line: var(--muted, #73877d);
+  --response-edge: var(--muted, #73877d);
+  --response-key: var(--raised, #f5f8f6);
+  --response-mint: var(--panel, #e2eee5);
+  --response-paper: var(--panel, #fff);
+  --response-field: var(--raised, #f8f6f0);
+  --response-shadow: var(--soft-shadow, #b5c5bd);
+  --response-on-green: var(--on-accent, #fff);
+  --response-focus: var(--accent, #b67c00);
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  container-type: inline-size;
+  color: var(--response-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Preserve the existing standalone dark palette. */
+:global([data-theme="malachite"]) .root,
+:global([data-theme="dark"]) .root,
+:global(.dark) .root {
+  --response-green: #b7e5c4;
+  --response-deep: #82af90;
+  --response-ink: #f4f6ed;
+  --response-muted: #ccdad0;
+  --response-line: #90ae9d;
+  --response-edge: #90ae9d;
+  --response-key: #244738;
+  --response-mint: #284f3e;
+  --response-paper: #10271f;
+  --response-field: #19392e;
+  --response-shadow: #0b2119;
+  --response-on-green: #10271f;
+  --response-focus: #b7e5c4;
+}
+
+/* Agora paper always uses its fixed light palette, regardless of theme. */
+:global([data-post-surface="paper"]) .root {
+  --response-green: #245541;
+  --response-deep: #173e32;
+  --response-ink: #23352e;
+  --response-muted: #505b55;
+  --response-line: #73877d;
+  --response-edge: #73877d;
+  --response-key: #f5f8f6;
+  --response-mint: #e2eee5;
+  --response-paper: #fff;
+  --response-field: #f8f6f0;
+  --response-shadow: #b5c5bd;
+  --response-on-green: #fff;
+  --response-focus: #b67c00;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 3px;
+  margin: 12px 0 14px;
+  color: var(--response-muted);
+  font-size: 15px;
+}
+
+.kinds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  color: var(--response-green);
+}
+
+.kind + .kind::before {
+  content: "·";
+  margin-right: 12px;
+  color: var(--response-muted);
+}
+
+.toolbar,
+.submit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.toolbar {
+  border-top: 1px solid var(--response-line);
+  padding-top: 15px;
+  padding-bottom: 3px;
+}
+
+.key,
+.plain,
+.primary,
+.choice,
+.option {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 15px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  border-radius: 7px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.key,
+.primary,
+.choice,
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--response-green);
+  background: var(--response-key);
+  border: 1px solid var(--response-edge);
+  box-shadow:
+    inset 0 2px 2px #ffffff30,
+    0 3px 0 var(--response-shadow);
+  text-decoration: none;
+}
+
+.key[aria-expanded="true"],
+.key[data-selected="true"],
+.option:has(input:checked) {
+  background: var(--response-mint);
+  border-color: var(--response-green);
+  box-shadow:
+    inset 0 0 0 1px var(--response-green),
+    inset 0 2px 5px #163c3220;
+}
+
+.plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--response-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.primary {
+  background: var(--response-green);
+  color: var(--response-on-green);
+  border-color: var(--response-deep);
+  box-shadow:
+    0 3px 0 var(--response-deep),
+    inset 0 2px 2px #ffffff25;
+}
+
+.key:hover,
+.choice:hover,
+.option:hover {
+  background: var(--response-mint);
+}
+
+.key:focus-visible,
+.plain:focus-visible,
+.primary:focus-visible,
+.choice:focus-visible,
+.option:has(input:focus-visible),
+.note:focus-visible,
+.morePanel button:focus-visible,
+.morePanel a:focus-visible,
+.notes a:focus-visible,
+.summary a:focus-visible,
+.tileDialog button:focus-visible,
+.tileDialog a:focus-visible {
+  outline: 3px solid var(--response-focus);
+  outline-offset: 3px;
+}
+
+.root button:disabled,
+.option:has(input:disabled) {
+  opacity: 1;
+  cursor: default;
+  box-shadow: none;
+}
+
+.root button:disabled:not(.primary),
+.option:has(input:disabled) {
+  color: var(--response-muted);
+}
+
+.picker,
+.morePanel {
+  min-width: 0;
+  max-width: 790px;
+  margin-top: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--response-edge);
+  border-radius: 9px;
+  background: var(--response-paper);
+  color: var(--response-ink);
+  box-shadow: 0 5px 14px #18352a15;
+}
+
+.picker h3,
+.picker legend {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--response-green);
+}
+
+.picker fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin: 16px 0 19px;
+}
+
+.option {
+  position: relative;
+  padding-inline: 13px;
+}
+
+.option input,
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.noteLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 6px;
+  color: var(--response-ink);
+  font-weight: 700;
+}
+
+.note {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--response-edge);
+  border-radius: 5px;
+  background: var(--response-field);
+  color: var(--response-ink);
+  caret-color: var(--response-ink);
+  font: inherit;
+  font-size: 16px;
+  text-transform: none;
+}
+
+.note::placeholder {
+  color: var(--response-muted);
+  opacity: 1;
+}
+
+.muted,
+.remaining {
+  color: var(--response-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.muted {
+  margin: 6px 0 14px;
+}
+
+.submit {
+  gap: 10px;
+}
+
+.savePicker {
+  max-width: 580px;
+}
+
+.choice {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 37px minmax(0, 1fr);
+  gap: 12px;
+  text-align: left;
+  padding: 15px 16px;
+  margin-top: 13px;
+}
+
+.choice svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.choice b,
+.choice small {
+  display: block;
+}
+
+.choice b {
+  font-size: 17px;
+}
+
+.choice small {
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--response-muted);
+}
+
+.savePicker .plain {
+  margin-top: 10px;
+}
+
+.morePanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+}
+
+.morePanel button,
+.morePanel a {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.morePanel :is(button, a):not(.primary, .key, .choice, .option) {
+  color: var(--response-green);
+  background: transparent;
+  border-color: var(--response-edge);
+}
+
+.morePanel :global(.rs-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  color: var(--response-ink);
+}
+
+.notes {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 15px;
+  color: var(--response-ink);
+}
+
+.notes li {
+  margin-top: 9px;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--response-line);
+  overflow-wrap: anywhere;
+}
+
+.summary a,
+.notes a {
+  color: var(--response-green);
+  font-weight: 700;
+}
+
+.notes p {
+  margin: 3px 0 0;
+  color: var(--response-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--response-ink);
+  font-weight: 700;
+}
+
+.count {
+  color: inherit;
+  font-size: 0.9em;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.tileDialog {
+  width: min(94vw, 640px);
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--response-edge);
+  border-radius: 9px;
+  background: var(--response-paper);
+  color: var(--response-ink);
+}
+
+.tileDialog::backdrop {
+  background: #10271f75;
+}
+
+@container (max-width: 580px) {
+  .toolbar {
+    gap: 6px;
+  }
+
+  .key,
+  .toolbar .plain {
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+
+  .picker {
+    padding: 16px 13px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .option {
+    padding: 10px 5px;
+    font-size: 14px;
+  }
+
+  .option:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .choice {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 7px;
+    padding: 13px 10px;
+  }
+
+  .choice small {
+    font-size: 14px;
+  }
+
+  .submit .primary {
+    flex: 1;
+  }
+
+  .summary {
+    display: block;
+  }
+
+  .kinds {
+    display: flex;
+    margin-top: 3px;
+  }
+}
+
+@container (max-width: 265px) {
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .option:has(input:checked),
+  .key[data-selected="true"] {
+    outline: 2px solid Highlight;
+  }
+
+  .root :focus-visible,
+  .option:has(input:focus-visible) {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}

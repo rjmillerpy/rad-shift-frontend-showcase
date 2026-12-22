@@ -116,11 +116,11 @@ export default function WidgetDetailPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
           <span style={{ fontSize: 36 }}>{widget.icon_emoji || "\u{1F9E9}"}</span>
           <div>
-            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700 }}>{widget.title}</h1>
-            <div style={{ fontSize: 13, color: textSecondary }}>by <Link href={`/profile/${widget.author_username}`} style={{ color: accent, textDecoration: "none" }}>{widget.author_username}</Link></div>
+            <h1 className="keep-case" style={{ margin: 0, fontSize: 24, fontWeight: 700 }}>{widget.title}</h1>
+            <div style={{ fontSize: 13, color: textSecondary }}>by <Link href={`/profile/${widget.author_username}`} className="keep-case" style={{ color: accent, textDecoration: "none" }}>{widget.author_username}</Link></div>
           </div>
         </div>
-        <p style={{ color: textSecondary, fontSize: 14, lineHeight: 1.5, marginBottom: 16 }}>{widget.description || "No description provided."}</p>
+        <p style={{ color: textSecondary, fontSize: 14, lineHeight: 1.5, marginBottom: 16 }}>{widget.description ? <span className="keep-case">{widget.description}</span> : "No description provided."}</p>
 
         {/* Widget iframe */}
         <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginBottom: 16 }}>
@@ -191,10 +191,10 @@ export default function WidgetDetailPage() {
           ) : reviews.map((r) => (
             <div key={r.id} style={{ borderBottom: `1px solid ${border}`, padding: "10px 0", fontSize: 13 }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ fontWeight: 600 }}>{r.username}</span>
+                <span className="keep-case" style={{ fontWeight: 600 }}>{r.username}</span>
                 <span style={{ color: "#f1c40f" }}>{"*".repeat(r.rating)}</span>
               </div>
-              <p style={{ margin: "4px 0 0", color: textSecondary }}>{r.text}</p>
+              <p className="keep-case" style={{ margin: "4px 0 0", color: textSecondary }}>{r.text}</p>
             </div>
           ))}
         </div>

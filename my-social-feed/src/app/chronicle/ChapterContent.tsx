@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import type { Post } from "@/types/post";
 import CommunityNote from "@/components/CommunityNote";
-import { AI_TAG, isAiLabelled, warningLabel } from "@/components/feedMode/postSafety";
+import { AI_TAG, isAiLabelled } from "@/components/feedMode/postSafety";
+import { WarningLabel } from "@/components/feedMode/BriefText";
 import type { ChapterData } from "./types";
 import { DropCap } from "./decorations";
 
@@ -50,7 +51,7 @@ export default function ChapterContent({
           const isFirst = i === 0 && !generating;
           const text = seg.text;
           return (
-            <span key={i} data-testid="narrative-segment" style={{ color: "#5c3d2e" }}>
+            <span key={i} data-testid="narrative-segment" className="keep-case" style={{ color: "#5c3d2e" }}>
               {isFirst && text.length > 0 && <DropCap letter={text[0]} />}
               {isFirst ? text.slice(1) : text}{" "}
             </span>
@@ -59,7 +60,7 @@ export default function ChapterContent({
 
         const post = chapter?.posts[seg.index];
         if (!post) return null;
-        const warning = revealed.has(post.id) ? null : warningLabel(post);
+        const warning = revealed.has(post.id) ? null : post.content_warning || null;
         const hasMedia = !warning && !!(post.image_url || post.video_url || post.audio_url);
 
         return (
@@ -83,17 +84,17 @@ export default function ChapterContent({
             >
               {warning ? (
                 <>
-                  <span role="note">[{warning}]</span>{" "}
+                  <span role="note">[<WarningLabel warning={warning} />]</span>{" "}
                   <button type="button" onClick={() => setRevealed((prev) => new Set(prev).add(post.id))}
                     style={{ font: "inherit", fontSize: "0.85em", background: "none", border: "1px solid #b0a08a", borderRadius: 3, cursor: "pointer", color: "#5c3d2e" }}>
                     Show post
                   </button>
                 </>
               ) : (
-                <>&ldquo;{post.text}&rdquo;</>
+                <span className="keep-case">&ldquo;{post.text}&rdquo;</span>
               )}
               {isAiLabelled(post) && (
-                <span style={{ fontSize: "0.7em", color: "#3730a3", marginLeft: 4, verticalAlign: "super" }}>{AI_TAG}</span>
+                <span style={{ fontSize: "0.7em", color: "#3730a3", marginLeft: 4, verticalAlign: "super" }} className="keep-case">{AI_TAG}</span>
               )}
             </span>{" "}
 
@@ -120,7 +121,7 @@ export default function ChapterContent({
                   <audio src={post.audio_url} controls preload="metadata" style={{ width: "100%", marginTop: "4px" }} />
                 )}
                 <p style={{ textAlign: "center", fontSize: "11px", color: "#8b7355", fontStyle: "italic", marginTop: "4px" }}>
-                  shared by @{post.username}
+                  shared by <span className="keep-case">@{post.username}</span>
                 </p>
               </div>
             )}

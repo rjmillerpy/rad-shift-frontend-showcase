@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import SafePost from "@/components/feedMode/SafePost";
-import { briefText } from "@/components/feedMode/postSafety";
+import { BriefText } from "@/components/feedMode/BriefText";
 import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
@@ -101,10 +101,10 @@ export default function RadioPage() {
           <section data-post-surface="dark" data-testid="now-playing" aria-label="Now playing" style={{ background: "#241c16", border: `1px solid ${THEME.border}`, borderRadius: 14, padding: 18 }}>
             <div style={{ fontSize: 12, letterSpacing: 2, color: AMBER, marginBottom: 6 }}>{playing ? "● ON AIR" : "NOW PLAYING"}</div>
             <SafePost post={current} index={index} interactions={interactions} variant="standard" coverBackground="#33281f">
-              <p style={{ margin: "0 0 8px", fontSize: 17, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{current.text}</p>
+              <p className="keep-case" style={{ margin: "0 0 8px", fontSize: 17, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{current.text}</p>
               {current.audio_url && <audio ref={audioRef} src={current.audio_url} controls preload="none" style={{ width: "100%" }} />}
               <div className="rs-post-byline" style={{ fontSize: 13 }}>
-                <Link href={`/profile/${current.username}`} style={{ color: "inherit" }}>@{current.username}</Link>
+                <Link className="keep-case" href={`/profile/${current.username}`} style={{ color: "inherit" }}>@{current.username}</Link>
               </div>
             </SafePost>
           </section>
@@ -113,7 +113,7 @@ export default function RadioPage() {
               <h2 style={{ fontSize: 14, letterSpacing: 2, color: THEME.muted }}>UP NEXT</h2>
               <ol style={{ paddingLeft: 20, margin: 0 }}>
                 {upNext.map((p) => (
-                  <li key={p.id} style={{ marginBottom: 6 }}>@{p.username}: {briefText(p, p.text.length > 80 ? `${p.text.slice(0, 80)}…` : p.text)}</li>
+                  <li key={p.id} style={{ marginBottom: 6 }}><span className="keep-case">@{p.username}</span>: <BriefText post={p} text={p.text} limit={80} /></li>
                 ))}
               </ol>
             </section>

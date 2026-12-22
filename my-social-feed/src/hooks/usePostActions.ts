@@ -1,4 +1,5 @@
 "use client";
+
 import { useCallback } from "react";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
@@ -6,8 +7,10 @@ import type { Post } from "@/types/post";
 type PostUpdater = (fn: (prev: Post[]) => Post[]) => void;
 
 /**
- * Hook providing reusable post action handlers (like, laugh, repost, save, share, slop, report).
- * Each handler calls the API and updates the local posts state via the provided setter.
+ * Hook providing reusable post action handlers (like, laugh, repost, save,
+ * share, slop, report).
+ * Each handler calls the API and updates the local posts state via the
+ * provided setter.
  */
 export function usePostActions(setPosts: PostUpdater) {
   const updatePost = useCallback(
@@ -68,14 +71,20 @@ export function usePostActions(setPosts: PostUpdater) {
     async (postId: number): Promise<boolean> => {
       try {
         const res = await api.post(`/posts/save/${postId}`);
+        const saved = res.data.action === "saved";
+
         updatePost(postId, {
           saves: res.data.saves,
-          saved_by_me: res.data.action === "saved",
+          saved_by_me: saved,
         });
-        return res.data.action === "saved";
+
+        return saved;
       } catch (e) {
         console.error("Save failed", e);
-        return false;
+
+        // A false result means a confirmed unsave. Reject failed requests
+        // so PostActions can restore the previous saved state and count.
+        throw e;
       }
     },
     [updatePost]

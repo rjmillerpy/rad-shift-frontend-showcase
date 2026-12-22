@@ -2,6 +2,7 @@ import React from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import api from "@/lib/api";
 import { feedOf, makePost } from "../_feedModeKit";
+import { fullText } from "../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -53,7 +54,7 @@ describe("GardenPage", () => {
     const plant = await screen.findByTestId("plant-2");
     expect(plant.getAttribute("aria-label")).not.toMatch(/Hidden/);
     fireEvent.click(plant);
-    expect(within(screen.getByTestId("plant-tag")).getByText("Content warning: spiders")).toBeInTheDocument();
+    expect(within(screen.getByTestId("plant-tag")).getByText(fullText("content warning: spiders"))).toBeInTheDocument();
     expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
   });
 });

@@ -25,7 +25,9 @@ describe("todaysCase", () => {
   it("ignores garbled storage, and works when storage is blocked", () => {
     localStorage.setItem(CASE_KEY, "{not json");
     expect(loadCase(DAY)).toBeNull();
-    jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
     expect(todaysCase(FEED, DAY)?.case.mystery).toBeDefined();
   });
 });
@@ -35,20 +37,43 @@ describe("accuse", () => {
     const start = todaysCase(FEED, DAY)!;
     const wrong = start.case.suspects.find((s) => s !== start.case.culprit)!;
     const after = accuse(start, wrong);
+
     expect(after.cleared).toEqual([wrong]);
-    expect(verdictLine(after)).toBe(`Not @${wrong}. Keep looking.`);
+    expect(verdictLine(after)).toBe(`not @${wrong}. keep looking.`);
     expect(accuse(after, wrong)).toBe(after);
+
     const closed = accuse(after, start.case.culprit);
     expect(closed.solved).toBe(true);
     expect(loadCase(DAY)).toEqual(closed);
     expect(accuse(closed, wrong)).toBe(closed);
-    expect(verdictLine(closed)).toBe(`Case closed: it was @${start.case.culprit}.`);
+    expect(verdictLine(closed)).toBe(`case closed: it was @${start.case.culprit}.`);
   });
 
   it("ignores a name that isn't a suspect", () => {
     const start = todaysCase(FEED, DAY)!;
     expect(accuse(start, "nobody")).toBe(start);
-    expect(verdictLine(start)).toBe("Who wrote it?");
+    expect(verdictLine(start)).toBe("who wrote it?");
+  });
+
+  it("preserves mixed-case usernames in both verdicts", () => {
+    const start = todaysCase([
+      post(1, "AliceSmith"),
+      post(2, "BobJones"),
+      post(3, "CarolLee"),
+      post(4, "AliceSmith"),
+      post(5, "BobJones"),
+    ], DAY)!;
+
+    const wrong = start.case.suspects.find((s) => s !== start.case.culprit)!;
+    const after = accuse(start, wrong);
+
+    expect(wrong).toMatch(/[A-Z]/);
+    expect(verdictLine(after)).toBe(`not @${wrong}. keep looking.`);
+
+    const closed = accuse(after, start.case.culprit);
+
+    expect(start.case.culprit).toMatch(/[A-Z]/);
+    expect(verdictLine(closed)).toBe(`case closed: it was @${start.case.culprit}.`);
   });
 
   it("saves what it is given", () => {

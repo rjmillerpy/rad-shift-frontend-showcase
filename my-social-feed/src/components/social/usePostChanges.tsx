@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Post } from "@/types/post";
 
 export type SavedText = {
@@ -19,11 +19,11 @@ export type PostChanges = {
   read: (post: Post) => Post | null;
   list: (posts: Post[]) => Post[];
   saved: (value: SavedText) => void;
-  removed: (post: Post, message: string) => void;
+  removed: (post: Post, message: ReactNode) => void;
 };
 
 type Notice = {
-  message: string;
+  message: ReactNode;
   sequence: number;
 };
 
@@ -32,7 +32,7 @@ export function useChangeNotice() {
   const statusRef = useRef<HTMLDivElement>(null);
   const destination = useRef<HTMLElement | null>(null);
 
-  const announce = useCallback((message: string, next?: HTMLElement | null) => {
+  const announce = useCallback((message: ReactNode, next?: HTMLElement | null) => {
     destination.current = next ?? null;
     setNotice((previous) => ({
       message,
@@ -108,7 +108,7 @@ export default function usePostChanges() {
     }));
   }, []);
 
-  const removed = useCallback((post: Post, message: string) => {
+  const removed = useCallback((post: Post, message: ReactNode) => {
     const next = nextReadingPosition(post.id);
     setChanges((previous) => ({
       ...previous,

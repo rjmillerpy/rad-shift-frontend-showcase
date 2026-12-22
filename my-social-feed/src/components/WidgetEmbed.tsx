@@ -26,7 +26,7 @@ export default function WidgetEmbed({ widget }: Props) {
     <div data-testid={`widget-embed-${widget.id}`}
       style={{ margin: "8px 0", border: "1px solid #ccd", borderRadius: 10, overflow: "hidden", background: "#f7f7fb", maxWidth: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", fontSize: 14, color: "#222" }}>
-        <strong style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</strong>
+        <strong className="keep-case" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</strong>
         <Link href={`/widgets/${widget.id}`} onClick={keepClick} style={{ fontSize: 12, color: "#3557c4" }}>In the store</Link>
         {playing && (
           <button type="button" onClick={(e) => { keepClick(e); setPlaying(false); }} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, border: "1px solid #99a", background: "#fff", color: "#222", cursor: "pointer" }}>

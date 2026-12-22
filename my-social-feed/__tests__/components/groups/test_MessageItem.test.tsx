@@ -4,6 +4,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import api from "@/lib/api";
 import MessageItem from "@/components/groups/MessageItem";
 import { chatOf, messageOf, refusal } from "./_fixtures";
+import { fullText } from "../../../test-utils/fullText";
+import { moreAction } from "../../../test-utils/postToolbar";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() } }));
 const mockApi = api as unknown as { get: jest.Mock; post: jest.Mock; put: jest.Mock; delete: jest.Mock };
@@ -61,7 +63,7 @@ test("reacting, and taking it back", async () => {
 test("my own: delete, no report, and who has seen it", async () => {
   const members = chatOf().members.map((m) => (m.username === "ben" ? { ...m, read_up_to: 9 } : m));
   show(messageOf({ mine: true, username: "ann" }), chatOf({ members }));
-  expect(screen.getByText("Seen by ben")).toBeInTheDocument();
+  expect(screen.getByText(fullText("Seen by ben"))).toBeInTheDocument();
   expect(screen.queryByText(/Report/)).not.toBeInTheDocument();
   mockApi.delete.mockRejectedValue(refusal("Message not found", 404));
   await act(async () => { fireEvent.click(screen.getByText("Delete")); });
@@ -72,9 +74,10 @@ test("a shared post is the real one; a vanished one says so", async () => {
   const post = { id: 40, text: "look at this", username: "eve", likes: 1, reposts: 0, shares: 0, saves: 0, laughs: 0, liked_by_me: false };
   mockApi.post.mockResolvedValue({ data: { likes: 2, action: "liked" } });
   const { unmount } = show(messageOf({ kind: "post", text: null, post: post as never }));
-  await act(async () => { fireEvent.click(screen.getByTitle("Like")); });
+  const like = moreAction("Like");
+  await act(async () => { fireEvent.click(like); });
   expect(mockApi.post).toHaveBeenCalledWith("/posts/like/40");
-  expect(screen.getByText("2")).toBeInTheDocument();
+  expect(moreAction("Like")).toHaveTextContent("2");
   unmount();
   show(messageOf({ kind: "post", text: null, post: null }));
   expect(screen.getByText(/isn\x27t available any more/)).toBeInTheDocument();
@@ -90,10 +93,10 @@ test("a shared post keeps its content warning", () => {
 
 test("system lines, replies and pictures", () => {
   const { unmount } = show(messageOf({ kind: "system", text: "ann changed the rules" }));
-  expect(screen.getByText("ann changed the rules")).toBeInTheDocument();
+  expect(screen.getByText(fullText("ann changed the rules"))).toBeInTheDocument();
   unmount();
   show(messageOf({ reply_to: { id: 3, username: "ben", text: null }, image_url: "https://img/p.png" }));
-  expect(screen.getByText(/ben: a message you can\x27t see/)).toHaveAttribute("href", "#message-3");
+  expect(screen.getByText(fullText(/ben: a message you can\x27t see/))).toHaveAttribute("href", "#message-3");
   expect(screen.getByAltText("Picture from cyd")).toBeInTheDocument();
   fireEvent.click(screen.getByText("Reply"));
   expect(onReply).toHaveBeenCalled();

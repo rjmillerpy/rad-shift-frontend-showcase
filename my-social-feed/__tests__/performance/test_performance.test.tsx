@@ -29,6 +29,7 @@ import PostCard from "@/components/PostCard";
 import PostComposer from "@/components/PostComposer";
 import ReplyThread from "@/components/ReplyThread";
 import type { Post } from "@/types/post";
+import { openMore } from "../../test-utils/postToolbar";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -261,9 +262,9 @@ describe("Interaction responsiveness", () => {
       expect(screen.getByText("Post number 1 with some content")).toBeInTheDocument();
     });
 
-    // Click "Show interactions" on each post to reveal action buttons
-    const showButtons = screen.getAllByText("Show interactions");
-    for (const btn of showButtons.slice(0, 10)) {
+    // Open "more" on each post to reveal its like button
+    const moreButtons = screen.getAllByRole("button", { name: "more" });
+    for (const btn of moreButtons.slice(0, 10)) {
       fireEvent.click(btn);
     }
 
@@ -298,7 +299,7 @@ describe("Interaction responsiveness", () => {
     const times: number[] = [];
     for (let i = 0; i < 20; i++) {
       const start = performance.now();
-      fireEvent.click(screen.getByRole("button", { name: i % 2 === 0 ? "Following" : "Algo" }));
+      fireEvent.click(screen.getByRole("button", { name: i % 2 === 0 ? "Following" : "my algo" }));
       times.push(performance.now() - start);
     }
     const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -327,9 +328,9 @@ describe("Interaction responsiveness", () => {
       </div>
     );
 
-    // Click "Show interactions" on each post to reveal action buttons
-    const showButtons = screen.getAllByText("Show interactions");
-    for (const btn of showButtons.slice(0, 5)) {
+    // Open "more" on each post to reveal its slop button
+    const moreButtons = screen.getAllByRole("button", { name: "more" });
+    for (const btn of moreButtons.slice(0, 5)) {
       fireEvent.click(btn);
     }
 
@@ -440,8 +441,8 @@ describe("Re-render performance", () => {
       expect(screen.getByText("Post number 1 with some content")).toBeInTheDocument();
     });
 
-    // Click "Show interactions" on the first post to reveal action buttons
-    fireEvent.click(screen.getAllByText("Show interactions")[0]);
+    // Open "more" on the first post to reveal its like button
+    openMore(screen, 0);
 
     // Like the first post — should update state
     const start = performance.now();
@@ -473,9 +474,8 @@ describe("Re-render performance", () => {
       </div>
     );
 
-    // Click "Show interactions" on each post to reveal action buttons
-    const showInteractionButtons = screen.getAllByText("Show interactions");
-    for (const btn of showInteractionButtons) {
+    // Open "more" on each post to reveal its tag button
+    for (const btn of screen.getAllByRole("button", { name: "more" })) {
       fireEvent.click(btn);
     }
 

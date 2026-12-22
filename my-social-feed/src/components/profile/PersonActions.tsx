@@ -51,12 +51,12 @@ export default function PersonActions({ username }: { username: string }) {
       {!blocked && <Link href={`/messages?to=${encodeURIComponent(username)}`}>Message</Link>}
       {blocked ? (
         <>
-          <span>You blocked {username}.</span>
+          <span>You blocked <span className="keep-case">{username}</span>.</span>
           <button onClick={() => void unblock()}>Unblock</button>
         </>
       ) : confirming ? (
         <>
-          <span>Block {username}? You&apos;ll stop seeing each other, and follows end.</span>
+          <span>Block <span className="keep-case">{username}</span>? You&apos;ll stop seeing each other, and follows end.</span>
           <button onClick={() => void block()}>Yes, block</button>
           <button onClick={() => setConfirming(false)}>Cancel</button>
         </>

@@ -38,7 +38,7 @@ export default function ContextBar({
       <div className="bubble-path">
         {sessionGoal && (
           <span data-testid="session-goal" className="bubble-session">
-            <strong>Intention</strong> {sessionGoal}
+            <strong>Intention</strong> <span className="keep-case">{sessionGoal}</span>
           </span>
         )}
 
@@ -47,7 +47,7 @@ export default function ContextBar({
           {navHistory.length > 3 && <span aria-hidden="true">…</span>}
           {navHistory.slice(-3).map((entry, index) => (
             <React.Fragment key={index}>
-              <span>
+              <span className={entry.post ? "keep-case" : undefined}>
                 {entry.post
                   ? preview(entry.post, 20)
                   : entry.topic?.label || "Overview"}
@@ -55,7 +55,7 @@ export default function ContextBar({
               <span aria-hidden="true">›</span>
             </React.Fragment>
           ))}
-          <strong data-bubble-heading="" tabIndex={-1}>{currentLabel}</strong>
+          <strong data-bubble-heading="" tabIndex={-1} className={selectedPost ? "keep-case" : undefined}>{currentLabel}</strong>
         </div>
       </div>
 

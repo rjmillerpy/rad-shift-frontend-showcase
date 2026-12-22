@@ -1,5 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({
   __esModule: true,
@@ -99,7 +100,7 @@ describe("WidgetCard", () => {
 
   it("renders author username", () => {
     render(<WidgetCard widget={mockWidget} />);
-    expect(screen.getByText("by devuser")).toBeInTheDocument();
+    expect(screen.getByText(fullText("by devuser"))).toBeInTheDocument();
   });
 
   it("links to the widget detail page", () => {

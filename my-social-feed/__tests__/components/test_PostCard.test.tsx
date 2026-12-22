@@ -3,6 +3,8 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PostCard from "@/components/PostCard";
 import type { Post } from "@/types/post";
+import { fullText } from "../../test-utils/fullText";
+import { openMore } from "../../test-utils/postToolbar";
 
 jest.mock("next/dynamic", () => () =>
   jest.requireActual("@/components/ImageGallery").default,
@@ -53,7 +55,7 @@ function show(post: Partial<Post> = {}, props: Partial<React.ComponentProps<type
   return render(<PostCard post={makePost(post)} {...defaultProps} {...props} />);
 }
 
-const openActions = () => fireEvent.click(screen.getByText("Show interactions"));
+const openActions = () => openMore();
 
 describe("PostCard", () => {
   beforeEach(() => { jest.clearAllMocks(); });
@@ -122,7 +124,7 @@ describe("PostCard", () => {
 
   it("renders the quoted post", () => {
     show({ quoted_post: { id: 2, username: "bob", text: "Original post text" } });
-    expect(screen.getByText("Quoting @bob")).toBeInTheDocument();
+    expect(screen.getByText(fullText("Quoting @bob"))).toBeInTheDocument();
     expect(screen.getByText(/Original post text/)).toBeInTheDocument();
   });
 
@@ -160,7 +162,7 @@ describe("PostCard", () => {
 
   it("renders reposters", () => {
     show({ reposted_by: ["bob", "charlie"] });
-    expect(screen.getByText("Reposted by bob, charlie")).toBeInTheDocument();
+    expect(screen.getByText(fullText("Reposted by bob, charlie"))).toBeInTheDocument();
   });
 
   it("renders metadata only after the toggle is used", () => {
@@ -171,15 +173,14 @@ describe("PostCard", () => {
     expect(screen.getByText("Tags:")).toBeInTheDocument();
   });
 
-  it("hides interactions initially, reveals them and hides them again", () => {
+  it("keeps the secondary actions under more, which opens and closes", () => {
     show();
-    expect(screen.getByText("Show interactions")).toBeInTheDocument();
     expect(screen.queryByTitle("Like")).not.toBeInTheDocument();
     openActions();
     expect(screen.getByTitle("Like")).toBeInTheDocument();
     expect(screen.getByTitle("Repost")).toBeInTheDocument();
-    expect(screen.getByText("Hide interactions")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Hide interactions"));
+    expect(screen.getByRole("button", { name: "more" })).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "more" }));
     expect(screen.queryByTitle("Like")).not.toBeInTheDocument();
   });
 
@@ -210,7 +211,7 @@ describe("PostCard", () => {
   it("keeps the quoted content on hover and unhover", async () => {
     const user = userEvent.setup();
     show({ quoted_post: { id: 2, username: "bob", text: "Original post text" } });
-    const link = screen.getByText(/Quoting @bob/).closest("a")!;
+    const link = screen.getByText(fullText(/Quoting @bob/)).closest("a")!;
     await user.hover(link);
     await user.unhover(link);
     expect(screen.getByText(/Original post text/)).toBeInTheDocument();
@@ -226,7 +227,7 @@ describe("PostCard", () => {
         />
       </div>,
     );
-    const link = screen.getByText(/Quoting @bob/).closest("a")!;
+    const link = screen.getByText(fullText(/Quoting @bob/)).closest("a")!;
     fireEvent.click(link);
     expect(link).toHaveAttribute("href", "/post/2");
     expect(parent).not.toHaveBeenCalled();
@@ -342,13 +343,13 @@ describe("PostCard", () => {
 
   it("covers words and images until the reader asks", () => {
     show({ content_warning: "spoilers", image_url: "http://img.com/pic.jpg" });
-    expect(screen.getByText("Content warning: spoilers")).toBeInTheDocument();
+    expect(screen.getByText(fullText("content warning: spoilers"))).toBeInTheDocument();
     expect(screen.queryByText("Hello world")).not.toBeInTheDocument();
     expect(screen.queryByAltText("Post")).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("Show post"));
     expect(screen.getByText("Hello world")).toBeInTheDocument();
     expect(screen.getByAltText("Post")).toBeInTheDocument();
-    expect(screen.queryByText("Content warning: spoilers")).not.toBeInTheDocument();
+    expect(screen.queryByText(fullText("content warning: spoilers"))).not.toBeInTheDocument();
   });
 
   const note = { id: 3, text: "The photo is from 2019.", source_url: null };

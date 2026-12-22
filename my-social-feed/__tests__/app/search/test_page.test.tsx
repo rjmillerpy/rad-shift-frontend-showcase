@@ -22,6 +22,7 @@ jest.mock("next/link", () => {
 });
 
 import SearchPage from "@/app/search/page";
+import { openMore } from "../../../test-utils/postToolbar";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -200,11 +201,11 @@ describe("SearchPage", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Engaged post")).toBeInTheDocument();
-      // PostCard shows interactions when "Show interactions" is clicked
-      expect(screen.getByText("Show interactions")).toBeInTheDocument();
+      // PostCard shows interactions when "more" is clicked
+      expect(screen.getAllByRole('button', { name: 'more' })[0]).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     // PostActions now visible with counts
     expect(screen.getByTitle("Like")).toBeInTheDocument();
   });

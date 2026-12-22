@@ -167,7 +167,7 @@ describe("ChapterContent — safety labels", () => {
 
   it("keeps a warned post and its picture covered until the reader asks", () => {
     setup({ chapter });
-    expect(screen.getByRole("note")).toHaveTextContent("Content warning: spiders");
+    expect(screen.getByRole("note")).toHaveTextContent("content warning: spiders");
     expect(screen.queryByText(/Hidden words/)).not.toBeInTheDocument();
     expect(screen.queryByTestId("media-segment")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show post" }));

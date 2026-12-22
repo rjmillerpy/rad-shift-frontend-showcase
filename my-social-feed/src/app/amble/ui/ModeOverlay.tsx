@@ -165,9 +165,10 @@ export default function ModeOverlay() {
             type="button"
             data-initial-focus
             data-testid="amble-mode-close"
+            aria-label="Close (Esc)"
             onClick={close}
           >
-            Close (Esc)
+            Close (<span className="keep-case">Esc</span>)
           </button>
         </div>
       </header>

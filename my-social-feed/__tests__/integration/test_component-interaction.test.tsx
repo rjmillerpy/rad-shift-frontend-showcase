@@ -8,6 +8,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import api from "@/lib/api";
+import { fullText } from "../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -25,6 +26,7 @@ import PostCard from "@/components/PostCard";
 import PostComposer from "@/components/PostComposer";
 import ReplyThread from "@/components/ReplyThread";
 import type { Post } from "@/types/post";
+import { openMore } from "../../test-utils/postToolbar";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -91,8 +93,8 @@ describe("PostCard + PostActions interaction", () => {
     expect(screen.getByText("Test post content")).toBeInTheDocument();
     expect(screen.getByText("testuser")).toBeInTheDocument();
 
-    // Click "Show interactions" to reveal PostActions with counts
-    fireEvent.click(screen.getByText("Show interactions"));
+    // Click "more" to reveal PostActions with counts
+    openMore();
     expect(screen.getByText("5")).toBeInTheDocument(); // likes
     expect(screen.getByText("3")).toBeInTheDocument(); // reposts
     expect(screen.getByText("4")).toBeInTheDocument(); // replies
@@ -104,7 +106,7 @@ describe("PostCard + PostActions interaction", () => {
         openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
 
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Like"));
     expect(mockHandlers.onToggleLike).toHaveBeenCalledWith(1);
   });
@@ -116,7 +118,7 @@ describe("PostCard + PostActions interaction", () => {
     );
 
     expect(screen.queryByText("Tags:")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     fireEvent.click(screen.getByTitle("Toggle metadata"));
     expect(screen.getByText("Tags:")).toBeInTheDocument();
     expect(screen.getByText("test, integration")).toBeInTheDocument();
@@ -128,7 +130,7 @@ describe("PostCard + PostActions interaction", () => {
       <PostCard post={{ ...basePost, post_metadata: {} }} index={0} token="test-token"
         openReplies={{}} repliesByPost={{}} {...mockHandlers} />
     );
-    fireEvent.click(screen.getByText("Show interactions"));
+    openMore();
     expect(screen.queryByTitle("Toggle metadata")).not.toBeInTheDocument();
   });
 
@@ -158,11 +160,11 @@ describe("PostCard + PostActions interaction", () => {
         openReplies={{}} repliesByPost={{}} {...mockHandlers}
       />
     );
-    expect(screen.getByText(/Quoting @quoted_user/)).toBeInTheDocument();
+    expect(screen.getByText(fullText(/Quoting @quoted_user/))).toBeInTheDocument();
     expect(screen.getByText(/Original text/)).toBeInTheDocument();
 
     // Quoted post should link to its detail page
-    const quoteLink = screen.getByText(/Quoting @quoted_user/).closest("a");
+    const quoteLink = screen.getByText(fullText(/Quoting @quoted_user/)).closest("a");
     expect(quoteLink).toHaveAttribute("href", "/post/99");
   });
 
@@ -204,7 +206,7 @@ describe("PostComposer interaction", () => {
       <PostComposer token="test-token" quotePreview={{ ...basePost, text: "Quoted" }}
         onClearQuote={onClearQuote} onPostCreated={jest.fn()} quotePostId={1} />
     );
-    expect(screen.getByText(/Quoting @testuser/)).toBeInTheDocument();
+    expect(screen.getByText(fullText(/Quoting @testuser/))).toBeInTheDocument();
     fireEvent.click(screen.getByText("Clear quote"));
     expect(onClearQuote).toHaveBeenCalled();
   });

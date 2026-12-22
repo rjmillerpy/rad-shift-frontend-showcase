@@ -25,7 +25,11 @@ const makePost = (id: number, text: string, overrides: any = {}) => ({
   ...overrides,
 });
 
-const samplePosts = [makePost(1, "First forum post"), makePost(2, "Second forum post"), makePost(3, "Third with image", { image_url: "https://img.com/pic.jpg" })];
+const samplePosts = [
+  makePost(1, "First forum post"),
+  makePost(2, "Second forum post"),
+  makePost(3, "Third with image", { image_url: "https://img.com/pic.jpg" }),
+];
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -38,7 +42,7 @@ describe("AgoraPage", () => {
     it("renders forum header", async () => {
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
-        expect(screen.getByText("Agora")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1, name: "agora" })).toBeInTheDocument();
       });
     });
 
@@ -67,11 +71,12 @@ describe("AgoraPage", () => {
       });
     });
 
-    it("shows engagement stats", async () => {
+    it("shows reply counts but no like tallies in the list", async () => {
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
-        expect(screen.getByText(/❤️ 2/)).toBeInTheDocument();
+        expect(screen.getAllByText(/^\d+ (reply|replies)$/).length).toBeGreaterThan(0);
       });
+      expect(screen.queryByText(/❤️/)).not.toBeInTheDocument();
     });
 
     it("shows media indicators", async () => {
@@ -93,21 +98,21 @@ describe("AgoraPage", () => {
       mockedApi.get.mockResolvedValue({ data: { posts: [], has_more: false } });
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
-        expect(screen.getByText(/No posts yet/)).toBeInTheDocument();
+        expect(screen.getByText(/no posts yet/)).toBeInTheDocument();
       });
     });
 
     it("shows breadcrumb navigation", async () => {
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
-        expect(screen.getByText("Agora Forum")).toBeInTheDocument();
+        expect(screen.getByText("agora forum", { selector: "strong" })).toBeInTheDocument();
       });
     });
 
     it("shows login link when not authenticated", async () => {
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
-        expect(screen.getByText(/Log In/)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /log in/ })).toHaveAttribute("href", "/login");
       });
     });
 
@@ -115,7 +120,7 @@ describe("AgoraPage", () => {
       localStorage.setItem("token", "test-token");
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
-        expect(screen.getByText("My Profile")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "my profile" })).toHaveAttribute("href", "/profile");
       });
     });
   });
@@ -139,7 +144,7 @@ describe("AgoraPage", () => {
 
       expect(mockedApi.get).toHaveBeenCalledWith(
         expect.stringContaining("/posts/following"),
-        expect.any(Object)
+        expect.any(Object),
       );
     });
   });
@@ -159,7 +164,6 @@ describe("AgoraPage", () => {
     it("truncates long post text in listing", async () => {
       const longPost = makePost(10, "A".repeat(200));
       mockedApi.get.mockResolvedValue({ data: { posts: [longPost], has_more: false } });
-
       await act(async () => { render(<AgoraPage />); });
       await waitFor(() => {
         expect(screen.getByText(/A{10,}…/)).toBeInTheDocument();
@@ -173,7 +177,6 @@ describe("AgoraPage", () => {
       await waitFor(() => {
         expect(screen.getByTestId("prev-page")).toBeInTheDocument();
         expect(screen.getByTestId("next-page")).toBeInTheDocument();
-        expect(screen.getByText("Page 1")).toBeInTheDocument();
       });
     });
 
@@ -220,24 +223,51 @@ describe("AgoraPage", () => {
     it("handles fetch error gracefully", async () => {
       mockedApi.get.mockRejectedValue(new Error("network error"));
       const spy = jest.spyOn(console, "error").mockImplementation(() => {});
-      await act(async () => { render(<AgoraPage />); });
-      await waitFor(() => { expect(spy).toHaveBeenCalled(); });
-      spy.mockRestore();
+      try {
+        await act(async () => { render(<AgoraPage />); });
+        await waitFor(() => { expect(spy).toHaveBeenCalled(); });
+      } finally {
+        spy.mockRestore();
+      }
     });
   });
 });
 
 describe("AgoraPage — safety labels in the list", () => {
   it("lists a warned post by its warning, without its words or media marks", async () => {
-    mockedApi.get.mockResolvedValue({ data: { posts: [makePost(9, "Hidden words", { content_warning: "gore", image_url: "https://img.com/x.jpg" })], has_more: false } });
+    mockedApi.get.mockResolvedValue({
+      data: {
+        posts: [makePost(9, "Hidden words", {
+          content_warning: "gore",
+          image_url: "https://img.com/x.jpg",
+          video_url: "https://vid.com/x.mp4",
+          audio_url: "https://aud.com/x.mp3",
+        })],
+        has_more: false,
+      },
+    });
+
     await act(async () => { render(<AgoraPage />); });
-    await waitFor(() => expect(screen.getByTestId("post-row-9")).toHaveTextContent("Content warning: gore"));
+
+    const row = await screen.findByTestId("post-row-9");
+
+    expect(row).toHaveTextContent("content warning: gore");
     expect(screen.queryByText(/Hidden words/)).not.toBeInTheDocument();
-    expect(screen.getByTestId("post-row-9")).not.toHaveTextContent("[img]");
+    expect(row).not.toHaveTextContent("Hidden words");
+    expect(row).not.toHaveTextContent("[img]");
+    expect(row).not.toHaveTextContent("[video]");
+    expect(row).not.toHaveTextContent("[audio]");
+    expect(row.querySelector('img[src="https://img.com/x.jpg"]')).toBeNull();
+    expect(row.querySelector("video, audio")).toBeNull();
   });
 
   it("tags a post labelled as made with AI", async () => {
-    mockedApi.get.mockResolvedValue({ data: { posts: [makePost(8, "Generated", { ai_label: "author" })], has_more: false } });
+    mockedApi.get.mockResolvedValue({
+      data: {
+        posts: [makePost(8, "Generated", { ai_label: "author" })],
+        has_more: false,
+      },
+    });
     await act(async () => { render(<AgoraPage />); });
     await waitFor(() => expect(screen.getByTestId("post-row-8")).toHaveTextContent("[AI-generated]"));
   });

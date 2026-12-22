@@ -1,6 +1,7 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import api from "@/lib/api";
+import { fullText } from "../../../../test-utils/fullText";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -13,6 +14,7 @@ jest.mock("next/navigation", () => ({
 jest.mock("next/link", () => ({ children, href, ...props }: any) => React.createElement("a", { href, ...props }, children));
 
 import AgoraThreadPage from "@/app/agora/[id]/page";
+import { openMore, openMoreWhenReady } from "../../../../test-utils/postToolbar";
 
 const makePost = (overrides: any = {}) => ({
   id: 42, text: "Original post content", username: "alice",
@@ -50,13 +52,13 @@ describe("AgoraThreadPage", () => {
     it("shows loading state", () => {
       mockedApi.get.mockReturnValue(new Promise(() => {}));
       render(<AgoraThreadPage />);
-      expect(screen.getByText("Loading thread...")).toBeInTheDocument();
+      expect(screen.getByText("loading thread...")).toBeInTheDocument();
     });
 
     it("shows thread not found on error", async () => {
       mockedApi.get.mockRejectedValue(new Error("404"));
       await act(async () => { render(<AgoraThreadPage />); });
-      await waitFor(() => expect(screen.getByText("Thread not found.")).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText("thread not found.")).toBeInTheDocument());
     });
 
     it("renders original post", async () => {
@@ -73,16 +75,18 @@ describe("AgoraThreadPage", () => {
       expect(screen.getByTestId("forum-post-42")).toHaveTextContent("Original post content");
     });
 
-    it("shows OP badge on original poster", async () => {
+    it("shows the op badge on the original poster's replies", async () => {
+      const replies = [makeReply(10, "From the op", { username: "alice" }), makeReply(11, "From someone else")];
       mockedApi.get.mockImplementation((url: string) => {
-        if (url.includes("/replies")) return Promise.resolve({ data: { replies: [] } });
+        if (url.includes("/replies")) return Promise.resolve({ data: { replies } });
         return Promise.resolve({ data: { post: makePost() } });
       });
 
       await act(async () => { render(<AgoraThreadPage />); });
       await waitFor(() => {
-        expect(screen.getByText("OP")).toBeInTheDocument();
+        expect(within(screen.getByTestId("forum-post-10")).getByText(/^op$/i)).toBeInTheDocument();
       });
+      expect(within(screen.getByTestId("forum-post-11")).queryByText(/^op$/i)).not.toBeInTheDocument();
     });
 
     it("renders replies", async () => {
@@ -96,22 +100,21 @@ describe("AgoraThreadPage", () => {
       await waitFor(() => {
         expect(screen.getByText("First reply")).toBeInTheDocument();
         expect(screen.getByText("Second reply")).toBeInTheDocument();
-        expect(screen.getByText("2 Replies")).toBeInTheDocument();
+        expect(screen.getByText("2 replies")).toBeInTheDocument();
       });
     });
 
-    it("shows post number for each post", async () => {
-      const replies = [makeReply(10, "Reply text")];
+    it("shows the original post first, then its replies in order", async () => {
+      const replies = [makeReply(10, "Reply text"), makeReply(11, "Later reply")];
       mockedApi.get.mockImplementation((url: string) => {
         if (url.includes("/replies")) return Promise.resolve({ data: { replies } });
         return Promise.resolve({ data: { post: makePost() } });
       });
 
       await act(async () => { render(<AgoraThreadPage />); });
-      await waitFor(() => {
-        expect(screen.getByText(/#1/)).toBeInTheDocument();
-        expect(screen.getByText(/#2/)).toBeInTheDocument();
-      });
+      await waitFor(() => expect(screen.getByTestId("forum-post-11")).toBeInTheDocument());
+      expect(screen.getAllByTestId(/^forum-post-\d+$/).map((el) => el.dataset.testid))
+        .toEqual(["forum-post-42", "forum-post-10", "forum-post-11"]);
     });
 
     it("shows breadcrumb navigation", async () => {
@@ -122,8 +125,8 @@ describe("AgoraThreadPage", () => {
 
       await act(async () => { render(<AgoraThreadPage />); });
       await waitFor(() => {
-        expect(screen.getByText("Agora Forum")).toBeInTheDocument();
-        const backLink = screen.getByText(/Back to forum/);
+        expect(screen.getByRole("link", { name: "agora forum" })).toHaveAttribute("href", "/agora");
+        const backLink = screen.getByText(/back to forum/);
         expect(backLink.closest("a")).toHaveAttribute("href", "/agora");
       });
     });
@@ -149,7 +152,7 @@ describe("AgoraThreadPage", () => {
 
       await act(async () => { render(<AgoraThreadPage />); });
       await waitFor(() => {
-        expect(screen.getByText(/Quoting @bob/)).toBeInTheDocument();
+        expect(screen.getByText(fullText(/quoting @bob/))).toBeInTheDocument();
         expect(screen.getByText("Original quote")).toBeInTheDocument();
       });
     });
@@ -166,6 +169,8 @@ describe("AgoraThreadPage", () => {
 
     it("shows reaction buttons", async () => {
       await act(async () => { render(<AgoraThreadPage />); });
+      await waitFor(() => expect(screen.getByTestId("react-save-42")).toBeInTheDocument());
+      openMore();
       await waitFor(() => {
         expect(screen.getByTestId("react-like-42")).toBeInTheDocument();
         expect(screen.getByTestId("react-laugh-42")).toBeInTheDocument();
@@ -177,18 +182,20 @@ describe("AgoraThreadPage", () => {
     it("calls like API", async () => {
       mockedApi.post.mockResolvedValue({ data: { likes: 6, action: "liked" } });
       await act(async () => { render(<AgoraThreadPage />); });
-      await waitFor(() => expect(screen.getByTestId("react-like-42")).toBeInTheDocument());
+      await openMoreWhenReady();
+      const button = screen.getByTestId("react-like-42");
 
-      await act(async () => { fireEvent.click(screen.getByTestId("react-like-42")); });
+      await act(async () => { fireEvent.click(button); });
       expect(mockedApi.post).toHaveBeenCalledWith(expect.stringContaining("/posts/like/42"));
     });
 
     it("calls laugh API", async () => {
       mockedApi.post.mockResolvedValue({ data: { laughs: 4, action: "laughed" } });
       await act(async () => { render(<AgoraThreadPage />); });
-      await waitFor(() => expect(screen.getByTestId("react-laugh-42")).toBeInTheDocument());
+      await openMoreWhenReady();
+      const button = screen.getByTestId("react-laugh-42");
 
-      await act(async () => { fireEvent.click(screen.getByTestId("react-laugh-42")); });
+      await act(async () => { fireEvent.click(button); });
       expect(mockedApi.post).toHaveBeenCalledWith(expect.stringContaining("/posts/laugh/42"));
     });
   });
@@ -233,9 +240,10 @@ describe("AgoraThreadPage", () => {
       });
 
       await act(async () => { render(<AgoraThreadPage />); });
-      await waitFor(() => expect(screen.getByTestId("quote-btn-42")).toBeInTheDocument());
+      await openMoreWhenReady();
+      const quote = screen.getByTestId("quote-btn-42");
 
-      await act(async () => { fireEvent.click(screen.getByTestId("quote-btn-42")); });
+      await act(async () => { fireEvent.click(quote); });
       expect(mockPush).toHaveBeenCalledWith("/post/42?quote=1");
     });
   });
@@ -250,10 +258,11 @@ describe("AgoraThreadPage", () => {
       mockedApi.post.mockResolvedValue({ data: {} });
 
       await act(async () => { render(<AgoraThreadPage />); });
-      await waitFor(() => expect(screen.getByTestId("slop-btn-42")).toBeInTheDocument());
+      await openMoreWhenReady();
+      const slop = screen.getByTestId("slop-btn-42");
 
       // Open the modal.
-      await act(async () => { fireEvent.click(screen.getByTestId("slop-btn-42")); });
+      await act(async () => { fireEvent.click(slop); });
       // Modal renders "Mark as Slop" heading + Submit button.
       expect(screen.getByText("Mark as Slop")).toBeInTheDocument();
 

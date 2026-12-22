@@ -7,6 +7,7 @@ jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), pos
 const mockedApi = api as jest.Mocked<typeof api>;
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/" }));
 jest.mock("next/link", () => ({ children, href, ...props }: { children: React.ReactNode; href: string }) => React.createElement("a", { href, ...props }, children));
+
 import DetectivePage from "@/app/detective/page";
 import { buildCase } from "@/app/detective/caseFile";
 import { localDay } from "@/components/feedMode/seeded";
@@ -20,19 +21,35 @@ beforeEach(() => {
   mockedApi.get.mockResolvedValue(feedOf(FEED));
 });
 
+// Each post toolbar has its own quiet status line. The verdict is the paragraph.
+const verdict = () => screen.getAllByRole("status")
+  .find((status) => status.tagName === "P")!;
+
 describe("DetectivePage", () => {
   it("shows the evidence, clears a wrong suspect, and closes the case on the right one", async () => {
     await act(async () => { render(<DetectivePage />); });
+
     const theCase = buildCase(FEED as unknown as Post[], localDay(new Date()))!;
     expect(await screen.findByTestId("evidence")).toHaveTextContent(theCase.mystery.text);
+    expect(screen.getByRole("heading", {
+      name: theCase.title.toLowerCase(),
+    })).toBeInTheDocument();
+
     const wrong = theCase.suspects.find((s) => s !== theCase.culprit)!;
 
-    fireEvent.click(screen.getByRole("button", { name: `Accuse @${wrong}` }));
-    expect(screen.getByRole("status")).toHaveTextContent(`Not @${wrong}`);
-    expect(screen.getByRole("button", { name: `Accuse @${wrong}` })).toBeDisabled();
+    expect(verdict().textContent).toBe("who wrote it?");
 
-    fireEvent.click(screen.getByRole("button", { name: `Accuse @${theCase.culprit}` }));
-    expect(screen.getByRole("status")).toHaveTextContent(`Case closed: it was @${theCase.culprit}`);
+    fireEvent.click(screen.getByRole("button", { name: `accuse @${wrong}` }));
+
+    expect(verdict().textContent).toBe(`not @${wrong}. keep looking.`);
+    expect(screen.getByRole("button", { name: `accuse @${wrong}` })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: `accuse @${theCase.culprit}` }));
+
+    expect(verdict().textContent).toBe(`case closed: it was @${theCase.culprit}.`);
+    expect(within(verdict()).getByRole("link", {
+      name: `@${theCase.culprit}`,
+    })).toHaveAttribute("href", `/profile/${theCase.culprit}`);
   });
 
   it("tags every AI-labelled statement", async () => {
@@ -56,11 +73,12 @@ describe("DetectivePage", () => {
 
       const label = within(statement).getByText("[AI-generated]", { exact: true });
       expect(label).toBeVisible();
+      expect(label).toHaveClass("keep-case");
       expect(quote.previousElementSibling).toContainElement(label);
     });
 
-    const evidence = within(file).getByRole("region", { name: "The evidence" });
-    expect(within(evidence).getByText(/AI-generated/i)).toBeVisible();
+    const evidence = within(file).getByRole("region", { name: "the evidence" });
+    expect(within(evidence).getByText(/AI-generated/)).toBeVisible();
   });
 
   it("says so when the town is too quiet for a case", async () => {
@@ -73,10 +91,19 @@ describe("DetectivePage", () => {
     const day = localDay(new Date());
     const drawn = buildCase(FEED as unknown as Post[], day)!;
     const wrong = drawn.suspects.find((s) => s !== drawn.culprit)!;
-    localStorage.setItem("detective_case", JSON.stringify({ day, case: drawn, cleared: [wrong], solved: false }));
+
+    localStorage.setItem("detective_case", JSON.stringify({
+      day,
+      case: drawn,
+      cleared: [wrong],
+      solved: false,
+    }));
+
     mockedApi.get.mockResolvedValue(feedOf([makePost(9, "a different feed")]));
+
     await act(async () => { render(<DetectivePage />); });
+
     expect(await screen.findByTestId("evidence")).toHaveTextContent(drawn.mystery.text);
-    expect(screen.getByRole("status")).toHaveTextContent(`Not @${wrong}`);
+    expect(verdict().textContent).toBe(`not @${wrong}. keep looking.`);
   });
 });

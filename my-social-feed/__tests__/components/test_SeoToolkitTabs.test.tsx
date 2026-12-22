@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import {
   Check, ContentTab, ImagesTab, KeywordsTab, LinksTab, OpenGraphTab, OverviewTab, ScoreBar,
 } from "@/components/SeoToolkitTabs";
+import { fullText } from "../../test-utils/fullText";
 
 // Text shades: dark enough to read on white (4.5:1).
 const GREEN = "#187536";
@@ -12,7 +13,7 @@ const RED = "#b42332";
 const FILL: Record<string, string> = { [GREEN]: "#28a745", [AMBER]: "#ffc107", [RED]: "#dc3545" };
 
 /** The ✓/✗ shown beside a checklist line. */
-const mark = (text: string | RegExp) => screen.getByText(text).previousElementSibling?.textContent;
+const mark = (text: string | RegExp) => screen.getByText(fullText(text)).previousElementSibling?.textContent;
 
 const overview = {
   seoScore: 80, headlineScore: 55, keyword: "blog", keywordInTitle: true, keywordInH2: false, keywordInMeta: true,
@@ -55,7 +56,7 @@ describe("Check", () => {
 describe("OverviewTab", () => {
   it("shows both scores and mirrors each keyword-placement flag", () => {
     render(<OverviewTab {...overview} />);
-    expect(screen.getByText("Overall SEO Score").nextElementSibling).toHaveTextContent("80/100");
+    expect(screen.getByText(fullText("Overall SEO Score")).nextElementSibling).toHaveTextContent("80/100");
     expect(screen.getByText("Headline Score").nextElementSibling).toHaveTextContent("55/100");
     expect(mark('Keyword "blog" in title')).toBe("✓");
     expect(mark("Keyword in at least one H2")).toBe("✗");
@@ -122,14 +123,14 @@ describe("KeywordsTab", () => {
 describe("ContentTab", () => {
   it("reports a clean article", () => {
     render(<ContentTab aiCliches={[]} clickbaits={[]} wordCount={800} />);
-    expect(screen.getByText("✓ No AI clichés detected")).toBeInTheDocument();
+    expect(screen.getByText(fullText("✓ No AI clichés detected"))).toBeInTheDocument();
     expect(screen.getByText("✓ Headline is not clickbait-y")).toBeInTheDocument();
     expect(screen.queryByTestId("ai-cliche")).not.toBeInTheDocument();
   });
 
   it("lists each AI cliché in quotes and each clickbait pattern", () => {
     render(<ContentTab aiCliches={["delve", "deep dive"]} clickbaits={["shocking"]} wordCount={800} />);
-    expect(screen.getByText("✗ Found 2 AI clichés (remove before publishing):")).toBeInTheDocument();
+    expect(screen.getByText(fullText("✗ Found 2 AI clichés (remove before publishing):"))).toBeInTheDocument();
     expect(screen.getAllByTestId("ai-cliche").map((el) => el.textContent)).toEqual(['"delve"', '"deep dive"']);
     expect(screen.getByText("⚠ Clickbait patterns detected:")).toBeInTheDocument();
     expect(screen.getByText("shocking")).toBeInTheDocument();

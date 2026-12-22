@@ -20,7 +20,7 @@ function Person({ chat, member: m, onAct, run }: Readonly<Props & { member: Memb
   const button = (label: string, onClick: () => void) => <button type="button" style={linkButton} onClick={onClick}>{label}</button>;
   return (
     <li style={{ padding: "6px 0", borderBottom: "1px solid #eee" }} aria-label={m.username}>
-      <Link href={`/profile/${encodeURIComponent(m.username)}`}>{m.username}</Link>
+      <Link className="keep-case" href={`/profile/${encodeURIComponent(m.username)}`}>{m.username}</Link>
       {m.role !== "member" && <strong> · {m.role}</strong>}
       {m.muted_until !== null && m.muted_until * 1000 > Date.now() && <span style={quiet}> · muted until {when(m.muted_until)}</span>}
       {!me && (

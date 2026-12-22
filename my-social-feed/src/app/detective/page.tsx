@@ -31,13 +31,13 @@ function Statement({ post }: { post: Post }) {
     <div className={styles.statement}>
       {(isAiLabelled(post) || post.automated) && (
         <div className={styles.labels}>
-          {isAiLabelled(post) && <span>[{AI_TAG}]</span>}
-          {post.automated && <span>[Automated]</span>}
+          {isAiLabelled(post) && <span className="keep-case">[{AI_TAG}]</span>}
+          {post.automated && <span>[automated]</span>}
         </div>
       )}
 
       <blockquote data-expanded={expanded || !long}>
-        {post.text || "Media post"}
+        {post.text ? <span className="keep-case">{post.text}</span> : "media post"}
       </blockquote>
 
       <div className={styles.statementLinks}>
@@ -47,11 +47,11 @@ function Statement({ post }: { post: Post }) {
             aria-expanded={expanded}
             onClick={() => setExpanded((value) => !value)}
           >
-            {expanded ? "Show less" : "Read more"}
+            {expanded ? "show less" : "read more"}
           </button>
         )}
 
-        <Link href={`/post/${post.id}`}>Open post</Link>
+        <Link href={`/post/${post.id}`}>open post</Link>
       </div>
     </div>
   );
@@ -68,7 +68,7 @@ function Evidence({ post }: { post: Post }) {
         className={styles.evidence}
         data-expanded={expanded || !long}
       >
-        {post.text || "Media post"}
+        {post.text ? <span className="keep-case">{post.text}</span> : "media post"}
       </p>
 
       {long && (
@@ -78,7 +78,7 @@ function Evidence({ post }: { post: Post }) {
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Show less" : "Read more"}
+          {expanded ? "show less" : "read more"}
         </button>
       )}
     </>
@@ -106,35 +106,35 @@ export default function DetectivePage() {
 
   return (
     <ModeShell
-      title="Detective"
+      title="detective"
       theme={THEME}
       tab={tab}
       onTabChange={setTab}
       feed={feed}
       settingsPath="/settings/algo"
-      loadingText="Dusting for prints…"
-      emptyText="No cases open."
+      loadingText="dusting for prints…"
+      emptyText="no cases open."
       hideLoadMore
       maxWidth={1040}
       subtitle={
         <p className={styles.subtitle}>
-          Compare the statements and work out who wrote the post.
+          compare the statements and work out who wrote the post.
         </p>
       }
     >
       {state === undefined ? null : !theCase || !state ? (
         <p data-testid="no-case" className={styles.empty}>
-          Too quiet for a case today. It takes three people posting. Check back later.
+          too quiet for a case today. it takes three people posting. check back later.
         </p>
       ) : (
         <div data-testid="case-file" className={styles.file}>
           <section
             data-post-surface="paper"
-            aria-label="The evidence"
+            aria-label="the evidence"
             className={styles.dossier}
           >
-            <div className={styles.caseNumber}>CASE NO. {theCase.number}</div>
-            <h2>{theCase.title}</h2>
+            <div className={styles.caseNumber}>case no. {theCase.number}</div>
+            <h2>{theCase.title.toLowerCase()}</h2>
 
             <SafePost
               post={theCase.mystery}
@@ -151,17 +151,19 @@ export default function DetectivePage() {
               <p role="status">
                 {solved ? (
                   <>
-                    Case closed: it was{" "}
-                    <Link href={`/profile/${theCase.culprit}`}>
+                    case closed: it was{" "}
+                    <Link className="keep-case" href={`/profile/${theCase.culprit}`}>
                       @{theCase.culprit}
                     </Link>.
                   </>
-                ) : verdictLine(state)}
+                ) : (
+                  <span className="keep-case">{verdictLine(state)}</span>
+                )}
               </p>
 
               {!solved && (
                 <Link href={`/post/${theCase.mystery.id}`} className={styles.report}>
-                  Open post to report
+                  open post to report
                 </Link>
               )}
             </div>
@@ -178,7 +180,7 @@ export default function DetectivePage() {
                   key={suspect}
                   data-post-surface="paper"
                   data-testid={`suspect-${suspect}`}
-                  aria-label={`Suspect @${suspect}`}
+                  aria-label={`suspect @${suspect}`}
                   className={styles.suspect}
                   data-cleared={innocent}
                   data-culprit={culprit}
@@ -188,19 +190,19 @@ export default function DetectivePage() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    <h3>@{suspect}</h3>
+                    <h3 className="keep-case">@{suspect}</h3>
 
                     {(innocent || culprit) && (
                       <strong className={styles.result}>
-                        {culprit ? "Author" : "Cleared"}
+                        {culprit ? "author" : "cleared"}
                       </strong>
                     )}
                   </div>
 
                   <div className={styles.statements}>
-                    <div className={styles.caption}>Statements on file:</div>
+                    <div className={styles.caption}>statements on file:</div>
                     {!statements.length ? (
-                      <p className={styles.silent}>Refused to comment.</p>
+                      <p className={styles.silent}>refused to comment.</p>
                     ) : statements.map((post) => (
                       <Statement key={post.id} post={post} />
                     ))}
@@ -212,7 +214,7 @@ export default function DetectivePage() {
                     onClick={() => name(suspect)}
                     disabled={solved || innocent}
                   >
-                    Accuse @{suspect}
+                    accuse <span className="keep-case">@{suspect}</span>
                   </button>
                 </section>
               );

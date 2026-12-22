@@ -31,7 +31,7 @@ export default function ProfileHeader({
             overflowWrap: "anywhere",
           }}
         >
-          <strong style={{ minWidth: 0 }}>@{profile.username}</strong>
+          <strong className="keep-case" style={{ minWidth: 0 }}>@{profile.username}</strong>
           <AutomatedBadge automated={profile.automated} />
         </div>
       )}

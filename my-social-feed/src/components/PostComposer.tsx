@@ -9,7 +9,7 @@ import { Surface } from "./softtouch/Surface";
 import { Icon } from "./softtouch/Icon";
 import SocialButton from "./social/SocialButton";
 import SocialCheckbox from "./social/SocialCheckbox";
-import { quotedBrief } from "./feedMode/postSafety";
+import { QuotedBrief } from "./feedMode/BriefText";
 
 type PostComposerProps = {
   token: string;
@@ -105,7 +105,6 @@ export default function PostComposer({
     }
   }
 
-  const preview = quotePreview ? quotedBrief(quotePreview) : "";
 
   return (
     <form
@@ -127,9 +126,9 @@ export default function PostComposer({
 
         {quotePreview && (
           <Surface surfaceRole="well" className="rs-inset">
-            <strong>Quoting @{quotePreview.username}</strong>
+            <strong>Quoting <span className="keep-case">@{quotePreview.username}</span></strong>
             <div className="rs-quote-copy">
-              {preview.length > 200 ? `${preview.slice(0, 200)}…` : preview}
+              <QuotedBrief quoted={quotePreview} limit={200} />
             </div>
             <div className="rs-row">
               <SocialButton treatment="flat" onClick={onClearQuote} disabled={Boolean(busy)}>
@@ -157,7 +156,7 @@ export default function PostComposer({
           onChange={(event) => setMadeWithAi(event.target.checked)}
           disabled={Boolean(busy)}
         >
-          Made with AI (adds an &quot;AI-generated&quot; label)
+          Made with <span className="keep-case">AI</span> (adds an &quot;<span className="keep-case">AI-generated</span>&quot; label)
         </SocialCheckbox>
 
         <div className="rs-row">

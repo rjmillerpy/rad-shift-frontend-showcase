@@ -18,6 +18,7 @@ import { DEFAULT_HALF } from "../character/constants";
 import { useAvatar } from "../hooks/useAvatar";
 import AmbleShell from "../ui/AmbleShell";
 import HUD from "../ui/HUD";
+import { fullText } from "../../../../test-utils/fullText";
 
 jest.mock("../hooks/useAvatar", () => ({
   useAvatar: jest.fn(),
@@ -387,7 +388,7 @@ describe("Amble touch-only interaction", () => {
       .toBe("E · Read the welcome sign");
 
     expect(screen.getByTestId("amble-welcome")).toBeTruthy();
-    expect(screen.getByText("Arrow keys / WASD to walk")).toBeTruthy();
+    expect(screen.getByText(fullText("Arrow keys / WASD to walk"))).toBeTruthy();
 
     pointer.change(false);
     pointer.change(true);

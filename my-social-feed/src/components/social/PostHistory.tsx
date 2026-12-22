@@ -78,7 +78,7 @@ function Versions({ id }: { id: number }) {
           <div className="rs-small rs-history-time">
             Replaced <Timestamp seconds={version.replaced_at} />
           </div>
-          <p className="rs-words">{version.text}</p>
+          <p className="rs-words keep-case">{version.text}</p>
         </li>
       ))}
     </ol>

@@ -110,7 +110,7 @@ export default function ChronicleSettingsPage() {
               checked={settings.narrative_style === style}
               onChange={() => setSettings((prev) => ({ ...prev, narrative_style: style }))}
               data-testid={`style-${style}`} />
-            <span style={{ fontSize: 14, textTransform: "capitalize" }}>{style}</span>
+            <span style={{ fontSize: 14 }}>{style}</span>
           </label>
         ))}
       </div>
@@ -123,7 +123,7 @@ export default function ChronicleSettingsPage() {
             onClick={() => setSettings((prev) => ({ ...prev, theme }))}
             data-testid={`theme-${theme}`}
             style={{
-              padding: "8px 16px", borderRadius: 6, cursor: "pointer", fontSize: 13, textTransform: "capitalize",
+              padding: "8px 16px", borderRadius: 6, cursor: "pointer", fontSize: 13,
               border: settings.theme === theme ? "2px solid #5c3d2e" : "1px solid #ccc",
               background: theme === "parchment" ? "#f5f0e8" : theme === "dark" ? "#1a1a2e" : theme === "sepia" ? "#d4a574" : "#fff",
               color: theme === "dark" ? "#e0e0e0" : "#333",

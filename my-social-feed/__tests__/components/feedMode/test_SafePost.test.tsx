@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import SafePost, { type Interactions } from "@/components/feedMode/SafePost";
 import type { Post } from "@/types/post";
+import { moreAction } from "../../../test-utils/postToolbar";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }));
 
@@ -16,7 +17,7 @@ describe("SafePost", () => {
     render(<SafePost post={post({ content_warning: "gore", community_note: { id: 1, text: "Context.", source_url: null } })} index={0} interactions={interactions}><p>drawing</p></SafePost>);
     expect(screen.queryByText("drawing")).not.toBeInTheDocument();
     expect(screen.queryByText(/Context\./)).not.toBeInTheDocument();
-    expect(screen.getByTitle("Like")).toBeInTheDocument();
+    expect(moreAction("Like")).toHaveAttribute("title", "Like");
     fireEvent.click(screen.getByRole("button", { name: "Show post" }));
     expect(screen.getByText("drawing")).toBeInTheDocument();
     expect(screen.getByText(/Context\./)).toBeInTheDocument();

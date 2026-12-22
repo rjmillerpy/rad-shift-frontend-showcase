@@ -1,4 +1,5 @@
 "use client";
+import Acronyms from "@/components/Acronyms";
 import React from "react";
 import {
   HIGH_AUTHORITY_DOMAINS,
@@ -28,7 +29,7 @@ export function ScoreBar({ score, label }: { score: number; label: string }) {
   return (
     <div style={{ marginBottom: 8 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 2 }}>
-        <span>{label}</span>
+        <span><Acronyms text={label} /></span>
         <span style={{ fontWeight: "bold", color: textColor }}>{score}/100</span>
       </div>
       <div style={{ background: "#e9ecef", borderRadius: 4, height: 6 }}>
@@ -42,7 +43,7 @@ export function Check({ pass, text }: { pass: boolean; text: string }) {
   return (
     <div style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 4, fontSize: 12 }}>
       <span style={{ color: pass ? "#187536" : "#b42332", flexShrink: 0 }}>{pass ? "✓" : "✗"}</span>
-      <span style={{ color: pass ? "#333" : "#c00" }}>{text}</span>
+      <span style={{ color: pass ? "#333" : "#c00" }}><Acronyms text={text} /></span>
     </div>
   );
 }
@@ -103,7 +104,7 @@ export function KeywordsTab(p: KeywordsProps) {
         <strong style={{ color: densityOk ? "#187536" : "#b42332" }}>{p.keywordDensity}%</strong>
       </p>
 
-      <h4 style={{ margin: "12px 0 8px 0", fontSize: 13 }}>LSI / Natural Variations</h4>
+      <h4 style={{ margin: "12px 0 8px 0", fontSize: 13 }}><span className="keep-case">LSI</span> / Natural Variations</h4>
       {p.lsi.found.length > 0 && (
         <div style={{ marginBottom: 4 }}>
           <span style={{ fontSize: 11, color: "#187536" }}>Found: </span>
@@ -136,13 +137,13 @@ export function KeywordsTab(p: KeywordsProps) {
 export function ContentTab({ aiCliches, clickbaits, wordCount }: { aiCliches: string[]; clickbaits: string[]; wordCount: number }) {
   return (
     <div data-testid="seo-content">
-      <h4 style={{ margin: "0 0 4px 0", fontSize: 13 }}>AI Cliché Check</h4>
+      <h4 style={{ margin: "0 0 4px 0", fontSize: 13 }}><span className="keep-case">AI</span> Cliché Check</h4>
       <p style={{ fontSize: 11, color: "#666", margin: "0 0 8px 0" }}>Your own words only: quotes, code and reference lists are left out.</p>
       {aiCliches.length === 0 ? (
-        <p style={{ fontSize: 12, color: "#187536" }}>✓ No AI clichés detected</p>
+        <p style={{ fontSize: 12, color: "#187536" }}>✓ No <span className="keep-case">AI</span> clichés detected</p>
       ) : (
         <div>
-          <p style={{ fontSize: 12, color: "#b42332", margin: "0 0 4px 0" }}>✗ Found {aiCliches.length} AI clichés (remove before publishing):</p>
+          <p style={{ fontSize: 12, color: "#b42332", margin: "0 0 4px 0" }}>✗ Found {aiCliches.length} <span className="keep-case">AI</span> clichés (remove before publishing):</p>
           {aiCliches.map((phrase) => (
             <span key={phrase} data-testid="ai-cliche" style={{ fontSize: 11, background: "#fce4ec", padding: "2px 8px", borderRadius: 8, marginRight: 4, marginBottom: 4, display: "inline-block" }}>
               &quot;{phrase}&quot;
@@ -179,7 +180,7 @@ export function LinksTab({ external, authority }: { external: string[]; authorit
             return (
               <div key={i} style={{ fontSize: 11, marginBottom: 2, display: "flex", gap: 4, alignItems: "center" }}>
                 <span style={{ color: isAuthority ? "#187536" : "#666" }}>{isAuthority ? "★" : "○"}</span>
-                <span style={{ color: "#555", wordBreak: "break-all" }}>{url.slice(0, URL_PREVIEW_CHARS)}</span>
+                <span className="keep-case" style={{ color: "#555", wordBreak: "break-all" }}>{url.slice(0, URL_PREVIEW_CHARS)}</span>
               </div>
             );
           })}
@@ -187,7 +188,7 @@ export function LinksTab({ external, authority }: { external: string[]; authorit
       )}
       <h4 style={{ margin: "12px 0 4px 0", fontSize: 13 }}>Auto-link Suggestions</h4>
       <p style={{ fontSize: 11, color: "#666" }}>
-        Consider linking key terms to Wikipedia or relevant reference sites for SEO authority.
+        Consider linking key terms to Wikipedia or relevant reference sites for <span className="keep-case">SEO</span> authority.
       </p>
     </div>
   );

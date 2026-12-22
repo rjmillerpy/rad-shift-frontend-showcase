@@ -58,14 +58,14 @@ export default function Composer({ chat, replyTo, onClearReply, onSent }: Readon
     <form onSubmit={(e) => { e.preventDefault(); void send(); }} style={{ borderTop: "1px solid #ddd", paddingTop: 8 }}>
       {replyTo && (
         <div style={quiet}>
-          Replying to {replyTo.username}: {(replyTo.text ?? "a picture or post").slice(0, 80)}{" "}
+          Replying to <span className="keep-case">{replyTo.username}</span>: {replyTo.text ? <span className="keep-case">{replyTo.text.slice(0, 80)}</span> : "a picture or post"}{" "}
           <button type="button" style={linkButton} onClick={onClearReply}>Cancel reply</button>
         </div>
       )}
       {suggestions.length > 0 && (
         <div role="group" aria-label="People to mention" style={row}>
           {suggestions.map((name) => (
-            <button key={name} type="button" onClick={() => { setText(text.replace(MENTION, `$1@${name} `)); box.current?.focus(); }}>@{name}</button>
+            <button key={name} type="button" onClick={() => { setText(text.replace(MENTION, `$1@${name} `)); box.current?.focus(); }} className="keep-case">@{name}</button>
           ))}
         </div>
       )}

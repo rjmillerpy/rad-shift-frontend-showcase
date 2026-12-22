@@ -1,5 +1,6 @@
 "use client";
 
+import Acronyms from "@/components/Acronyms";
 import { forwardRef, useState } from "react";
 import { SORT_KEYS, TYPE_FILTERS, type SortKey, type TypeFilter } from "./types";
 import {
@@ -126,7 +127,9 @@ const Ribbon = forwardRef<HTMLInputElement, Props>(function Ribbon(
                         : button.toast,
                     )}
                   >
-                    {button.label}
+                    {/^\p{L}\p{M}*$/u.test(button.label)
+                      ? <span className="keep-case">{button.label}</span>
+                      : <Acronyms text={button.label} />}
                   </button>
                 ))}
               </div>

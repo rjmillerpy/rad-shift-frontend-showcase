@@ -19,6 +19,7 @@ import { resolveInteraction } from "../systems/handlers";
 import type { InteractionResult } from "../systems/handlers";
 import type { AmblePost, EntityAnchor } from "../data/schema";
 import { clearSignIn, storeSignIn } from "@/lib/session";
+import { moreAction } from "../../../../test-utils/postToolbar";
 
 jest.mock("../systems/handlers", () => ({
   resolveInteraction: jest.fn(),
@@ -185,12 +186,9 @@ test("keeps words, media and context covered until the reader chooses", async ()
   expect(screen.queryByTestId("reader-audio")).toBeNull();
   expect(screen.queryByAltText("Post image")).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(moreAction("Report")).toBeInTheDocument();
 
-  expect(screen.getByRole("button", { name: "Report" }))
-    .toBeInTheDocument();
-
-  fireEvent.keyDown(screen.getByRole("button", { name: "Report" }), {
+  fireEvent.keyDown(moreAction("Report"), {
     key: "Escape",
   });
 
@@ -303,7 +301,8 @@ test("button keys do not dismiss or advance the reader", async () => {
 
   await screen.findByText("Post 1");
 
-  const like = screen.getByRole("button", { name: "Like" });
+  // A toolbar key with no menu of its own open, so Escape reaches the reader.
+  const like = screen.getByRole("button", { name: "react" });
   like.focus();
 
   fireEvent.keyDown(like, { key: "Enter" });
@@ -325,8 +324,7 @@ test("reports open inside the reader and Escape returns to the reader", async ()
 
   await screen.findByText("Post 1");
 
-  fireEvent.click(screen.getByRole("button", { name: "More" }));
-  fireEvent.click(screen.getByRole("button", { name: "Report" }));
+  fireEvent.click(moreAction("Report"));
 
   const report = screen.getByRole("dialog", { name: "Report post" });
   const reason = within(report).getByRole("textbox");
