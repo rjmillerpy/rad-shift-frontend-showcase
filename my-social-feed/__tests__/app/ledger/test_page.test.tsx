@@ -3,9 +3,17 @@
  * formula bar, sheet tabs, status bar, and right-click context menu.
  */
 import React from "react";
-import { render, screen, waitFor, fireEvent, act } from "@testing-library/react";
+import {
+  render, screen, waitFor, waitForElementToBeRemoved, fireEvent, act,
+} from "@testing-library/react";
+import { useReducedMotion } from "motion/react";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
+
+jest.mock("motion/react", () => ({
+  ...jest.requireActual("motion/react"),
+  useReducedMotion: jest.fn(),
+}));
 
 jest.mock("@/lib/api", () => ({
   __esModule: true,
@@ -43,6 +51,7 @@ function makePost(overrides: Partial<Post> = {}): Post {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(useReducedMotion).mockReturnValue(false);
   localStorage.clear();
   localStorage.setItem("token", "t");
 });
@@ -191,12 +200,66 @@ describe("LedgerPage", () => {
     expect(screen.queryByTestId("ledger-load-more")).not.toBeInTheDocument();
   });
 
-  it("explains that changes are not saved when Save is clicked", async () => {
+  it("announces the save notice politely and removes it after the exit fade", async () => {
     await renderLedger([makePost()]);
     fireEvent.click(screen.getByText("Ribbon tools"));
     fireEvent.click(screen.getByTestId("ledger-fun-save"));
     const toast = screen.getByTestId("ledger-fun-toast");
+    expect(toast).toHaveAttribute("role", "status");
+    expect(toast).toHaveAttribute("aria-live", "polite");
     expect(toast).toHaveTextContent(/^Changes aren't saved$/);
     expect(toast).not.toHaveTextContent(/Autosaved/i);
+    await waitForElementToBeRemoved(toast, { timeout: 3500 });
+  });
+
+  it("keeps the toast visible while hovered and dismisses it after leave", async () => {
+    await renderLedger([makePost()]);
+    fireEvent.click(screen.getByText("Ribbon tools"));
+    fireEvent.click(screen.getByTestId("ledger-fun-save"));
+    const toast = screen.getByTestId("ledger-fun-toast");
+    fireEvent.mouseEnter(toast);
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 2300));
+    });
+    expect(toast).toBeInTheDocument();
+    fireEvent.mouseLeave(toast);
+    await waitForElementToBeRemoved(toast, { timeout: 3500 });
+  }, 8000);
+
+  it("holds the toast until both hover and focus have ended", async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    await renderLedger([makePost()]);
+    jest.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByText("Ribbon tools"));
+      fireEvent.click(screen.getByTestId("ledger-fun-save"));
+      const toast = screen.getByTestId("ledger-fun-toast");
+      fireEvent.mouseEnter(toast);
+      act(() => toast.focus());
+      fireEvent.mouseLeave(toast);
+      act(() => { jest.advanceTimersByTime(2500); });
+      expect(toast).toHaveFocus();
+      act(() => toast.blur());
+      act(() => { jest.advanceTimersByTime(1999); });
+      expect(toast).toBeInTheDocument();
+      act(() => { jest.advanceTimersByTime(1); });
+      expect(toast).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("shows the read-only notice instantly with reduced motion", async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    await renderLedger([makePost({ automated: true, text: "Mixed Case" })]);
+    fireEvent.doubleClick(screen.getByTestId("ledger-cell-0-B"));
+    const toast = screen.getByTestId("ledger-fun-toast");
+    expect(toast).toHaveAttribute("role", "status");
+    expect(toast).toHaveTextContent(
+      "Labelled post previews are read-only. Open the post to read it.",
+    );
+    expect(toast.style.transform).toBe("");
+    expect(toast.style.opacity).toBe("");
+    expect(toast).not.toHaveFocus();
   });
 });

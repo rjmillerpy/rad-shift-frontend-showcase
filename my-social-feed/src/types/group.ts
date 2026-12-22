@@ -37,6 +37,7 @@ export type Member = {
 
 export type Chat = {
   id: number;
+  club_post_id?: number | null;
   name: string;
   my_username: string;
   my_role: Role;

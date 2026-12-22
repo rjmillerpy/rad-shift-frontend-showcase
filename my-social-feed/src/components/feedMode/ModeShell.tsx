@@ -10,6 +10,7 @@ import {
   StoppingPoint,
   TuneLink,
 } from "./ReadingControls";
+import RecallCard from "./RecallCard";
 import SavedForLaterCard from "./SavedForLaterCard";
 import styles from "./reading.module.css";
 
@@ -211,6 +212,7 @@ export default function ModeShell({
           </div>
         </header>
 
+        <RecallCard />
         <SavedForLaterCard />
 
         <AnimatePresence initial={false}>

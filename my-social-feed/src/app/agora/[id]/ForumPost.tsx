@@ -9,6 +9,7 @@ import WidgetEmbed from "@/components/WidgetEmbed";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import CommunityNote from "@/components/CommunityNote";
 import ResponseBar from "@/components/ResponseBar";
+import ReadTogether from "@/components/learning/ReadTogether";
 import ReplyExtras from "@/components/replyExtras/ReplyExtras";
 import ReplySourceCard, {
   ReplyIntentText,
@@ -252,6 +253,25 @@ export default function ForumPost({
               >
                 quote
               </button>
+
+              <Link
+                className={styles.action}
+                href={`/calls?post=${p.id}`}
+                style={{ minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center" }}
+                onClick={event => {
+                  if (canInteract) return;
+                  event.preventDefault();
+                  requireSignIn(() => {});
+                }}
+              >
+                make a call
+              </Link>
+
+              <ReadTogether
+                postId={p.id}
+                className={styles.action}
+                requireSignIn={requireSignIn}
+              />
 
               <button
                 type="button"

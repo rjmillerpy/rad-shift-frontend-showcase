@@ -225,6 +225,21 @@ describe("ForumPost actions", () => {
     expect(handlers[handler]).toHaveBeenCalledWith(42);
   });
 
+  it("links to a call about the post from more", () => {
+    setup();
+    openMore();
+    expect(screen.getByRole("link", { name: "make a call" })).toHaveAttribute("href", "/calls?post=42");
+  });
+
+  it("offers reading together between make a call and slop", () => {
+    setup();
+    openMore();
+    const call = screen.getByRole("link", { name: "make a call" });
+    const read = screen.getByRole("button", { name: "read with a few people" });
+    expect(call.nextElementSibling).toBe(read);
+    expect(read.nextElementSibling).toBe(screen.getByTestId("slop-btn-42"));
+  });
+
   it("disables slop for logged-out viewers, keeps quote, and sends reply to log in", () => {
     const { onSlop, onQuote, onToggleReply } = setup(makePost(), { canInteract: false });
     openMore();

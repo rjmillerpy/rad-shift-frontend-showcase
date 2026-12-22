@@ -26,6 +26,7 @@ jest.mock("@/lib/api", () => ({
   __esModule: true,
   default: {
     get: jest.fn(),
+    post: jest.fn(),
     put: jest.fn(),
     delete: jest.fn(),
   },
@@ -553,4 +554,32 @@ describe("reaction notes", () => {
     expect(await screen.findByText("Thanks")).toHaveClass("keep-case");
     expect(mockApi.get).toHaveBeenCalledTimes(2);
   });
+});
+
+it.each(["Why HERE?", "   "])("saves a question with input %j", async question => {
+  mockApi.post.mockResolvedValueOnce({ data: { next_due_at: 1800000000 } });
+  const props = setup();
+  const trigger = button("save");
+
+  fireEvent.click(trigger);
+  const picker = within(screen.getByRole("region", { name: "save this post" }));
+  expect(picker.getByText("the post comes back in your feed")).toBeVisible();
+  fireEvent.click(picker.getByRole("button", {
+    name: "bring it back as a question you see the question first",
+  }));
+
+  const input = picker.getByLabelText("your question (optional)");
+  expect(input).toHaveAttribute("maxlength", "200");
+  expect(input).toHaveClass("keep-case");
+  fireEvent.change(input, { target: { value: question } });
+  fireEvent.click(picker.getByRole("button", { name: "save" }));
+
+  await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+  expect(mockApi.post).toHaveBeenCalledWith(
+    "/learning/cards",
+    question.trim() ? { post_id: 42, question } : { post_id: 42 },
+  );
+  expect(props.onSaveForLater).toHaveBeenCalledWith(42);
+  expect(screen.getByRole("status")).toHaveTextContent("saved");
+  expect(trigger).toHaveFocus();
 });

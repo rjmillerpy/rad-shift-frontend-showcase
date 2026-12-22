@@ -1,7 +1,8 @@
 "use client";
 
-import Acronyms from "@/components/Acronyms";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Acronyms from "@/components/Acronyms";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import QuickActionMenu from "@/app/bubbles/QuickActionMenu";
@@ -56,6 +57,9 @@ export default function LedgerPage() {
     y: number;
   } | null>(null);
   const [funToast, setFunToast] = useState<string | null>(null);
+  const [toastHovered, setToastHovered] = useState(false);
+  const [toastFocused, setToastFocused] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const searchRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -107,10 +111,10 @@ export default function LedgerPage() {
   }, []);
 
   useEffect(() => {
-    if (!funToast) return;
+    if (!funToast || toastHovered || toastFocused) return;
     const timer = window.setTimeout(() => setFunToast(null), 2000);
     return () => window.clearTimeout(timer);
-  }, [funToast]);
+  }, [funToast, toastHovered, toastFocused]);
 
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
   const editSelectedRef = useRef<(index: number) => void>(() => undefined);
@@ -197,6 +201,32 @@ export default function LedgerPage() {
   const handleZoomChange = useCallback((value: number) => {
     setZoomPct(Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, value)));
   }, []);
+
+  const toast = funToast && (
+    <motion.div
+      key="ledger-fun-toast"
+      role="status"
+      aria-live="polite"
+      data-testid="ledger-fun-toast"
+      className={styles.toast}
+      tabIndex={0}
+      onMouseEnter={() => setToastHovered(true)}
+      onMouseLeave={() => setToastHovered(false)}
+      onFocus={() => setToastFocused(true)}
+      onBlur={() => setToastFocused(false)}
+      initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+      animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
+      exit={reducedMotion ? undefined : {
+        opacity: 0,
+        transition: { duration: 0.14, ease: "easeOut" },
+      }}
+    >
+      {funToast.split(/(OneDrive)/).map((part, index) => (index % 2 === 1
+        ? <span key={index} className="keep-case">{part}</span>
+        : <Acronyms key={index} text={part} />))}
+    </motion.div>
+  );
 
   return (
     <div
@@ -354,16 +384,15 @@ export default function LedgerPage() {
         />
       )}
 
-      {funToast && (
-        <div
-          role="status"
-          data-testid="ledger-fun-toast"
-          className={styles.toast}
+      {reducedMotion ? toast : (
+        <AnimatePresence
+          onExitComplete={() => {
+            setToastHovered(false);
+            setToastFocused(false);
+          }}
         >
-          {funToast.split(/(OneDrive)/).map((part, index) => (index % 2 === 1
-            ? <span key={index} className="keep-case">{part}</span>
-            : <Acronyms key={index} text={part} />))}
-        </div>
+          {toast}
+        </AnimatePresence>
       )}
     </div>
   );

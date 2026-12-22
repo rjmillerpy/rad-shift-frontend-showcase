@@ -1,6 +1,17 @@
 import React from "react";
 import { render, fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useReducedMotion } from "motion/react";
 import Ribbon from "@/app/ledger/Ribbon";
+
+jest.mock("motion/react", () => ({
+  ...jest.requireActual("motion/react"),
+  useReducedMotion: jest.fn(),
+}));
+
+beforeEach(() => {
+  jest.mocked(useReducedMotion).mockReturnValue(false);
+});
 
 function defaults() {
   return {
@@ -75,12 +86,50 @@ describe("Ribbon", () => {
     expect(screen.getByTestId("ledger-fun-autosum")).toBeInTheDocument();
   });
 
+  it("keeps the selected button and keyboard focus in sync", async () => {
+    const user = userEvent.setup();
+    render(<Ribbon {...defaults()} />);
+    await user.click(screen.getByText("Ribbon tools"));
+    const home = screen.getByTestId("ledger-tab-home");
+    const insert = screen.getByTestId("ledger-tab-insert");
+    expect(home).toHaveAttribute("aria-pressed", "true");
+    expect(insert).toHaveAttribute("aria-pressed", "false");
+
+    insert.focus();
+    await user.keyboard("{Enter}");
+    expect(insert).toHaveFocus();
+    expect(insert).toHaveAttribute("aria-pressed", "true");
+    expect(home).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("ledger-toolbar-insert")).toBeInTheDocument();
+
+    home.focus();
+    await user.keyboard(" ");
+    expect(home).toHaveFocus();
+    expect(home).toHaveAttribute("aria-pressed", "true");
+    expect(insert).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("switches immediately without motion styles when motion is reduced", () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    render(<Ribbon {...defaults()} />);
+    fireEvent.click(screen.getByText("Ribbon tools"));
+    const previous = screen.getByTestId("ledger-toolbar-home");
+    const formulas = screen.getByTestId("ledger-tab-formulas");
+    fireEvent.click(formulas);
+    expect(previous).not.toBeInTheDocument();
+    expect(formulas).toHaveAttribute("aria-pressed", "true");
+    expect(formulas.querySelector('[aria-hidden="true"]')).toBeNull();
+    const toolbar = screen.getByTestId("ledger-toolbar-formulas");
+    expect(toolbar.style.transform).toBe("");
+    expect(toolbar.style.opacity).toBe("");
+  });
+
   it("clicking a fake tab button (not Home) fires a toast", () => {
     const p = defaults();
     render(<Ribbon {...p} />);
     fireEvent.click(screen.getByTestId("ledger-tab-help"));
     fireEvent.click(screen.getByTestId("ledger-fun-about"));
-    expect(p.onFunAction).toHaveBeenCalledWith(expect.stringMatching(/Sheets/));
+    expect(p.onFunAction).toHaveBeenCalledWith("Sheets v1.0.0 — Now with fewer crashes");
   });
 
   it("renders fake toolbar buttons in labelled groups", () => {

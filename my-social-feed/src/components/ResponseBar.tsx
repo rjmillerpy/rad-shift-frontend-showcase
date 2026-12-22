@@ -245,6 +245,8 @@ function ResponseBarInstance({
   const [status, setStatus] = useState("");
   const [choice, setChoice] = useState<ReactionKind | null>(null);
   const [note, setNote] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [question, setQuestion] = useState("");
   const [sentNote, setSentNote] = useState("");
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<ReactionResult | null>(null);
@@ -289,6 +291,11 @@ function ResponseBarInstance({
     if (which === "react") {
       setChoice(mine);
       setNote(sentNote);
+    }
+
+    if (which === "save") {
+      setAsking(false);
+      setQuestion("");
     }
 
     if (which !== "more" && !reducedMotion) {
@@ -421,6 +428,25 @@ function ResponseBarInstance({
       } else {
         await api.put(`/posts/save/${postId}/later`);
       }
+
+      onSaveForLater?.(postId);
+      return "saved. it’ll come back";
+    });
+  }
+
+  function saveQuestion() {
+    if (signedIn === false) {
+      signIn();
+      return;
+    }
+
+    void run(async () => {
+      const trimmed = question.trim();
+
+      await api.post("/learning/cards", {
+        post_id: postId,
+        ...(trimmed ? { question: trimmed } : {}),
+      });
 
       onSaveForLater?.(postId);
       return "saved. it’ll come back";
@@ -682,9 +708,55 @@ function ResponseBarInstance({
             <Bookmark later />
             <span>
               <b>save for later</b>
-              <small>saved. it’ll come back</small>
+              <small>the post comes back in your feed</small>
             </span>
           </button>
+
+          <button
+            type="button"
+            className={styles.choice}
+            disabled={disabled}
+            aria-expanded={asking}
+            aria-controls={asking ? `${id}-question-box` : undefined}
+            onClick={() => setAsking(!asking)}
+          >
+            <Bookmark />
+            <span>
+              <b>bring it back as a question</b>
+              <small>you see the question first</small>
+            </span>
+          </button>
+
+          {asking && (
+            <div id={`${id}-question-box`}>
+              <label className={styles.noteLabel} htmlFor={`${id}-question`}>
+                your question (optional)
+              </label>
+              <input
+                id={`${id}-question`}
+                className={`${styles.note} keep-case`}
+                maxLength={200}
+                value={question}
+                disabled={disabled}
+                onChange={event => setQuestion(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    saveQuestion();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className={styles.primary}
+                style={{ marginTop: 12 }}
+                disabled={disabled}
+                onClick={saveQuestion}
+              >
+                save
+              </button>
+            </div>
+          )}
 
           <button
             type="button"

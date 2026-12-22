@@ -2,6 +2,7 @@ import React, { type ComponentProps } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import PostActions from "@/components/PostActions";
+import { navigation } from "@/components/learning/ReadTogether";
 
 let mockReadingView = false;
 
@@ -11,7 +12,7 @@ jest.mock("@/hooks/useReadingSettings", () => ({
 
 jest.mock("@/lib/api", () => ({
   __esModule: true,
-  default: { get: jest.fn(), put: jest.fn(), delete: jest.fn() },
+  default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
 
 jest.mock("@/lib/postCapture", () => ({
@@ -100,6 +101,36 @@ describe("PostActions presentations", () => {
       .toHaveTextContent("17");
 
     expect(within(panel).queryByText("0")).not.toBeInTheDocument();
+  });
+
+  it("offers a call about this post at the end of more", () => {
+    setup();
+
+    const panel = openMore();
+    const call = within(panel).getByRole("link", { name: "make a call" });
+
+    expect(call).toHaveAttribute("href", "/calls?post=42");
+  });
+
+  it("offers reading together immediately after make a call", () => {
+    setup({ signedIn: true });
+    const panel = openMore();
+    const call = within(panel).getByRole("link", { name: "make a call" });
+    const read = within(panel).getByRole("button", { name: "read with a few people" });
+    expect(call.nextElementSibling).toBe(read);
+    expect(read).toHaveClass("rs-action");
+  });
+
+  it("sends signed-out readers to login", () => {
+    const go = jest.spyOn(navigation, "go").mockImplementation(() => {});
+    try {
+      setup({ signedIn: false });
+      const panel = openMore();
+      fireEvent.click(within(panel).getByRole("button", { name: "read with a few people" }));
+      expect(go).toHaveBeenCalledWith("/login");
+    } finally {
+      go.mockRestore();
+    }
   });
 
   it("opens more, inherits paper ink, and returns focus on Escape", () => {

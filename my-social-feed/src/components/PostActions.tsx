@@ -21,6 +21,7 @@ import { Surface } from "./softtouch/Surface";
 import SlopModal from "./SlopModal";
 import ReportModal from "./ReportModal";
 import ResponseBar from "./ResponseBar";
+import ReadTogether from "./learning/ReadTogether";
 import styles from "./ResponseBar.module.css";
 
 type PostActionsProps = {
@@ -111,6 +112,7 @@ function Action({
       as="button"
       type="button"
       surfaceRole="flat"
+      style={{ minWidth: 44, minHeight: 44 }}
       className={`rs-action${id ? " share-button" : ""}`}
       id={id}
       title={title ?? label}
@@ -459,6 +461,24 @@ function PostActionsInstance(props: PostActionsProps) {
           }}
         />
       )}
+
+      <Surface
+        as={Link}
+        href={`/calls?post=${postId}`}
+        surfaceRole="flat"
+        style={{ minWidth: 44, minHeight: 44 }}
+        className="rs-action"
+        title="make a call"
+        aria-label="make a call"
+        data-testid={testId("make-call")}
+        onClick={closeTile}
+      >
+        <IconCap>
+          <Icon name="ledger" />
+        </IconCap>
+        <span className="rs-action-caption">make a call</span>
+      </Surface>
+      <ReadTogether postId={postId} signedIn={signedIn} />
     </div>
   ) : undefined;
 
