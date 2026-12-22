@@ -10,6 +10,13 @@ import SavedForLaterCard from "@/components/feedMode/SavedForLaterCard";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/lib/api";
 
+let mockReducedMotion = false;
+
+jest.mock("motion/react", () => ({
+  ...jest.requireActual("motion/react"),
+  useReducedMotion: () => mockReducedMotion,
+}));
+
 jest.mock("@/lib/api", () => ({
   __esModule: true,
   default: {
@@ -54,6 +61,7 @@ const savedPost = {
 };
 
 beforeEach(() => {
+  mockReducedMotion = false;
   sessionStorage.clear();
   post.mockReset();
   remove.mockReset();
@@ -65,6 +73,25 @@ beforeEach(() => {
 });
 
 describe("SavedForLaterCard", () => {
+  it("appears without a transform and leaves immediately with reduced motion", async () => {
+    mockReducedMotion = true;
+    remove.mockResolvedValueOnce({ data: {} });
+
+    const { container } = render(<SavedForLaterCard />);
+    await act(async () => {});
+
+    const card = screen.getByRole("article");
+    expect(card).toBeVisible();
+    expect(card.style.transform).toBe("");
+    expect(container.firstElementChild).toBe(card);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "keep in saved only" }));
+    });
+
+    expect(card).not.toBeInTheDocument();
+  });
+
   it("does not request saved posts for visitors", async () => {
     auth.mockReturnValue({ token: null });
 
@@ -131,12 +158,13 @@ describe("SavedForLaterCard", () => {
       name: "keep in saved only",
     });
 
+    const card = screen.getByRole("article");
     fireEvent.click(button);
 
     expect(remove).toHaveBeenCalledWith("/posts/save/42/later");
 
     await waitFor(() =>
-      expect(screen.queryByRole("article")).not.toBeInTheDocument(),
+      expect(card).not.toBeInTheDocument(),
     );
   });
 

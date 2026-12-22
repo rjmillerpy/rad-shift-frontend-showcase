@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import FloatingButtons from "@/components/FloatingButtons";
 import { FEED_TABS, type Feed, type FeedTab } from "@/hooks/useFeed";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
@@ -69,6 +70,8 @@ export default function ModeShell({
   } = feed;
 
   const { readingView } = useReadingSettings();
+  const reducedMotion = useReducedMotion();
+  const markerId = React.useId();
 
   // Decks, queues and other self-managed modes need every fetched post.
   useEffect(() => {
@@ -170,7 +173,9 @@ export default function ModeShell({
                         ?.querySelectorAll("button")[next]?.focus();
                     }}
                     style={{
-                      background: tab === t
+                      position: "relative",
+                      isolation: "isolate",
+                      background: reducedMotion && tab === t
                         ? theme.activeBackground
                         : "transparent",
                       color: tab === t
@@ -178,6 +183,24 @@ export default function ModeShell({
                         : theme.text,
                     }}
                   >
+                    {tab === t && !reducedMotion && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId={markerId}
+                        transition={{
+                          duration: 0.18,
+                          ease: "easeOut",
+                        }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          zIndex: -1,
+                          borderRadius: "inherit",
+                          background: theme.activeBackground,
+                          pointerEvents: "none",
+                        }}
+                      />
+                    )}
                     {TAB_LABELS[t]}
                   </button>
                 ))}
@@ -190,17 +213,26 @@ export default function ModeShell({
 
         <SavedForLaterCard />
 
-        {error && <div role="alert" style={quiet}>{error}</div>}
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={tab}
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={reducedMotion ? undefined : { opacity: 1 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+          >
+            {error && <div role="alert" style={quiet}>{error}</div>}
 
-        {!error && loading && posts.length === 0 && (
-          <div style={quiet}>{loadingText}</div>
-        )}
+            {!error && loading && posts.length === 0 && (
+              <div style={quiet}>{loadingText}</div>
+            )}
 
-        {!error && !loading && posts.length === 0 && (
-          <div style={quiet}>{emptyText}</div>
-        )}
+            {!error && !loading && posts.length === 0 && (
+              <div style={quiet}>{emptyText}</div>
+            )}
 
-        {posts.length > 0 && children}
+            {posts.length > 0 && children}
+          </motion.div>
+        </AnimatePresence>
 
         {showStop && showFiveMore ? (
           <StoppingPoint

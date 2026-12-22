@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  Fragment,
   useContext,
   useEffect,
   useId,
@@ -11,6 +12,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import api from "@/lib/api";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
@@ -157,6 +159,40 @@ function Bookmark({ later = false }: { later?: boolean }) {
   );
 }
 
+function Picker({
+  origin,
+  reducedMotion,
+  children,
+  ...props
+}: {
+  origin: number;
+  reducedMotion: boolean;
+  children: ReactNode;
+  id: string;
+  className: string;
+  role: "region";
+  "aria-labelledby": string;
+}) {
+  const isPresent = useIsPresent();
+
+  if (reducedMotion) return <div {...props}>{children}</div>;
+
+  return (
+    <motion.div
+      {...props}
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+      style={{ transformOrigin: `${origin}px top` }}
+      inert={!isPresent}
+      aria-hidden={isPresent ? undefined : true}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function ResponseBar(props: ResponseBarProps) {
   return <ResponseBarInstance key={props.postId} {...props} />;
 }
@@ -192,12 +228,14 @@ function ResponseBarInstance({
   const quiet = readingView || Boolean(hideCounts);
   const inheritedShowNotes = useContext(ReactionNotesContext);
   const id = useId();
+  const reducedMotion = useReducedMotion();
+  const Presence = reducedMotion ? Fragment : AnimatePresence;
 
   const root = useRef<HTMLDivElement>(null);
   const reactButton = useRef<HTMLButtonElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const [pickerOrigin, setPickerOrigin] = useState(0);
   const pending = useRef(false);
   const restoreFocusTo = useRef<Disclosure | null>(null);
 
@@ -253,6 +291,15 @@ function ResponseBarInstance({
       setNote(sentNote);
     }
 
+    if (which !== "more" && !reducedMotion) {
+      const button = trigger(which)?.getBoundingClientRect();
+      const bar = root.current?.getBoundingClientRect();
+
+      if (button && bar) {
+        setPickerOrigin(button.left + button.width / 2 - bar.left);
+      }
+    }
+
     setOpen(which);
   }
 
@@ -267,17 +314,21 @@ function ResponseBarInstance({
       return;
     }
 
-    const selected = panel.current?.querySelector<HTMLElement>(
+    // An exiting picker can still be mounted when another one opens.
+    const panelId = trigger(open)?.getAttribute("aria-controls");
+    const panel = panelId ? document.getElementById(panelId) : null;
+
+    const selected = panel?.querySelector<HTMLElement>(
       'input[type="radio"]:checked:not(:disabled)',
     );
 
-    const first = panel.current?.querySelector<HTMLElement>(
+    const first = panel?.querySelector<HTMLElement>(
       'input[type="radio"]:not(:disabled), button:not(:disabled), a[href]',
     );
 
     // Preserve the reader's position when a failed request re-enables
     // controls inside an already-open picker.
-    if (!panel.current?.contains(document.activeElement)) {
+    if (!panel?.contains(document.activeElement)) {
       (selected ?? first)?.focus();
     }
   }, [open, disabled]);
@@ -510,9 +561,12 @@ function ResponseBarInstance({
         )}
       </div>
 
+      <Presence>
       {open === "react" && !isMe && (
-        <div
-          ref={panel}
+        <Picker
+          key="react"
+          origin={pickerOrigin}
+          reducedMotion={Boolean(reducedMotion)}
           id={`${id}-reaction`}
           className={styles.picker}
           role="region"
@@ -589,12 +643,14 @@ function ResponseBarInstance({
               </button>
             )}
           </div>
-        </div>
+        </Picker>
       )}
 
       {open === "save" && !hideSave && (
-        <div
-          ref={panel}
+        <Picker
+          key="save"
+          origin={pickerOrigin}
+          reducedMotion={Boolean(reducedMotion)}
           id={`${id}-save`}
           className={`${styles.picker} ${styles.savePicker}`}
           role="region"
@@ -637,12 +693,12 @@ function ResponseBarInstance({
           >
             cancel
           </button>
-        </div>
+        </Picker>
       )}
+      </Presence>
 
       {open === "more" && more && (
         <div
-          ref={panel}
           id={`${id}-more`}
           className={styles.morePanel}
           role="group"

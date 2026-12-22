@@ -1,10 +1,16 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useReducedMotion } from "motion/react";
 import ModeShell, {
   type ModeTheme,
 } from "@/components/feedMode/ModeShell";
-import type { Feed } from "@/hooks/useFeed";
+import type { Feed, FeedTab } from "@/hooks/useFeed";
 import type { Post } from "@/types/post";
+
+jest.mock("motion/react", () => ({
+  ...jest.requireActual("motion/react"),
+  useReducedMotion: jest.fn(),
+}));
 
 const mockPush = jest.fn();
 
@@ -87,11 +93,64 @@ function shell(
   );
 }
 
+function SwitchingShell() {
+  const [tab, setTab] = React.useState<FeedTab>("algo");
+
+  return (
+    <ModeShell
+      title="Mode"
+      theme={theme}
+      tab={tab}
+      onTabChange={setTab}
+      feed={feed({ posts: onePost })}
+    >
+      <div>{tab} content</div>
+    </ModeShell>
+  );
+}
+
 beforeEach(() => {
   mockPush.mockClear();
+  jest.mocked(useReducedMotion).mockReturnValue(false);
 });
 
 describe("ModeShell", () => {
+  it("switches instantly without motion styles under reduced motion", () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    render(<SwitchingShell />);
+
+    const following = screen.getByRole("tab", { name: "Following" });
+    fireEvent.click(following);
+
+    expect(following).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("algo content")).not.toBeInTheDocument();
+
+    const panel = screen.getByText("following content").parentElement!;
+    const tabs = screen.getByRole("tablist");
+
+    for (const element of [
+      panel,
+      tabs,
+      ...Array.from(tabs.querySelectorAll<HTMLElement>("*")),
+    ]) {
+      expect(element.style.transform).toBe("");
+      expect(element.style.opacity).toBe("");
+    }
+  });
+
+  it("shows only the new panel and updates selection with motion on", () => {
+    render(<SwitchingShell />);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Following" }));
+
+    expect(screen.getByText("following content")).toBeInTheDocument();
+    expect(screen.queryByText("algo content")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Following" }))
+      .toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "my algo" }))
+      .toHaveAttribute("aria-selected", "false");
+  });
+
   it("shows the title and both tabs, the current one selected", () => {
     shell(feed());
 

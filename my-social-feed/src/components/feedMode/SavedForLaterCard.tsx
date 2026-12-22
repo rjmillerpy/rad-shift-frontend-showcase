@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/lib/api";
@@ -43,18 +44,15 @@ interface SavedCardState {
 
 export default function SavedForLaterCard() {
   const { token } = useAuth();
+  const reducedMotion = useReducedMotion();
   const key = token ? sessionKey(token) : null;
 
   const [saved, setSaved] = useState<SavedCardState | null>(null);
-  const [removing, setRemoving] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     setSaved(null);
-    setRemoving(false);
-    setFailed(false);
 
     if (!key) return;
 
@@ -86,9 +84,35 @@ export default function SavedForLaterCard() {
     };
   }, [key]);
 
-  if (!saved || saved.key !== key) return null;
+  const card = saved && saved.key === key ? (
+    <SavedSuggestion
+      key={saved.post.id}
+      post={saved.post}
+      reducedMotion={Boolean(reducedMotion)}
+      onDismiss={() => {
+        setSaved((current) => current === saved ? null : current);
+      }}
+    />
+  ) : null;
 
-  const { post } = saved;
+  if (reducedMotion || !key) return card;
+
+  // Never retain an exiting suggestion across an account change.
+  return <AnimatePresence key={key}>{card}</AnimatePresence>;
+}
+
+function SavedSuggestion({
+  post,
+  reducedMotion,
+  onDismiss,
+}: {
+  post: Post;
+  reducedMotion: boolean;
+  onDismiss: () => void;
+}) {
+  const isPresent = useIsPresent();
+  const [removing, setRemoving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const preview = briefText(
     post,
     post.text.length > 180
@@ -105,11 +129,7 @@ export default function SavedForLaterCard() {
     try {
       await api.delete(`/posts/save/${post.id}/later`);
 
-      setSaved((current) =>
-        current?.key === key && current.post.id === post.id
-          ? null
-          : current,
-      );
+      onDismiss();
     } catch {
       setFailed(true);
     } finally {
@@ -117,7 +137,7 @@ export default function SavedForLaterCard() {
     }
   }
 
-  return (
+  const article = (
     <article
       className={styles.returnCard}
       aria-label="you saved this for later"
@@ -160,5 +180,24 @@ export default function SavedForLaterCard() {
         </button>
       </div>
     </article>
+  );
+
+  if (reducedMotion) return article;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 5 }}
+      animate={{ opacity: 1, y: 0, height: "auto" }}
+      transition={{ duration: 0.23, ease: "easeOut" }}
+      exit={{
+        opacity: 0,
+        height: 0,
+        transition: { duration: 0.18, ease: "easeInOut" },
+      }}
+      style={{ display: "flow-root", overflow: isPresent ? "visible" : "hidden" }}
+      inert={!isPresent}
+    >
+      {article}
+    </motion.div>
   );
 }

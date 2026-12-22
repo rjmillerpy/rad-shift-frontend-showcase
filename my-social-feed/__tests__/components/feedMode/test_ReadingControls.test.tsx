@@ -9,12 +9,18 @@ import {
 import {
   FeedSettings,
   ReadingViewSwitch,
+  StoppingPoint,
 } from "@/components/feedMode/ReadingControls";
 import ModeShell, {
   type ModeTheme,
 } from "@/components/feedMode/ModeShell";
 import { ReadingSettingsProvider } from "@/hooks/useReadingSettings";
 import type { Feed } from "@/hooks/useFeed";
+
+jest.mock("motion/react", () => ({
+  ...jest.requireActual("motion/react"),
+  useReducedMotion: () => true,
+}));
 
 jest.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ token: null }),
@@ -60,6 +66,16 @@ const feed: Feed = {
 
 beforeEach(() => {
   localStorage.clear();
+});
+
+describe("StoppingPoint", () => {
+  it("appears immediately without a transform with reduced motion", () => {
+    render(<StoppingPoint count={20} onMore={jest.fn()} />);
+
+    const card = screen.getByRole("status");
+    expect(card).toBeVisible();
+    expect(card.style.transform).toBe("");
+  });
 });
 
 describe("reading view", () => {

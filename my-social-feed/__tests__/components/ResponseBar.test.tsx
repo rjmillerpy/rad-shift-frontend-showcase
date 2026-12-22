@@ -13,6 +13,11 @@ import api from "@/lib/api";
 
 let mockReadingView = false;
 
+jest.mock("motion/react", () => ({
+  ...jest.requireActual("motion/react"),
+  useReducedMotion: () => true,
+}));
+
 jest.mock("@/hooks/useReadingSettings", () => ({
   useReadingSettings: () => ({ readingView: mockReadingView }),
 }));
@@ -60,6 +65,29 @@ function button(name: string | RegExp) {
 beforeEach(() => {
   jest.resetAllMocks();
   mockReadingView = false;
+});
+
+describe("reduced motion", () => {
+  it.each([
+    ["react", "pick a reaction"],
+    ["save", "save this post"],
+  ])("opens and closes %s immediately without a transform", (name, label) => {
+    setup();
+    const trigger = button(name);
+
+    fireEvent.click(trigger);
+
+    const picker = screen.getByRole("region", { name: label });
+    expect(picker).toBeVisible();
+    expect(picker.style.transform).toBe("");
+    expect(picker.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(picker, { key: "Escape" });
+
+    expect(picker).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
 });
 
 describe("reaction picker", () => {

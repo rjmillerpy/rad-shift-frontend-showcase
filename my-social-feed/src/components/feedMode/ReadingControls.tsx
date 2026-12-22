@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
@@ -97,9 +98,13 @@ export function StoppingPoint({
   forum = false,
 }: StoppingPointProps) {
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
 
   return (
-    <section
+    <motion.section
+      initial={reducedMotion ? false : { opacity: 0, y: 5 }}
+      animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.23, ease: "easeOut" }}
       className={`${styles.pause} ${forum ? styles.forumPause : ""}`}
       role="status"
       aria-live="polite"
@@ -131,6 +136,6 @@ export function StoppingPoint({
           switch modes
         </Link>
       </div>
-    </section>
+    </motion.section>
   );
 }
