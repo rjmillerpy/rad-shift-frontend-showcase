@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import api from "@/lib/api";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -39,11 +39,20 @@ export default function PostDetailPage() {
   const [replyMode, setReplyMode] = useState(false);
   const version = useRef(0);
   const directReplies = (currentPost && repliesByPost[currentPost.id]) ?? [];
-  const deletedReplies = directReplies.length - changes.list(directReplies).length;
-  // The server's count can include replies this reader isn't shown.
-  const post = currentPost && deletedReplies > 0
-    ? { ...currentPost, replies_count: Math.max(0, (currentPost.replies_count ?? 0) - deletedReplies) }
-    : currentPost;
+  const shownReplies = changes.list(directReplies).length;
+  const deletedReplies = directReplies.length - shownReplies;
+  // The server's count can include replies this reader isn't shown, and it
+  // was read when the page loaded: a reply posted since then is on screen but
+  // not in it, so the count is never lower than the replies shown.
+  const serverCount = Math.max(0, (currentPost?.replies_count ?? 0) - deletedReplies);
+  const shownCount = Math.max(serverCount, shownReplies);
+  // One object per change, not per render: effects below depend on `post`.
+  const post = useMemo(
+    () => currentPost && shownCount !== currentPost.replies_count
+      ? { ...currentPost, replies_count: shownCount }
+      : currentPost,
+    [currentPost, shownCount],
+  );
 
   useEffect(() => {
     if (deleted) router.replace("/");

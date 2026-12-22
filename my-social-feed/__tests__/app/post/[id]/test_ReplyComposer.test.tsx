@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import api from "@/lib/api";
 import ReplyComposer from "@/app/post/[id]/ReplyComposer";
 import type { Post } from "@/types/post";
@@ -44,6 +44,8 @@ describe("ReplyComposer", () => {
     expect(screen.getByTestId("reply-composer")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Reply to @bob" })).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Write a reply...")).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: "Reply to @bob" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Post Reply" })).toBeEnabled();
   });
 
   it("keeps what the user types", () => {
@@ -104,6 +106,183 @@ describe("ReplyComposer", () => {
     const { onPosted, onClose } = setup();
     fireEvent.change(screen.getByTestId("reply-input"), { target: { value: "never mind" } });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onPosted).not.toHaveBeenCalled();
+    expect(mockedApi.post).not.toHaveBeenCalled();
+  });
+});
+
+describe("ReplyComposer reply extras", () => {
+  const parent = makePost({
+    id: 12,
+    username: "riverbend",
+    text: "We need staff every Sunday.",
+  });
+
+  function button(name: string) {
+    return screen.getByRole("button", { name });
+  }
+
+  function replyInput() {
+    return screen.getByRole("textbox", { name: "Reply to @riverbend" });
+  }
+
+  function writeReply() {
+    fireEvent.change(replyInput(), {
+      target: { value: "What about one Sunday a month?" },
+    });
+  }
+
+  function addQuote() {
+    fireEvent.click(button("link, quote or tag"));
+    fireEvent.click(button("asking"));
+    fireEvent.click(button("quote post"));
+
+    fireEvent.change(screen.getByRole("textbox", {
+      name: "or paste the exact passage",
+    }), {
+      target: { value: "staff every Sunday" },
+    });
+
+    fireEvent.click(button("attach"));
+  }
+
+  beforeEach(() => {
+    mockedApi.post.mockResolvedValue({ data: {} });
+  });
+
+  it("submits a quote and intent through ComposerBox and resets", async () => {
+    const { onPosted } = setup(parent);
+
+    writeReply();
+    addQuote();
+    fireEvent.click(button("Post Reply"));
+
+    await waitFor(() => expect(onPosted).toHaveBeenCalledTimes(1));
+
+    const [path, data] = mockedApi.post.mock.calls[0];
+    const body = data as URLSearchParams;
+
+    expect(path).toBe("/posts/add");
+    expect(body).toBeInstanceOf(URLSearchParams);
+    expect(body.get("parent_post_id")).toBe("12");
+    expect(body.get("is_reply")).toBe("true");
+    expect(body.get("is_draft")).toBe("false");
+    expect(body.get("post_metadata")).toBe("{}");
+    expect(body.get("reply_intent")).toBe("asking");
+    expect(body.get("source_quote")).toBe("staff every Sunday");
+    expect(body.has("source_url")).toBe(false);
+
+    expect(replyInput()).toHaveValue("");
+    expect(button("link, quote or tag")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+
+    fireEvent.click(button("link, quote or tag"));
+
+    expect(button("asking")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("button", { name: "remove" })).toBeNull();
+  });
+
+  it("omits optional fields for a plain reply", async () => {
+    const { onPosted } = setup(parent);
+
+    writeReply();
+    fireEvent.click(button("Post Reply"));
+
+    await waitFor(() => expect(onPosted).toHaveBeenCalled());
+
+    const body = mockedApi.post.mock.calls[0][1] as URLSearchParams;
+
+    expect(body.get("text")).toBe("What about one Sunday a month?");
+
+    for (const field of ["source_url", "source_quote", "reply_intent"]) {
+      expect(body.has(field)).toBe(false);
+    }
+  });
+
+  it("submits an attached URL without a quote", async () => {
+    const { onPosted } = setup(parent);
+
+    writeReply();
+    fireEvent.click(button("link, quote or tag"));
+    fireEvent.click(button("add link"));
+
+    fireEvent.change(screen.getByRole("textbox", {
+      name: "source link",
+    }), {
+      target: { value: "https://library.example.org/Sunday" },
+    });
+
+    fireEvent.click(button("attach"));
+    fireEvent.click(button("Post Reply"));
+
+    await waitFor(() => expect(onPosted).toHaveBeenCalled());
+
+    const body = mockedApi.post.mock.calls[0][1] as URLSearchParams;
+
+    expect(body.get("source_url")).toBe("https://library.example.org/Sunday");
+    expect(body.has("source_quote")).toBe(false);
+    expect(body.has("reply_intent")).toBe(false);
+  });
+
+  it("shows a server quote rejection and keeps the draft for retry", async () => {
+    mockedApi.post.mockRejectedValueOnce({
+      response: {
+        status: 400,
+        data: { detail: "that quote isn't in the post" },
+      },
+    });
+
+    const { onPosted } = setup(parent);
+
+    writeReply();
+    addQuote();
+    fireEvent.click(button("Post Reply"));
+
+    expect(await screen.findByRole("alert"))
+      .toHaveTextContent("that quote isn't in the post");
+
+    expect(replyInput()).toHaveValue("What about one Sunday a month?");
+    expect(button("asking")).toHaveAttribute("aria-pressed", "true");
+    expect(button("remove")).toBeInTheDocument();
+    expect(onPosted).not.toHaveBeenCalled();
+
+    fireEvent.click(button("remove"));
+    fireEvent.click(button("Post Reply"));
+
+    await waitFor(() => expect(onPosted).toHaveBeenCalledTimes(1));
+
+    const retry = mockedApi.post.mock.calls[1][1] as URLSearchParams;
+
+    expect(retry.has("source_quote")).toBe(false);
+    expect(retry.get("reply_intent")).toBe("asking");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("does not expose warned parent text in the quote picker", () => {
+    setup({ ...parent, content_warning: "sensitive" });
+
+    fireEvent.click(button("link, quote or tag"));
+    fireEvent.click(button("quote post"));
+
+    expect(screen.queryByRole("textbox", {
+      name: "select a passage from the post",
+    })).toBeNull();
+
+    expect(screen.getByRole("textbox", {
+      name: "paste a passage from the post",
+    })).toBeInTheDocument();
+  });
+
+  it("preserves Cancel when extras are attached", () => {
+    const { onClose, onPosted } = setup(parent);
+
+    writeReply();
+    addQuote();
+    fireEvent.click(button("Cancel"));
+
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onPosted).not.toHaveBeenCalled();
     expect(mockedApi.post).not.toHaveBeenCalled();

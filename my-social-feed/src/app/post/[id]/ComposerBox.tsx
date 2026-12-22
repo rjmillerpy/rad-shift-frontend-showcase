@@ -18,13 +18,14 @@ type Props = {
   onSubmit: () => void;
   onClose: () => void;
   children?: ReactNode;
+  afterInput?: ReactNode;
   busy?: boolean;
   error?: string;
 };
 
 export default function ComposerBox({
   kind, title, value, onChange, placeholder, submitLabel,
-  onSubmit, onClose, children, busy = false, error,
+  onSubmit, onClose, children, afterInput, busy = false, error,
 }: Readonly<Props>) {
   return (
     <Panel className="rs-compose" data-testid={`${kind}-composer`}>
@@ -39,6 +40,7 @@ export default function ComposerBox({
         as="textarea"
         data-testid={`${kind}-input`}
         aria-label={title}
+        className={kind === "reply" ? "keep-case" : undefined}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
@@ -47,8 +49,13 @@ export default function ComposerBox({
         disabled={busy}
       />
 
+      {afterInput}
+
       {error && (
-        <p role="alert" className="rs-error"><Icon name="warning" />{error}</p>
+        <p role="alert" className="rs-error">
+          <Icon name="warning" />
+          {error}
+        </p>
       )}
 
       <div className="rs-row">
@@ -62,7 +69,9 @@ export default function ComposerBox({
         >
           {submitLabel}
         </SocialButton>
-        <SocialButton treatment="flat" onClick={onClose}>Cancel</SocialButton>
+        <SocialButton treatment="flat" onClick={onClose}>
+          Cancel
+        </SocialButton>
       </div>
     </Panel>
   );

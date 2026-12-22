@@ -13,6 +13,17 @@ jest.mock("next/link", () => {
   return Link;
 });
 
+let mockReadingView = false;
+
+jest.mock("@/hooks/useReadingSettings", () => ({
+  ...jest.requireActual("@/hooks/useReadingSettings"),
+  useReadingSettings: () => ({ readingView: mockReadingView }),
+}));
+
+beforeEach(() => {
+  mockReadingView = false;
+});
+
 const makePost = (overrides: Partial<Post> = {}): Post => ({
   id: 42,
   text: "Original post content",
@@ -26,13 +37,21 @@ const makePost = (overrides: Partial<Post> = {}): Post => ({
   ...overrides,
 });
 
-type Flags = { index?: number; isOP?: boolean; canInteract?: boolean; isReplying?: boolean; replyText?: string };
+type Flags = {
+  index?: number;
+  isOP?: boolean;
+  canInteract?: boolean;
+  isReplying?: boolean;
+  replyText?: string;
+  parentUsername?: string;
+};
 
 const setup = (post: Post = makePost(), flags: Flags = {}) => {
   const handlers = {
     onReact: jest.fn(),
     onToggleReply: jest.fn(),
     onReplyTextChange: jest.fn(),
+    onReplyExtrasChange: jest.fn(),
     onSubmitReply: jest.fn(),
     onCancelReply: jest.fn(),
     onQuote: jest.fn(),
@@ -46,6 +65,7 @@ const setup = (post: Post = makePost(), flags: Flags = {}) => {
       canInteract={flags.canInteract ?? true}
       isReplying={flags.isReplying ?? false}
       replyText={flags.replyText ?? ""}
+      parentUsername={flags.parentUsername}
       {...handlers}
     />,
   );
@@ -281,6 +301,7 @@ describe("ForumPost media", () => {
   ])("renders a single image for %s", (_name, media) => {
     const { container } = setup(makePost(media));
     expect(bodyImages(container)).toEqual(["https://img.example.com/one.png"]);
+    expect(container.querySelector("video, audio")).toBeNull();
     expect(screen.queryByTestId("image-gallery")).not.toBeInTheDocument();
   });
 
@@ -337,5 +358,147 @@ describe("ForumPost — safety labels", () => {
   it("shows the post's community note", () => {
     setup(makePost({ community_note: { id: 3, text: "Missing context here.", source_url: null } }));
     expect(screen.getByText(/Missing context here\./)).toBeInTheDocument();
+  });
+});
+
+describe("ForumPost reply extras", () => {
+  const reply = makePost({
+    id: 51,
+    parent_post_id: 50,
+    username: "Jo",
+    text: "One Sunday a month.",
+    reply_intent: "pushing_back",
+    reply_source: {
+      kind: "link",
+      url: "https://library.example.org/SundayHours",
+      domain: "library.example.org",
+    },
+  });
+
+  function setupReply(post: Post = reply, isReplying = false) {
+    return setup(post, {
+      index: 1,
+      parentUsername: "RiverBend",
+      canInteract: true,
+      isReplying,
+    });
+  }
+
+  it("renders intent in the author header and source beneath the text", () => {
+    setupReply();
+
+    expect(screen.getByText("pushing back").closest("header"))
+      .toContainElement(screen.getByRole("link", { name: "Jo" }));
+
+    const source = screen.getByRole("link", {
+      name: /library\.example\.org/,
+    });
+
+    expect(source).toHaveAttribute(
+      "href",
+      "https://library.example.org/SundayHours",
+    );
+
+    expect(source).toHaveAttribute("target", "_blank");
+    expect(source).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
+
+    expect(screen.getByText(reply.text).compareDocumentPosition(source)
+      & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("renders a quoted passage with original casing and attribution", () => {
+    setupReply({
+      ...reply,
+      reply_source: { kind: "quote", text: "Sunday Staffing" },
+    });
+
+    expect(screen.getByText("“Sunday Staffing”")).toHaveClass("keep-case");
+    expect(screen.getByText("RiverBend")).toHaveClass("keep-case");
+    expect(screen.getByText(/from the post/)).toBeInTheDocument();
+  });
+
+  it("hides intent and links in reading view", () => {
+    mockReadingView = true;
+    setupReply();
+
+    expect(screen.getByText(reply.text)).toBeInTheDocument();
+    expect(screen.queryByText("pushing back")).toBeNull();
+    expect(screen.queryByRole("link", {
+      name: /library\.example\.org/,
+    })).toBeNull();
+  });
+
+  it("hides source quotes in reading view", () => {
+    mockReadingView = true;
+
+    setupReply({
+      ...reply,
+      reply_source: { kind: "quote", text: "Sunday Staffing" },
+    });
+
+    expect(screen.queryByText(/Sunday Staffing/)).toBeNull();
+    expect(screen.queryByText(/from the post/)).toBeNull();
+  });
+
+  it("keeps links behind the content warning", () => {
+    setupReply({ ...reply, content_warning: "sensitive" });
+
+    expect(screen.getByRole("note"))
+      .toHaveTextContent("content warning: sensitive");
+    expect(screen.queryByText(reply.text)).toBeNull();
+
+    expect(screen.queryByRole("link", {
+      name: /library\.example\.org/,
+    })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show post" }));
+
+    expect(screen.getByText(reply.text)).toBeInTheDocument();
+    expect(screen.getByRole("link", {
+      name: /library\.example\.org/,
+    })).toHaveAttribute("href", "https://library.example.org/SundayHours");
+  });
+
+  it("keeps quotes covered and does not expose warned text in the picker", () => {
+    setupReply({
+      ...reply,
+      content_warning: "sensitive",
+      reply_source: { kind: "quote", text: "Private Passage" },
+    }, true);
+
+    expect(screen.queryByText(/Private Passage/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "link, quote or tag",
+    }));
+
+    fireEvent.click(screen.getByRole("button", { name: "quote post" }));
+
+    expect(screen.queryByRole("textbox", {
+      name: "select a passage from the post",
+    })).toBeNull();
+
+    expect(screen.getByRole("textbox", {
+      name: "paste a passage from the post",
+    })).toBeInTheDocument();
+
+    expect(screen.queryByText(reply.text)).toBeNull();
+    expect(screen.queryByText(/Private Passage/)).toBeNull();
+  });
+
+  it("does not add source or intent content to plain replies", () => {
+    setupReply({
+      ...reply,
+      reply_intent: null,
+      reply_source: null,
+    });
+
+    expect(screen.getByText(reply.text)).toBeInTheDocument();
+    expect(screen.queryByText("pushing back")).toBeNull();
+    expect(screen.queryByText(/from the post/)).toBeNull();
+
+    expect(screen.queryByRole("link", {
+      name: /library\.example\.org/,
+    })).toBeNull();
   });
 });

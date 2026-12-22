@@ -1,0 +1,425 @@
+.root,
+.source,
+.intent,
+.composer {
+  --rx-ink: #23352e;
+  --rx-muted: #505b55;
+  --rx-green: #245541;
+  --rx-deep: #173e32;
+  --rx-mint: #e2eee5;
+  --rx-key: #f5f8f6;
+  --rx-edge: #70847a;
+  --rx-line: #b7b2a3;
+  --rx-shadow: #b5c5bd;
+  --rx-row: #f8f6f0;
+  --rx-panel: #fff;
+  --rx-focus: #805600;
+  --rx-error: #922b21;
+  --rx-primary-ink: #fff;
+}
+
+:global([data-theme="malachite"]) .root,
+:global([data-theme="malachite"]) .source,
+:global([data-theme="malachite"]) .intent,
+:global([data-theme="malachite"]) .composer,
+:global([data-theme="dark"]) .root,
+:global([data-theme="dark"]) .source,
+:global([data-theme="dark"]) .intent,
+:global([data-theme="dark"]) .composer,
+:global(.dark) .root,
+:global(.dark) .source,
+:global(.dark) .intent,
+:global(.dark) .composer {
+  --rx-ink: #f4f6ed;
+  --rx-muted: #ccdad0;
+  --rx-green: #b7e5c4;
+  --rx-deep: #82af90;
+  --rx-mint: #284f3e;
+  --rx-key: #244738;
+  --rx-edge: #90ae9d;
+  --rx-line: #587564;
+  --rx-shadow: #0b2119;
+  --rx-row: #19392e;
+  --rx-panel: #10271f;
+  --rx-focus: #f4ce79;
+  --rx-error: #ffb4a9;
+  --rx-primary-ink: #10271f;
+}
+
+.root,
+.root *,
+.source,
+.source *,
+.composer,
+.composer * {
+  box-sizing: border-box;
+}
+
+.root {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 10px;
+  color: var(--rx-ink);
+  line-height: 1.5;
+}
+
+.root [hidden] {
+  display: none;
+}
+
+.root button,
+.root input,
+.root textarea,
+.composer button,
+.composer textarea {
+  min-height: 44px;
+  font-family: inherit;
+}
+
+.root button,
+.composer button {
+  min-width: 44px;
+  cursor: pointer;
+}
+
+.root button:disabled,
+.composer button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.root .disclosure,
+.root .plain,
+.composer .cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--rx-green);
+  box-shadow: none;
+  padding: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.root .disclosure {
+  padding-inline: 3px;
+  text-align: left;
+}
+
+.disclosure > span {
+  text-decoration: none;
+}
+
+.extras {
+  border-top: 1px solid var(--rx-line);
+  padding: 16px 0 5px;
+}
+
+.group {
+  min-width: 0;
+  margin-bottom: 17px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.intent,
+.muted {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--rx-muted);
+}
+
+.intent {
+  display: inline-block;
+  margin-inline-start: 6px;
+  white-space: nowrap;
+}
+
+.history {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* The time block is full width on its own; here the tag sits after it. */
+.history > :global(.rs-history) {
+  width: auto;
+}
+
+.choices,
+.linkRow,
+.submit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+
+.root .choice,
+.composer .primary {
+  padding: 10px 13px;
+  border: 1px solid var(--rx-edge);
+  border-radius: 7px;
+  background: var(--rx-key);
+  color: var(--rx-green);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow:
+    inset 0 2px 2px #ffffff50,
+    0 3px 0 var(--rx-shadow);
+  overflow-wrap: anywhere;
+}
+
+.root .choice[aria-pressed="true"],
+.root .choice[aria-expanded="true"] {
+  border: 2px solid var(--rx-green);
+  padding: 9px 12px;
+  background: var(--rx-mint);
+  box-shadow: inset 0 2px 4px #163c3220;
+}
+
+.linkRow {
+  margin-top: 14px;
+}
+
+.root .input,
+.composer .replyText {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 11px 12px;
+  background: var(--rx-row);
+  color: var(--rx-ink);
+  border: 1px solid var(--rx-edge);
+  border-radius: 5px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.root .input::placeholder,
+.composer .replyText::placeholder {
+  color: var(--rx-muted);
+  opacity: 1;
+}
+
+.linkRow .input {
+  flex: 1 1 160px;
+}
+
+.root textarea.input,
+.composer .replyText {
+  resize: vertical;
+}
+
+.quoteEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.quoteEditor label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 450px;
+  min-height: 62px;
+  margin: 12px 0 17px;
+  padding: 11px 15px;
+  background: var(--rx-row);
+  border: 1px solid var(--rx-line);
+  border-left: 4px solid var(--rx-edge);
+  border-radius: 5px;
+  color: var(--rx-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.source strong {
+  display: block;
+  color: var(--rx-green);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.source .muted {
+  display: block;
+  margin-top: 3px;
+}
+
+.source blockquote {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--rx-ink);
+  font-style: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.source.quote {
+  border-left-color: var(--rx-green);
+}
+
+.attached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 12px 0 18px;
+  background: var(--rx-row);
+  border: 1px solid var(--rx-line);
+  border-left: 4px solid var(--rx-edge);
+  border-radius: 5px;
+}
+
+.source.preview {
+  flex: 1;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.source.preview strong {
+  text-decoration: none;
+}
+
+.attached .plain {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.root .error,
+.composer .error {
+  margin: 10px 0;
+  color: var(--rx-error);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.composer {
+  display: block;
+  width: 100%;
+  max-width: 790px;
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 22px 24px;
+  background: var(--rx-panel);
+  color: var(--rx-ink);
+  border: 1px solid var(--rx-edge);
+  border-radius: 9px;
+  box-shadow: 0 5px 14px #18352a15;
+}
+
+.composer .replyLabel {
+  display: block;
+  margin: 0 0 12px;
+  color: var(--rx-green);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.composer .replyText {
+  min-height: 112px;
+}
+
+.composer .primary {
+  background: var(--rx-green);
+  border-color: var(--rx-deep);
+  color: var(--rx-primary-ink);
+  box-shadow:
+    0 3px 0 var(--rx-deep),
+    inset 0 2px 2px #ffffff25;
+}
+
+.root :is(button, input, textarea):focus-visible,
+.source:focus-visible,
+.composer :is(button, textarea):focus-visible {
+  outline: 3px solid var(--rx-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .composer {
+    padding: 16px 13px;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .root .choice {
+    padding: 10px 5px;
+    font-size: 14px;
+  }
+
+  .root .choice[aria-pressed="true"],
+  .root .choice[aria-expanded="true"] {
+    padding: 9px 4px;
+  }
+
+  .attached {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .source {
+    padding: 10px 12px;
+  }
+
+  .submit .primary {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .source,
+  .composer * {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root .choice[aria-pressed="true"],
+  .root .choice[aria-expanded="true"] {
+    border: 2px solid Highlight;
+  }
+
+  .root :is(button, input, textarea):focus-visible,
+  .source:focus-visible,
+  .composer :is(button, textarea):focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -389,6 +389,7 @@ describe('ReplyThread', () => {
     const saved = replyToolbar().getByRole('button', { name: 'saved' });
     expect(saved).toHaveAttribute('data-selected', 'true');
     expect(within(saved).getByText('3')).toBeVisible();
+    expect(saved).toBeEnabled();
     expect(screen.getByRole('button', { name: /unsave/ })).toBeEnabled();
   });
 
@@ -529,5 +530,292 @@ describe('ReplyThread', () => {
     } finally {
       consoleSpy.mockRestore();
     }
+  });
+});
+
+describe('ReplyThread reply extras', () => {
+  const reply = makeReply({
+    id: 8,
+    parent_post_id: 7,
+    username: 'Jo',
+    text: 'The East Branch did that.',
+  });
+
+  function setup(replies: Post[] = []) {
+    const onFetchReplies = jest.fn().mockResolvedValue(undefined);
+    const onToggleReplies = jest.fn();
+
+    render(
+      <ReplyThread
+        {...defaultProps}
+        parentId={7}
+        parentUsername="RiverBend"
+        openReplies={{ 7: true }}
+        repliesByPost={{ 7: replies }}
+        onFetchReplies={onFetchReplies}
+        onToggleReplies={onToggleReplies}
+      />,
+    );
+
+    return { onFetchReplies, onToggleReplies };
+  }
+
+  function button(name: string) {
+    return screen.getByRole('button', { name });
+  }
+
+  function writeReply() {
+    fireEvent.change(screen.getByRole('textbox', {
+      name: 'Write a reply...',
+    }), {
+      target: { value: 'One Sunday a month.' },
+    });
+  }
+
+  function addSource() {
+    fireEvent.click(button('link, quote or tag'));
+    fireEvent.click(button('pushing back'));
+    fireEvent.click(button('add link'));
+
+    fireEvent.change(screen.getByRole('textbox', {
+      name: 'source link',
+    }), {
+      target: { value: 'https://library.example.org/East' },
+    });
+
+    fireEvent.click(button('attach'));
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedApi.post.mockReset();
+    mockedApi.post.mockResolvedValue({ data: {} });
+  });
+
+  it('sends link and intent in FormData and resets after success', async () => {
+    const { onFetchReplies } = setup();
+
+    writeReply();
+    addSource();
+    fireEvent.click(button('Reply'));
+
+    await waitFor(() => expect(onFetchReplies).toHaveBeenCalledWith(7));
+
+    const [path, data] = mockedApi.post.mock.calls[0];
+    const body = data as FormData;
+
+    expect(path).toBe('/posts/add');
+    expect(body).toBeInstanceOf(FormData);
+    expect(body.get('text')).toBe('One Sunday a month.');
+    expect(body.get('parent_post_id')).toBe('7');
+    expect(body.get('is_reply')).toBe('true');
+    expect(body.get('reply_intent')).toBe('pushing_back');
+    expect(body.get('source_url')).toBe('https://library.example.org/East');
+    expect(body.has('source_quote')).toBe(false);
+
+    expect(screen.getByRole('textbox', {
+      name: 'Write a reply...',
+    })).toHaveValue('');
+
+    expect(button('link, quote or tag')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    fireEvent.click(button('link, quote or tag'));
+
+    expect(button('pushing back')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'remove' })).toBeNull();
+  });
+
+  it('omits all extras for a plain reply', async () => {
+    const { onFetchReplies } = setup();
+
+    writeReply();
+    fireEvent.click(button('Reply'));
+
+    await waitFor(() => expect(onFetchReplies).toHaveBeenCalled());
+
+    const body = mockedApi.post.mock.calls[0][1] as FormData;
+
+    for (const field of ['source_url', 'source_quote', 'reply_intent']) {
+      expect(body.has(field)).toBe(false);
+    }
+  });
+
+  it('keeps the draft and displays server detail on failure', async () => {
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    mockedApi.post.mockRejectedValueOnce({
+      response: {
+        status: 422,
+        data: { detail: 'invalid source link' },
+      },
+    });
+
+    try {
+      const { onFetchReplies } = setup();
+
+      writeReply();
+      addSource();
+      fireEvent.click(button('Reply'));
+
+      expect(await screen.findByRole('alert'))
+        .toHaveTextContent('invalid source link');
+
+      expect(screen.getByRole('textbox', {
+        name: 'Write a reply...',
+      })).toHaveValue('One Sunday a month.');
+
+      expect(button('remove')).toBeInTheDocument();
+      expect(button('pushing back')).toHaveAttribute('aria-pressed', 'true');
+      expect(onFetchReplies).not.toHaveBeenCalled();
+    } finally {
+      consoleSpy.mockRestore();
+    }
+  });
+
+  it('supports pasted quotes for a root post without parent text', async () => {
+    const { onFetchReplies } = setup();
+
+    writeReply();
+    fireEvent.click(button('link, quote or tag'));
+    fireEvent.click(button('quote post'));
+
+    fireEvent.change(screen.getByRole('textbox', {
+      name: 'paste a passage from the post',
+    }), {
+      target: { value: 'Sunday Staffing' },
+    });
+
+    fireEvent.click(button('attach'));
+    fireEvent.click(button('Reply'));
+
+    await waitFor(() => expect(onFetchReplies).toHaveBeenCalledWith(7));
+
+    const body = mockedApi.post.mock.calls[0][1] as FormData;
+
+    expect(body.get('source_quote')).toBe('Sunday Staffing');
+    expect(body.has('source_url')).toBe(false);
+  });
+
+  it('uses the immediate parent for nested replies and quotes', async () => {
+    const { onFetchReplies, onToggleReplies } = setup([reply]);
+
+    fireEvent.click(replyToolbar().getByRole('button', { name: 'reply' }));
+
+    const { input, submit } = nestedComposer();
+    const form = input.closest('form');
+
+    if (!form) throw new Error('Nested reply input has no form');
+
+    const composer = within(form);
+
+    expect(input).toHaveAccessibleName('Reply to this reply...');
+
+    fireEvent.change(input, {
+      target: { value: 'Which branch?' },
+    });
+
+    fireEvent.click(composer.getByRole('button', { name: 'link, quote or tag' }));
+    fireEvent.click(composer.getByRole('button', { name: 'asking' }));
+    fireEvent.click(composer.getByRole('button', { name: 'quote post' }));
+
+    expect(composer.getByRole('textbox', {
+      name: 'select a passage from the post',
+    })).toHaveValue(reply.text);
+
+    fireEvent.change(composer.getByRole('textbox', {
+      name: 'or paste the exact passage',
+    }), {
+      target: { value: 'East Branch' },
+    });
+
+    fireEvent.click(composer.getByRole('button', { name: 'attach' }));
+    fireEvent.click(submit);
+
+    await waitFor(() => expect(onToggleReplies).toHaveBeenCalledWith(8));
+
+    const body = mockedApi.post.mock.calls[0][1] as FormData;
+
+    expect(body.get('parent_post_id')).toBe('8');
+    expect(body.get('source_quote')).toBe('East Branch');
+    expect(body.get('reply_intent')).toBe('asking');
+    expect(body.has('source_url')).toBe(false);
+    expect(onFetchReplies).toHaveBeenCalledWith(8);
+  });
+
+  it('renders the intent with history and a source below the reply', () => {
+    setup([{
+      ...reply,
+      reply_intent: 'pushing_back',
+      reply_source: {
+        kind: 'link',
+        domain: 'library.example.org',
+        url: 'https://library.example.org/East',
+      },
+    }]);
+
+    const article = within(screen.getByRole('article'));
+    const intent = article.getByText('pushing back');
+    const text = article.getByText(reply.text);
+
+    expect(intent).toBeVisible();
+    expect(intent.compareDocumentPosition(text)
+      & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const source = article.getByRole('link', {
+      name: /library\.example\.org/,
+    });
+
+    expect(source).toHaveAttribute('href', 'https://library.example.org/East');
+    expect(text.compareDocumentPosition(source)
+      & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders quote attribution for the immediate parent', () => {
+    setup([{
+      ...reply,
+      reply_source: { kind: 'quote', text: 'We Need Staff' },
+    }]);
+
+    expect(screen.getByText('“We Need Staff”')).toHaveClass('keep-case');
+    expect(screen.getByText('RiverBend')).toHaveClass('keep-case');
+    expect(screen.getByText(/from the post/)).toBeInTheDocument();
+  });
+
+  it('keeps source content inside the warning cover', () => {
+    setup([{
+      ...reply,
+      content_warning: 'sensitive',
+      reply_source: { kind: 'quote', text: 'Private Passage' },
+    }]);
+
+    expect(screen.getByText(/sensitive/i)).toBeInTheDocument();
+    expect(screen.queryByText(reply.text)).toBeNull();
+    expect(screen.queryByText(/Private Passage/)).toBeNull();
+
+    fireEvent.click(replyToolbar().getByRole('button', { name: 'reply' }));
+
+    const { input } = nestedComposer();
+    const form = input.closest('form');
+
+    if (!form) throw new Error('Nested reply input has no form');
+
+    const composer = within(form);
+
+    fireEvent.click(composer.getByRole('button', { name: 'link, quote or tag' }));
+    fireEvent.click(composer.getByRole('button', { name: 'quote post' }));
+
+    expect(composer.queryByRole('textbox', {
+      name: 'select a passage from the post',
+    })).toBeNull();
+
+    expect(composer.getByRole('textbox', {
+      name: 'paste a passage from the post',
+    })).toBeInTheDocument();
+
+    expect(screen.queryByText(reply.text)).toBeNull();
+    expect(screen.queryByText(/Private Passage/)).toBeNull();
   });
 });

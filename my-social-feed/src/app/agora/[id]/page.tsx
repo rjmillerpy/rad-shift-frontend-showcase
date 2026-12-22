@@ -13,6 +13,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
 import type { Post, ReactionResult } from "@/types/post";
 import {
+  appendReplyExtras,
+  replyErrorMessage,
+  type ReplyExtrasValue,
+} from "@/components/replyExtras/replyExtras";
+import {
   BREADCRUMB_PREVIEW_CHARS,
   type ReactionAction,
   THREAD_TITLE_PREVIEW_CHARS,
@@ -65,7 +70,18 @@ function normalized(raw: Post): Post {
     reactions: raw.reactions,
     my_reaction: raw.my_reaction,
     is_me: raw.is_me,
+    reply_intent: raw.reply_intent,
+    reply_source: raw.reply_source,
   };
+}
+
+function withoutEntry<T>(
+  previous: Record<number, T>,
+  postId: number,
+): Record<number, T> {
+  const next = { ...previous };
+  delete next[postId];
+  return next;
 }
 
 export default function AgoraThreadPage() {
@@ -78,9 +94,15 @@ export default function AgoraThreadPage() {
   const [replies, setReplies] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [replyTexts, setReplyTexts] = useState<Record<number, string>>({});
+  const [replyExtras, setReplyExtras] = useState<
+    Record<number, ReplyExtrasValue>
+  >({});
+  const [replyErrors, setReplyErrors] = useState<Record<number, string>>({});
+  const [sending, setSending] = useState<Record<number, boolean>>({});
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
   const [slopModalPostId, setSlopModalPostId] = useState<number | null>(null);
   const request = useRef(0);
+  const activeThread = useRef(String(id));
 
   const fetchThread = useCallback(async (postId: string) => {
     const version = ++request.current;
@@ -108,6 +130,8 @@ export default function AgoraThreadPage() {
                 reactions: source.reactions,
                 my_reaction: source.my_reaction,
                 is_me: source.is_me,
+                reply_intent: source.reply_intent,
+                reply_source: source.reply_source,
               }
             : reply;
         }),
@@ -120,6 +144,8 @@ export default function AgoraThreadPage() {
   }, []);
 
   useEffect(() => {
+    activeThread.current = String(id);
+
     if (id) void fetchThread(String(id));
 
     return () => {
@@ -173,29 +199,51 @@ export default function AgoraThreadPage() {
     });
   }
 
+  function clearDraft(postId: number) {
+    setReplyTexts((previous) => withoutEntry(previous, postId));
+    setReplyExtras((previous) => withoutEntry(previous, postId));
+    setReplyErrors((previous) => withoutEntry(previous, postId));
+  }
+
   const handleReply = async (parentId: number) => {
     const text = (replyTexts[parentId] || "").trim();
-    if (!token || !text) return;
+    if (!token || !text || sending[parentId]) return;
+
+    const threadId = String(id);
+    const body = new URLSearchParams({
+      text,
+      post_metadata: JSON.stringify({}),
+      is_draft: "false",
+      is_reply: "true",
+      parent_post_id: String(parentId),
+    });
+
+    appendReplyExtras(body, replyExtras[parentId] ?? {});
+
+    setSending((previous) => ({ ...previous, [parentId]: true }));
+    setReplyErrors((previous) => withoutEntry(previous, parentId));
 
     try {
-      await api.post("/posts/add", new URLSearchParams({
-        text,
-        post_metadata: JSON.stringify({}),
-        is_draft: "false",
-        is_reply: "true",
-        parent_post_id: String(parentId),
-      }));
+      await api.post("/posts/add", body);
 
-      setReplyTexts((previous) => {
-        const next = { ...previous };
-        delete next[parentId];
-        return next;
-      });
+      clearDraft(parentId);
 
-      setReplyingTo(null);
-      void fetchThread(String(id));
+      setReplyingTo((current) =>
+        current === parentId ? null : current,
+      );
+
+      if (activeThread.current === threadId) {
+        void fetchThread(threadId);
+      }
     } catch (error) {
-      console.error(error);
+      console.error("Error posting reply:", error);
+
+      setReplyErrors((previous) => ({
+        ...previous,
+        [parentId]: replyErrorMessage(error),
+      }));
+    } finally {
+      setSending((previous) => withoutEntry(previous, parentId));
     }
   };
 
@@ -217,37 +265,55 @@ export default function AgoraThreadPage() {
   };
 
   const cancelReply = (postId: number) => {
-    setReplyingTo(null);
+    if (sending[postId]) return;
 
-    setReplyTexts((previous) => {
-      const next = { ...previous };
-      delete next[postId];
-      return next;
-    });
+    setReplyingTo(null);
+    clearDraft(postId);
   };
 
-  const renderForumPost = (p: Post, index: number, isOP: boolean) => (
-    <ForumPost
-      key={p.id}
-      post={p}
-      index={index}
-      isOP={isOP}
-      canInteract={Boolean(token)}
-      isReplying={replyingTo === p.id}
-      replyText={replyTexts[p.id] || ""}
-      onReact={handleReact}
-      onReactionChange={handleReactionChange}
-      onSaveForLater={(postId) => updatePost(postId, { saved_by_me: true })}
-      onToggleReply={toggleReplyBox}
-      onReplyTextChange={(postId, text) =>
-        setReplyTexts((previous) => ({ ...previous, [postId]: text }))
-      }
-      onSubmitReply={handleReply}
-      onCancelReply={cancelReply}
-      onQuote={(postId) => router.push(`/post/${postId}?quote=1`)}
-      onSlop={setSlopModalPostId}
-    />
-  );
+  const renderForumPost = (p: Post, index: number, isOP: boolean) => {
+    const parent = p.parent_post_id != null
+      ? p.parent_post_id === post?.id
+        ? post
+        : replies.find((reply) => reply.id === p.parent_post_id)
+      : index > 0
+        ? post
+        : undefined;
+
+    return (
+      <ForumPost
+        key={p.id}
+        post={p}
+        index={index}
+        isOP={isOP}
+        parentUsername={parent?.username}
+        canInteract={Boolean(token)}
+        isReplying={replyingTo === p.id}
+        replyText={replyTexts[p.id] || ""}
+        replyExtras={replyExtras[p.id] ?? {}}
+        replyError={replyErrors[p.id]}
+        replyBusy={Boolean(sending[p.id])}
+        onReact={handleReact}
+        onReactionChange={handleReactionChange}
+        onSaveForLater={(postId) => updatePost(postId, { saved_by_me: true })}
+        onToggleReply={toggleReplyBox}
+        onReplyTextChange={(postId, text) =>
+          setReplyTexts((previous) => ({ ...previous, [postId]: text }))
+        }
+        onReplyExtrasChange={(postId, extras) => {
+          setReplyExtras((previous) => ({
+            ...previous,
+            [postId]: extras,
+          }));
+          setReplyErrors((previous) => withoutEntry(previous, postId));
+        }}
+        onSubmitReply={handleReply}
+        onCancelReply={cancelReply}
+        onQuote={(postId) => router.push(`/post/${postId}?quote=1`)}
+        onSlop={setSlopModalPostId}
+      />
+    );
+  };
 
   if (loading) {
     return (

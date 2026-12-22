@@ -192,6 +192,20 @@ describe("PostDetailPage", () => {
     });
   });
 
+  it("never counts fewer replies than it shows, as after posting one", async () => {
+    mockedApi.get.mockImplementation((url: string) => {
+      if (url.includes("/7/replies")) return Promise.resolve({ data: { replies: [] } });
+      if (url.includes("/replies")) return Promise.resolve({ data: { replies: [makeReply(7, "one sunday a month then")] } });
+      return Promise.resolve({ data: { post: makePost({ replies_count: 0 }) } });
+    });
+
+    render(<PostDetailPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Replies (1)")).toBeInTheDocument();
+    });
+  });
+
   it("shows the toolbar at once, with like, repost and share one tap away under more", async () => {
     mockedApi.get.mockImplementation((url: string) => {
       if (url.includes("/replies")) return Promise.resolve({ data: { replies: [] } });

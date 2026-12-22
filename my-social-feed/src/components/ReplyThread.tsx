@@ -16,6 +16,16 @@ import usePostChanges, { type PostChanges } from "@/components/social/usePostCha
 import QuotedPostPreview from "@/components/QuotedPostPreview";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import AutomatedBadge from "@/components/AutomatedBadge";
+import ReplyExtras from "@/components/replyExtras/ReplyExtras";
+import ReplySourceCard, {
+  ReplyIntentText,
+} from "@/components/replyExtras/ReplySourceCard";
+import {
+  appendReplyExtras,
+  replyErrorMessage,
+  type ReplyExtrasValue,
+} from "@/components/replyExtras/replyExtras";
+import styles from "@/components/replyExtras/ReplyExtras.module.css";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
 
@@ -37,10 +47,14 @@ type ReplyThreadProps = {
   onQuote: (postId: number) => void;
   depth?: number;
   parentUsername?: string;
+  parentText?: string;
+  parentContentWarning?: string | null;
 };
 
 type ReplyInputProps = Pick<ReplyThreadProps, "token" | "onFetchReplies"> & {
   replyToId: number;
+  parentText?: string;
+  parentUsername?: string;
   nested?: boolean;
   onSent?: () => void;
 };
@@ -49,19 +63,24 @@ function ReplyInput({
   token,
   onFetchReplies,
   replyToId,
+  parentText,
+  parentUsername,
   nested,
   onSent,
 }: ReplyInputProps) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
+  const [extras, setExtras] = useState<ReplyExtrasValue>({});
+  const [resetKey, setResetKey] = useState(0);
 
   async function send() {
     if (!token && !localStorage.getItem("token")) {
       router.push("/login");
       return;
     }
+
     if (!text.trim() || busy) return;
 
     const data = new FormData();
@@ -70,17 +89,31 @@ function ReplyInput({
     data.append("is_draft", "false");
     data.append("is_reply", "true");
     data.append("parent_post_id", String(replyToId));
+    appendReplyExtras(data, extras);
 
     setBusy(true);
-    setFailed(false);
+    setError("");
+
     try {
       await api.post("/posts/add", data);
+
       setText("");
-      await onFetchReplies(replyToId);
+      setExtras({});
+      setResetKey((current) => current + 1);
+
+      try {
+        await onFetchReplies(replyToId);
+      } catch (cause) {
+        console.error("Error refreshing replies:", cause);
+      }
+
       onSent?.();
-    } catch (error) {
-      console.error("Error sending reply:", error);
-      setFailed(true);
+    } catch (cause) {
+      console.error("Error sending reply:", cause);
+      setError(replyErrorMessage(
+        cause,
+        "Couldn't send your reply. Please try again.",
+      ));
     } finally {
       setBusy(false);
     }
@@ -90,26 +123,57 @@ function ReplyInput({
 
   return (
     <form
-      className="rs-reply-form"
-      onSubmit={(event) => { event.preventDefault(); void send(); }}
+      className={`rs-reply-form ${styles.composer}`}
+      style={{ display: "block" }}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void send();
+      }}
     >
+      <label
+        className={styles.replyLabel}
+        htmlFor={`thread-reply-${replyToId}`}
+      >
+        your reply
+      </label>
+
       <Well
-        type="text"
+        as="textarea"
+        id={`thread-reply-${replyToId}`}
+        className={`${styles.replyText} keep-case`}
         aria-label={placeholder}
         placeholder={placeholder}
         value={text}
+        rows={3}
         onChange={(event) => setText(event.target.value)}
         disabled={busy}
         autoFocus={nested}
       />
-      <SocialButton type="submit" disabled={busy} aria-busy={busy}>
-        Reply
-      </SocialButton>
-      {failed && (
-        <p role="alert" className="rs-error">
-          Couldn&apos;t send your reply. Please try again.
+
+      <ReplyExtras
+        key={resetKey}
+        value={extras}
+        onChange={(next) => {
+          setExtras(next);
+          setError("");
+        }}
+        parentText={parentText}
+        parentUsername={parentUsername}
+        disabled={busy}
+      />
+
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
         </p>
       )}
+
+      <div className={styles.submit}>
+        <SocialButton type="submit" disabled={busy} aria-busy={busy}>
+          Reply
+        </SocialButton>
+      </div>
     </form>
   );
 }
@@ -117,7 +181,8 @@ function ReplyInput({
 export default function ReplyThread(props: ReplyThreadProps) {
   const {
     parentId, token, openReplies, repliesByPost, onToggleReplies,
-    onFetchReplies, depth = 0, parentUsername, changes: sharedChanges, ...actions
+    onFetchReplies, depth = 0, parentUsername, parentText,
+    parentContentWarning, changes: sharedChanges, ...actions
   } = props;
 
   const router = useRouter();
@@ -175,7 +240,15 @@ export default function ReplyThread(props: ReplyThreadProps) {
                 )}
               </div>
 
-              <PostHistory post={reply} />
+              {reply.reply_intent ? (
+                <div className={styles.history}>
+                  <PostHistory post={reply} />
+                  <ReplyIntentText intent={reply.reply_intent} />
+                </div>
+              ) : (
+                <PostHistory post={reply} />
+              )}
+
               <AiLabelBadge label={reply.ai_label} />
               <AutomatedBadge automated={reply.automated} />
 
@@ -191,6 +264,11 @@ export default function ReplyThread(props: ReplyThreadProps) {
                 >
                   <p className="rs-words keep-case">{reply.text}</p>
                 </EditablePostText>
+
+                <ReplySourceCard
+                  source={reply.reply_source}
+                  parentUsername={parentUsername}
+                />
 
                 <QuotedPostPreview
                   quotedPost={reply.quoted_post}
@@ -249,6 +327,10 @@ export default function ReplyThread(props: ReplyThreadProps) {
                 <ReplyInput
                   token={token}
                   replyToId={reply.id}
+                  parentText={
+                    reply.content_warning ? undefined : reply.text
+                  }
+                  parentUsername={reply.username}
                   onFetchReplies={onFetchReplies}
                   nested
                   onSent={() => {
@@ -268,6 +350,8 @@ export default function ReplyThread(props: ReplyThreadProps) {
               changes={changes}
               parentId={reply.id}
               parentUsername={reply.username}
+              parentText={reply.text}
+              parentContentWarning={reply.content_warning}
               depth={depth + 1}
             />
           </div>
@@ -276,8 +360,11 @@ export default function ReplyThread(props: ReplyThreadProps) {
 
       {depth === 0 && token && (
         <ReplyInput
+          key={parentId}
           token={token}
           replyToId={parentId}
+          parentText={parentContentWarning ? undefined : parentText}
+          parentUsername={parentUsername}
           onFetchReplies={onFetchReplies}
         />
       )}

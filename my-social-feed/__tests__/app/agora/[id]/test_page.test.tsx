@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import api from "@/lib/api";
 import { fullText } from "../../../../test-utils/fullText";
+import type { Post } from "@/types/post";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
@@ -12,6 +13,32 @@ jest.mock("next/navigation", () => ({
   useParams: () => ({ id: "42" }),
 }));
 jest.mock("next/link", () => ({ children, href, ...props }: any) => React.createElement("a", { href, ...props }, children));
+
+let mockDropReplyExtras = false;
+
+jest.mock("@/lib/postUtils", () => {
+  const actual = jest.requireActual("@/lib/postUtils");
+
+  function omitExtras(post: Post) {
+    return {
+      ...post,
+      reply_intent: undefined,
+      reply_source: undefined,
+    };
+  }
+
+  return {
+    ...actual,
+    normalizePost: (...args: unknown[]) => {
+      const post = actual.normalizePost(...args);
+      return mockDropReplyExtras && post ? omitExtras(post) : post;
+    },
+    normalizePosts: (...args: unknown[]) => {
+      const posts = actual.normalizePosts(...args);
+      return mockDropReplyExtras ? posts.map(omitExtras) : posts;
+    },
+  };
+});
 
 import AgoraThreadPage from "@/app/agora/[id]/page";
 import { openMore, openMoreWhenReady } from "../../../../test-utils/postToolbar";
@@ -40,12 +67,16 @@ const defaultMock = (url: string) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockDropReplyExtras = false;
   localStorage.clear();
   jest.spyOn(console, "error").mockImplementation(() => {});
   mockedApi.get.mockImplementation(defaultMock);
 });
 
-afterEach(() => { jest.restoreAllMocks(); });
+afterEach(() => {
+  mockDropReplyExtras = false;
+  jest.restoreAllMocks();
+});
 
 describe("AgoraThreadPage", () => {
   describe("Rendering", () => {
@@ -352,6 +383,281 @@ describe("AgoraThreadPage", () => {
       // OP reply text should still be preserved
       // (reply-input-42 may be gone since replyingTo changed to 10, but the state is independent)
       expect((screen.getByTestId("reply-input-10") as HTMLTextAreaElement).value).toBe("");
+    });
+  });
+
+  describe("Reply extras", () => {
+    const parent = makePost({
+      id: 42,
+      username: "RiverBend",
+      text: "We need staff every Sunday.",
+    });
+
+    const reply = makeReply(41, "Try the East Branch.", {
+      parent_post_id: 42,
+      username: "Jo",
+      reply_intent: "pushing_back",
+      reply_source: {
+        kind: "link",
+        url: "https://library.example.org/East",
+        domain: "library.example.org",
+      },
+    });
+
+    beforeEach(() => {
+      localStorage.setItem("token", "test-token");
+      mockedApi.post.mockReset();
+      mockedApi.post.mockResolvedValue({ data: { id: 99 } });
+
+      mockedApi.get.mockImplementation((url: string) => {
+        if (url.includes("/replies")) {
+          return Promise.resolve({ data: { replies: [reply] } });
+        }
+
+        if (url.includes("/profile")) {
+          return Promise.resolve({ data: { profile_picture_url: null } });
+        }
+
+        return Promise.resolve({ data: { post: parent } });
+      });
+    });
+
+    async function setup() {
+      await act(async () => { render(<AgoraThreadPage />); });
+
+      await screen.findByTestId("forum-post-42");
+      await screen.findByTestId("forum-post-41");
+    }
+
+    function openReply(id = 42) {
+      fireEvent.click(screen.getByTestId(`reply-btn-${id}`));
+      return within(screen.getByTestId(`reply-box-${id}`));
+    }
+
+    function writeReply(text = "One Sunday a month.", id = 42) {
+      fireEvent.change(screen.getByTestId(`reply-input-${id}`), {
+        target: { value: text },
+      });
+    }
+
+    function button(name: string, id = 42) {
+      return within(screen.getByTestId(`reply-box-${id}`))
+        .getByRole("button", { name });
+    }
+
+    function addLink(id = 42) {
+      const composer = within(screen.getByTestId(`reply-box-${id}`));
+
+      fireEvent.click(button("link, quote or tag", id));
+      fireEvent.click(button("pushing back", id));
+      fireEvent.click(button("add link", id));
+
+      fireEvent.change(composer.getByRole("textbox", {
+        name: "source link",
+      }), {
+        target: { value: "https://library.example.org/SundayHours" },
+      });
+
+      fireEvent.click(button("attach", id));
+    }
+
+    function repliesRequestCount() {
+      return mockedApi.get.mock.calls.filter(([url]) =>
+        url.includes("/replies"),
+      ).length;
+    }
+
+    async function submitAndRefresh(id = 42) {
+      const previousCount = repliesRequestCount();
+
+      await act(async () => {
+        fireEvent.click(button("post reply", id));
+      });
+
+      await waitFor(() => {
+        expect(mockedApi.post).toHaveBeenCalledTimes(1);
+        expect(repliesRequestCount()).toBeGreaterThan(previousCount);
+      });
+
+      await screen.findByTestId("forum-post-42");
+
+      return mockedApi.post.mock.calls[0][1] as URLSearchParams;
+    }
+
+    it("sends a link and intent, refreshes the thread, and resets the composer", async () => {
+      await setup();
+
+      openReply();
+      writeReply();
+      addLink();
+
+      const body = await submitAndRefresh();
+
+      expect(mockedApi.post.mock.calls[0][0]).toBe("/posts/add");
+      expect(body).toBeInstanceOf(URLSearchParams);
+      expect(body.get("parent_post_id")).toBe("42");
+      expect(body.get("is_reply")).toBe("true");
+      expect(body.get("text")).toBe("One Sunday a month.");
+      expect(body.get("reply_intent")).toBe("pushing_back");
+      expect(body.get("source_url")).toBe(
+        "https://library.example.org/SundayHours",
+      );
+      expect(body.has("source_quote")).toBe(false);
+
+      await waitFor(() => {
+        expect(screen.queryByTestId("reply-box-42")).not.toBeInTheDocument();
+      });
+
+      const composer = openReply();
+
+      expect(screen.getByTestId("reply-input-42")).toHaveValue("");
+
+      expect(button("link, quote or tag")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+
+      fireEvent.click(button("link, quote or tag"));
+
+      expect(button("pushing back")).toHaveAttribute("aria-pressed", "false");
+      expect(composer.queryByRole("button", { name: "remove" })).toBeNull();
+    });
+
+    it("omits all extras for a plain reply", async () => {
+      await setup();
+
+      openReply();
+      writeReply();
+
+      const body = await submitAndRefresh();
+
+      expect(body).toBeInstanceOf(URLSearchParams);
+
+      for (const field of ["source_url", "source_quote", "reply_intent"]) {
+        expect(body.has(field)).toBe(false);
+      }
+    });
+
+    it("uses the immediate parent for a quoted nested reply", async () => {
+      await setup();
+
+      const composer = openReply(41);
+      writeReply("Which branch?", 41);
+
+      fireEvent.click(button("link, quote or tag", 41));
+      fireEvent.click(button("asking", 41));
+      fireEvent.click(button("quote post", 41));
+
+      expect(composer.getByRole("textbox", {
+        name: "select a passage from the post",
+      })).toHaveValue(reply.text);
+
+      fireEvent.change(composer.getByRole("textbox", {
+        name: "or paste the exact passage",
+      }), {
+        target: { value: "East Branch" },
+      });
+
+      fireEvent.click(button("attach", 41));
+
+      const body = await submitAndRefresh(41);
+
+      expect(body.get("parent_post_id")).toBe("41");
+      expect(body.get("reply_intent")).toBe("asking");
+      expect(body.get("source_quote")).toBe("East Branch");
+      expect(body.has("source_url")).toBe(false);
+    });
+
+    it("shows server detail inline while retaining the draft", async () => {
+      mockedApi.post.mockRejectedValueOnce({
+        response: {
+          status: 422,
+          data: { detail: "invalid source link" },
+        },
+      });
+
+      await setup();
+
+      const previousCount = repliesRequestCount();
+
+      openReply();
+      writeReply();
+      addLink();
+
+      await act(async () => {
+        fireEvent.click(button("post reply"));
+      });
+
+      expect(await screen.findByRole("alert"))
+        .toHaveTextContent("invalid source link");
+
+      expect(screen.getByTestId("reply-input-42"))
+        .toHaveValue("One Sunday a month.");
+
+      expect(button("pushing back")).toHaveAttribute("aria-pressed", "true");
+      expect(button("remove")).toBeInTheDocument();
+      expect(button("post reply")).toBeEnabled();
+
+      expect(repliesRequestCount()).toBe(previousCount);
+    });
+
+    it("keeps drafts separate when switching between parents", async () => {
+      await setup();
+
+      openReply();
+      writeReply("First draft");
+      addLink();
+
+      const secondComposer = openReply(41);
+      writeReply("Second draft", 41);
+      fireEvent.click(button("link, quote or tag", 41));
+
+      expect(button("pushing back", 41)).toHaveAttribute("aria-pressed", "false");
+      expect(secondComposer.queryByRole("button", { name: "remove" })).toBeNull();
+
+      fireEvent.click(button("asking", 41));
+
+      openReply(42);
+
+      expect(screen.getByTestId("reply-input-42")).toHaveValue("First draft");
+
+      fireEvent.click(button("link, quote or tag"));
+
+      expect(button("pushing back")).toHaveAttribute("aria-pressed", "true");
+      expect(button("remove")).toBeInTheDocument();
+    });
+
+    it("clears the current draft and extras on cancel", async () => {
+      await setup();
+
+      openReply();
+      writeReply();
+      addLink();
+
+      fireEvent.click(button("cancel"));
+
+      const composer = openReply();
+
+      expect(screen.getByTestId("reply-input-42")).toHaveValue("");
+
+      fireEvent.click(button("link, quote or tag"));
+
+      expect(button("pushing back")).toHaveAttribute("aria-pressed", "false");
+      expect(composer.queryByRole("button", { name: "remove" })).toBeNull();
+      expect(mockedApi.post).not.toHaveBeenCalled();
+    });
+
+    it("preserves API reply extras even if normalization drops them", async () => {
+      mockDropReplyExtras = true;
+
+      await setup();
+
+      const article = within(screen.getByTestId("forum-post-41"));
+
+      expect(article.getByText("pushing back")).toBeInTheDocument();
+
+      expect(article.getByRole("link", { name: /library\.example\.org/ }))
+        .toHaveAttribute("href", "https://library.example.org/East");
     });
   });
 });

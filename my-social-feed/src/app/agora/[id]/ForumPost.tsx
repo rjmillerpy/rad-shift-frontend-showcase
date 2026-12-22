@@ -8,6 +8,11 @@ import WidgetEmbed from "@/components/WidgetEmbed";
 import AiLabelBadge from "@/components/AiLabelBadge";
 import CommunityNote from "@/components/CommunityNote";
 import ResponseBar from "@/components/ResponseBar";
+import ReplyExtras from "@/components/replyExtras/ReplyExtras";
+import ReplySourceCard, {
+  ReplyIntentText,
+} from "@/components/replyExtras/ReplySourceCard";
+import type { ReplyExtrasValue } from "@/components/replyExtras/replyExtras";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
@@ -15,20 +20,26 @@ import type { Post, ReactionResult } from "@/types/post";
 import type { ReactionAction } from "../constants";
 import { FEED_IMAGE_SIZES, srcSetFor } from "@/lib/imageVariants";
 import styles from "./ForumPost.module.css";
+import extrasStyles from "@/components/replyExtras/ReplyExtras.module.css";
 
 type ForumPostProps = {
   post: Post;
   index: number;
   isOP: boolean;
+  parentUsername?: string;
   canInteract: boolean;
   isReplying: boolean;
   replyText: string;
+  replyExtras?: ReplyExtrasValue;
+  replyError?: string;
+  replyBusy?: boolean;
   onReact: (
     postId: number,
     action: ReactionAction,
   ) => Promise<boolean> | boolean | void | Promise<void>;
   onToggleReply: (postId: number) => void;
   onReplyTextChange: (postId: number, text: string) => void;
+  onReplyExtrasChange?: (postId: number, extras: ReplyExtrasValue) => void;
   onSubmitReply: (postId: number) => void;
   onCancelReply: (postId: number) => void;
   onQuote: (postId: number) => void;
@@ -41,12 +52,17 @@ export default function ForumPost({
   post: p,
   index,
   isOP,
+  parentUsername,
   canInteract,
   isReplying,
   replyText,
+  replyExtras = {},
+  replyError,
+  replyBusy = false,
   onReact,
   onToggleReply,
   onReplyTextChange,
+  onReplyExtrasChange,
   onSubmitReply,
   onCancelReply,
   onQuote,
@@ -114,6 +130,8 @@ export default function ForumPost({
           })}
         </time>
 
+        {!readingView && <ReplyIntentText intent={p.reply_intent} />}
+
         <Link className={styles.permalink} href={`/post/${p.id}`}>
           permalink
         </Link>
@@ -123,6 +141,13 @@ export default function ForumPost({
 
       <WarningCover post={p} background="#f8f6f0">
         <div className={`${styles.copy} keep-case`}>{p.text}</div>
+
+        {!readingView && (
+          <ReplySourceCard
+            source={p.reply_source}
+            parentUsername={parentUsername}
+          />
+        )}
 
         {p.image_urls && p.image_urls.length > 1 ? (
           <ImageGallery images={p.image_urls} variants={p.image_variants} />
@@ -235,32 +260,61 @@ export default function ForumPost({
       </WarningCover>
 
       {isReplying && canInteract && (
-        <div data-testid={`reply-box-${p.id}`} className={styles.replyBox}>
-          <label htmlFor={`reply-text-${p.id}`}>reply</label>
+        <div
+          data-testid={`reply-box-${p.id}`}
+          className={extrasStyles.composer}
+        >
+          <label
+            className={extrasStyles.replyLabel}
+            htmlFor={`reply-text-${p.id}`}
+          >
+            your reply
+          </label>
 
           <textarea
             id={`reply-text-${p.id}`}
             data-testid={`reply-input-${p.id}`}
-            className="keep-case"
+            className={`${extrasStyles.replyText} keep-case`}
             value={replyText}
             onChange={(event) => onReplyTextChange(p.id, event.target.value)}
             placeholder="write your reply..."
+            rows={3}
+            disabled={replyBusy}
             autoFocus
           />
 
-          <div className={styles.buttons}>
+          {onReplyExtrasChange && (
+            <ReplyExtras
+              value={replyExtras}
+              onChange={(next) => onReplyExtrasChange(p.id, next)}
+              parentText={p.content_warning ? undefined : p.text}
+              parentUsername={p.username}
+              disabled={replyBusy}
+            />
+          )}
+
+          {replyError && (
+            <p role="alert" className={extrasStyles.error}>
+              {replyError}
+            </p>
+          )}
+
+          <div className={extrasStyles.submit}>
             <button
               type="button"
-              className={styles.action}
+              className={extrasStyles.primary}
               data-testid={`reply-submit-${p.id}`}
               onClick={() => onSubmitReply(p.id)}
+              disabled={replyBusy}
+              aria-busy={replyBusy}
             >
               post reply
             </button>
             <button
               type="button"
-              className={styles.action}
+              className={extrasStyles.cancel}
               onClick={() => onCancelReply(p.id)}
+              disabled={replyBusy}
             >
               cancel
             </button>

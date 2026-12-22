@@ -11,6 +11,19 @@ export const REACTION_LABELS = {
 export type ReactionKind = keyof typeof REACTION_LABELS;
 export type ReactionCounts = Partial<Record<ReactionKind, number>>;
 
+export const REPLY_INTENT_LABELS = {
+  asking: "asking",
+  adding: "adding",
+  pushing_back: "pushing back",
+  joking: "joking",
+} as const;
+
+export type ReplyIntent = keyof typeof REPLY_INTENT_LABELS;
+
+export type ReplySource =
+  | { kind: "link"; url: string; domain: string }
+  | { kind: "quote"; text: string };
+
 export interface ReactionResult {
   reactions: ReactionCounts;
   mine: ReactionKind | null;
@@ -97,6 +110,8 @@ export interface Post {
   quote_unavailable?: boolean;
   saved_by_me?: boolean;
   parent_post_id?: number | null;
+  reply_intent?: ReplyIntent | null;
+  reply_source?: ReplySource | null;
   media_metadata?: MediaMetadata | null;
   quoted_post?: QuotedPost | null;
   content_warning?: string | null;
@@ -126,9 +141,9 @@ export interface WidgetInfo {
   id: number;
   title: string;
   description: string | null;
+  icon_emoji: string | null;
   category: string;
   language: string;
-  icon_emoji: string | null;
   author_username: string;
   status: string;
   install_count: number;
