@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { setArtDensity } from "./pixelArt";
+import { blockAt, roofLabel, type Bounds, type StreetMap } from "./streetEdges";
 import { TILE_IDS, TILE_SIZE_PX, type TileId } from "../data/tileset";
 import { TOWN } from "../data/town";
 import { buildingName, tileCenter } from "../systems/places";
@@ -75,6 +76,7 @@ type Label = {
   anchorY: number;
   aboveY: number;
   preferBelow: boolean;
+  roof?: Bounds;
 };
 
 type VisualPass = {
@@ -393,6 +395,14 @@ export class LayeredWorld {
   ): void {
     const { map } = this.plan;
     const outdoors = !("exitTile" in map);
+    // Diagonal edges and building blocks read the whole map, so a chunk
+    // boundary can't interrupt a diagonal.
+    const street: StreetMap | undefined = outdoors
+      ? {
+          ground: map.layers.ground,
+          buildingBlocks: "buildingBlocks" in map ? map.buildingBlocks : undefined,
+        }
+      : undefined;
 
     for (let y = row; y < row + height / map.tileHeight; y += 1) {
       for (let x = col; x < col + width / map.tileWidth; x += 1) {
@@ -449,6 +459,7 @@ export class LayeredWorld {
           outdoors,
           exposedSouth,
           cell,
+          street,
         );
 
         ctx.restore();
@@ -574,6 +585,7 @@ export class LayeredWorld {
       text: string,
       accent: boolean,
       anchorY: number,
+      roof?: Bounds,
     ) => {
       const object = this.scene.add.text(x, y, text, {
         fontFamily: "system-ui, sans-serif",
@@ -585,6 +597,24 @@ export class LayeredWorld {
         resolution: 2,
         align: "center",
       }).setOrigin(0.5, 1).setDepth(DEPTH.labels);
+
+      if (roof) {
+        const fit = roofLabel(
+          roof, map.tileWidth, map.tileHeight, object.width, object.height,
+        );
+        object.setScale(fit.scale);
+        object.setPosition(fit.x, fit.y);
+        object.setVisible(false);
+        this.labels.push({
+          object,
+          anchorX: fit.x,
+          anchorY: fit.y,
+          aboveY: fit.y,
+          preferBelow: false,
+          roof,
+        });
+        return;
+      }
 
       let aboveY = y;
       let preferBelow = false;
@@ -627,11 +657,38 @@ export class LayeredWorld {
       }
     }
 
+    const buildingLabels = new Set<string>();
+    const street: StreetMap = {
+      ground: map.layers.ground,
+      buildingBlocks: "buildingBlocks" in map ? map.buildingBlocks : undefined,
+    };
+
     for (const anchor of map.entities) {
       const { x, y } = tileCenter(map, anchor.position);
 
       if (anchor.interiorMapId) {
-        label(x, y - 25, buildingName(anchor), false, y);
+        const name = buildingName(anchor);
+        if ("exitTile" in map) {
+          label(x, y - 25, name, false, y);
+          continue;
+        }
+
+        // Authored blocks with a real roof (two rows or more) carry their
+        // name on the roof. Everything else keeps the usual plaque.
+        const { tileX, tileY } = anchor.position;
+        const roof =
+          blockAt(street.buildingBlocks, tileX, tileY) ??
+          blockAt(street.buildingBlocks, tileX, tileY - 1);
+        if (!roof || roof[1] === roof[3]) {
+          label(x, y - 25, name, false, y);
+          continue;
+        }
+
+        const key = [...roof, name].join("/");
+        if (buildingLabels.has(key)) continue;
+        buildingLabels.add(key);
+
+        label(x, y, name, false, y, roof);
         continue;
       }
 
@@ -708,6 +765,20 @@ export class LayeredWorld {
 
     for (const label of this.labels) {
       const { object, anchorX, anchorY, aboveY, preferBelow } = label;
+
+      if (label.roof) {
+        // A camera edge may hide a plaque, but must never move it
+        // off its roof and onto a nearby walkable tile.
+        const halfWidth = object.width * object.scaleX / 2;
+        const height = object.height * object.scaleY;
+        const visible =
+          anchorX - halfWidth >= left &&
+          anchorX + halfWidth <= right &&
+          anchorY - height >= top &&
+          anchorY <= bottom;
+        if (object.visible !== visible) object.setVisible(visible);
+        continue;
+      }
 
       // Cull by the original place, never by a previously clamped label.
       // This prevents distant names from collecting at the screen edges.

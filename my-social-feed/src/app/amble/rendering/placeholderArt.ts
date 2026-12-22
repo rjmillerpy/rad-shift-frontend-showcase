@@ -1,4 +1,5 @@
 import { TILE_IDS, type TileId } from "../data/tileset";
+import { blockAt, paintCut, streetCut, type StreetMap } from "./streetEdges";
 import type { ObjectKind, StaticLayer } from "./worldModel";
 import {
   MATERIALS,
@@ -31,6 +32,65 @@ export const PALETTE = {
 } as const;
 
 const P = PALETTE;
+
+// Read the full grid so a chunk boundary cannot interrupt a diagonal.
+// The original detail pass supplies the uncut half of each tile.
+function streetEdge(
+  ctx: Context,
+  tile: TileId,
+  col: number,
+  row: number,
+  street: StreetMap | undefined,
+): void {
+  if (!street) return;
+  const grid = street.ground;
+  if (grid[row]?.[col] !== tile) return;
+  const cut = streetCut(grid, col, row);
+  if (!cut) return;
+
+  const paving = cut.outside === TILE_IDS.SIDEWALK;
+  paintCut(cut, 32, (x, y, width, edge) => {
+    const fill = (color: string, start: number, length: number) => {
+      if (length > 0) rect(ctx, color, start, y, length, 1);
+    };
+    fill(paving ? P.paving : P.grass, x, width);
+    if (paving) {
+      // Continue the slab grid into the clipped half of the tile.
+      if (y % 16 === 0) fill(P.seam, x, width);
+      if (y % 16 === 1) fill(P.stoneLight, x, width);
+      for (const joint of [0, 16]) {
+        if (joint >= x && joint < x + width) {
+          fill(P.seam, joint, 1);
+        }
+        if (y % 16 !== 0 && joint + 1 >= x && joint + 1 < x + width) {
+          fill(P.stoneLight, joint + 1, 1);
+        }
+      }
+    }
+    // Keep the kerb above both the outside fill and the slab joints.
+    fill(P.roadDark, edge, 1);
+  });
+}
+
+// A shallow frontage has no spare tile behind its doorway. Give the
+// façade a tiled cap within its own footprint, below the door sprite.
+function shallowRoof(
+  ctx: Context,
+  col: number,
+  row: number,
+  street: StreetMap | undefined,
+): void {
+  const block = blockAt(street?.buildingBlocks, col, row);
+  if (!block || block[1] !== block[3]) return;
+  rect(ctx, P.roof, 0, 0, 32, 7);
+  rect(ctx, P.ink, 0, 0, 32, 1);
+  rect(ctx, P.roofLight, 0, 1, 32, 1);
+  for (const x of [4, 20]) {
+    rect(ctx, P.roofDark, x, 1, 1, 5);
+    rect(ctx, P.roofDark, x - 2, 5, 2, 1);
+  }
+  rect(ctx, P.roofDark, 0, 6, 32, 1);
+}
 
 function line(
   ctx: Context,
@@ -163,6 +223,7 @@ export function paintTile(
   outdoors: boolean,
   exposedSouth: boolean,
   cell?: InteriorCell,
+  street?: StreetMap,
 ): void {
   // Interior art owns every pass for indoor tiles. In particular,
   // outdoor grass details and elevated trains cannot leak into rooms.
@@ -243,6 +304,7 @@ export function paintTile(
         }
 
         if (variant < 3) rect(ctx, P.seam, 6 + variant, 23, 3, 1);
+        streetEdge(ctx, tile, col, row, street);
         return;
 
       case TILE_IDS.ROAD:
@@ -260,6 +322,7 @@ export function paintTile(
           if (!cell.south) rect(ctx, P.roadDark, 0, 31, 32, 1);
           if (!cell.west) rect(ctx, P.roadDark, 0, 0, 1, 32);
           if (!cell.east) rect(ctx, P.roadDark, 31, 0, 1, 32);
+          if (tile === TILE_IDS.ROAD) streetEdge(ctx, tile, col, row, street);
         }
 
         if (tile === TILE_IDS.CROSSWALK) {
@@ -336,6 +399,7 @@ export function paintTile(
             rect(ctx, P.ink, 4, 24, 24, 3);
             rect(ctx, P.stoneLight, 5, 24, 22, 2);
           }
+          if (cell && !cell.north) shallowRoof(ctx, col, row, street);
         }
 
         if (cell && !cell.north) rect(ctx, P.ink, 0, 0, 32, 1);

@@ -1,4 +1,5 @@
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from "../rendering/worldModel";
+import { blockAt, paintCut, streetCut } from "../rendering/streetEdges";
 import * as Phaser from "phaser";
 import {
   composeAvatarSheetToCanvas,
@@ -211,6 +212,49 @@ function plaque(
   }).setOrigin(0.5, 1).setDepth(18);
 }
 
+// Keep the entire plaque inside a solid row, including its padding.
+// Multiple entrances on the same roof can share a building name.
+function buildingPlaque(
+  scene: Phaser.Scene,
+  map: WalkableMap,
+  anchor: EntityAnchor,
+  seen: Set<string>,
+): void {
+  const { tileX, tileY } = anchor.position;
+  const { tileWidth: w, tileHeight: h } = map;
+  const tile = map.layers.ground[tileY][tileX];
+  const solid = (x: number, y: number) =>
+    map.layers.ground[y]?.[x] === tile && map.layers.collision[y]?.[x] === 1;
+  const name = buildingName(anchor);
+  if (!solid(tileX, tileY)) {
+    const center = tileCenter(map, anchor.position);
+    plaque(scene, center.x, center.y - 17, name);
+    return;
+  }
+
+  let top = tileY;
+  while (solid(tileX, top - 1)) top -= 1;
+  let left = tileX;
+  let right = tileX;
+  while (solid(left - 1, top)) left -= 1;
+  while (solid(right + 1, top)) right += 1;
+  const key = [left, right, top, name].join("/");
+  if (seen.has(key)) return;
+  seen.add(key);
+
+  // Leave the door clear even on a one-row shop.
+  if (top === tileY && !solid(tileX, top + 1)) {
+    if (tileX - left > right - tileX) right = tileX - 1;
+    else if (right > tileX) left = tileX + 1;
+  }
+  const x = (left + right + 1) * w / 2;
+  const label = plaque(scene, x, top * h + Math.floor(h * 0.7), name);
+  const available = (right - left + 1) * w - 4;
+  if (label.width > available || label.height > h * 0.65) {
+    label.setScale(Math.min(1, available / label.width, h * 0.65 / label.height));
+  }
+}
+
 export function drawGround(scene: Phaser.Scene, map: WalkableMap): void {
   const { tileWidth: w, tileHeight: h } = map;
   const ground = scene.add.graphics();
@@ -281,6 +325,38 @@ export function drawGround(scene: Phaser.Scene, map: WalkableMap): void {
           .lineBetween(x + 4, y + 10, x + 15, y + 10)
           .lineBetween(x + 18, y + 23, x + 27, y + 23);
       }
+
+      if (outdoors && (tile === TILE_IDS.ROAD || tile === TILE_IDS.SIDEWALK)) {
+        const cut = streetCut(map.layers.ground, col, row);
+        if (cut) {
+          const outside = Phaser.Display.Color.HexStringToColor(TILE_COLORS[cut.outside]).color;
+          paintCut(cut, w, (start, line, width, edge) => {
+            if (width) details.fillStyle(outside).fillRect(x + start, y + line, width, 1);
+            details.fillStyle(tile === TILE_IDS.ROAD ? 0x555d6c : 0xb6ae9c)
+              .fillRect(x + edge, y + line, 1, 1);
+          });
+        }
+      }
+
+      if (outdoors && "buildingBlocks" in map) {
+        const block = blockAt(map.buildingBlocks, col, row);
+        if (block) {
+          const [west, north, east, south] = block;
+          const roofHeight = row < south ? h : north === south ? 7 : 0;
+          if (roofHeight > 0) {
+            details.fillStyle(0x506d79).fillRect(x, y, w, roofHeight);
+            for (let offset = 0; offset < roofHeight; offset += 8) {
+              details.fillStyle(0x374955).fillRect(x, y + offset, w, 1);
+              details.fillStyle(0x77949a).fillRect(x, y + offset + 1, w, 1);
+            }
+          }
+          details.fillStyle(0x262b3a);
+          if (row === north) details.fillRect(x, y, w, 1);
+          if (row === south) details.fillRect(x, y + h - 1, w, 1);
+          if (col === west) details.fillRect(x, y, 1, h);
+          if (col === east) details.fillRect(x + w - 1, y, 1, h);
+        }
+      }
     }
   }
 
@@ -307,6 +383,7 @@ function drawFountain(scene: Phaser.Scene, map: WalkableMap, center: TilePositio
 
 export function drawAnchors(scene: Phaser.Scene, map: WalkableMap): void {
   const g = scene.add.graphics().setDepth(8);
+  const buildingLabels = new Set<string>();
 
   for (const anchor of map.entities) {
     const { x, y } = tileCenter(map, anchor.position);
@@ -319,7 +396,11 @@ export function drawAnchors(scene: Phaser.Scene, map: WalkableMap): void {
       g.fillStyle(0x674027).fillRect(x - 0.5, y - 9, 1, 11);
       g.fillStyle(0xf2ca73).fillCircle(x + 6, y + 7, 1.5);
       g.fillStyle(0xd8c9a2).fillRect(x - 12, y + 13, 24, 2);
-      plaque(scene, x, y - 17, buildingName(anchor));
+      if ("exitTile" in map) {
+        plaque(scene, x, y - 17, buildingName(anchor));
+      } else {
+        buildingPlaque(scene, map, anchor, buildingLabels);
+      }
       continue;
     }
 

@@ -268,5 +268,10 @@ export const MapManifestSchema = z.object({
   cameraBounds: CameraBoundsSchema,
   layers: MapLayersSchema,
   entities: z.array(EntityAnchorSchema),
+  /** Building footprints along diagonal streets, as [west, north, east, south]
+   *  tile bounds. Each is drawn as one block: roof above, façade below. */
+  buildingBlocks: z.array(z.tuple([
+    z.number().int(), z.number().int(), z.number().int(), z.number().int(),
+  ])).optional(),
 });
 export type MapManifest = z.infer<typeof MapManifestSchema>;
