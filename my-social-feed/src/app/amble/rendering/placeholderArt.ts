@@ -647,29 +647,58 @@ export function paintResident(
 
   if (!reading) return;
 
-  // Bent elbows sit behind the open book.
-  rect(ctx, ink, 6, 23, 6, 5);
-  rect(ctx, ink, 20, 23, 6, 5);
-  rect(ctx, coat, 7, 24, 4, 3);
-  rect(ctx, coat, 21, 24, 4, 3);
+  // Bent sleeves bring both hands down to the book at waist height.
+  rect(ctx, ink, 6, 24, 6, 6);
+  rect(ctx, ink, 20, 24, 6, 6);
+  rect(ctx, coat, 7, 25, 4, 4);
+  rect(ctx, coat, 21, 25, 4, 4);
 
-  // Stepped page edges form a shallow V with a lower central spine.
-  rect(ctx, "#603d35", 9, 21, 6, 6);
-  rect(ctx, "#603d35", 17, 21, 6, 6);
-  rect(ctx, "#603d35", 13, 23, 6, 5);
+  const cover = "#593342";
+  const coverEdge = "#914850";
+  const gutter = "#805748";
+  const pageLeft = "#f4dfa9";
+  const pageRight = "#fff4d2";
+  const print = "#957957";
 
-  rect(ctx, "#f9e7b8", 9, 20, 4, 5);
-  rect(ctx, "#fff1ce", 12, 21, 3, 5);
-  rect(ctx, "#fff1ce", 19, 20, 4, 5);
-  rect(ctx, "#edd5a1", 17, 21, 3, 5);
-  rect(ctx, "#b69770", 15, 22, 2, 5);
+  // The cover steps down toward the spine on both sides.
+  // Leave the notch above the gutter open against the coat.
+  rect(ctx, cover, 8, 22, 4, 7);
+  rect(ctx, cover, 12, 23, 3, 7);
+  rect(ctx, cover, 15, 25, 2, 7);
+  rect(ctx, cover, 17, 23, 3, 7);
+  rect(ctx, cover, 20, 22, 4, 7);
 
-  rect(ctx, "#a68c6d", 10, 22, 3, 1);
-  rect(ctx, "#a68c6d", 19, 22, 3, 1);
+  // A visible lower binding follows the V of the open pages.
+  rect(ctx, coverEdge, 9, 28, 3, 1);
+  rect(ctx, coverEdge, 12, 29, 3, 1);
+  rect(ctx, coverEdge, 15, 30, 2, 1);
+  rect(ctx, coverEdge, 17, 29, 3, 1);
+  rect(ctx, coverEdge, 20, 28, 3, 1);
 
-  // Fingers overlap the lower outer corners of the pages.
-  rect(ctx, ink, 7, 24, 4, 4);
-  rect(ctx, ink, 21, 24, 4, 4);
-  rect(ctx, face, 8, 24, 3, 3);
-  rect(ctx, face, 21, 24, 3, 3);
+  // Two separately lit pages, rising toward their outer corners.
+  rect(ctx, pageLeft, 9, 22, 3, 6);
+  rect(ctx, pageLeft, 12, 23, 2, 6);
+  rect(ctx, "#ddbf88", 14, 24, 1, 5);
+
+  rect(ctx, pageRight, 20, 22, 3, 6);
+  rect(ctx, pageRight, 18, 23, 2, 6);
+  rect(ctx, "#eed7a4", 17, 24, 1, 5);
+
+  // Keep the fold two logical pixels wide so it survives downscaling.
+  rect(ctx, gutter, 15, 25, 2, 5);
+  rect(ctx, cover, 15, 29, 2, 2);
+
+  // Short, separate lines of print reinforce the two-page spread.
+  rect(ctx, print, 10, 24, 3, 1);
+  rect(ctx, print, 11, 26, 2, 1);
+  rect(ctx, print, 19, 24, 3, 1);
+  rect(ctx, print, 19, 26, 2, 1);
+
+  // Fingers curl around the lower outer corners, leaving the fold clear.
+  rect(ctx, ink, 6, 26, 4, 4);
+  rect(ctx, ink, 22, 26, 4, 4);
+  rect(ctx, face, 7, 27, 3, 2);
+  rect(ctx, face, 22, 27, 3, 2);
+  rect(ctx, face, 9, 26, 1, 2);
+  rect(ctx, face, 22, 26, 1, 2);
 }

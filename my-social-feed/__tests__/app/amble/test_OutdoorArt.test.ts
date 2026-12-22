@@ -341,17 +341,52 @@ describe("Outdoor objects and residents", () => {
     expect(reader.paint).toContainEqual(rect("#493429", 12, 2, 4, 2));
     expect(walker.paint).not.toContainEqual(rect("#493429", 12, 2, 4, 2));
 
-    const elbow = reader.paint.findIndex((p) =>
-      p.color === "#282739" && p.args[0] === 6 && p.args[1] === 23,
-    );
-    const page = reader.paint.findIndex((p) => p.color === "#f9e7b8");
-    const finger = reader.paint.findIndex((p) =>
-      p.color === "#f5c6a0" && p.args[0] === 8 && p.args[1] === 24,
-    );
+    const indexOfRect = (color: string, ...args: number[]) =>
+      reader.paint.findIndex((p) =>
+        p.kind === "rect" &&
+        p.alpha === 1 &&
+        p.color === color &&
+        p.args.length === args.length &&
+        p.args.every((value, index) => value === args[index]),
+      );
 
-    expect(elbow).toBeGreaterThan(0);
-    expect(page).toBeGreaterThan(elbow);
-    expect(finger).toBeGreaterThan(page);
-    expect(walker.paint.some((p) => p.color === "#f9e7b8")).toBe(false);
+    const leftElbow = indexOfRect("#282739", 6, 24, 6, 6);
+    const rightElbow = indexOfRect("#282739", 20, 24, 6, 6);
+    const leftPage = indexOfRect("#f4dfa9", 9, 22, 3, 6);
+    const rightPage = indexOfRect("#fff4d2", 20, 22, 3, 6);
+    const fold = indexOfRect("#805748", 15, 25, 2, 5);
+    const leftFinger = indexOfRect("#f5c6a0", 9, 26, 1, 2);
+    const rightFinger = indexOfRect("#f5c6a0", 22, 26, 1, 2);
+
+    expect(leftElbow).toBeGreaterThan(0);
+    expect(rightElbow).toBeGreaterThan(0);
+    expect(leftPage).toBeGreaterThan(leftElbow);
+    expect(rightPage).toBeGreaterThan(rightElbow);
+    expect(fold).toBeGreaterThan(leftPage);
+    expect(fold).toBeGreaterThan(rightPage);
+    expect(leftFinger).toBeGreaterThan(fold);
+    expect(rightFinger).toBeGreaterThan(fold);
+
+    expect(reader.paint).toContainEqual(rect("#593342", 15, 25, 2, 7));
+    expect(reader.paint).toContainEqual(rect("#914850", 9, 28, 3, 1));
+    expect(reader.paint).toContainEqual(rect("#914850", 20, 28, 3, 1));
+
+    expect(reader.paint.filter((p) => p.color === "#957957")).toEqual([
+      rect("#957957", 10, 24, 3, 1),
+      rect("#957957", 11, 26, 2, 1),
+      rect("#957957", 19, 24, 3, 1),
+      rect("#957957", 19, 26, 2, 1),
+    ]);
+
+    for (const color of [
+      "#f4dfa9",
+      "#fff4d2",
+      "#805748",
+      "#593342",
+      "#914850",
+      "#957957",
+    ]) {
+      expect(walker.paint.some((p) => p.color === color)).toBe(false);
+    }
   });
 });

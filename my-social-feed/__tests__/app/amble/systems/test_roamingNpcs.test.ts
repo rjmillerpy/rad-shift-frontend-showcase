@@ -295,4 +295,20 @@ describe("RoamingNpcSystem", () => {
     expect(system.getInteractableEntities()).toEqual([]);
     expect(system.isBlockedByRoamer(created[0].x, created[0].y, 8)).toBe(false);
   });
+  it("stands residents still under reduced motion, with none arriving or leaving, and walks on when it ends", () => {
+    pinRandom(0.99);
+    const { system, created, tick, alive } = setup(makeMap(), 3);
+    tick(0, 1, nothingBlocked);
+    const start = { x: created[0].x, y: created[0].y };
+
+    system.setStill(true);
+    tick(1000, 60, nothingBlocked);
+    expect(created[0]).toMatchObject(start);
+    expect(created).toHaveLength(1);
+    expect(alive()).toHaveLength(1);
+
+    system.setStill(false);
+    tick(1000, 1, nothingBlocked);
+    expect(created[0]).toMatchObject({ x: start.x - SPEED, y: start.y });
+  });
 });

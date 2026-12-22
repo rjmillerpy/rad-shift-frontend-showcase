@@ -63,14 +63,22 @@ function chunk(side: "back" | "front", x: number, y: number) {
   return image;
 }
 
-function insideView(label: Display) {
+function insideView(label: Display, expectedScale = 1) {
   const view = world.camera.worldView;
   expect(label.visible).toBe(true);
   expect(label.originX).toBe(0.5);
   expect(label.originY).toBe(1);
-  expect(label.x - label.width / 2).toBeGreaterThanOrEqual(view.x);
-  expect(label.x + label.width / 2).toBeLessThanOrEqual(view.x + view.width);
-  expect(label.y - label.height).toBeGreaterThanOrEqual(view.y);
+  expect(label.scaleX).toBeCloseTo(expectedScale);
+  expect(label.scaleY).toBeCloseTo(expectedScale);
+  expect(label.scaleX).toBeGreaterThan(0);
+  expect(label.scaleX).toBeLessThanOrEqual(1);
+
+  const halfWidth = label.width * label.scaleX / 2;
+  const height = label.height * label.scaleY;
+
+  expect(label.x - halfWidth).toBeGreaterThanOrEqual(view.x);
+  expect(label.x + halfWidth).toBeLessThanOrEqual(view.x + view.width);
+  expect(label.y - height).toBeGreaterThanOrEqual(view.y);
   expect(label.y).toBeLessThanOrEqual(view.y + view.height);
 }
 
@@ -352,6 +360,129 @@ describe("Outdoor labels and camera visibility", () => {
     expect(player.depth).toBeLessThan(plaque.depth);
   });
 
+  it("repositions a plaque when the camera moves after POST_UPDATE", () => {
+    const map = fixture(12, 10, [{
+      id: "building-cafe",
+      type: "building",
+      position: tile(5, 5),
+      interiorMapId: "demo-cafe-interior",
+    }]);
+
+    build({ map, objects: [], residents: [] });
+
+    const view = world.camera.worldView;
+    Object.assign(view, { x: 100, y: 100, width: 160, height: 160 });
+    world.postUpdate();
+
+    const [label] = world.texts;
+    expect(label.text).toBe("Café");
+    expect(label.x).toBe(centre(5));
+    expect(label.y).toBe(centre(5) - 25);
+    insideView(label);
+
+    // Camera follow can settle after the scene has finished updating.
+    world.events.emit(Phaser.Scenes.Events.POST_UPDATE);
+    view.x = 170.25;
+    world.preRender();
+
+    expect(label.x - label.width / 2).toBeCloseTo(174.25);
+    expect(label.y).toBe(centre(5) - 25);
+    insideView(label);
+
+    // Fractional movement stays inside the same chunk culling bucket.
+    view.x = 170.75;
+    world.preRender();
+
+    expect(label.x - label.width / 2).toBeCloseTo(174.75);
+    insideView(label);
+
+    // The original anchor determines when the plaque disappears.
+    view.x = centre(5) + 16;
+    world.preRender();
+    expect(label.visible).toBe(false);
+
+    view.x = 100;
+    world.preRender();
+    expect(label.x).toBe(centre(5));
+    expect(label.y).toBe(centre(5) - 25);
+    insideView(label);
+  });
+
+  it("moves a plaque below its anchor when the top edge blocks it", () => {
+    const map = fixture(12, 10, [{
+      id: "building-cafe",
+      type: "building",
+      position: tile(5, 5),
+      interiorMapId: "demo-cafe-interior",
+    }]);
+
+    build({ map, objects: [], residents: [] });
+    Object.assign(world.camera.worldView, {
+      x: 100,
+      y: 160,
+      width: 160,
+      height: 120,
+    });
+    world.postUpdate();
+
+    const [label] = world.texts;
+    expect(label.x).toBe(centre(5));
+    expect(label.y - label.height).toBe(centre(5) + 20);
+    insideView(label);
+
+    world.camera.worldView.y = 100;
+    world.preRender();
+
+    expect(label.y).toBe(centre(5) - 25);
+    insideView(label);
+  });
+
+  it("scales a plaque uniformly in a narrow view and restores its natural size", () => {
+    const map = fixture(12, 10, [{
+      id: "building-cafe",
+      type: "building",
+      position: tile(5, 5),
+      interiorMapId: "demo-cafe-interior",
+    }]);
+
+    build({ map, objects: [], residents: [] });
+    const view = world.camera.worldView;
+
+    Object.assign(view, { x: 100, y: 100, width: 160, height: 160 });
+    world.postUpdate();
+
+    const [label] = world.texts;
+    const naturalWidth = label.width;
+    const naturalHeight = label.height;
+
+    expect(naturalWidth).toBe(32);
+    expect(naturalHeight).toBe(14);
+    insideView(label);
+
+    Object.assign(view, {
+      x: centre(5) - 12,
+      width: 24,
+    });
+    world.preRender();
+
+    insideView(label, 0.5);
+    expect(label.width).toBe(naturalWidth);
+    expect(label.height).toBe(naturalHeight);
+    expect(label.x).toBe(centre(5));
+    expect(label.x - label.width * label.scaleX / 2).toBe(view.x + 4);
+    expect(label.x + label.width * label.scaleX / 2)
+      .toBe(view.x + view.width - 4);
+
+    Object.assign(view, { x: 100, width: 160 });
+    world.preRender();
+
+    insideView(label);
+    expect(label.scaleX).toBe(1);
+    expect(label.scaleY).toBe(1);
+    expect(label.x).toBe(centre(5));
+    expect(label.y).toBe(centre(5) - 25);
+  });
+
   it("culls far labels, residents and chunks on a phone and restores them on desktop", () => {
     const map = fixture(32, 24, [
       { id: "newsstand", type: "object", position: tile(12, 5) },
@@ -418,9 +549,27 @@ describe("Outdoor labels and camera visibility", () => {
     )!;
 
     expect(resident).toMatchObject({ width: 25.6, height: 32 });
-    expect(world.imageTexture(resident).paint).toContainEqual(
-      expect.objectContaining({ color: "#f9e7b8" }),
-    );
+
+    const readerPaint = world.imageTexture(resident).paint;
+    expect(readerPaint).toContainEqual({
+      kind: "rect",
+      color: "#f4dfa9",
+      alpha: 1,
+      args: [9, 22, 3, 6],
+    });
+    expect(readerPaint).toContainEqual({
+      kind: "rect",
+      color: "#fff4d2",
+      alpha: 1,
+      args: [20, 22, 3, 6],
+    });
+    expect(readerPaint).toContainEqual({
+      kind: "rect",
+      color: "#805748",
+      alpha: 1,
+      args: [15, 25, 2, 5],
+    });
+
     expect(player.depth).toBeLessThan(resident.depth);
 
     player.setPosition(144, 144);

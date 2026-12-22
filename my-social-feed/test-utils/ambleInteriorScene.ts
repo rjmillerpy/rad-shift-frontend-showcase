@@ -67,9 +67,20 @@ function makeText(scene: InteriorScene, x: number, y: number, text: string) {
     text,
     width: text.length * 6 + 8,
     height: 14,
+    scaleX: 1,
+    scaleY: 1,
     visible: true,
     depth: 0,
     setOrigin: jest.fn().mockReturnThis(),
+    setScale: jest.fn(function (
+      this: { scaleX: number; scaleY: number },
+      horizontal = 1,
+      vertical = horizontal,
+    ) {
+      this.scaleX = horizontal;
+      this.scaleY = vertical;
+      return this;
+    }),
     setDepth: jest.fn(function (this: { depth: number }, depth: number) {
       this.depth = depth;
       return this;
@@ -237,7 +248,12 @@ function makeCamera() {
     height: PHASER_HEIGHT_PX,
   };
 
+  // Real Phaser cameras are event emitters: the renderer lays out labels on PRE_RENDER.
+  const emitter = new Phaser.Events.EventEmitter();
   const camera = {
+    on: emitter.on.bind(emitter),
+    off: emitter.off.bind(emitter),
+    emit: emitter.emit.bind(emitter),
     width: PHASER_WIDTH_PX,
     height: PHASER_HEIGHT_PX,
     zoom: 1,
@@ -384,12 +400,25 @@ export function boot(data: BootData) {
     events,
   });
 
+  function preRender() {
+    camera.emit(Phaser.Cameras.Scene2D.Events.PRE_RENDER, camera);
+  }
+
+  function postUpdate() {
+    events.emit(Phaser.Scenes.Events.POST_UPDATE);
+    if (!stopped) preRender();
+  }
+
   scene.init({ ...RETURN, ...data });
   scene.create();
+
+  // Initial framing happens during create, after the player is attached.
+  if (!stopped) preRender();
 
   const tap = (code: number) => {
     key(code).onDown(new KeyboardEvent("keydown"));
     scene.update(0, 0);
+    if (!stopped) postUpdate();
     key(code).onUp(new KeyboardEvent("keyup"));
   };
 
@@ -459,6 +488,8 @@ export function boot(data: BootData) {
     keyboard,
     key,
     tap,
+    postUpdate,
+    preRender,
     avatar,
     shutdown,
   };

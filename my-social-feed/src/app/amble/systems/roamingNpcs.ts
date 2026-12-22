@@ -117,6 +117,8 @@ export class RoamingNpcSystem {
   private readonly mapHeightTiles: number;
   private readonly parkBounds: TileBounds | null;
   private readonly layered: boolean;
+  /** Reduced motion: residents stand where they are, and none arrive or leave. */
+  private still = false;
 
   private readonly texturePrefix = `amble-roamers-${visualInstance++}`;
   private readonly textures = new Map<number, string>();
@@ -167,7 +169,17 @@ export class RoamingNpcSystem {
     return id !== null && STREET_TILE_IDS.has(id);
   }
 
+  setStill(still: boolean): void {
+    this.still = still;
+  }
+
   update(deltaMs: number, isBlocked: CollisionCheck): void {
+    if (this.still) {
+      // Still placed each frame, so they show and hide as the camera moves.
+      for (const r of this.roamers) this.presentRoamer(r);
+      return;
+    }
+
     this.nowMs += deltaMs;
     this.moveRoamers(deltaMs, isBlocked);
     this.despawnOffscreen();

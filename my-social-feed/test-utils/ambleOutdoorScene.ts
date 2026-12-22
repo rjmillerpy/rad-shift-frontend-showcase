@@ -285,6 +285,8 @@ function display(
     text: kind === "text" ? name : "",
     width: kind === "text" ? name.length * 6 + 8 : 0,
     height: kind === "text" ? 14 : 0,
+    scaleX: 1,
+    scaleY: 1,
     color: 0,
     style: {} as Record<string, unknown>,
     visible: true,
@@ -300,6 +302,12 @@ function display(
     setOrigin(horizontal: number, vertical = horizontal) {
       this.originX = horizontal;
       this.originY = vertical;
+      return this;
+    },
+
+    setScale(horizontal = 1, vertical = horizontal) {
+      this.scaleX = horizontal;
+      this.scaleY = vertical;
       return this;
     },
 
@@ -345,7 +353,12 @@ export type Display = ReturnType<typeof display>;
 function makeCamera(width: number, height: number) {
   let bounds = { x: 0, y: 0, width, height };
 
+  // Real Phaser cameras are event emitters: the renderer lays out labels on PRE_RENDER.
+  const emitter = new Phaser.Events.EventEmitter();
   const camera = {
+    on: emitter.on.bind(emitter),
+    off: emitter.off.bind(emitter),
+    emit: emitter.emit.bind(emitter),
     width,
     height,
     zoom: 1,
@@ -506,7 +519,7 @@ export function outdoorHarness(width = 960, height = 640) {
   function boot(data?: Parameters<AmbleScene["init"]>[0]) {
     scene.init(data);
     scene.create();
-    events.emit(Phaser.Scenes.Events.POST_UPDATE);
+    if (!stopped) postUpdate();
   }
 
   function avatar() {
@@ -538,11 +551,17 @@ export function outdoorHarness(width = 960, height = 640) {
   function tap(code: number, time = 1000) {
     down(code);
     scene.update(time, 0);
+    if (!stopped) postUpdate();
     up(code);
+  }
+
+  function preRender() {
+    camera.emit(Phaser.Cameras.Scene2D.Events.PRE_RENDER, camera);
   }
 
   function postUpdate() {
     events.emit(Phaser.Scenes.Events.POST_UPDATE);
+    if (!stopped) preRender();
   }
 
   function dispose() {
@@ -577,6 +596,7 @@ export function outdoorHarness(width = 960, height = 640) {
     up,
     tap,
     postUpdate,
+    preRender,
     shutdown,
     dispose,
   };

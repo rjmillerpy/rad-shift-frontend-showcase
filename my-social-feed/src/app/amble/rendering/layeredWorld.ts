@@ -40,6 +40,7 @@ const CHUNK_PX = CHUNK_TILES * TILE_SIZE_PX;
 const CHUNK_OVERLAP_PX = 1;
 const CULL_MARGIN = 64;
 const LABEL_GAP = 4;
+const LABEL_ANCHOR_RADIUS = TILE_SIZE_PX / 2;
 
 let instanceNumber = 0;
 
@@ -57,7 +58,10 @@ type Actor = {
 
 type Label = {
   object: Phaser.GameObjects.Text;
-  halfWidth: number;
+  anchorX: number;
+  anchorY: number;
+  aboveY: number;
+  preferBelow: boolean;
 };
 
 type VisualPass = {
@@ -89,12 +93,31 @@ function structural(tile: number): boolean {
     tile === TILE_IDS.BUILDING_RESIDENTIAL;
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function overlapsFountain(
+  x: number,
+  y: number,
+  halfWidth: number,
+  height: number,
+  fountain: ArtBounds,
+  gap = 0,
+): boolean {
+  return x + halfWidth > fountain.left - gap &&
+    x - halfWidth < fountain.right + gap &&
+    y > fountain.top - gap &&
+    y - height < fountain.bottom + gap;
+}
+
 export class LayeredWorld {
   private readonly prefix = `amble-world-${instanceNumber++}`;
   private readonly ownedTextures = new Set<string>();
   private readonly chunks: Chunk[] = [];
   private readonly residents: Actor[] = [];
   private readonly labels: Label[] = [];
+  private readonly fountains: ArtBounds[] = [];
   private readonly passes = new Map<StaticLayer, VisualPass[]>();
   private readonly heightPx: number;
   private readonly occupied = new Set<number>();
@@ -103,6 +126,10 @@ export class LayeredWorld {
   private reducedMotion = false;
   private destroyed = false;
   private lastView = "";
+  private lastLabelLeft = Number.NaN;
+  private lastLabelTop = Number.NaN;
+  private lastLabelRight = Number.NaN;
+  private lastLabelBottom = Number.NaN;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -163,6 +190,13 @@ export class LayeredWorld {
     this.createLabels();
 
     this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.update, this);
+
+    // Camera follow and zoom can change worldView after POST_UPDATE.
+    this.scene.cameras.main.on(
+      Phaser.Cameras.Scene2D.Events.PRE_RENDER,
+      this.layoutLabels,
+      this,
+    );
   }
 
   attachPlayer(player: Phaser.GameObjects.Image): void {
@@ -459,21 +493,21 @@ export class LayeredWorld {
   private createLabels(): void {
     const { map } = this.plan;
 
-    const fountains: ArtBounds[] = this.plan.objects
-      .filter((placement) => placement.kind === "fountain")
-      .map((placement) => {
-        const centre = tileCenter(map, placement.position);
-        const spec = OBJECTS.fountain;
-        const left = centre.x - spec.anchor.x;
-        const top = centre.y - spec.anchor.y;
+    for (const placement of this.plan.objects) {
+      if (placement.kind !== "fountain") continue;
 
-        return {
-          left,
-          top,
-          right: left + spec.size.width,
-          bottom: top + spec.size.height,
-        };
+      const centre = tileCenter(map, placement.position);
+      const spec = OBJECTS.fountain;
+      const left = centre.x - spec.anchor.x;
+      const top = centre.y - spec.anchor.y;
+
+      this.fountains.push({
+        left,
+        top,
+        right: left + spec.size.width,
+        bottom: top + spec.size.height,
       });
+    }
 
     const label = (
       x: number,
@@ -493,52 +527,37 @@ export class LayeredWorld {
         align: "center",
       }).setOrigin(0.5, 1).setDepth(DEPTH.labels);
 
-      const halfWidth = object.width / 2;
-      let labelX = x;
-      let labelY = y;
+      let aboveY = y;
+      let preferBelow = false;
 
-      for (const fountain of fountains) {
-        if (
-          labelX + halfWidth <= fountain.left ||
-          labelX - halfWidth >= fountain.right ||
-          labelY <= fountain.top ||
-          labelY - object.height >= fountain.bottom
-        ) continue;
+      for (const fountain of this.fountains) {
+        if (!overlapsFountain(
+          x,
+          aboveY,
+          object.width / 2,
+          object.height,
+          fountain,
+        )) continue;
 
-        // A venue immediately south of a fountain keeps its label
-        // below the venue. All other overlaps clear the upper rim.
-        labelY = anchorY >= fountain.bottom
-          ? Math.max(
-              fountain.bottom + LABEL_GAP + object.height,
-              anchorY + 16 + LABEL_GAP + object.height,
-            )
-          : fountain.top - LABEL_GAP;
-      }
-
-      if ("exitTile" in map) {
-        const width = map.width * map.tileWidth;
-        const height = map.height * map.tileHeight;
-
-        labelX = Math.max(
-          halfWidth + LABEL_GAP,
-          Math.min(width - halfWidth - LABEL_GAP, labelX),
-        );
-
-        if (labelY - object.height < LABEL_GAP) {
-          labelY = anchorY + 16 + LABEL_GAP + object.height;
+        // A venue immediately south of a fountain prefers its label
+        // below the venue. Other overlaps clear the upper rim.
+        if (anchorY >= fountain.bottom) {
+          preferBelow = true;
+        } else {
+          aboveY = fountain.top - LABEL_GAP;
         }
-
-        labelY = Math.max(
-          object.height + LABEL_GAP,
-          Math.min(height - LABEL_GAP, labelY),
-        );
       }
 
-      if (labelX !== x || labelY !== y) {
-        object.setPosition(labelX, labelY);
-      }
+      this.labels.push({
+        object,
+        anchorX: x,
+        anchorY,
+        aboveY,
+        preferBelow,
+      });
 
-      this.labels.push({ object, halfWidth });
+      // The first valid camera view determines the initial placement.
+      object.setVisible(false);
     };
 
     const byEntity = new Map<string, Placement>();
@@ -594,6 +613,172 @@ export class LayeredWorld {
     }
   }
 
+  private layoutLabels(): void {
+    if (this.destroyed) return;
+
+    const view = this.scene.cameras.main.worldView;
+    const { map } = this.plan;
+
+    // Labels must fit in both the camera and the authored world.
+    // Use exact world coordinates, independently of chunk culling.
+    const left = Math.max(0, view.x);
+    const top = Math.max(0, view.y);
+    const right = Math.min(
+      map.width * map.tileWidth,
+      view.x + view.width,
+    );
+    const bottom = Math.min(
+      this.heightPx,
+      view.y + view.height,
+    );
+
+    if (
+      left === this.lastLabelLeft &&
+      top === this.lastLabelTop &&
+      right === this.lastLabelRight &&
+      bottom === this.lastLabelBottom
+    ) return;
+
+    this.lastLabelLeft = left;
+    this.lastLabelTop = top;
+    this.lastLabelRight = right;
+    this.lastLabelBottom = bottom;
+
+    const availableWidth = right - left - LABEL_GAP * 2;
+    const availableHeight = bottom - top - LABEL_GAP * 2;
+
+    for (const label of this.labels) {
+      const { object, anchorX, anchorY, aboveY, preferBelow } = label;
+
+      // Cull by the original place, never by a previously clamped label.
+      // This prevents distant names from collecting at the screen edges.
+      if (
+        availableWidth <= 0 ||
+        availableHeight <= 0 ||
+        anchorX + LABEL_ANCHOR_RADIUS <= left ||
+        anchorX - LABEL_ANCHOR_RADIUS >= right ||
+        anchorY + LABEL_ANCHOR_RADIUS <= top ||
+        anchorY - LABEL_ANCHOR_RADIUS >= bottom
+      ) {
+        if (object.visible) object.setVisible(false);
+        continue;
+      }
+
+      // Preserve the normal text size unless the entire viewport is
+      // narrower or shorter than this particular label.
+      const scale = Math.min(
+        1,
+        availableWidth / Math.max(1, object.width),
+        availableHeight / Math.max(1, object.height),
+      );
+
+      if (object.scaleX !== scale || object.scaleY !== scale) {
+        object.setScale(scale);
+      }
+
+      const halfWidth = object.width * scale / 2;
+      const height = object.height * scale;
+
+      // Text origin is bottom-centre, including its background padding.
+      const minX = left + LABEL_GAP + halfWidth;
+      const maxX = right - LABEL_GAP - halfWidth;
+      const minY = top + LABEL_GAP + height;
+      const maxY = bottom - LABEL_GAP;
+
+      const centreX = clamp(anchorX, minX, maxX);
+      const belowY =
+        anchorY + LABEL_ANCHOR_RADIUS + LABEL_GAP + height;
+      const sideY = clamp(anchorY + height / 2, minY, maxY);
+      const sideOffset = LABEL_ANCHOR_RADIUS + LABEL_GAP + halfWidth;
+
+      const preferredY = preferBelow ? belowY : aboveY;
+      const alternateY = preferBelow ? aboveY : belowY;
+
+      const fits = (x: number, y: number): boolean => {
+        if (
+          x < minX ||
+          x > maxX ||
+          y < minY ||
+          y > maxY
+        ) return false;
+
+        for (const fountain of this.fountains) {
+          if (overlapsFountain(
+            x,
+            y,
+            halfWidth,
+            height,
+            fountain,
+            LABEL_GAP,
+          )) return false;
+        }
+
+        return true;
+      };
+
+      let labelX = centreX;
+      let labelY = preferredY;
+
+      if (fits(centreX, preferredY)) {
+        // Keep the original placement whenever there is room.
+      } else if (fits(centreX, alternateY)) {
+        labelY = alternateY;
+      } else if (fits(anchorX + sideOffset, sideY)) {
+        // A fountain above and a camera edge below can block both
+        // vertical placements. Keep the name beside its marker.
+        labelX = anchorX + sideOffset;
+        labelY = sideY;
+      } else if (fits(anchorX - sideOffset, sideY)) {
+        labelX = anchorX - sideOffset;
+        labelY = sideY;
+      } else {
+        // Tight corners may require a partial shift toward the anchor.
+        // Test the clamped position and nearby fountain boundaries.
+        const clampedY = clamp(preferredY, minY, maxY);
+        let bestDistance = Number.POSITIVE_INFINITY;
+
+        const consider = (x: number, y: number): void => {
+          if (!fits(x, y)) return;
+
+          const dx = x - anchorX;
+          const dy = y - height / 2 - anchorY;
+          const distance = dx * dx + dy * dy;
+
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            labelX = x;
+            labelY = y;
+          }
+        };
+
+        consider(centreX, clampedY);
+        consider(centreX, clamp(alternateY, minY, maxY));
+        consider(minX, sideY);
+        consider(maxX, sideY);
+
+        for (const fountain of this.fountains) {
+          consider(centreX, fountain.top - LABEL_GAP);
+          consider(centreX, fountain.bottom + LABEL_GAP + height);
+          consider(fountain.left - LABEL_GAP - halfWidth, sideY);
+          consider(fountain.right + LABEL_GAP + halfWidth, sideY);
+        }
+
+        // An extremely small view can leave no unobstructed space.
+        // Never render a clipped label or paint over the fountain.
+        if (!Number.isFinite(bestDistance)) {
+          if (object.visible) object.setVisible(false);
+          continue;
+        }
+      }
+
+      if (object.x !== labelX || object.y !== labelY) {
+        object.setPosition(labelX, labelY);
+      }
+
+      if (!object.visible) object.setVisible(true);
+    }
+  }
+
   private update(): void {
     if (this.destroyed) return;
 
@@ -608,6 +793,10 @@ export class LayeredWorld {
 
     const camera = this.scene.cameras.main;
     const view = camera.worldView;
+
+    // Label placement follows individual camera pixels, even while the
+    // broader chunk and resident culling bounds remain unchanged.
+    this.layoutLabels();
 
     if (view.width <= 0 || view.height <= 0) return;
 
@@ -641,16 +830,6 @@ export class LayeredWorld {
 
       if (image.visible !== visible) image.setVisible(visible);
     }
-
-    for (const { object, halfWidth } of this.labels) {
-      const visible =
-        object.x + halfWidth >= left &&
-        object.x - halfWidth <= right &&
-        object.y >= top &&
-        object.y - object.height <= bottom;
-
-      if (object.visible !== visible) object.setVisible(visible);
-    }
   }
 
   destroy(): void {
@@ -662,6 +841,12 @@ export class LayeredWorld {
     events.off(Phaser.Scenes.Events.POST_UPDATE, this.update, this);
     events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     events.off(Phaser.Scenes.Events.DESTROY, this.destroy, this);
+
+    this.scene.cameras.main?.off(
+      Phaser.Cameras.Scene2D.Events.PRE_RENDER,
+      this.layoutLabels,
+      this,
+    );
 
     for (const { image } of this.chunks) {
       if (image.scene) image.destroy();
@@ -684,6 +869,7 @@ export class LayeredWorld {
     this.chunks.length = 0;
     this.residents.length = 0;
     this.labels.length = 0;
+    this.fountains.length = 0;
     this.ownedTextures.clear();
     this.passes.clear();
     this.occupied.clear();

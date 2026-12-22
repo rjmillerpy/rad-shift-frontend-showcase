@@ -57,6 +57,7 @@ export class AmbleScene extends Phaser.Scene {
   private paused = false;
   private returnSpawn: { x: number; y: number } | null = null;
   private roamingNpcs: RoamingNpcSystem | null = null;
+  private motionReduced = false;
   private presentation!: WorldPresentation;
 
   constructor() {
@@ -93,7 +94,11 @@ export class AmbleScene extends Phaser.Scene {
     followWithCamera(this, this.map.cameraBounds, this.avatar);
     this.cameras.main.centerOn(spawn.x, spawn.y);
 
-    bindWorldMotion(this, renderer.setReducedMotion);
+    bindWorldMotion(this, (reduced) => {
+      this.motionReduced = reduced;
+      renderer.setReducedMotion(reduced);
+      this.roamingNpcs?.setStill(reduced);
+    });
 
     this.keys = createMovementKeys(this);
     listenForDialogue(this, (open) => {
@@ -109,6 +114,7 @@ export class AmbleScene extends Phaser.Scene {
       layered: renderer.layered,
     });
 
+    roamers.setStill(this.motionReduced);
     this.roamingNpcs = roamers;
 
     const cleanup = () => {
