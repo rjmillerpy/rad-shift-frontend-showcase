@@ -15,7 +15,7 @@ import { useAvatar } from "../hooks/useAvatar";
 import { initialLocation } from "../systems/places";
 import { modeByKey } from "../systems/venues";
 import AmbleShell from "../ui/AmbleShell";
-import HUD from "../ui/HUD";
+import HUD, { INTERACTION_HINT_STORAGE_KEY } from "../ui/HUD";
 import TownDirectory from "../ui/TownDirectory";
 import Welcome, { WELCOME_STORAGE_KEY } from "../ui/Welcome";
 
@@ -132,7 +132,7 @@ describe("Amble welcome and interaction prompts", () => {
     const first = render(<Welcome />);
 
     expect(screen.getByTestId("amble-welcome").textContent)
-      .toContain("Welcome to Amble.");
+      .toContain("arrows or wasd to walk. go up to people or signs and hit e to read posts.");
 
     fireEvent.click(screen.getByRole("button", {
       name: "Dismiss welcome",
@@ -140,12 +140,55 @@ describe("Amble welcome and interaction prompts", () => {
 
     expect(screen.queryByTestId("amble-welcome")).toBeNull();
     expect(window.localStorage.getItem(WELCOME_STORAGE_KEY)).toBe("dismissed");
+    expect(window.localStorage.getItem(INTERACTION_HINT_STORAGE_KEY))
+      .toBe("dismissed");
 
     first.unmount();
     render(<Welcome />);
 
     expect(screen.queryByTestId("amble-welcome")).toBeNull();
   });
+
+  it("renders one first-visit hint and one dismissal in the world", () => {
+    const first = render(<AmbleShell />);
+
+    expect(screen.getAllByTestId("amble-interaction-tip")).toHaveLength(1);
+    // The merged hint carries the old welcome's test id; there is only one.
+    expect(screen.getAllByTestId("amble-welcome")).toHaveLength(1);
+    expect(screen.getAllByText(/^got it$/i)).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Dismiss interaction hint",
+    }));
+
+    expect(screen.queryByTestId("amble-interaction-tip")).toBeNull();
+    expect(screen.queryByTestId("amble-welcome")).toBeNull();
+    expect(screen.queryByText(/^got it$/i)).toBeNull();
+    expect(window.localStorage.getItem(WELCOME_STORAGE_KEY)).toBe("dismissed");
+    expect(window.localStorage.getItem(INTERACTION_HINT_STORAGE_KEY))
+      .toBe("dismissed");
+
+    first.unmount();
+    render(<AmbleShell />);
+
+    expect(screen.queryByTestId("amble-interaction-tip")).toBeNull();
+    expect(screen.queryByTestId("amble-welcome")).toBeNull();
+    expect(screen.queryByText(/^got it$/i)).toBeNull();
+  });
+
+  it.each([WELCOME_STORAGE_KEY, INTERACTION_HINT_STORAGE_KEY])(
+    "skips both first-visit panels when %s was dismissed",
+    (key) => {
+      window.localStorage.setItem(key, "dismissed");
+
+      render(<AmbleShell />);
+
+      expect(screen.getByTestId("amble-shell-world")).toBeTruthy();
+      expect(screen.queryByTestId("amble-interaction-tip")).toBeNull();
+      expect(screen.queryByTestId("amble-welcome")).toBeNull();
+      expect(screen.queryByText(/^got it$/i)).toBeNull();
+    },
+  );
 
   it("renders the target supplied by the active scene", () => {
     render(<HUD onEditAvatar={jest.fn()} />);

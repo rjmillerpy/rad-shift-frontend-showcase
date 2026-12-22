@@ -22,7 +22,6 @@ import {
   type PlayerLocation,
 } from "../systems/places";
 import Panel from "./Panel";
-import Welcome from "./Welcome";
 import TownDirectory from "./TownDirectory";
 import { useTouchOnly } from "./interactionInput";
 
@@ -236,8 +235,6 @@ function Visit() {
 
         <DialogueFrame />
       </div>
-
-      {!touchOnly && <Welcome />}
 
       {!touchOnly && (
         <footer className="amble-footer">

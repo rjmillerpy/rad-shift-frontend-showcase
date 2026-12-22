@@ -38,6 +38,8 @@ export const DESTINATION_EVENT = "amble:destination";
 export const AVATAR_EVENT = "amble:avatar";
 export const PANEL_EVENT = "amble:panel";
 
+export const POST_PROMPT_SUFFIX = " · posts";
+
 const BUILDING_NAMES: Record<string, string> = {
   "building-cafe": "Café",
   "building-record-shop": "Record Shop",
@@ -148,11 +150,21 @@ export function interactionPrompt(anchor: EntityAnchor): string {
 
   const name = entityName(anchor);
   if (anchor.interiorMapId) return `E · Enter the ${name.toLowerCase()}`;
-  if (anchor.type === "npc") return `E · Talk to the ${name}`;
+
+  // Only advertise posts for authored post bindings. Other interactions
+  // can lead to dialogue, a case, a location or an empty encounter.
+  const binding = anchor.contentId ?? anchor.id;
+  const hasPosts =
+    Object.prototype.hasOwnProperty.call(TOWN.feedSlots, binding) ||
+    Object.prototype.hasOwnProperty.call(TOWN.stubPosts, binding);
+
+  const cue = hasPosts ? POST_PROMPT_SUFFIX : "";
+
+  if (anchor.type === "npc") return `E · Talk to the ${name}${cue}`;
   if (anchor.type === "sign" || anchor.id.includes("scratch-")) {
     return `E · Read the ${name}`;
   }
-  return `E · Examine the ${name}`;
+  return `E · Examine the ${name}${cue}`;
 }
 
 export function stairPrompt(stair: Staircase): string {
@@ -208,10 +220,15 @@ export function entranceFor(
 }
 
 export function floorName(mapId: string): string {
+  if (mapId === townMapId()) return "Ground floor";
   if (mapId.startsWith("dungeon-")) return ROOM_NAMES[mapId] ?? "Dungeon";
   const floor = /-(\d+)f$/.exec(mapId)?.[1] ?? "1";
   const room = ROOM_NAMES[mapId];
   return room ? `Floor ${floor} · ${room}` : `Floor ${floor}`;
+}
+
+function townMapId(): string {
+  return TOWN.map.id;
 }
 
 export function locationName(
@@ -293,16 +310,13 @@ export function nextWaypoint(
       : null;
   }
 
-  const room = town.interiors[location.mapId];
-  if (!room) return null;
-
-  const direct = roomPath(town, room.id, destination.mapId);
+  const direct = roomPath(town, location.mapId, destination.mapId);
   const building = town.map.entities.find((a) => a.id === location.buildingId)
-    ?? entranceFor(room.id, town);
+    ?? entranceFor(location.mapId, town);
 
   const path = direct ?? (
     building?.interiorMapId
-      ? roomPath(town, room.id, building.interiorMapId)
+      ? roomPath(town, location.mapId, building.interiorMapId)
       : null
   );
 
@@ -314,6 +328,9 @@ export function nextWaypoint(
       final: false,
     };
   }
+
+  const room = town.interiors[location.mapId];
+  if (!room) return null;
 
   return {
     position: room.exitTile,
@@ -365,6 +382,5 @@ export function routeStep(
       queue.push(next);
     }
   }
-
   return null;
 }

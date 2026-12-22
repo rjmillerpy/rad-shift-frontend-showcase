@@ -11,14 +11,18 @@ import {
   initialLocation,
   locationName,
   nextWaypoint,
+  POST_PROMPT_SUFFIX,
   type DirectoryEntry,
   type PlayerLocation,
 } from "../systems/places";
 import { activatePrompt, isPromptKey } from "./interactionInput";
+import Welcome from "./Welcome";
 import styles from "./InteractionPrompt.module.css";
 
 const EMPTY_HINT_MS = 3000;
 const EMPTY_HINT = "Nothing to look at here. Walk up to a person or a sign.";
+
+export { INTERACTION_HINT_STORAGE_KEY } from "./Welcome";
 
 type Props = {
   onEditAvatar: () => void;
@@ -137,9 +141,15 @@ export default function HUD({
 
   const waypoint = destination ? nextWaypoint(location, destination) : null;
   const canShowPrompt = !dialogueOpen && !panelOpen;
-  const touchLabel = hint === INTERACT_HINT_LABEL
+
+  const hasPostCue = Boolean(hint?.endsWith(POST_PROMPT_SUFFIX));
+  const originalHint = hasPostCue
+    ? hint?.slice(0, -POST_PROMPT_SUFFIX.length)
+    : hint;
+
+  const touchLabel = originalHint === INTERACT_HINT_LABEL
     ? "Interact"
-    : hint?.replace(/^E\s*·\s*/i, "");
+    : originalHint?.replace(/^E\s*·\s*/i, "");
 
   return (
     <>
@@ -180,6 +190,12 @@ export default function HUD({
         </nav>
       </header>
 
+      <Welcome
+        presentation="hud"
+        touchOnly={touchOnly}
+        hidden={!canShowPrompt}
+      />
+
       {destination && (
         <div className="amble-route" data-testid="amble-route">
           <div>
@@ -195,7 +211,7 @@ export default function HUD({
       )}
 
       <div
-        className="amble-prompt-slot"
+        className={`amble-prompt-slot ${styles.promptSlot}`}
         aria-live="polite"
         aria-atomic="true"
       >
@@ -204,14 +220,32 @@ export default function HUD({
             <button
               type="button"
               data-testid="amble-interact-hint"
-              className={`amble-prompt ${styles.touchPrompt}`}
+              className={`amble-prompt ${styles.touchPrompt} ${styles.proximityPrompt}`}
+              aria-label={touchLabel ?? undefined}
+              aria-describedby={hasPostCue ? "amble-post-prompt-cue" : undefined}
               onClick={activatePrompt}
             >
-              {touchLabel}
+              <span>{touchLabel}</span>
+              {hasPostCue && (
+                <span
+                  id="amble-post-prompt-cue"
+                  className={styles.postCue}
+                >
+                  posts
+                </span>
+              )}
             </button>
           ) : (
-            <div data-testid="amble-interact-hint" className="amble-prompt">
-              {hint}
+            <div
+              data-testid="amble-interact-hint"
+              className={`amble-prompt ${styles.proximityPrompt}`}
+            >
+              <span>{originalHint}</span>
+              {hasPostCue && (
+                <span className={styles.postCue}>
+                  {POST_PROMPT_SUFFIX}
+                </span>
+              )}
             </div>
           )
         )}

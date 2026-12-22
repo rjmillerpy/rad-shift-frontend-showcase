@@ -1,6 +1,6 @@
 /*
- * Phase C reading surfaces.
- * Preserve the town's paper, green and brushed-edge visual language.
+ * Amble reading surfaces.
+ * Pixel borders use opaque, zero-blur shadows and stepped corners.
  */
 
 .amble-page {
@@ -12,6 +12,26 @@
   --amble-reader-danger: #842524;
   --amble-reader-inset: #ecf3ed;
   --amble-reader-edge: #a8bdb0;
+
+  --amble-pixel-ink: #153e34;
+  --amble-pixel-deep: #0e3028;
+  --amble-pixel-paper: #fffaf0;
+  --amble-pixel-mint: #e3f0e5;
+  --amble-pixel-gold: #ffe19b;
+  --amble-pixel-shade: #a8c4ae;
+  --amble-pixel-focus: #095cb3;
+
+  --amble-pixel-frame:
+    -4px 0 0 var(--amble-pixel-deep),
+    4px 0 0 var(--amble-pixel-deep),
+    0 -4px 0 var(--amble-pixel-deep),
+    0 4px 0 var(--amble-pixel-deep);
+
+  --amble-pixel-box:
+    -3px 0 0 var(--amble-pixel-ink),
+    3px 0 0 var(--amble-pixel-ink),
+    0 -3px 0 var(--amble-pixel-ink),
+    0 3px 0 var(--amble-pixel-ink);
 }
 
 .amble-page button,
@@ -81,13 +101,10 @@
   padding: 0;
   margin: 0 auto;
   overflow: visible;
-  border: 1px solid #859b8c;
-  border-radius: 18px;
-  background: var(--amble-marble);
-  box-shadow:
-    inset 0 2px 0 #fff,
-    0 4px 0 #a4b3a7,
-    0 18px 48px rgb(8 30 20 / 35%);
+  border: 0;
+  border-radius: 0;
+  background: var(--amble-pixel-paper);
+  box-shadow: var(--amble-pixel-frame);
 }
 
 .amble-page .amble-reader::backdrop {
@@ -105,7 +122,7 @@
 
 .amble-page .amble-reader.is-expanded::backdrop {
   background: rgb(9 28 22 / 66%);
-  backdrop-filter: blur(3px);
+  backdrop-filter: none;
 }
 
 .amble-reader-top,
@@ -120,7 +137,12 @@
   padding: 13px 20px;
 }
 
-.amble-reader-top,
+.amble-reader-top {
+  background: var(--amble-pixel-mint);
+  border-bottom: 3px solid var(--amble-pixel-ink);
+  box-shadow: inset 0 3px 0 #fffef9;
+}
+
 .amble-venue-bar {
   border-bottom: 1px solid var(--amble-reader-rule);
 }
@@ -138,13 +160,18 @@
   letter-spacing: -0.025em;
 }
 
+.amble-page .amble-reader-top h2 {
+  font-family: ui-monospace, "Courier New", monospace;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
 .amble-reader-eyebrow {
   display: block;
   color: #335f4b;
-  font-size: 11px;
-  line-height: 1.4;
-  font-weight: 750;
-  letter-spacing: 0.13em;
+  font: 700 12px/1.4 ui-monospace, monospace;
+  letter-spacing: 0.08em;
 }
 
 .amble-reader-scroll {
@@ -155,10 +182,9 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   padding: clamp(16px, 2.3vw, 24px);
-  background: var(--amble-reader-paper);
+  background: var(--amble-pixel-paper);
   color: var(--amble-reader-ink);
-  font-size: 16px;
-  line-height: 1.6;
+  font: 16px/1.6 system-ui, sans-serif;
   scroll-padding: 12px;
 }
 
@@ -176,16 +202,25 @@
 }
 
 .amble-reader-post {
+  box-sizing: border-box;
   min-width: 0;
-  width: 100%;
+  width: calc(100% - 6px);
   max-width: 72ch;
-  margin-inline: auto;
+  margin: 3px auto;
+  padding: clamp(12px, 2vw, 20px);
+  background: var(--amble-reader-paper);
+  color: var(--amble-reader-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    var(--amble-pixel-box),
+    inset 0 3px 0 #e3f0e5,
+    inset 0 -3px 0 #e3f0e5;
+  overflow-wrap: anywhere;
 }
 
 .amble-reader-post + .amble-reader-post {
-  border-top: 1px solid var(--amble-reader-rule);
   margin-top: 24px;
-  padding-top: 24px;
 }
 
 .amble-reader-byline {
@@ -195,11 +230,15 @@
   justify-content: space-between;
   gap: 0 14px;
   margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--amble-reader-edge);
 }
 
 .amble-reader-byline a {
+  max-width: 100%;
   font-size: 17px;
   font-weight: 750;
+  overflow-wrap: anywhere;
 }
 
 .amble-reader-byline time,
@@ -214,8 +253,9 @@
   margin: 8px 0 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 16px;
-  line-height: 1.65;
+  font: 400 16px/1.65 system-ui, sans-serif;
+  color: var(--amble-reader-ink);
+  text-transform: none;
 }
 
 .amble-reader.is-expanded .amble-reader-words {
@@ -223,10 +263,13 @@
   line-height: 1.75;
 }
 
+.amble-page .amble-reader .keep-case,
+.amble-page .amble-report .keep-case {
+  text-transform: none;
+}
+
 /*
- * The reader owns a fixed paper palette, including every nested shared
- * Surface. Set both the social and SoftTouch ink contracts locally.
- * Keep material selection elsewhere in the application untouched.
+ * Keep the shared post components on Amble's local paper palette.
  */
 .amble-page .amble-reader .amble-reader-scroll,
 .amble-page .amble-reader .amble-reader-scroll [data-post-surface],
@@ -239,12 +282,12 @@
   --surface-key-ink: #192d27;
   --surface-key-selected: #155341;
   --surface-key-selected-ink: #fff;
-  --surface-key-light: linear-gradient(145deg, #fff9, transparent 65%);
-  --surface-key-shadow: 0 2px 3px #162b2533, 0 1px 1px #162b2526;
-  --surface-key-sink: inset 0 2px 4px #162b2540;
+  --surface-key-light: none;
+  --surface-key-shadow: 0 2px 0 #a8c4ae;
+  --surface-key-sink: inset 0 2px 0 #a8c4ae;
   --surface-menu: var(--amble-reader-paper);
-  --surface-hover: #173c3212;
-  --surface-pressed: #173c3226;
+  --surface-hover: #e3f0e5;
+  --surface-pressed: #d3e6d7;
   --st-ink: var(--amble-reader-ink);
   --ink: var(--amble-reader-ink);
   --muted: var(--amble-reader-muted);
@@ -257,14 +300,10 @@
 
 .amble-page .amble-reader .rs-safe-post {
   min-width: 0;
+  max-width: 100%;
   color: var(--amble-reader-ink);
 }
 
-/*
- * A shared Surface paints its material through its direct .depth child.
- * Remove that decorative layer on reader surfaces and supply an opaque
- * local face. Preserve action caps and their selected-state treatment.
- */
 @media (forced-colors: none) {
   .amble-page .amble-reader .amble-reader-scroll
     .surface:not(.icon-cap) > .depth {
@@ -285,8 +324,10 @@
     -webkit-text-fill-color: currentColor !important;
     text-shadow: none !important;
     mix-blend-mode: normal;
-    border: 1px solid var(--amble-reader-edge);
-    border-radius: 9px;
+    border: 2px solid var(--amble-reader-edge);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .amble-page .amble-reader .amble-reader-scroll
@@ -296,9 +337,9 @@
       [data-role="key"],
       [data-role="pill"]
     ) {
-    background: linear-gradient(#fff, #edf1ec) !important;
+    background: #edf1ec !important;
     color: var(--amble-reader-link) !important;
-    border-color: var(--amble-reader-edge);
+    border-color: var(--amble-pixel-ink);
     min-height: 44px;
     min-width: 44px;
   }
@@ -379,10 +420,6 @@
     opacity: 1;
   }
 
-  /*
-   * Keep the controls of shared players on the reader palette.
-   * Native players retain browser-provided controls and media imagery.
-   */
   .amble-page .amble-reader .amble-reader-scroll
     :is(audio, video) {
     color-scheme: light;
@@ -410,7 +447,6 @@
   }
 }
 
-/* Link and quote previews use the available reading measure. */
 .amble-page .amble-reader a:is(.rs-link-card, .rs-quote) {
   display: block;
   box-sizing: border-box;
@@ -442,9 +478,8 @@
 
 .amble-page .amble-reader .rs-link-card .rs-words {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.6;
-  font-weight: 450;
+  font: 450 16px/1.6 system-ui, sans-serif;
+  text-transform: none;
 }
 
 .amble-page .amble-reader .rs-link-card .rs-row {
@@ -457,18 +492,19 @@
   text-underline-offset: 3px;
 }
 
-.amble-page .amble-reader .rs-quote-copy {
-  font-size: 15px;
-  line-height: 1.6;
-  font-weight: 450;
+.amble-page .amble-reader .rs-quote-copy,
+.amble-page .amble-reader .rs-reply .rs-words {
+  font: 450 16px/1.6 system-ui, sans-serif;
+  text-transform: none;
+  overflow-wrap: anywhere;
 }
 
 .amble-page .amble-reader .rs-source {
   box-sizing: border-box;
   max-width: 100%;
   padding: 4px 9px;
-  border: 1px solid var(--amble-reader-edge);
-  border-radius: 6px;
+  border: 2px solid var(--amble-reader-edge);
+  border-radius: 0;
   overflow-wrap: anywhere;
 }
 
@@ -476,10 +512,6 @@
   display: inline-block;
 }
 
-/*
- * Inline formatting keeps the label and its explanation in one
- * continuous sentence, including when the explanation wraps.
- */
 .amble-page .amble-reader .rs-ai,
 .amble-page .amble-reader .rs-ai[role="img"] {
   display: inline-block;
@@ -488,8 +520,8 @@
   min-height: 26px;
   margin: 0 0 8px;
   padding: 3px 9px;
-  border: 1px solid #9aaea2;
-  border-radius: 6px;
+  border: 2px solid #9aaea2;
+  border-radius: 0;
   background: #e5efe7;
   color: #184b38;
   font-size: 13px;
@@ -519,9 +551,9 @@
   gap: 12px;
   padding: 16px;
   margin-block: 10px 14px;
-  border: 1px solid #b7a477;
+  border: 2px solid #b7a477;
   border-left: 4px solid #8e661b;
-  border-radius: 9px;
+  border-radius: 0;
   background: #f2eee2;
   color: #493b21;
 }
@@ -540,9 +572,9 @@
 .amble-page .amble-reader .rs-context .rs-inset {
   display: block;
   padding: 14px 16px;
-  border: 1px solid #a8bdb0;
+  border: 2px solid #a8bdb0;
   border-left: 4px solid #276b50;
-  border-radius: 8px;
+  border-radius: 0;
   background: #ecf3ed;
   color: #233c31;
 }
@@ -557,24 +589,63 @@
   line-height: 1.6;
 }
 
-.amble-page .amble-reader .rs-context :is(textarea, input),
-.amble-page .amble-report textarea {
+.amble-page .amble-reader .rs-context input {
   display: block;
   width: 100%;
   min-height: 44px;
   max-width: 100%;
   padding: 12px;
-  border: 1px solid #7b9988;
+  border: 2px solid #7b9988;
   background: #fffefb;
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--amble-reader-ink);
-  font: inherit;
+  font: 16px/1.5 system-ui, sans-serif;
 }
 
-.amble-page .amble-reader .rs-context textarea,
-.amble-page .amble-report textarea {
-  resize: vertical;
+/*
+ * Covers shared reply composers rendered inside Amble, along with
+ * the existing report field. Leave the input's native editing intact.
+ */
+.amble-page .amble-reader .amble-reader-scroll textarea,
+.amble-page .amble-engagement textarea,
+.amble-page .amble-report textarea,
+.amble-page .amble-reader .rs-reply-form textarea,
+.amble-page .amble-reader .rs-compose textarea {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 6px);
+  min-width: 0;
+  max-width: calc(100% - 6px);
   min-height: 120px;
+  margin: 6px 3px;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--amble-reader-paper);
+  color: var(--amble-reader-ink);
+  caret-color: var(--amble-pixel-deep);
+  box-shadow:
+    var(--amble-pixel-box),
+    inset 3px 3px 0 #dce9df;
+  font: 400 16px/1.6 system-ui, sans-serif;
+  text-transform: none;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+.amble-page .amble-reader textarea::placeholder,
+.amble-page .amble-engagement textarea::placeholder,
+.amble-page .amble-report textarea::placeholder {
+  color: var(--amble-reader-muted);
+  opacity: 1;
+}
+
+.amble-page .amble-reader .amble-reader-scroll textarea:focus-visible,
+.amble-page .amble-engagement textarea:focus-visible,
+.amble-page .amble-report textarea:focus-visible {
+  outline: 3px solid var(--amble-pixel-focus);
+  outline-offset: 5px;
 }
 
 .amble-reader-image {
@@ -585,7 +656,7 @@
   max-height: 38dvh;
   object-fit: contain;
   margin: 14px auto;
-  border-radius: 10px;
+  border-radius: 0;
   background: #e8eee9;
 }
 
@@ -612,7 +683,7 @@
 .amble-reader-post video {
   max-height: 58dvh;
   background: #102a20;
-  border-radius: 9px;
+  border-radius: 0;
 }
 
 .amble-reader-document {
@@ -623,7 +694,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px 20px;
-  border-top: 1px solid #d0dbd1;
+  border-top: 2px solid #bdcbc0;
   margin-top: 14px;
   padding-top: 5px;
   font-size: 14px;
@@ -632,9 +703,10 @@
 .amble-page .amble-engagement {
   display: block;
   min-width: 0;
+  max-width: 100%;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #ccd8ce;
+  border-top: 2px solid #bdcbc0;
 }
 
 .amble-page .amble-engagement .rs-actions,
@@ -645,10 +717,12 @@
   justify-content: flex-start;
   gap: 7px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .amble-page .amble-engagement .rs-action-group {
   min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 5px;
 }
@@ -672,24 +746,26 @@
   gap: 7px;
   min-height: 44px;
   min-width: 44px;
+  max-width: 100%;
   width: auto;
   height: auto;
   padding: 6px 10px;
-  background: linear-gradient(#fff, #edf1ec);
+  background: #edf1ec;
   color: #244b39;
-  border: 1px solid #a9bbad;
-  border-radius: 9px;
+  border: 2px solid #315b47;
+  border-radius: 0;
   text-decoration: none;
   font-size: 14px;
   line-height: 1.25;
-  box-shadow: inset 0 1px 0 white, 0 1px 1px rgb(25 48 36 / 10%);
+  box-shadow: inset 0 -3px 0 #c4d7c8;
 }
 
-.amble-page .amble-reader .rs-action[aria-pressed="true"] {
+.amble-page .amble-reader .rs-action[aria-pressed="true"],
+.amble-page .amble-reader .rs-action[data-selected="true"] {
   background: #dceee1;
   border-color: #176642;
   color: #0d4b32;
-  box-shadow: inset 0 0 0 1px #176642;
+  box-shadow: inset 0 -3px 0 #91b9a1;
 }
 
 .amble-page .amble-reader .rs-action:disabled {
@@ -716,14 +792,15 @@
   position: fixed;
   z-index: 50;
   min-width: min(220px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 8px;
   background: #fffef9;
   color: var(--amble-reader-ink);
-  border: 1px solid #9eb4a4;
-  border-radius: 12px;
-  box-shadow: 0 12px 38px rgb(12 36 24 / 26%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--amble-pixel-box);
 }
 
 .amble-page .amble-reader .rs-more-panel .rs-actions {
@@ -737,13 +814,16 @@
 }
 
 .amble-reader-bottom {
-  border-top: 1px solid var(--amble-reader-rule);
+  border-top: 3px solid var(--amble-pixel-ink);
+  background: var(--amble-pixel-mint);
+  box-shadow: inset 0 -3px 0 var(--amble-pixel-shade);
 }
 
 .amble-reader-hint {
   display: flex;
   flex-wrap: wrap;
   gap: 5px 16px;
+  font-family: ui-monospace, monospace;
 }
 
 .amble-reader-hint span:first-child:not(:only-child) {
@@ -755,6 +835,85 @@
   min-width: 106px;
 }
 
+/* Dialogue and report controls use flat faces and hard edges. */
+.amble-page :is(.amble-reader, .amble-report)
+  :is(
+    .amble-reader-top,
+    .amble-reader-bottom,
+    .amble-reader-error,
+    .amble-panel-bar,
+    .amble-actions,
+    .rs-warning
+  ) button,
+.amble-page .amble-reader [data-testid="amble-accuse"] {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--amble-pixel-ink);
+  border-radius: 0;
+  background: var(--amble-reader-paper);
+  color: var(--amble-pixel-ink);
+  box-shadow: inset 0 -3px 0 var(--amble-pixel-shade);
+  font: 700 14px/1.3 ui-monospace, monospace;
+  text-shadow: none;
+}
+
+.amble-page :is(.amble-reader, .amble-report)
+  :is(.amble-reader-bottom, .amble-actions) button.amble-primary {
+  background: var(--amble-pixel-ink);
+  color: #fffaf0;
+  border-color: var(--amble-pixel-deep);
+  box-shadow: inset 0 -3px 0 var(--amble-pixel-deep);
+}
+
+.amble-page :is(.amble-reader, .amble-report)
+  button:hover:not(:disabled) {
+  filter: none;
+  border-color: var(--amble-pixel-deep);
+}
+
+.amble-page :is(.amble-reader, .amble-report)
+  button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 #91b9a1;
+}
+
+.amble-page :is(.amble-reader, .amble-report)
+  button:focus-visible {
+  outline: 3px solid var(--amble-pixel-focus);
+  outline-offset: 3px;
+}
+
+/*
+ * Replace the existing decorative arrow visually.
+ * Keep its aria-hidden span and the Next button's accessible name.
+ */
+.amble-page .amble-reader [data-testid="amble-dialogue-next"]
+  > span[aria-hidden="true"] {
+  display: inline-block;
+  width: 12px;
+  height: 15px;
+  margin-inline-start: 5px;
+  vertical-align: middle;
+  background: var(--amble-pixel-gold);
+  color: transparent;
+  font-size: 0;
+  image-rendering: pixelated;
+  clip-path: polygon(
+    0 0,
+    25% 0,
+    25% 20%,
+    50% 20%,
+    50% 40%,
+    100% 40%,
+    100% 60%,
+    50% 60%,
+    50% 80%,
+    25% 80%,
+    25% 100%,
+    0 100%
+  );
+}
+
 .amble-page .amble-reader-error {
   display: grid;
   justify-items: start;
@@ -762,8 +921,8 @@
   margin-block: 8px;
   padding: 13px 16px;
   background: #fff0e9;
-  border: 1px solid #cd9e8e;
-  border-radius: 9px;
+  border: 2px solid #a85d4d;
+  border-radius: 0;
   color: var(--amble-reader-danger);
   line-height: 1.5;
 }
@@ -772,7 +931,8 @@
   background: #e0efdf;
   color: #164830;
   padding: 14px;
-  border-radius: 8px;
+  border: 2px solid #315b47;
+  border-radius: 0;
 }
 
 .amble-reader-brief {
@@ -792,10 +952,19 @@
 .amble-page .amble-report {
   padding: clamp(16px, 3vw, 26px);
   overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--amble-pixel-paper);
+  box-shadow: var(--amble-pixel-frame);
+}
+
+.amble-page .amble-report::backdrop {
+  backdrop-filter: none;
 }
 
 .amble-report form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin-top: 18px;
 }
@@ -826,8 +995,8 @@
 
 .amble-venue-title {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -845,7 +1014,6 @@
   position: relative;
   min-height: 0;
   min-width: 0;
-  display: flex;
   background: #f6f5ed;
 }
 
@@ -853,9 +1021,9 @@
   display: block;
   width: 100%;
   height: 100%;
-  flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
+  flex: 1 1 auto;
   border: 0;
 }
 
@@ -870,9 +1038,9 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  text-align: center;
-  padding: 24px;
   gap: 12px;
+  padding: 24px;
+  text-align: center;
   color: var(--amble-reader-ink);
 }
 
@@ -915,21 +1083,21 @@
 
 @media (max-width: 759px) {
   .amble-page [data-testid="amble-dialogue-frame"].amble-reader[open] {
-    inset: auto 8px 8px !important;
-    width: calc(100% - 16px);
-    max-width: calc(100% - 16px);
-    max-height: calc(82dvh - 8px) !important;
+    inset: auto 10px 10px !important;
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    max-height: calc(82dvh - 10px) !important;
     padding: 0 !important;
     margin: 0;
-    border-radius: 15px;
+    border-radius: 0;
   }
 
   .amble-page [data-testid="amble-dialogue-frame"].amble-reader.is-expanded[open] {
-    inset: 6px !important;
-    width: calc(100% - 12px);
-    max-width: calc(100% - 12px);
-    height: calc(100dvh - 12px);
-    max-height: calc(100dvh - 12px) !important;
+    inset: 8px !important;
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px) !important;
   }
 
   .amble-reader-top,
@@ -959,6 +1127,11 @@
   .amble-reader-scroll,
   .amble-reader.is-expanded .amble-reader-scroll {
     padding: 15px;
+    scrollbar-gutter: auto;
+  }
+
+  .amble-reader-post {
+    padding: 12px;
   }
 
   .amble-reader-hint {
@@ -992,13 +1165,56 @@
   }
 }
 
+@media (max-width: 400px) {
+  .amble-reader-scroll,
+  .amble-reader.is-expanded .amble-reader-scroll {
+    padding: 12px;
+  }
+
+  .amble-reader-post {
+    padding: 10px;
+  }
+
+  .amble-reader-top,
+  .amble-reader-bottom {
+    padding: 9px 10px;
+  }
+
+  .amble-page .amble-reader-top h2 {
+    font-size: 18px;
+  }
+
+  .amble-page .amble-reader .amble-reader-top button {
+    padding-inline: 8px;
+  }
+
+  .amble-reader-byline {
+    gap: 0 8px;
+  }
+
+  .amble-reader-brief {
+    padding-left: 14px;
+  }
+
+  .amble-page .amble-engagement .rs-actions[data-variant="expanded"] {
+    gap: 10px 12px;
+  }
+
+  .amble-page .amble-reader
+    :is(.rs-link-card, .rs-quote) > .rs-inset,
+  .amble-page .amble-reader .rs-context .rs-inset {
+    padding: 10px;
+  }
+}
+
 @media (max-height: 460px) {
   .amble-page [data-testid="amble-dialogue-frame"].amble-reader[open],
   .amble-page [data-testid="amble-dialogue-frame"].amble-reader.is-expanded[open] {
-    inset: 4px !important;
-    width: calc(100% - 8px);
-    height: calc(100dvh - 8px);
-    max-height: calc(100dvh - 8px) !important;
+    inset: 6px !important;
+    width: calc(100% - 12px);
+    max-width: calc(100% - 12px);
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px) !important;
     margin: auto;
     overflow: auto;
   }
@@ -1018,10 +1234,6 @@
   }
 }
 
-/*
- * Preserve keyboard shortcuts and the header's Close button.
- * A touch reader only needs a footer when it contains an action.
- */
 @media (pointer: coarse) {
   .amble-page .amble-reader .amble-reader-hint {
     display: none;
@@ -1037,17 +1249,30 @@
 
   .amble-page .amble-reader
     .amble-reader-scroll:has(+ .amble-reader-bottom:not(:has(> button))) {
-    border-end-start-radius: 14px;
-    border-end-end-radius: 14px;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 }
 
 @media (forced-colors: active) {
-  .amble-page .amble-reader,
+  .amble-page .amble-reader[open],
+  .amble-page .amble-report,
+  .amble-page .amble-reader .amble-reader-post,
   .amble-page .amble-reader .rs-action,
   .amble-page .amble-reader .rs-warning,
+  .amble-page .amble-reader .rs-more-panel,
   .amble-page .amble-venue {
-    border: 1px solid CanvasText;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll textarea,
+  .amble-page .amble-report textarea,
+  .amble-page .amble-engagement textarea {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+    background: Canvas;
+    color: CanvasText;
   }
 
   .amble-page .amble-reader .rs-action[aria-pressed="true"] {
@@ -1072,7 +1297,19 @@
     color: LinkText;
   }
 
-  .amble-page .amble-reader-scroll:focus-visible {
+  .amble-page .amble-reader [data-testid="amble-dialogue-next"]
+    > span[aria-hidden="true"] {
+    width: auto;
+    height: auto;
+    font-size: inherit;
+    color: ButtonText;
+    background: transparent;
+    clip-path: none;
+  }
+
+  .amble-page .amble-reader-scroll:focus-visible,
+  .amble-page :is(.amble-reader, .amble-report)
+    :is(button, a, textarea):focus-visible {
     outline-color: Highlight;
   }
 }
