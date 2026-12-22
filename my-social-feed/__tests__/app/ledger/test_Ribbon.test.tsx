@@ -97,10 +97,21 @@ describe("Ribbon", () => {
     expect(screen.getByTestId("ledger-fun-chart")).toBeInTheDocument();
   });
 
-  it("clicking a fake button fires onFunAction with the toast text", () => {
+  it("Save and Save As explain that changes are not saved", () => {
     const p = defaults();
     render(<Ribbon {...p} />);
+    fireEvent.click(screen.getByText("Ribbon tools"));
+
     fireEvent.click(screen.getByTestId("ledger-fun-save"));
-    expect(p.onFunAction).toHaveBeenCalledWith(expect.stringMatching(/Autosaved/));
+    expect(p.onFunAction).toHaveBeenNthCalledWith(1, "Changes aren't saved");
+
+    fireEvent.click(screen.getByTestId("ledger-tab-file"));
+    fireEvent.click(screen.getByTestId("ledger-fun-save"));
+    expect(p.onFunAction).toHaveBeenNthCalledWith(2, "Changes aren't saved");
+
+    fireEvent.click(screen.getByTestId("ledger-fun-saveas"));
+    expect(p.onFunAction).toHaveBeenNthCalledWith(3, "Changes aren't saved");
+
+    expect(p.onFunAction).toHaveBeenCalledTimes(3);
   });
 });

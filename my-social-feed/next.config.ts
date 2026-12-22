@@ -5,6 +5,52 @@ const nextConfig: NextConfig = {
   // Emit a self-contained server in .next/standalone (only the node_modules
   // it actually uses), so the Docker runtime image stays small.
   output: "standalone",
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: [
+              "camera=()",
+              "microphone=()",
+              "geolocation=()",
+              "payment=()",
+              "usb=()",
+              "serial=()",
+              "bluetooth=()",
+              "magnetometer=()",
+              "gyroscope=()",
+              "accelerometer=()",
+              "browsing-topics=()",
+            ].join(", "),
+          },
+        ],
+      },
+    ];
+  },
   // The app renders plain <img> (no next/image), so Next's image optimizer
   // (/_next/image, which runs sharp on remote images) is pure attack surface.
   images: {

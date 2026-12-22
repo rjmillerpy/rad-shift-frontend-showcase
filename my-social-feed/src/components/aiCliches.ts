@@ -97,12 +97,12 @@ const GAP = "(?:[^\\s.!?]+\\s+){0,8}?";
 /** One pattern from the lists above as a regular expression source. */
 function toRegexSource(pattern: string): string {
   const source = pattern
-    .replace(/[.*+?^$[\]\\]/g, (c) => (c === "*" ? "\u0001" : c === "." ? "\u0002" : `\\${c}`))
-    .replace(/\(([^)]*)\) /g, "(?:(?:$1) )?")
-    .replace(/\{([^}]*)\}/g, "(?:$1)")
-    .replace(/\u0002{3},? /g, GAP)
-    .replace(/\u0002/g, "\\.")
-    .replace(/\u0001/g, "[a-z]*");
+    .replace(/[.*+?^$[\]\\]/g, (c) => (c === "*" ? "\uE001" : c === "." ? "\uE002" : `\\${c}`))
+    .replace(/\(([^()]*)\) /g, "(?:(?:$1) )?")
+    .replace(/\{([^{}]*)\}/g, "(?:$1)")
+    .replace(/\uE002{3},? /g, GAP)
+    .replace(/\uE002/g, "\\.")
+    .replace(/\uE001/g, "[a-z]*");
   const start = /^[a-z{(]/.test(pattern) ? "(?<![a-z0-9])" : "";
   const end = /[a-z}*]$/.test(pattern) ? "(?![a-z0-9])" : "";
   return `${start}${source}${end}`;

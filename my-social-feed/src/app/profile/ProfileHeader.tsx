@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import AutomatedBadge from "@/components/AutomatedBadge";
 import type { Profile } from "@/types/profile";
 
 // Hex-shaped avatar clip used across the profile pages.
@@ -19,6 +20,22 @@ export default function ProfileHeader({
 }: Props) {
   return (
     <>
+      {profile?.automated && (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 8,
+            marginBottom: 12,
+            overflowWrap: "anywhere",
+          }}
+        >
+          <strong style={{ minWidth: 0 }}>@{profile.username}</strong>
+          <AutomatedBadge automated={profile.automated} />
+        </div>
+      )}
+
       {profile?.profile_picture_url && (
         <div style={{ marginBottom: "20px" }}>
           <img

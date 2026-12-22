@@ -21,6 +21,8 @@ import PostSourceBadge from "@/components/PostSourceBadge";
 import LinkCard from "@/components/LinkCard";
 import CommunityNote from "@/components/CommunityNote";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import AutomatedBadge from "@/components/AutomatedBadge";
+import { useSeen } from "@/hooks/useSeen";
 import { proxyIfNeeded } from "@/lib/utils";
 import type { Post } from "@/types/post";
 import { FEED_IMAGE_SIZES, srcSetFor } from "@/lib/imageVariants";
@@ -65,6 +67,7 @@ function PostCard({
   const post = changes.read(original);
   const [expandedMetadata, setExpandedMetadata] = useState(false);
   const [showActions, setShowActions] = useState(false);
+  const seenRef = useSeen(token && post ? post.id : null);
 
   if (!post) return sharedChanges ? null : local.status;
 
@@ -74,9 +77,10 @@ function PostCard({
   return (
     <>
       {!sharedChanges && local.status}
-      <Panel as="article" id={`post-${post.id}`} className="rs-post">
+      <Panel ref={seenRef} as="article" id={`post-${post.id}`} className="rs-post">
       <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
       <AiLabelBadge label={post.ai_label} />
+      <AutomatedBadge automated={post.automated} />
 
       <PostCover key={post.id} warning={post.content_warning}>
         {source && !linkCard && <PostSourceBadge source={source} />}

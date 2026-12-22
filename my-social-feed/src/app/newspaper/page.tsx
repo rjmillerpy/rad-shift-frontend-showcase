@@ -1,29 +1,35 @@
 "use client";
-import React, { useMemo, useState } from "react";
+
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import SafePost, { type Interactions } from "@/components/feedMode/SafePost";
 import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
-import { GALLERY_CELL_SIZES, srcSetFor } from "@/lib/imageVariants";
 import { useBrowserValue } from "@/hooks/useBrowserValue";
 import { dateline, frontPage, type Story } from "./frontPage";
-
-const INK = "#1d1b17";
-const PAPER = "#f4efe3";
-const RULE = "#bdb39c";
-const SERIF = 'Georgia, "Times New Roman", serif';
+import styles from "./newspaper.module.css";
 
 const THEME: ModeTheme = {
-  background: PAPER, text: INK, muted: "#6b6352", border: RULE,
-  activeBackground: INK, activeText: PAPER, font: SERIF,
+  background: "#f4efe3",
+  text: "#1d1b17",
+  muted: "#655e4e",
+  border: "#bdb39c",
+  activeBackground: "#1d1b17",
+  activeText: "#f4efe3",
+  font: 'Georgia, "Times New Roman", serif',
 };
 
 type Size = "lead" | "secondary" | "column";
-const HEADLINE_SIZE: Record<Size, number> = { lead: 40, secondary: 24, column: 19 };
 
-function Article({ story, size, index, interactions }: {
+function Article({
+  story,
+  size,
+  index,
+  interactions,
+}: {
   story: Story;
   size: Size;
   index: number;
@@ -31,42 +37,82 @@ function Article({ story, size, index, interactions }: {
 }) {
   const { post, headline, body, section } = story;
   const picture = post.image_urls?.[0] || post.image_url;
-  const time = new Date(post.unix_timestamp * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const time = new Date(post.unix_timestamp * 1000).toLocaleTimeString(
+    undefined,
+    { hour: "numeric", minute: "2-digit" },
+  );
+
+  const copy = headline.endsWith("…") && body === post.text.trim()
+    ? body.slice(headline.length - 1).trimStart()
+    : body;
+
   return (
-    <article id={`post-${post.id}`} data-testid={`story-${post.id}`} style={{ breakInside: "avoid", marginBottom: 24, paddingBottom: 16, borderBottom: `1px solid ${RULE}` }}>
-      {section && (
-        <div style={{ textTransform: "uppercase", letterSpacing: 1, fontSize: 11, color: THEME.muted, marginBottom: 4 }}>{section}</div>
-      )}
-      <SafePost post={post} index={index} interactions={interactions} coverBackground="#e8e0cc">
-        <h2 style={{ fontSize: HEADLINE_SIZE[size], lineHeight: 1.15, margin: "0 0 6px" }}>
-          <Link href={`/post/${post.id}`} style={{ color: INK, textDecoration: "none" }}>{headline}</Link>
+    <article
+      data-post-surface="paper"
+      id={`post-${post.id}`}
+      data-testid={`story-${post.id}`}
+      data-size={size}
+      className={styles.article}
+    >
+      <SafePost
+        post={post}
+        index={index}
+        interactions={interactions}
+        variant={size === "lead" ? "standard" : "compact"}
+        coverBackground="#e8e0cc"
+      >
+        {section && <div className={styles.section}>{section}</div>}
+
+        <h2 className={styles.headline}>
+          <Link href={`/post/${post.id}`}>
+            <span>{headline || (picture ? "Photo post" : "Open post")}</span>
+          </Link>
         </h2>
-        <div style={{ fontStyle: "italic", fontSize: 13, color: THEME.muted, marginBottom: 8 }}>
-          By <Link href={`/profile/${post.username}`} style={{ color: THEME.muted }}>@{post.username}</Link> · {time}
+
+        <div className={`rs-post-byline ${styles.byline}`}>
+          By <Link href={`/profile/${post.username}`}>@{post.username}</Link>
+          {" · "}
+          <time dateTime={new Date(post.unix_timestamp * 1000).toISOString()}>
+            {time}
+          </time>
         </div>
+
         {picture && size !== "column" && (
-          <img src={picture} srcSet={srcSetFor(post.image_variants, picture)} sizes={GALLERY_CELL_SIZES} alt=""
-            style={{ width: "100%", maxHeight: size === "lead" ? 420 : 220, objectFit: "cover", filter: "grayscale(0.35)", marginBottom: 8 }} />
+          <div className={styles.picture}>
+            <Image
+              src={picture}
+              alt=""
+              width={900}
+              height={560}
+              unoptimized
+              sizes="(max-width: 700px) 100vw, 550px"
+            />
+          </div>
         )}
-        {body && <p style={{ margin: "0 0 8px", lineHeight: 1.55, fontSize: size === "lead" ? 17 : 15, whiteSpace: "pre-wrap" }}>{body}</p>}
+
+        {copy && <p className={styles.body}>{copy}</p>}
+
+        {(copy || headline.endsWith("…")) && (
+          <Link className={styles.continue} href={`/post/${post.id}`}>
+            Read full post
+          </Link>
+        )}
       </SafePost>
     </article>
   );
 }
 
-/** Today's feed as a broadsheet front page (product roadmap Phase 5, the first mode on the framework). */
 export default function NewspaperPage() {
   const [tab, setTab] = useState<FeedTab>("algo");
   const feed = useFeed(tab, PAGE_SIZE);
   const interactions = usePostInteractions(feed.setPosts);
   const page = useMemo(() => frontPage(feed.posts), [feed.posts]);
-  // The reader's own date, worked out in the browser only (see useBrowserValue).
   const today = useBrowserValue(() => dateline(new Date()));
 
   return (
     <ModeShell
-      title={<span style={{ fontFamily: SERIF, fontSize: 44, letterSpacing: 1 }}>The Daily Shift</span>}
-      subtitle={<div style={{ fontSize: 13, color: THEME.muted, borderTop: `2px solid ${INK}`, borderBottom: `1px solid ${INK}`, padding: "3px 0", marginTop: 6 }}>{today ?? "\u00a0"}</div>}
+      title={<span className={styles.masthead}>The Daily Shift</span>}
+      subtitle={<div className={styles.dateline}>{today ?? "\u00a0"}</div>}
       theme={THEME}
       tab={tab}
       onTabChange={setTab}
@@ -76,22 +122,49 @@ export default function NewspaperPage() {
       emptyText="Nothing to print yet."
     >
       {page && (
-        <div data-testid="front-page">
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 28, borderBottom: `3px double ${INK}`, marginBottom: 20 }}>
-            <div style={{ flex: "2 1 420px", minWidth: 0 }}>
-              <Article story={page.lead} size="lead" index={0} interactions={interactions} />
-            </div>
-            <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-              {page.secondary.map((s, i) => (
-                <Article key={s.post.id} story={s} size="secondary" index={i + 1} interactions={interactions} />
-              ))}
-            </div>
-          </div>
-          <div style={{ columnWidth: 260, columnGap: 28, columnRule: `1px solid ${RULE}` }}>
-            {page.columns.map((s, i) => (
-              <Article key={s.post.id} story={s} size="column" index={i + 1 + page.secondary.length} interactions={interactions} />
+        <div data-testid="front-page" className={styles.frontPage}>
+          <div className={styles.topStories}>
+            <Article
+              story={page.lead}
+              size="lead"
+              index={0}
+              interactions={interactions}
+            />
+
+            {page.secondary.map((story, index) => (
+              <Article
+                key={story.post.id}
+                story={story}
+                size="secondary"
+                index={index + 1}
+                interactions={interactions}
+              />
+            ))}
+
+            {page.columns.slice(0, 1).map((story) => (
+              <Article
+                key={story.post.id}
+                story={story}
+                size="secondary"
+                index={page.secondary.length + 1}
+                interactions={interactions}
+              />
             ))}
           </div>
+
+          {page.columns.length > 1 && (
+            <div className={styles.columns}>
+              {page.columns.slice(1).map((story, index) => (
+                <Article
+                  key={story.post.id}
+                  story={story}
+                  size="column"
+                  index={index + page.secondary.length + 2}
+                  interactions={interactions}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </ModeShell>

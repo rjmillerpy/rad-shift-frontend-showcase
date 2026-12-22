@@ -47,6 +47,8 @@ export interface Post {
   id: number;
   text: string;
   username: string;
+  /** The author's posts are made by a program. */
+  automated?: boolean;
   profile_picture_url?: string | null;
   image_url?: string | null;
   image_urls?: string[];

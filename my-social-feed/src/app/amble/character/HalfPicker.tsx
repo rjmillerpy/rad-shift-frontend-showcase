@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback } from "react";
+import React from "react";
 import type { AvatarHalf } from "../data/schema";
 import AttributeSwatch from "./AttributeSwatch";
 import {
@@ -11,16 +11,7 @@ import {
   HAIRSTYLE_IDS,
   SKIN_TONE_COLORS,
   SKIN_TONE_IDS,
-  type ClothingId,
-  type GenderId,
-  type HairstyleId,
-  type SkinToneId,
 } from "./constants";
-
-const GENDER_PLACEHOLDER_COLOR: Record<GenderId, string> = {
-  boy: "#a3c9ff",
-  girl: "#ffb3d1",
-};
 
 type Props = {
   side: "left" | "right";
@@ -28,37 +19,34 @@ type Props = {
   onChange: (next: AvatarHalf) => void;
 };
 
-/** Renders the four attribute rows for a single avatar half. Selecting a
-    swatch calls onChange with an immutably-updated half (rule 12). */
-export default function HalfPicker({ side, half, onChange }: Props) {
-  const pickGender = useCallback(
-    (id: string) => onChange({ ...half, gender: id as GenderId }),
-    [half, onChange],
-  );
-  const pickSkin = useCallback(
-    (id: string) => onChange({ ...half, skin_tone: id as SkinToneId }),
-    [half, onChange],
-  );
-  const pickHair = useCallback(
-    (id: string) => onChange({ ...half, hairstyle: id as HairstyleId }),
-    [half, onChange],
-  );
-  const pickClothing = useCallback(
-    (id: string) => onChange({ ...half, clothing: id as ClothingId }),
-    [half, onChange],
-  );
+const GENDER_COLORS = {
+  boy: "#7c9db7",
+  girl: "#bc8496",
+};
 
+function title(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export default function HalfPicker({ side, half, onChange }: Props) {
   return (
-    <div data-testid={`amble-half-picker-${side}`} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <section
+      className="amble-half"
+      data-testid={`amble-half-picker-${side}`}
+      aria-label={`${title(side)} side`}
+    >
+      <h3>{title(side)} side</h3>
+
       <Row label={ATTRIBUTE_GROUP_LABELS.gender}>
         {GENDER_IDS.map((id) => (
           <AttributeSwatch
             key={id}
             id={`${side}-gender-${id}`}
-            color={GENDER_PLACEHOLDER_COLOR[id]}
+            color={GENDER_COLORS[id]}
             selected={half.gender === id}
-            onSelect={() => pickGender(id)}
             label={`${id} (${side})`}
+            name={title(id)}
+            onSelect={() => onChange({ ...half, gender: id })}
           />
         ))}
       </Row>
@@ -70,8 +58,9 @@ export default function HalfPicker({ side, half, onChange }: Props) {
             id={`${side}-skin-${id}`}
             color={SKIN_TONE_COLORS[id]}
             selected={half.skin_tone === id}
-            onSelect={() => pickSkin(id)}
             label={`${id} skin (${side})`}
+            name={title(id)}
+            onSelect={() => onChange({ ...half, skin_tone: id })}
           />
         ))}
       </Row>
@@ -83,8 +72,9 @@ export default function HalfPicker({ side, half, onChange }: Props) {
             id={`${side}-hair-${id}`}
             color={HAIRSTYLE_COLORS[id]}
             selected={half.hairstyle === id}
-            onSelect={() => pickHair(id)}
             label={`${id} hair (${side})`}
+            name={title(id)}
+            onSelect={() => onChange({ ...half, hairstyle: id })}
           />
         ))}
       </Row>
@@ -96,22 +86,27 @@ export default function HalfPicker({ side, half, onChange }: Props) {
             id={`${side}-clothing-${id}`}
             color={CLOTHING_COLORS[id]}
             selected={half.clothing === id}
-            onSelect={() => pickClothing(id)}
             label={`${id} clothing (${side})`}
+            name={title(id)}
+            onSelect={() => onChange({ ...half, clothing: id })}
           />
         ))}
       </Row>
-    </div>
+    </section>
   );
 }
 
-const ROW_LABEL_COLOR = "#605e5c";
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
-      <div style={{ fontSize: 12, color: ROW_LABEL_COLOR, marginBottom: 6 }}>{label}</div>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{children}</div>
-    </div>
+    <fieldset className="amble-attribute">
+      <legend>{label}</legend>
+      <div>{children}</div>
+    </fieldset>
   );
 }

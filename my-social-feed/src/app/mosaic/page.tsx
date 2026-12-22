@@ -1,233 +1,240 @@
 "use client";
-import React, { useState } from "react";
+
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
-import { DEFAULT_AVATAR } from "@/lib/config";
-import { proxyIfNeeded } from "@/lib/utils";
+import { AI_TAG, isAiLabelled } from "@/components/feedMode/postSafety";
 import { MOSAIC_PAGE_SIZE } from "@/lib/constants";
 import { useFeed, type FeedTab } from "@/hooks/useFeed";
-import { GALLERY_CELL_SIZES, srcSetFor } from "@/lib/imageVariants";
+import { usePostInteractions } from "@/hooks/usePostInteractions";
+import PostActions from "@/components/PostActions";
+import { postActionState } from "@/components/postActionState";
+import styles from "./mosaic.module.css";
 
 const THEME: ModeTheme = {
-  background: "#111", text: "#fff", muted: "#888", border: "#333",
-  activeBackground: "#fff", activeText: "#111",
+  background: "#101412",
+  text: "#f5f8f5",
+  muted: "#c3cec7",
+  border: "#56635b",
+  activeBackground: "#f5f8f5",
+  activeText: "#101412",
 };
 
-// Text truncation caps for tile and hover overlay. Kept named so a designer
-// can tune wrapping without hunting through the render tree.
-const TILE_TEXT_CHARS = 80;
-const HOVER_TEXT_CHARS = 60;
+const PALETTE = [
+  "#78b8dc", "#80c89c", "#6dbfb4", "#a54169",
+  "#dfaa70", "#86529e", "#b0ce80", "#534b9e",
+  "#dad17f", "#aa553f", "#477baa", "#8ebdb1",
+  "#69438c", "#d89aa6", "#678b60", "#426979",
+] as const;
 
-// Deterministic vivid color per post ID. Uniqueness is per-post so no two
-// adjacent tiles share a hue, even if the same user made both.
-const tileColor = (postId: number) => {
-  // Multiply by golden-ratio-ish 137 to spread adjacent IDs across the hue wheel.
-  const h = (postId * 137) % 360;
-  return `hsl(${h}, 70%, 50%)`;
-};
+function linear(channel: number): number {
+  const n = channel / 255;
+  return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+}
 
-// Fraction of the tile that becomes the visible colored frame around the
-// photo. 6% on each side leaves a clear border without shrinking the image.
-const FRAME_INSET = "6%";
+function tilePaint(id: number) {
+  const color = PALETTE[Math.abs(id * 137) % PALETTE.length];
+  const value = Number.parseInt(color.slice(1), 16);
+  const luminance =
+    0.2126 * linear((value >> 16) & 255) +
+    0.7152 * linear((value >> 8) & 255) +
+    0.0722 * linear(value & 255);
 
-// Pointy-top hexagon clip-path (slightly inset for 2px visual gap between tiles)
-const HEXAGON_CLIP = "polygon(50% 1%, 99% 25.5%, 99% 74.5%, 50% 99%, 1% 74.5%, 1% 25.5%)";
+  // Choose the higher-contrast foreground. The reading wash increases
+  // contrast further in the same direction.
+  const darkInk = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05);
 
-// Honeycomb layout constants
-const HEX_W = 200;  // bounding box width
-const HEX_H = 230;  // bounding box height (taller for proper hex proportions)
-const COLS = 5;      // tiles per even row
+  return {
+    color,
+    ink: darkInk ? "#090e0b" : "#ffffff",
+    wash: darkInk ? "rgba(255,255,255,.19)" : "rgba(0,0,0,.22)",
+  };
+}
 
-// Calculate the absolute pixel position for post at a given linear index
-const hexPosition = (index: number) => {
-  let row = 0;
-  let remaining = index;
-  while (true) {
-    const colsInRow = row % 2 === 0 ? COLS : COLS - 1;
-    if (remaining < colsInRow) {
-      const col = remaining;
-      const isOdd = row % 2 === 1;
-      return {
-        x: col * HEX_W + (isOdd ? HEX_W / 2 : 0),
-        y: row * (HEX_H * 0.75),
-        row,
-      };
-    }
-    remaining -= colsInRow;
-    row++;
-  }
-};
-
-// Total number of rows for N posts
-const totalRows = (n: number) => {
-  let row = 0;
-  let placed = 0;
-  while (placed < n) {
-    placed += row % 2 === 0 ? COLS : COLS - 1;
-    row++;
-  }
-  return row;
-};
+function position(index: number, columns: number) {
+  const pair = columns * 2 - 1;
+  const within = index % pair;
+  const odd = within >= columns;
+  return {
+    row: Math.floor(index / pair) * 2 + Number(odd),
+    column: odd ? within - columns + 0.5 : within,
+  };
+}
 
 export default function MosaicPage() {
   const [tab, setTab] = useState<FeedTab>("algo");
   const feed = useFeed(tab, MOSAIC_PAGE_SIZE);
-  const { posts } = feed;
-  const [hoveredPost, setHoveredPost] = useState<number | null>(null);
+  const interactions = usePostInteractions(feed.setPosts);
+  const grid = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const hasPosts = feed.posts.length > 0;
 
-  const numRows = posts.length > 0 ? totalRows(posts.length) : 0;
-  const gridHeight = numRows > 0 ? (numRows - 1) * (HEX_H * 0.75) + HEX_H : 0;
-  const gridWidth = COLS * HEX_W;
+  useLayoutEffect(() => {
+    const element = grid.current;
+    if (!element) return;
+
+    const measure = () => setWidth(element.clientWidth);
+    measure();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasPosts]);
+
+  const columns = Math.max(2, Math.min(5, Math.floor(width / 190)));
+  const tileWidth = width / columns;
+  const tileHeight = Math.max(230, tileWidth * 1.16);
+  const step = tileHeight * 0.75;
+  const lastRow = hasPosts ? position(feed.posts.length - 1, columns).row : 0;
 
   return (
     <ModeShell
       title="Mosaic"
+      subtitle={
+        <p className={styles.instruction}>
+          Open a tile to read the post. Use ••• for actions.
+        </p>
+      }
       theme={THEME}
       tab={tab}
-      onTabChange={setTab}
+      onTabChange={(next) => {
+        setTab(next);
+        setSelected(null);
+        setHovered(null);
+      }}
       feed={feed}
       settingsPath="/settings/mosaic"
       loadingText="Loading mosaic..."
     >
-        {/* Honeycomb grid */}
-        <div
-          data-testid="mosaic-grid"
-          style={{
-            position: "relative",
-            width: gridWidth,
-            height: gridHeight,
-            margin: "0 auto",
-          }}
-        >
-          {posts.map((post, idx) => {
-            const { x, y } = hexPosition(idx);
-            const isHovered = hoveredPost === post.id;
-            // A post with a content warning shows only the warning; its page offers the reveal.
-            const covered = Boolean(post.content_warning);
-            const hasImage = !covered && !!(post.image_url || (post.image_urls && post.image_urls.length > 0));
-            const mainImage = post.image_urls?.[0] || post.image_url;
+      <div
+        ref={grid}
+        data-testid="mosaic-grid"
+        className={styles.grid}
+        style={{ height: width ? lastRow * step + tileHeight : 230 }}
+      >
+        {width > 0 && feed.posts.map((post, index) => {
+          const location = position(index, columns);
+          const x = location.column * tileWidth;
+          const y = location.row * step;
+          const paint = tilePaint(post.id);
+          const covered = Boolean(post.content_warning);
+          const picture = covered ? null : post.image_urls?.[0] || post.image_url;
+          const active = hovered === post.id;
+          const ai = isAiLabelled(post);
+          const automated = Boolean(post.automated);
+          const mediaLabel = covered ? "" : post.video_url
+            ? "▶ Video"
+            : post.audio_url
+              ? "♫ Audio"
+              : (post.image_urls?.length ?? 0) > 1
+                ? `${post.image_urls?.length} photos`
+                : "";
 
-            return (
+          const tileStyle = {
+            left: x,
+            top: y,
+            width: tileWidth,
+            height: tileHeight,
+            "--tile-color": paint.color,
+            "--tile-ink": paint.ink,
+            "--tile-wash": paint.wash,
+          } as CSSProperties;
+
+          return (
+            <div
+              key={post.id}
+              className={styles.tile}
+              style={tileStyle}
+              data-selected={selected === post.id}
+              onMouseLeave={() => setHovered(null)}
+            >
               <Link
-                key={post.id}
+                className={styles.link}
                 data-testid={`tile-${post.id}`}
                 data-hex-x={x}
                 data-hex-y={y}
                 href={`/post/${post.id}`}
                 aria-label={`Open post by ${post.username}`}
-                onMouseEnter={() => setHoveredPost(post.id)}
-                onMouseLeave={() => setHoveredPost(null)}
-                style={{
-                  position: "absolute",
-                  display: "block",
-                  left: x,
-                  top: y,
-                  width: HEX_W,
-                  height: HEX_H,
-                  clipPath: HEXAGON_CLIP,
-                  WebkitClipPath: HEXAGON_CLIP,
-                  overflow: "hidden",
-                  cursor: "pointer",
-                  background: tileColor(post.id),
-                  transition: "transform 0.2s, filter 0.2s",
-                  transform: isHovered ? "scale(1.08)" : "scale(1)",
-                  filter: isHovered ? "drop-shadow(0 8px 16px rgba(0,0,0,0.6))" : "none",
-                  zIndex: isHovered ? 10 : 1,
-                }}
+                aria-describedby={`mosaic-description-${post.id}`}
+                onMouseEnter={() => setHovered(post.id)}
+                onFocus={() => setSelected(post.id)}
+                onPointerDown={() => setSelected(post.id)}
               >
-                {/* Background image — nested hex clip inset by FRAME_INSET so
-                    the outer color always shows as a frame around the photo. */}
-                {hasImage && mainImage && (
-                  <div style={{
-                    position: "absolute",
-                    inset: FRAME_INSET,
-                    clipPath: HEXAGON_CLIP,
-                    WebkitClipPath: HEXAGON_CLIP,
-                    overflow: "hidden",
-                  }}>
-                    <img src={mainImage} srcSet={srcSetFor(post.image_variants, mainImage)} sizes={GALLERY_CELL_SIZES} alt="" crossOrigin="anonymous"
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                  </div>
-                )}
+                <span className={styles.face}>
+                  {picture && (
+                    <span className={styles.photo}>
+                      <Image
+                        src={picture}
+                        alt=""
+                        fill
+                        unoptimized
+                        sizes="240px"
+                        style={{ objectFit: "cover" }}
+                      />
+                    </span>
+                  )}
 
-                {/* Video indicator */}
-                {post.video_url && !covered && (
-                  <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", background: "rgba(0,0,0,0.5)", borderRadius: "50%", width: 48, height: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ width: 0, height: 0, borderLeft: "16px solid #fff", borderTop: "10px solid transparent", borderBottom: "10px solid transparent", marginLeft: 4 }} />
-                  </div>
-                )}
+                  <span
+                    id={`mosaic-description-${post.id}`}
+                    className={styles.reading}
+                    data-photo={Boolean(picture)}
+                    data-testid={active && !covered ? `hover-${post.id}` : undefined}
+                  >
+                    {(ai || automated) && (
+                      <span className={styles.labels}>
+                        {ai && <span>{AI_TAG}</span>}
+                        {automated && <span>Automated</span>}
+                      </span>
+                    )}
 
-                {/* Audio indicator */}
-                {post.audio_url && !hasImage && !covered && (
-                  <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", fontSize: 36 }}>🎵</div>
-                )}
+                    {covered ? (
+                      <span
+                        className={styles.words}
+                        data-testid={`warning-${post.id}`}
+                      >
+                        ⚠ Content warning: {post.content_warning}
+                      </span>
+                    ) : (
+                      <>
+                        {mediaLabel && <span className={styles.media}>{mediaLabel}</span>}
+                        {(!picture || active) && post.text && (
+                          <span className={styles.words}>{post.text}</span>
+                        )}
+                      </>
+                    )}
 
-                {covered && (
-                  <div data-testid={`warning-${post.id}`} style={{ position: "absolute", inset: "26% 10% 26% 10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <p style={{ color: "#fff", fontSize: 12, lineHeight: 1.3, textAlign: "center", margin: 0 }}>
-                      ⚠ Content warning: {post.content_warning}
-                    </p>
-                  </div>
-                )}
-
-                {/* Text for non-image posts */}
-                {!hasImage && !covered && (
-                  <div style={{ position: "absolute", inset: "26% 10% 26% 10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, lineHeight: 1.3, textAlign: "center", margin: 0, overflow: "hidden", maxHeight: "100%" }}>
-                      {post.text.length > TILE_TEXT_CHARS ? post.text.slice(0, TILE_TEXT_CHARS) + "…" : post.text}
-                    </p>
-                  </div>
-                )}
-
-                {/* Hover overlay */}
-                {isHovered && !covered && (
-                  <div data-testid={`hover-${post.id}`} style={{
-                    position: "absolute", inset: 0,
-                    background: "rgba(0,0,0,0.75)",
-                    display: "flex", flexDirection: "column", justifyContent: "center",
-                    alignItems: "center", padding: "28% 12%",
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-                      <img src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)} alt=""
-                        style={{ width: 20, height: 20, borderRadius: "50%", objectFit: "cover" }} />
-                      <span style={{ color: "#fff", fontSize: 12, fontWeight: "bold" }}>{post.username}</span>
-                    </div>
-                    <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 11, lineHeight: 1.2, margin: "0 0 4px 0", textAlign: "center" }}>
-                      {post.text.length > HOVER_TEXT_CHARS ? post.text.slice(0, HOVER_TEXT_CHARS) + "…" : post.text}
-                    </p>
-                    <div style={{ display: "flex", gap: 6, fontSize: 10, color: "rgba(255,255,255,0.5)" }}>
-                      <span>❤️ {post.likes}</span>
-                      <span>😂 {post.laughs ?? 0}</span>
-                      <span>🔁 {post.reposts}</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Username badge */}
-                <div style={{
-                  position: "absolute", bottom: "28%", left: "50%", transform: "translateX(-50%)",
-                  background: "rgba(0,0,0,0.6)", color: "#fff",
-                  fontSize: 9, padding: "1px 6px", borderRadius: 8,
-                  whiteSpace: "nowrap",
-                  display: isHovered ? "none" : "block",
-                }}>
-                  @{post.username}
-                </div>
-
-                {/* Multi-image indicator */}
-                {post.image_urls && post.image_urls.length > 1 && (
-                  <div style={{
-                    position: "absolute", top: "28%", left: "50%", transform: "translateX(-50%)",
-                    background: "rgba(0,0,0,0.6)", color: "#fff",
-                    fontSize: 9, padding: "1px 5px", borderRadius: 6,
-                  }}>
-                    📷 {post.image_urls.length}
-                  </div>
-                )}
+                    <span className={styles.author}>@{post.username}</span>
+                  </span>
+                </span>
               </Link>
-            );
-          })}
-        </div>
+
+              <div
+                className={`rs-mosaic-actions ${styles.actions}`}
+                data-post-surface="dark"
+                onFocus={() => setSelected(post.id)}
+              >
+                <PostActions
+                  {...postActionState(post)}
+                  {...interactions}
+                  index={index}
+                  variant="compact"
+                  tile
+                  metadataExpanded={false}
+                  onToggleMetadata={() => undefined}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </ModeShell>
   );
 }

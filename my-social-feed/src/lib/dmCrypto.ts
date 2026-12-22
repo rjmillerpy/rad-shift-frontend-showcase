@@ -183,12 +183,18 @@ export async function decryptMessage(message: EncryptedMessage, conversationId: 
   return parsed.t;
 }
 
+/** The same order on every device: a locale's own order could give two people different safety codes. */
+export function byCodeUnit(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 /**
  * A code two people can compare in person: it changes whenever either one's
  * devices change. 30 digits in six groups, from SHA-256 of the sorted keys.
  */
 export async function safetyCode(publicKeys: string[]): Promise<string> {
-  const sorted = [...publicKeys].sort();
+  const sorted = [...publicKeys].sort(byCodeUnit);
   const digest = new Uint8Array(await subtle().digest("SHA-256", buf(enc.encode(sorted.join(",")))));
   const groups: string[] = [];
   for (let i = 0; i < 6; i++) {

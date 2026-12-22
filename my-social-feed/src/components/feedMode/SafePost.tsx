@@ -1,11 +1,13 @@
 "use client";
 import React from "react";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import AutomatedBadge from "@/components/AutomatedBadge";
 import CommunityNote from "@/components/CommunityNote";
 import PostActions from "@/components/PostActions";
 import WidgetEmbed from "@/components/WidgetEmbed";
 import { postActionState } from "@/components/postActionState";
 import WarningCover from "@/components/feedMode/WarningCover";
+import { useSeen } from "@/hooks/useSeen";
 import type { usePostInteractions } from "@/hooks/usePostInteractions";
 import type { Post } from "@/types/post";
 
@@ -17,6 +19,8 @@ interface Props {
   interactions: Interactions;
   /** The warning cover's background, to sit in the mode's look. */
   coverBackground?: string;
+  /** Dense cards use fewer visible actions than single-post readers. */
+  variant?: "compact" | "standard";
   /** Leave out the like/repost/... row (a mode with controls of its own). */
   hideActions?: boolean;
   /** How the mode draws the post's words and media; covered while the post has a warning. */
@@ -29,25 +33,33 @@ interface Props {
  * and community note stay behind it until the reader asks), the community
  * note, and the actions. Phase 2's rules, once, for every Phase 5 mode.
  */
-export default function SafePost({ post, index, interactions, coverBackground, hideActions = false, children }: Props) {
+export default function SafePost({
+  post, index, interactions, coverBackground, hideActions = false,
+  variant = "compact", children,
+}: Props) {
+  const seenRef = useSeen(interactions.token ? post.id : null);
+  // A plain block supplies an observable box without adding padding or margins.
   return (
-    <>
+    <div ref={seenRef} className="rs-safe-post">
       <AiLabelBadge label={post.ai_label} />
-      <WarningCover post={post} background={coverBackground}>
+      <AutomatedBadge automated={post.automated} />
+      {/* Keyed by post: modes that swap posts in place must not carry a reveal over. */}
+      <WarningCover key={`cover-${post.id}`} post={post} background={coverBackground}>
         {children}
         {post.widget && <WidgetEmbed widget={post.widget} />}
         <CommunityNote postId={post.id} note={post.community_note} canAddNote={Boolean(interactions.token) && !post.is_me} />
       </WarningCover>
       {!hideActions && (
         <PostActions
+          key={`actions-${post.id}`}
           {...postActionState(post)}
           {...interactions}
           index={index}
           metadataExpanded={false}
           onToggleMetadata={() => undefined}
-          variant="compact"
+          variant={variant}
         />
       )}
-    </>
+    </div>
   );
 }

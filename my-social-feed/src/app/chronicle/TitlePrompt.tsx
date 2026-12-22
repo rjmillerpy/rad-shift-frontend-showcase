@@ -1,5 +1,7 @@
 "use client";
-import React, { useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
+import styles from "./titlePrompt.module.css";
 
 type Props = {
   onSubmit: (title: string) => void;
@@ -7,82 +9,65 @@ type Props = {
 
 export default function TitlePrompt({ onSubmit }: Props) {
   const [titleInput, setTitleInput] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleSubmit = () => onSubmit(titleInput.trim());
+  useEffect(() => {
+    // Avoid opening the software keyboard automatically on touch devices.
+    if (window.matchMedia?.("(pointer: coarse)")?.matches) return;
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: "linear-gradient(180deg, #2c1810 0%, #1a0f0a 100%)",
-    }}>
-      <div data-testid="title-prompt" style={{
-        background: "#f5f0e8",
-        borderRadius: "8px",
-        padding: "48px",
-        maxWidth: "480px",
-        width: "90%",
-        textAlign: "center",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
-        border: "2px solid #d4c5a9",
-      }}>
-        <h1 style={{
-          fontFamily: "'Georgia', serif",
-          fontSize: "28px",
-          color: "#3c2415",
-          marginBottom: "8px",
-        }}>
-          Chronicle
-        </h1>
-        <p style={{
-          fontFamily: "'Georgia', serif",
-          fontSize: "14px",
-          color: "#8b7355",
-          marginBottom: "24px",
-          fontStyle: "italic",
-        }}>
-          Name your story. What do you think it will be about?
-        </p>
-        <input
-          type="text"
-          data-testid="title-input"
-          value={titleInput}
-          onChange={(e) => setTitleInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-          placeholder="The tale of..."
-          autoFocus
-          style={{
-            width: "100%",
-            padding: "12px 16px",
-            fontSize: "18px",
-            fontFamily: "'Georgia', serif",
-            border: "1px solid #c4b5a0",
-            borderRadius: "4px",
-            background: "#fffdf8",
-            color: "#3c2415",
-            textAlign: "center",
-            marginBottom: "16px",
-          }}
-        />
-        <button
-          data-testid="title-submit"
-          onClick={handleSubmit}
-          style={{
-            padding: "10px 32px",
-            fontSize: "16px",
-            fontFamily: "'Georgia', serif",
-            background: "#5c3d2e",
-            color: "#f5f0e8",
-            border: "none",
-            borderRadius: "4px",
-            cursor: "pointer",
-          }}
-        >
-          Begin Reading
-        </button>
-      </div>
+    <div className={styles.stage}>
+      <form
+        className={styles.cover}
+        data-testid="title-prompt"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit(titleInput.trim());
+        }}
+      >
+        <div className={styles.frontispiece}>
+          <div className={styles.ornament} aria-hidden="true">
+            <span>✦</span>
+          </div>
+
+          <h1>Chronicle</h1>
+
+          <p className={styles.description}>
+            Chronicle turns posts from your feed into a story, one chapter at a time.
+          </p>
+
+          <div className={styles.rule} aria-hidden="true" />
+
+          <label className={styles.label} htmlFor="chronicle-title">
+            Name your story <span>(optional)</span>
+          </label>
+
+          <input
+            ref={inputRef}
+            id="chronicle-title"
+            type="text"
+            data-testid="title-input"
+            value={titleInput}
+            onChange={(event) => setTitleInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }}
+            placeholder="The tale of..."
+            aria-label="The tale of..."
+            autoComplete="off"
+          />
+
+          <button type="submit" data-testid="title-submit">
+            Begin Reading
+          </button>
+
+          <div className={styles.endmark} aria-hidden="true">◆</div>
+        </div>
+      </form>
     </div>
   );
 }

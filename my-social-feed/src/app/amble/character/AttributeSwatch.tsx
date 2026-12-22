@@ -1,39 +1,40 @@
 "use client";
 import React, { memo } from "react";
 
-const SWATCH_SIZE_PX = 40;
-const ACTIVE_BORDER_COLOR = "#217346";
-const IDLE_BORDER_COLOR = "#d0d7de";
-
 type Props = {
   id: string;
   color: string;
   selected: boolean;
   onSelect: (id: string) => void;
   label?: string;
+  name?: string;
 };
 
-/** Small colored tile used by the picker. Memoized (rule 68) because pickers
-    render a list of these and their props are stable per render. */
-function AttributeSwatch({ id, color, selected, onSelect, label }: Props) {
+function AttributeSwatch({
+  id,
+  color,
+  selected,
+  onSelect,
+  label,
+  name,
+}: Props) {
   return (
     <button
       type="button"
+      className="amble-swatch"
       data-testid={`amble-swatch-${id}`}
       aria-label={label ?? id}
       aria-pressed={selected}
       onClick={() => onSelect(id)}
-      style={{
-        width: SWATCH_SIZE_PX,
-        height: SWATCH_SIZE_PX,
-        background: color,
-        border: `2px solid ${selected ? ACTIVE_BORDER_COLOR : IDLE_BORDER_COLOR}`,
-        borderRadius: 4,
-        padding: 0,
-        cursor: "pointer",
-        outline: "none",
-      }}
-    />
+    >
+      <span
+        className="amble-swatch-color"
+        aria-hidden="true"
+        style={{ backgroundColor: color }}
+      />
+      <span>{name ?? label ?? id}</span>
+      {selected && <span aria-hidden="true">✓</span>}
+    </button>
   );
 }
 

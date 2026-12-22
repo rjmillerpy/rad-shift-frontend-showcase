@@ -12,7 +12,9 @@ import {
 import SocialButton from "@/components/social/SocialButton";
 import AccountFrame from "./AccountFrame";
 import AccountCredentials from "./AccountCredentials";
+import AccountTwoStep from "./AccountTwoStep";
 import AccountDevices from "./AccountDevices";
+import AccountData from "./AccountData";
 import Feedback from "./Feedback";
 import { accountError } from "./helpers";
 
@@ -96,7 +98,9 @@ export default function AccountSettings() {
             account={data.account}
             onPasswordChanged={removeOtherDevices}
           />
+          <AccountTwoStep onEnabled={removeOtherDevices} />
           <AccountDevices devices={data.devices} onRemove={removeDevice} />
+          <AccountData username={data.account.username} />
         </>
       ) : (
         <p className="rs-access-loading" role="status">Loading your account…</p>

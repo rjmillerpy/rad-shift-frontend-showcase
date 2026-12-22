@@ -1,13 +1,7 @@
-/**
- * Engagement client for the amble dialogue frame (Phase 1.5, ENGAGE-01/02,
- * INT-02).
- *
- * All handlers delegate to the app's existing `/posts/{action}/{post_id}`
- * endpoints (see `hooks/usePostActions.ts` — same shape, so like counts
- * and liked-by-me flags stay consistent across the app).
- */
 import api from "@/lib/api";
-import { AMBLE_ENGAGEMENT_EVENT } from "../data/constants";
+import { z } from "zod";
+import { AMBLE_ENGAGEMENT_EVENT, API_TIMEOUT_MS } from "../data/constants";
+import { assertReader, readerAccount } from "../systems/feedSlots";
 
 export type EngagementKind = "like" | "repost" | "save";
 
@@ -26,39 +20,94 @@ export type SaveResult = {
   saved_by_me: boolean;
 };
 
+const Count = z.number().int().nonnegative();
+
+const LikeResponse = z.object({
+  likes: Count,
+  action: z.string().min(1),
+});
+
+const RepostResponse = z.object({
+  reposts: Count,
+  action: z.string().min(1),
+});
+
+const SaveResponse = z.object({
+  saves: Count,
+  action: z.string().min(1),
+});
+
+async function toggle(kind: EngagementKind, postId: number): Promise<unknown> {
+  const account = readerAccount();
+  assertReader(account);
+
+  const config = {
+    timeout: API_TIMEOUT_MS,
+    seenAccount: account,
+  };
+
+  const response = await api.post(`/posts/${kind}/${postId}`, undefined, config);
+  assertReader(account);
+
+  return response.data;
+}
+
 function emitEngaged(kind: EngagementKind, postId: number): void {
   if (typeof window === "undefined") return;
+
   window.dispatchEvent(
     new CustomEvent(AMBLE_ENGAGEMENT_EVENT, { detail: { kind, postId } }),
   );
 }
 
 export async function toggleLike(postId: number): Promise<LikeResult> {
-  const res = await api.post(`/posts/like/${postId}`);
-  const result: LikeResult = {
-    likes: Number(res.data.likes ?? 0),
-    liked_by_me: res.data.action === "liked",
+  const data = LikeResponse.parse(await toggle("like", postId));
+
+  const result = {
+    likes: data.likes,
+    liked_by_me: data.action === "liked",
   };
+
   emitEngaged("like", postId);
   return result;
 }
 
 export async function toggleRepost(postId: number): Promise<RepostResult> {
-  const res = await api.post(`/posts/repost/${postId}`);
-  const result: RepostResult = {
-    reposts: Number(res.data.reposts ?? 0),
-    reposted_by_me: res.data.action === "re-posted",
+  const data = RepostResponse.parse(await toggle("repost", postId));
+
+  const result = {
+    reposts: data.reposts,
+    reposted_by_me: data.action === "re-posted",
   };
+
   emitEngaged("repost", postId);
   return result;
 }
 
 export async function toggleSave(postId: number): Promise<SaveResult> {
-  const res = await api.post(`/posts/save/${postId}`);
-  const result: SaveResult = {
-    saves: Number(res.data.saves ?? 0),
-    saved_by_me: res.data.action === "saved",
+  const data = SaveResponse.parse(await toggle("save", postId));
+
+  const result = {
+    saves: data.saves,
+    saved_by_me: data.action === "saved",
   };
+
   emitEngaged("save", postId);
   return result;
+}
+
+export async function reportPost(
+  postId: number,
+  reason: string,
+): Promise<void> {
+  const account = readerAccount();
+  assertReader(account);
+
+  const config = {
+    timeout: API_TIMEOUT_MS,
+    seenAccount: account,
+  };
+
+  await api.post(`/posts/report/${postId}`, { reason }, config);
+  assertReader(account);
 }

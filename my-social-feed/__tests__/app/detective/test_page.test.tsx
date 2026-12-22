@@ -37,12 +37,30 @@ describe("DetectivePage", () => {
 
   it("tags every AI-labelled statement", async () => {
     const ai = { ai_label: "author" };
-    mockedApi.get.mockResolvedValue(feedOf([1, 2, 3, 4, 5, 6].map((id) => makePost(id, `said ${id}`, { ...ai, username: `user${id % 3}` }))));
+    const posts = [1, 2, 3, 4, 5, 6].map((id) =>
+      makePost(id, `said ${id}`, { ...ai, username: `user${id % 3}` }),
+    );
+    mockedApi.get.mockResolvedValue(feedOf(posts));
+
     await act(async () => { render(<DetectivePage />); });
-    await screen.findByTestId("case-file");
-    const statements = document.querySelectorAll("blockquote");
-    expect(statements.length).toBeGreaterThan(0);
-    statements.forEach((q) => expect(q.textContent).toMatch(/^\[AI-generated\] said \d$/));
+
+    const file = await screen.findByTestId("case-file");
+    const statements = file.querySelectorAll("blockquote");
+    expect(statements).toHaveLength(5);
+
+    statements.forEach((quote) => {
+      expect(quote.textContent).toMatch(/^said \d$/);
+
+      const statement = quote.parentElement!;
+      expect(statement.querySelectorAll("blockquote")).toHaveLength(1);
+
+      const label = within(statement).getByText("[AI-generated]", { exact: true });
+      expect(label).toBeVisible();
+      expect(quote.previousElementSibling).toContainElement(label);
+    });
+
+    const evidence = within(file).getByRole("region", { name: "The evidence" });
+    expect(within(evidence).getByText(/AI-generated/i)).toBeVisible();
   });
 
   it("says so when the town is too quiet for a case", async () => {

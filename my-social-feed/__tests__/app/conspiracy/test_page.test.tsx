@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import api from "@/lib/api";
 import { feedOf, makePost } from "../_feedModeKit";
 
@@ -37,6 +37,8 @@ describe("ConspiracyPage", () => {
   it("says when nothing connects", async () => {
     mockedApi.get.mockResolvedValue(feedOf([makePost(1, "a"), makePost(2, "b")]));
     await act(async () => { render(<ConspiracyPage />); });
-    expect(await screen.findByText(/No string yet/)).toBeInTheDocument();
+    expect(await screen.findByText("No connections on this board.")).toBeInTheDocument();
+    expect(screen.getByText("These posts share no visible hashtag, mention or author.")).toBeInTheDocument();
+    expect(screen.queryByTestId("connections")).not.toBeInTheDocument();
   });
 });

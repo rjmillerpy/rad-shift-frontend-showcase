@@ -14,22 +14,35 @@ jest.mock("next/font/google", () => ({
 // The app shell needs Next's router; it has its own tests (test_AppShell).
 jest.mock("@/components/softtouch/AppShell", () => ({ __esModule: true, default: () => null }));
 
+// The layout reads the request's CSP nonce (src/middleware.ts).
+jest.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-nonce": "test-nonce" }),
+}));
+
 import RootLayout from "@/app/layout";
 
 describe("RootLayout", () => {
-  it("renders children", () => {
+  it("renders children", async () => {
     // RootLayout renders <html> and <body> which jsdom merges with the
     // existing document. We verify children appear in the document body.
-    render(<RootLayout><p>Child content</p></RootLayout>);
+    render(await RootLayout({ children: <p>Child content</p> }));
     expect(document.body.textContent).toContain("Child content");
   });
 
-  it("has html and body tags", () => {
-    render(<RootLayout><p>Test</p></RootLayout>);
+  it("has html and body tags", async () => {
+    render(await RootLayout({ children: <p>Test</p> }));
     // Verify the document has html and body elements (RootLayout provides them)
     expect(document.querySelector("html")).toBeTruthy();
     expect(document.querySelector("body")).toBeTruthy();
     // Verify the body has the antialiased class from the layout
     expect(document.body.className).toContain("antialiased");
+  });
+
+  it("puts the request's nonce on the pre-paint script", async () => {
+    const { container } = render(await RootLayout({ children: <p>x</p> }));
+    const inline = [...document.querySelectorAll("script")].filter((s) => !s.src);
+    expect(inline.length).toBeGreaterThan(0);
+    expect(inline.every((s) => s.nonce === "test-nonce" || s.getAttribute("nonce") === "test-nonce")).toBe(true);
+    expect(container).toBeTruthy();
   });
 });

@@ -55,18 +55,28 @@ describe("move", () => {
     ["no direction", { x: 100, y: 200 }, { dx: 0, dy: 0 }, 10, { x: 100, y: 200 }],
     ["right",        { x: 0, y: 0 },     { dx: 1, dy: 0 }, 25, { x: 25, y: 0 }],
     ["up",           { x: 0, y: 100 },   { dx: 0, dy: -1 }, 30, { x: 0, y: 70 }],
-    ["diagonal",     { x: 50, y: 50 },   { dx: -1, dy: 1 }, 10, { x: 40, y: 60 }],
+    ["diagonal",     { x: 50, y: 50 },   { dx: -1, dy: 1 }, 10,
+      { x: 50 - 10 * Math.SQRT1_2, y: 50 + 10 * Math.SQRT1_2 }],
   ])("%s", (_name, pos, dir, step, expected) => {
     expect(move(pos, dir, step)).toEqual(expected);
+  });
+
+  it("travels the same distance diagonally as it does along one axis", () => {
+    const start = { x: 50, y: 50 };
+    const end = move(start, { dx: -1, dy: 1 }, 10);
+    expect(Math.hypot(end.x - start.x, end.y - start.y)).toBeCloseTo(10, 10);
   });
 });
 
 describe("moveWithCollision", () => {
   const nothingBlocked = () => false;
   const everythingBlocked = () => true;
+  const diagonalEnd = 10 + 5 * Math.SQRT1_2;
 
   it("acts like plain move when nothing is blocked", () => {
-    expect(moveWithCollision({ x: 10, y: 10 }, { dx: 1, dy: 1 }, 5, nothingBlocked)).toEqual({ x: 15, y: 15 });
+    const result = moveWithCollision({ x: 10, y: 10 }, { dx: 1, dy: 1 }, 5, nothingBlocked);
+    expect(result).toEqual({ x: diagonalEnd, y: diagonalEnd });
+    expect(result).toEqual(move({ x: 10, y: 10 }, { dx: 1, dy: 1 }, 5));
   });
 
   it("stays put when the destination is blocked in both axes", () => {
@@ -74,14 +84,25 @@ describe("moveWithCollision", () => {
   });
 
   it("slides along the y axis when only x is blocked (into a wall)", () => {
-    const blockX = (x: number, _y: number) => x >= 15;
+    const blockX = (x: number, _y: number) => x >= 13;
     const result = moveWithCollision({ x: 10, y: 10 }, { dx: 1, dy: 1 }, 5, blockX);
-    expect(result).toEqual({ x: 10, y: 15 });
+    expect(result).toEqual({ x: 10, y: diagonalEnd });
+    expect(blockX(result.x, result.y)).toBe(false);
   });
 
   it("slides along the x axis when only y is blocked (into a ceiling)", () => {
-    const blockY = (_x: number, y: number) => y >= 15;
+    const blockY = (_x: number, y: number) => y >= 13;
     const result = moveWithCollision({ x: 10, y: 10 }, { dx: 1, dy: 1 }, 5, blockY);
-    expect(result).toEqual({ x: 15, y: 10 });
+    expect(result).toEqual({ x: diagonalEnd, y: 10 });
+    expect(blockY(result.x, result.y)).toBe(false);
+  });
+
+  it("does not tunnel through a wall during a large movement step", () => {
+    const wall = (x: number, _y: number) => x >= 32 && x < 64;
+    const result = moveWithCollision({ x: 10, y: 10 }, { dx: 1, dy: 0 }, 96, wall);
+    expect(result.x).toBeGreaterThan(10);
+    expect(result.x).toBeLessThan(32);
+    expect(result.y).toBe(10);
+    expect(wall(result.x, result.y)).toBe(false);
   });
 });

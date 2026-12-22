@@ -269,7 +269,7 @@ describe("RoamingNpcSystem", () => {
     expect(system.isBlockedByRoamer(created[0].x + dx, created[0].y + dy, 8)).toBe(expected);
   });
 
-  it("exposes each roamer as a wanderer npc anchor on its current tile, and clears on destroyAll", () => {
+  it("exposes distinct npc anchors sharing wanderer content on their current tiles, and clears on destroyAll", () => {
     seedRandom(5);
     const { system, created, tick, mapCollision, alive } = setup(makeMap(), 6);
     tick(200, 20, mapCollision);
@@ -277,9 +277,17 @@ describe("RoamingNpcSystem", () => {
 
     expect(anchors).toHaveLength(6);
     expect(anchors).toEqual(alive().map((g) => ({
-      id: "wanderer", type: "npc", position: { tileX: Math.floor(g.x / TILE), tileY: Math.floor(g.y / TILE) },
+      id: `roamer-${created.indexOf(g)}`,
+      contentId: "wanderer",
+      type: "npc",
+      position: { tileX: Math.floor(g.x / TILE), tileY: Math.floor(g.y / TILE) },
     })));
+    expect(new Set(anchors.map((a) => a.id)).size).toBe(anchors.length);
     for (const a of anchors) expect(EntityAnchorSchema.parse(a)).toEqual(a);
+
+    const ids = anchors.map((a) => a.id);
+    tick(100, 1, nothingBlocked);
+    expect(system.getInteractableEntities().map((a) => a.id)).toEqual(ids);
 
     system.destroyAll();
     expect(system.count()).toBe(0);

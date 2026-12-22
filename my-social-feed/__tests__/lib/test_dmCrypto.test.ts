@@ -4,6 +4,7 @@
 import { writeFileSync } from "node:fs";
 import {
   b64,
+  byCodeUnit,
   decryptMessage,
   encryptMessage,
   exportPublic,
@@ -98,4 +99,11 @@ describe("dmCrypto", () => {
     const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", ben.privateKey));
     writeFileSync(out, JSON.stringify({ body, key: b64(key), pkcs8: b64(pkcs8), device_id: 4, conversation_id: 77, sender_id: 8 }));
   });
+});
+
+test("safety codes don't depend on the order keys arrive in, or on the locale", async () => {
+  const keys = ["b", "A", "a", "ä", "B"];
+  expect([...keys].sort(byCodeUnit)).toEqual(["A", "B", "a", "b", "ä"]);
+  expect([...keys].sort(byCodeUnit)).toEqual([...keys].sort());
+  expect(await safetyCode(keys)).toBe(await safetyCode([...keys].reverse()));
 });

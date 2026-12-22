@@ -1,9 +1,15 @@
 "use client";
-import { AI_TAG, briefText, isAiLabelled, showsMedia } from "@/components/feedMode/postSafety";
+
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-
+import Image from "next/image";
+import {
+  AI_TAG,
+  briefText,
+  isAiLabelled,
+  showsMedia,
+} from "@/components/feedMode/postSafety";
 import FloatingButtons from "@/components/FloatingButtons";
 import api from "@/lib/api";
 import { DEFAULT_AVATAR } from "@/lib/config";
@@ -11,17 +17,16 @@ import { proxyIfNeeded } from "@/lib/utils";
 import { normalizePosts } from "@/lib/postUtils";
 import { useAuth } from "@/hooks/useAuth";
 import type { Post } from "@/types/post";
-
 import {
   AGORA_TABS,
   type AgoraTabKey,
   LIST_ROW_PREVIEW_CHARS,
   POSTS_PER_PAGE,
 } from "./constants";
-
+import styles from "./agora.module.css";
 
 function truncate(text: string, cap: number): string {
-  return text.length > cap ? text.slice(0, cap) + "…" : text;
+  return text.length > cap ? `${text.slice(0, cap)}…` : text;
 }
 
 export default function AgoraPage() {
@@ -37,18 +42,14 @@ export default function AgoraPage() {
     setLoading(true);
     try {
       const endpoint = feedTab === "following" ? "/posts/following" : "/posts/algo";
-      const res = await api.get(endpoint, {
+      const response = await api.get(endpoint, {
         params: { offset: pg * POSTS_PER_PAGE, limit: POSTS_PER_PAGE },
       });
-      const fetched = normalizePosts(res.data.posts);
-      // Replace on every page change — the UI here is a paginator, not
-      // infinite scroll. Appending would duplicate React keys when the
-      // user goes Next then Prev.
-      setPosts(fetched);
-      setHasMore(res.data.has_more ?? false);
+      setPosts(normalizePosts(response.data.posts));
+      setHasMore(response.data.has_more ?? false);
       setPage(pg);
-    } catch (e) {
-      console.error("Error fetching posts:", e);
+    } catch (error) {
+      console.error("Error fetching posts:", error);
     } finally {
       setLoading(false);
     }
@@ -59,216 +60,172 @@ export default function AgoraPage() {
   }, [tab, token, fetchPosts]);
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#e8e0d0",
-      color: "#333",
-      fontFamily: "'Verdana', 'Geneva', 'Tahoma', sans-serif",
-      fontSize: "13px",
-    }}>
+    <div className={styles.forum}>
       <FloatingButtons feedSettingsPath="/settings/agora" />
 
-      {/* Forum header */}
-      <div style={{
-        background: "linear-gradient(180deg, #2d5f4a 0%, #1a4035 100%)",
-        color: "#fff",
-        padding: "12px 20px",
-        borderBottom: "3px solid #8faa70",
-      }}>
-        <div style={{ maxWidth: "960px", margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h1 style={{ fontSize: "22px", margin: 0, fontWeight: "bold", textShadow: "1px 1px 2px rgba(0,0,0,0.3)" }}>
-            Agora
-          </h1>
-          <div style={{ fontSize: "11px", color: "#d0ebdd" }}>
-            {token ? <Link href="/profile" style={{ color: "#d0ebdd", textDecoration: "none" }}>My Profile</Link> : <Link href="/login" style={{ color: "#d0ebdd", textDecoration: "none" }}>Log In / Register</Link>}
-          </div>
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          <h1>Agora</h1>
+          {token ? (
+            <Link href="/profile">My Profile</Link>
+          ) : (
+            <Link href="/login">Log In / Register</Link>
+          )}
         </div>
-      </div>
+      </header>
 
-      {/* Breadcrumb */}
-      <div style={{
-        background: "#d0c8b8",
-        padding: "6px 20px",
-        fontSize: "11px",
-        borderBottom: "1px solid #b0a890",
-      }}>
-        <div style={{ maxWidth: "960px", margin: "0 auto" }}>
-          <Link href="/" style={{ color: "#444", textDecoration: "none" }}>Home</Link>
-          {" > "}
-          <span style={{ color: "#333", fontWeight: "bold" }}>Agora Forum</span>
+      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+        <div className={styles.inner}>
+          <Link href="/">Home</Link>
+          <span aria-hidden="true"> &gt; </span>
+          <strong>Agora Forum</strong>
         </div>
-      </div>
+      </nav>
 
-      <div style={{ maxWidth: "960px", margin: "0 auto", padding: "12px 20px" }}>
-
-        {/* Tab bar — looks like forum category tabs */}
-        <div style={{
-          display: "flex",
-          background: "#2d5f4a",
-          borderRadius: "4px 4px 0 0",
-          overflow: "hidden",
-        }}>
-          {AGORA_TABS.map((t) => (
+      <div className={styles.content}>
+        <div className={styles.tabs}>
+          {AGORA_TABS.map((item) => (
             <button
-              key={t.key}
-              data-testid={`tab-${t.key}`}
-              onClick={() => { setTab(t.key); setPage(0); }}
-              style={{
-                padding: "8px 20px",
-                background: tab === t.key ? "#fff" : "transparent",
-                color: tab === t.key ? "#2d5f4a" : "#d0ebdd",
-                border: "none",
-                borderRight: "1px solid #1a4035",
-                cursor: "pointer",
-                fontSize: "12px",
-                fontWeight: tab === t.key ? "bold" : "normal",
-                fontFamily: "inherit",
+              type="button"
+              key={item.key}
+              data-testid={`tab-${item.key}`}
+              aria-pressed={tab === item.key}
+              onClick={() => {
+                setTab(item.key);
+                setPage(0);
               }}
             >
-              {t.label}
+              {item.label}
             </button>
           ))}
         </div>
 
-        {/* Thread list header */}
-        <table data-testid="forum-table" style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          border: "1px solid #a09880",
-          background: "#fff",
-        }}>
+        <table
+          data-testid="forum-table"
+          className={styles.table}
+          aria-label="Agora Forum"
+          aria-busy={loading}
+        >
           <thead>
-            <tr style={{ background: "#d0c8b8", fontSize: "11px", fontWeight: "bold", color: "#333" }}>
-              <th style={{ padding: "6px 10px", textAlign: "left", borderBottom: "2px solid #a09880", width: "5%" }}>#</th>
-              <th style={{ padding: "6px 10px", textAlign: "left", borderBottom: "2px solid #a09880", width: "55%" }}>Post</th>
-              <th style={{ padding: "6px 10px", textAlign: "center", borderBottom: "2px solid #a09880", width: "15%" }}>Author</th>
-              <th style={{ padding: "6px 10px", textAlign: "center", borderBottom: "2px solid #a09880", width: "10%" }}>Stats</th>
-              <th style={{ padding: "6px 10px", textAlign: "right", borderBottom: "2px solid #a09880", width: "15%" }}>Date</th>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Post</th>
+              <th scope="col">Author</th>
+              <th scope="col">Stats</th>
+              <th scope="col">Date</th>
             </tr>
           </thead>
-          <tbody>
-            {loading && posts.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "20px", textAlign: "center", color: "#666" }}>Loading posts...</td></tr>
-            ) : posts.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "20px", textAlign: "center", color: "#666" }}>No posts yet. Be the first!</td></tr>
-            ) : (
-              posts.map((post, i) => {
-                const postNum = page * POSTS_PER_PAGE + i + 1;
-                // Compute the timestamp Date once per row (rule 22).
-                const postedAt = new Date(post.unix_timestamp * 1000);
-                return (
-                  <tr
-                    key={post.id}
-                    data-testid={`post-row-${post.id}`}
-                    style={{
-                      background: i % 2 === 0 ? "#f8f6f0" : "#fff",
-                      borderBottom: "1px solid #e0d8c8",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => router.push(`/agora/${post.id}`)}
-                  >
-                    {/* Number */}
-                    <td style={{ padding: "8px 10px", color: "#666", fontSize: "11px", verticalAlign: "top" }}>
-                      {postNum}
-                    </td>
 
-                    {/* Post text */}
-                    <td style={{ padding: "8px 10px", verticalAlign: "top" }}>
-                      <div style={{ fontWeight: "bold", color: "#2d5f4a", fontSize: "13px", marginBottom: "2px" }}>
-                        {briefText(post, truncate(post.text, LIST_ROW_PREVIEW_CHARS))}
-                      </div>
-                      {isAiLabelled(post) && <span style={{ fontSize: "10px", color: "#3730a3", marginRight: "6px" }}>[{AI_TAG}]</span>}
-                      {showsMedia(post) && post.image_url && <span style={{ fontSize: "10px", color: "#666" }}>[img]</span>}
-                      {showsMedia(post) && post.video_url && <span style={{ fontSize: "10px", color: "#666" }}>[video]</span>}
-                      {showsMedia(post) && post.audio_url && <span style={{ fontSize: "10px", color: "#666" }}>[audio]</span>}
+          <tbody>
+            {!posts.length ? (
+              <tr>
+                <td colSpan={5} className={styles.empty}>
+                  {loading ? "Loading posts..." : "No posts yet. Be the first!"}
+                </td>
+              </tr>
+            ) : posts.map((post, index) => {
+              const postNum = page * POSTS_PER_PAGE + index + 1;
+              const postedAt = new Date(post.unix_timestamp * 1000);
+              const preview = briefText(
+                post,
+                truncate(post.text, LIST_ROW_PREVIEW_CHARS),
+              );
+              const media = showsMedia(post);
+
+              return (
+                <tr
+                  key={post.id}
+                  data-testid={`post-row-${post.id}`}
+                  className={styles.row}
+                  onClick={(event) => {
+                    if (event.target instanceof Element && event.target.closest("a")) return;
+                    router.push(`/agora/${post.id}`);
+                  }}
+                >
+                  <td className={styles.number}>{postNum}</td>
+
+                  <td className={styles.post}>
+                    <Link
+                      className={styles.subject}
+                      href={`/agora/${post.id}`}
+                    >
+                      {preview || "Open post"}
+                    </Link>
+                    <div className={styles.labels}>
+                      {isAiLabelled(post) && <strong>[{AI_TAG}]</strong>}
+                      {post.automated && <strong>[Automated]</strong>}
+                      {media && post.image_url && <span>[img]</span>}
+                      {media && post.video_url && <span>[video]</span>}
+                      {media && post.audio_url && <span>[audio]</span>}
+                    </div>
+                  </td>
+
+                  <td className={styles.author}>
+                    <Link href={`/profile/${post.username}`}>
+                      <Image
+                        src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR) ?? DEFAULT_AVATAR}
+                        width={30}
+                        height={30}
+                        alt=""
+                        unoptimized
+                      />
+                      <span>{post.username}</span>
+                    </Link>
+                  </td>
+
+                  <td className={styles.stats}>
+                    <div>
+                      <span>❤️ {post.likes}</span>
+                      <span>😂 {post.laughs ?? 0}</span>
+                      <span>🔁 {post.reposts}</span>
                       {(post.replies_count ?? 0) > 0 && (
-                        <span style={{ fontSize: "10px", color: "#666", marginLeft: "8px" }}>
-                          💬 {post.replies_count} {post.replies_count === 1 ? "reply" : "replies"}
+                        <span>
+                          💬 {post.replies_count}
+                          {" "}{post.replies_count === 1 ? "reply" : "replies"}
                         </span>
                       )}
-                    </td>
+                    </div>
+                  </td>
 
-                    {/* Author */}
-                    <td style={{ padding: "8px 10px", textAlign: "center", verticalAlign: "top" }}>
-                      <img
-                        src={proxyIfNeeded(post.profile_picture_url || DEFAULT_AVATAR)}
-                        alt=""
-                        style={{ width: "28px", height: "28px", objectFit: "cover", borderRadius: "2px", display: "block", margin: "0 auto 2px" }}
-                      />
-                      <Link href={`/profile/${post.username}`} style={{ color: "#2d5f4a", textDecoration: "none", fontSize: "11px", fontWeight: "bold" }}>
-                        {post.username}
-                      </Link>
-                    </td>
-
-                    {/* Stats */}
-                    <td style={{ padding: "8px 10px", textAlign: "center", fontSize: "10px", color: "#666", verticalAlign: "top" }}>
-                      <div>❤️ {post.likes}</div>
-                      <div>😂 {post.laughs ?? 0}</div>
-                      <div>🔁 {post.reposts}</div>
-                    </td>
-
-                    {/* Date */}
-                    <td style={{ padding: "8px 10px", textAlign: "right", fontSize: "10px", color: "#666", verticalAlign: "top" }}>
-                      {postedAt.toLocaleDateString()}
-                      <br />
-                      <span style={{ fontSize: "9px" }}>{postedAt.toLocaleTimeString()}</span>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+                  <td className={styles.date}>
+                    <time dateTime={postedAt.toISOString()}>
+                      <span>{postedAt.toLocaleDateString()}</span>
+                      <span>{postedAt.toLocaleTimeString()}</span>
+                    </time>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
-        {/* Pagination bar */}
-        <div style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "6px",
-          padding: "8px 12px",
-          background: "#d0c8b8",
-          borderRadius: "0 0 4px 4px",
-          border: "1px solid #a09880",
-          borderTop: "none",
-          fontSize: "11px",
-        }}>
-          <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
+        <div className={styles.pagination}>
+          <div>
             <button
+              type="button"
               data-testid="prev-page"
-              onClick={() => fetchPosts(tab, Math.max(0, page - 1))}
-              disabled={page === 0}
-              style={{
-                padding: "3px 10px", border: "1px solid #a09880", borderRadius: "2px",
-                background: page === 0 ? "#e0d8c8" : "#fff", cursor: page === 0 ? "default" : "pointer",
-                fontSize: "11px", fontFamily: "inherit", color: page === 0 ? "#555" : "#333",
-              }}
+              onClick={() => void fetchPosts(tab, Math.max(0, page - 1))}
+              disabled={page === 0 || loading}
             >
               « Prev
             </button>
-            <span style={{ padding: "3px 8px", color: "#333" }}>Page {page + 1}</span>
+            <span>Page {page + 1}</span>
             <button
+              type="button"
               data-testid="next-page"
-              onClick={() => fetchPosts(tab, page + 1)}
-              disabled={!hasMore}
-              style={{
-                padding: "3px 10px", border: "1px solid #a09880", borderRadius: "2px",
-                background: !hasMore ? "#e0d8c8" : "#fff", cursor: !hasMore ? "default" : "pointer",
-                fontSize: "11px", fontFamily: "inherit", color: !hasMore ? "#555" : "#333",
-              }}
+              onClick={() => void fetchPosts(tab, page + 1)}
+              disabled={!hasMore || loading}
             >
               Next »
             </button>
           </div>
-          <span style={{ color: "#444" }}>
-            Showing {posts.length > 0 ? page * POSTS_PER_PAGE + 1 : 0}-{page * POSTS_PER_PAGE + posts.length} posts
+          <span>
+            Showing {posts.length > 0 ? page * POSTS_PER_PAGE + 1 : 0}-
+            {page * POSTS_PER_PAGE + posts.length} posts
           </span>
         </div>
 
-        {/* Forum footer */}
-        <div style={{ textAlign: "center", padding: "16px", fontSize: "10px", color: "#555" }}>
-          Powered by RadShift Agora
-        </div>
+        <footer className={styles.footer}>Powered by RadShift Agora</footer>
       </div>
     </div>
   );

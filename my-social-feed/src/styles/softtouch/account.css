@@ -409,6 +409,130 @@
   flex:1 1 130px;
 }
 
+.rs-account-data {
+  scroll-margin-block:20px;
+}
+
+.rs-account-data:focus-visible {
+  outline:3px solid var(--st-ink);
+  outline-offset:6px;
+}
+
+.rs-account-data .rs-access-confirm {
+  flex-wrap:wrap;
+}
+
+:root .rs-account-data .rs-access-confirm>.rs-button {
+  flex-basis:190px;
+}
+
+:root .rs-account-data .rs-button {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  min-height:46px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.rs-two-step-qr {
+  box-sizing:border-box;
+  width:min(100%,216px);
+  min-width:0;
+  padding:8px;
+  background:#fff;
+  color:#000;
+  forced-color-adjust:none;
+}
+
+.rs-two-step-qr>svg {
+  display:block;
+  width:100%;
+  height:auto;
+  background:#fff;
+  color:#000;
+}
+
+.rs-two-step-qr>svg path[fill] {
+  fill:#fff;
+}
+
+.rs-two-step-qr>svg path[stroke] {
+  stroke:#000;
+}
+
+.rs-two-step-key,
+.rs-two-step-codes {
+  min-width:0;
+  max-width:100%;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-size:16px;
+  line-height:1.5;
+  color:inherit;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+.rs-two-step-key {
+  display:block;
+  font-weight:650;
+}
+
+.rs-two-step-codes {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12ch,calc(50% - 8px))),1fr));
+  gap:8px 16px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.rs-two-step-codes>li {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.rs-access-deletion-notice {
+  font-weight:650;
+  line-height:1.5;
+}
+
+.rs-account-welcome:empty {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+
+.rs-account-welcome:not(:empty) {
+  box-sizing:border-box;
+  width:min(100%,720px);
+  min-width:0;
+  margin-inline:auto;
+  padding:16px clamp(10px,4vw,34px) 0;
+}
+
+.rs-account-welcome .rs-account-welcome-frame {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:16px 20px;
+  color:var(--st-ink);
+  font-family:var(--st-body-font);
+  font-size:15px;
+  font-weight:650;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.rs-account-welcome-frame p {
+  margin:0;
+  color:inherit;
+}
+
 .rs-access :is(input,button,a) {
   scroll-margin-block:14px;
 }

@@ -1,0 +1,1083 @@
+/*
+ * Phase C reading surfaces.
+ * Preserve the town's paper, green and brushed-edge visual language.
+ */
+
+.amble-page {
+  --amble-reader-paper: #fffef9;
+  --amble-reader-ink: #203a31;
+  --amble-reader-muted: #465e53;
+  --amble-reader-rule: #bdcbc0;
+  --amble-reader-link: #10563e;
+  --amble-reader-danger: #842524;
+  --amble-reader-inset: #ecf3ed;
+  --amble-reader-edge: #a8bdb0;
+}
+
+.amble-page button,
+.amble-page button.amble-swatch,
+.amble-page [data-testid="amble-dialogue-frame"] button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.amble-page .amble-back,
+.amble-page .amble-reader a,
+.amble-page .amble-venue a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.amble-page .amble-reader a,
+.amble-page .amble-venue a {
+  color: var(--amble-reader-link);
+  font-weight: 650;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.amble-page .amble-reader a:hover,
+.amble-page .amble-venue a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.amble-page :is(
+  button,
+  input,
+  textarea,
+  select,
+  a,
+  canvas,
+  iframe,
+  [tabindex]
+):focus-visible {
+  outline: 3px solid #095cb3;
+  outline-offset: 3px;
+}
+
+.amble-page .amble-reader,
+.amble-page .amble-venue,
+.amble-page .amble-report {
+  --surface-ink: #203a31;
+  --surface-muted: #465e53;
+  --surface-ink-muted: #465e53;
+  color: var(--amble-reader-ink);
+  font: 15px/1.5 system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.amble-page .amble-reader[open] {
+  position: fixed;
+  inset: auto 0 clamp(16px, 6vh, 64px);
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  max-height: min(66dvh, 610px);
+  min-height: 0;
+  padding: 0;
+  margin: 0 auto;
+  overflow: visible;
+  border: 1px solid #859b8c;
+  border-radius: 18px;
+  background: var(--amble-marble);
+  box-shadow:
+    inset 0 2px 0 #fff,
+    0 4px 0 #a4b3a7,
+    0 18px 48px rgb(8 30 20 / 35%);
+}
+
+.amble-page .amble-reader::backdrop {
+  background: rgb(12 34 25 / 33%);
+  backdrop-filter: none;
+}
+
+.amble-page .amble-reader.is-expanded[open] {
+  inset: 0;
+  width: min(860px, calc(100% - 40px));
+  height: min(88dvh, 1000px);
+  max-height: calc(100dvh - 36px);
+  margin: auto;
+}
+
+.amble-page .amble-reader.is-expanded::backdrop {
+  background: rgb(9 28 22 / 66%);
+  backdrop-filter: blur(3px);
+}
+
+.amble-reader-top,
+.amble-reader-bottom,
+.amble-venue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  flex: 0 0 auto;
+  padding: 13px 20px;
+}
+
+.amble-reader-top,
+.amble-venue-bar {
+  border-bottom: 1px solid var(--amble-reader-rule);
+}
+
+.amble-reader-top > div:first-child {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.amble-page .amble-reader-top h2,
+.amble-page .amble-venue-bar h2 {
+  margin: 3px 0 0;
+  font-size: clamp(21px, 2.5vw, 27px);
+  color: var(--amble-deep);
+  letter-spacing: -0.025em;
+}
+
+.amble-reader-top h2::first-letter {
+  text-transform: uppercase;
+}
+
+.amble-reader-eyebrow {
+  display: block;
+  color: #335f4b;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+
+.amble-reader-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: clamp(16px, 2.3vw, 24px);
+  background: var(--amble-reader-paper);
+  color: var(--amble-reader-ink);
+  font-size: 16px;
+  line-height: 1.6;
+  scroll-padding: 12px;
+}
+
+.amble-page .amble-reader-scroll:focus-visible {
+  outline-offset: -4px;
+}
+
+.amble-page .amble-reader-scroll h3 {
+  margin-bottom: 8px;
+  color: var(--amble-deep);
+}
+
+.amble-reader.is-expanded .amble-reader-scroll {
+  padding: clamp(18px, 4vw, 42px);
+}
+
+.amble-reader-post {
+  min-width: 0;
+  width: 100%;
+  max-width: 72ch;
+  margin-inline: auto;
+}
+
+.amble-reader-post + .amble-reader-post {
+  border-top: 1px solid var(--amble-reader-rule);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+
+.amble-reader-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+  margin-bottom: 8px;
+}
+
+.amble-reader-byline a {
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.amble-reader-byline time,
+.amble-reader-meta,
+.amble-reader-hint {
+  color: var(--amble-reader-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.amble-page .amble-reader-words {
+  margin: 8px 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.amble-reader.is-expanded .amble-reader-words {
+  font-size: clamp(17px, 1.5vw, 19px);
+  line-height: 1.75;
+}
+
+/*
+ * The reader owns a fixed paper palette, including every nested shared
+ * Surface. Set both the social and SoftTouch ink contracts locally.
+ * Keep material selection elsewhere in the application untouched.
+ */
+.amble-page .amble-reader .amble-reader-scroll,
+.amble-page .amble-reader .amble-reader-scroll [data-post-surface],
+.amble-page .amble-reader .amble-reader-scroll .surface:not(.icon-cap) {
+  --surface-ink: var(--amble-reader-ink);
+  --surface-muted: var(--amble-reader-muted);
+  --surface-ink-muted: var(--amble-reader-muted);
+  --surface-accent: var(--amble-reader-link);
+  --surface-key-face: #edf1ee;
+  --surface-key-ink: #192d27;
+  --surface-key-selected: #155341;
+  --surface-key-selected-ink: #fff;
+  --surface-key-light: linear-gradient(145deg, #fff9, transparent 65%);
+  --surface-key-shadow: 0 2px 3px #162b2533, 0 1px 1px #162b2526;
+  --surface-key-sink: inset 0 2px 4px #162b2540;
+  --surface-menu: var(--amble-reader-paper);
+  --surface-hover: #173c3212;
+  --surface-pressed: #173c3226;
+  --st-ink: var(--amble-reader-ink);
+  --ink: var(--amble-reader-ink);
+  --muted: var(--amble-reader-muted);
+  --accent: var(--amble-reader-link);
+  --on-accent: #fff;
+  --panel: var(--amble-reader-paper);
+  --mat-panel: var(--amble-reader-paper);
+  color-scheme: light;
+}
+
+.amble-page .amble-reader .rs-safe-post {
+  min-width: 0;
+  color: var(--amble-reader-ink);
+}
+
+/*
+ * A shared Surface paints its material through its direct .depth child.
+ * Remove that decorative layer on reader surfaces and supply an opaque
+ * local face. Preserve action caps and their selected-state treatment.
+ */
+@media (forced-colors: none) {
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:not(.icon-cap) > .depth {
+    display: none !important;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:not(.icon-cap, .rs-action, .rs-more-trigger) {
+    --face: var(--amble-reader-inset);
+    --alpha: 100%;
+    --paint-tex: none;
+    --local-grain: 0;
+    --light: none;
+    --reflection: none;
+    --blur: none;
+    background: var(--amble-reader-inset) !important;
+    color: var(--amble-reader-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+    mix-blend-mode: normal;
+    border: 1px solid var(--amble-reader-edge);
+    border-radius: 9px;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:not(.icon-cap, .rs-action, .rs-more-trigger):is(
+      button,
+      [role="button"],
+      [data-role="key"],
+      [data-role="pill"]
+    ) {
+    background: linear-gradient(#fff, #edf1ec) !important;
+    color: var(--amble-reader-link) !important;
+    border-color: var(--amble-reader-edge);
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:not(.icon-cap, .rs-action, .rs-more-trigger):is(
+      button,
+      [role="button"],
+      [data-role="key"],
+      [data-role="pill"]
+    ):is(:active, .is-down, [aria-pressed="true"]) {
+    background: #dceee1 !important;
+    color: #0d4b32 !important;
+    border-color: #176642;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:not(.icon-cap, .rs-action, .rs-more-trigger):is(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+    opacity: 1;
+    background: #e5ebe5 !important;
+    color: #46594e !important;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(.rs-link-card, .rs-quote, .rs-unavailable, .rs-context,
+        .rs-thread, .rs-reply, .rs-reply-form, .rs-compose)
+    :is(.rs-preview-title, .rs-words, .rs-quote-copy, .rs-attribution,
+        .rs-small, .rs-meta, .rs-reply-author, .st-field-label) {
+    color: var(--amble-reader-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+    opacity: 1;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(.rs-link-card, .rs-quote, .rs-unavailable, .rs-context,
+        .rs-thread, .rs-reply, .rs-reply-form, .rs-compose)
+    :is(.rs-small, .rs-meta, time) {
+    color: var(--amble-reader-muted) !important;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(.rs-link-card, .rs-quote, .rs-context, .rs-thread, .rs-reply)
+    :is(.rs-cta, .rs-link, .rs-author) {
+    color: var(--amble-reader-link) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll .rs-source {
+    background: var(--amble-reader-inset);
+    color: var(--amble-reader-link) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none;
+    opacity: 1;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(.rs-context, .rs-thread, .rs-reply-form, .rs-compose)
+    :is(.st-field, textarea, input:not([type="checkbox"], [type="radio"]),
+        select) {
+    background: var(--amble-reader-paper) !important;
+    color: var(--amble-reader-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    caret-color: var(--amble-reader-ink);
+    text-shadow: none;
+    opacity: 1;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(.rs-context, .rs-thread, .rs-reply-form, .rs-compose)
+    :is(.st-field, textarea, input)::placeholder {
+    color: var(--amble-reader-muted) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+  }
+
+  /*
+   * Keep the controls of shared players on the reader palette.
+   * Native players retain browser-provided controls and media imagery.
+   */
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(audio, video) {
+    color-scheme: light;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:has(audio, video):not(.icon-cap)
+    :is(button, [role="button"], label, time, output, small) {
+    color: var(--amble-reader-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:has(audio, video):not(.icon-cap)
+    :is(button, [role="button"]):not(.rs-action, .rs-more-trigger) {
+    background: #edf1ee !important;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:has(audio, video) input[type="range"] {
+    accent-color: var(--amble-reader-link);
+  }
+}
+
+/* Link and quote previews use the available reading measure. */
+.amble-page .amble-reader a:is(.rs-link-card, .rs-quote) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  margin-block: 10px 14px;
+  text-decoration: none;
+}
+
+.amble-page .amble-reader
+  :is(.rs-link-card, .rs-quote) > .rs-inset,
+.amble-page .amble-reader .rs-unavailable {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 16px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.amble-page .amble-reader .rs-link-card .rs-preview-title {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 750;
+}
+
+.amble-page .amble-reader .rs-link-card .rs-words {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 450;
+}
+
+.amble-page .amble-reader .rs-link-card .rs-row {
+  gap: 6px 14px;
+}
+
+.amble-page .amble-reader .rs-link-card .rs-cta {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.amble-page .amble-reader .rs-quote-copy {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 450;
+}
+
+.amble-page .amble-reader .rs-source {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--amble-reader-edge);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.amble-page .amble-reader span.rs-source {
+  display: inline-block;
+}
+
+/*
+ * Inline formatting keeps the label and its explanation in one
+ * continuous sentence, including when the explanation wraps.
+ */
+.amble-page .amble-reader .rs-ai,
+.amble-page .amble-reader .rs-ai[role="img"] {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 26px;
+  margin: 0 0 8px;
+  padding: 3px 9px;
+  border: 1px solid #9aaea2;
+  border-radius: 6px;
+  background: #e5efe7;
+  color: #184b38;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.amble-page .amble-reader .rs-ai > :is(strong, span) {
+  display: inline;
+  color: inherit;
+  white-space: normal;
+}
+
+.amble-page .amble-reader .rs-ai > strong {
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.amble-page .amble-reader .rs-warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  margin-block: 10px 14px;
+  border: 1px solid #b7a477;
+  border-left: 4px solid #8e661b;
+  border-radius: 9px;
+  background: #f2eee2;
+  color: #493b21;
+}
+
+.amble-page .amble-reader .rs-warning > span {
+  flex: 1 1 180px;
+  color: #493b21;
+  font-weight: 650;
+}
+
+.amble-page .amble-reader .rs-context {
+  margin: 14px 0;
+  color: var(--amble-reader-ink);
+}
+
+.amble-page .amble-reader .rs-context .rs-inset {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid #a8bdb0;
+  border-left: 4px solid #276b50;
+  border-radius: 8px;
+  background: #ecf3ed;
+  color: #233c31;
+}
+
+.amble-page .amble-reader .amble-reader-scroll
+  .rs-context > .rs-inset.surface {
+  border-left: 4px solid #276b50;
+}
+
+.amble-page .amble-reader .rs-context p {
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+.amble-page .amble-reader .rs-context :is(textarea, input),
+.amble-page .amble-report textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid #7b9988;
+  background: #fffefb;
+  border-radius: 8px;
+  color: var(--amble-reader-ink);
+  font: inherit;
+}
+
+.amble-page .amble-reader .rs-context textarea,
+.amble-page .amble-report textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.amble-reader-image {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 38dvh;
+  object-fit: contain;
+  margin: 14px auto;
+  border-radius: 10px;
+  background: #e8eee9;
+}
+
+.amble-reader.is-expanded .amble-reader-image {
+  max-height: 65dvh;
+}
+
+.amble-reader-gallery {
+  margin-block: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.amble-reader-post :is(img, video, audio, iframe) {
+  max-width: 100%;
+}
+
+.amble-reader-post :is(video, audio) {
+  display: block;
+  width: 100%;
+  margin-block: 14px;
+}
+
+.amble-reader-post video {
+  max-height: 58dvh;
+  background: #102a20;
+  border-radius: 9px;
+}
+
+.amble-reader-document {
+  margin-right: 15px;
+}
+
+.amble-reader-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  border-top: 1px solid #d0dbd1;
+  margin-top: 14px;
+  padding-top: 5px;
+  font-size: 14px;
+}
+
+.amble-page .amble-engagement {
+  display: block;
+  min-width: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ccd8ce;
+}
+
+.amble-page .amble-engagement .rs-actions,
+.amble-page .amble-engagement .rs-action-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.amble-page .amble-engagement .rs-action-group {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.amble-page .amble-engagement .rs-action-group > span {
+  color: var(--amble-reader-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.amble-page .amble-engagement .rs-actions[data-variant="expanded"] {
+  align-items: flex-start;
+  gap: 14px 22px;
+}
+
+.amble-page .amble-reader :is(.rs-action, .rs-more-trigger) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  width: auto;
+  height: auto;
+  padding: 6px 10px;
+  background: linear-gradient(#fff, #edf1ec);
+  color: #244b39;
+  border: 1px solid #a9bbad;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.25;
+  box-shadow: inset 0 1px 0 white, 0 1px 1px rgb(25 48 36 / 10%);
+}
+
+.amble-page .amble-reader .rs-action[aria-pressed="true"] {
+  background: #dceee1;
+  border-color: #176642;
+  color: #0d4b32;
+  box-shadow: inset 0 0 0 1px #176642;
+}
+
+.amble-page .amble-reader .rs-action:disabled {
+  opacity: 1;
+  color: #46594e;
+  background: #e5ebe5;
+  cursor: wait;
+}
+
+.amble-page .amble-reader .rs-action-count {
+  color: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+
+.amble-page .amble-reader .rs-more-trigger svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+}
+
+.amble-page .amble-reader .rs-more-panel {
+  position: fixed;
+  z-index: 50;
+  min-width: min(220px, calc(100vw - 24px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  background: #fffef9;
+  color: var(--amble-reader-ink);
+  border: 1px solid #9eb4a4;
+  border-radius: 12px;
+  box-shadow: 0 12px 38px rgb(12 36 24 / 26%);
+}
+
+.amble-page .amble-reader .rs-more-panel .rs-actions {
+  display: grid;
+  gap: 5px;
+}
+
+.amble-page .amble-reader .rs-more-panel .rs-action {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.amble-reader-bottom {
+  border-top: 1px solid var(--amble-reader-rule);
+}
+
+.amble-reader-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+}
+
+.amble-reader-hint span:first-child:not(:only-child) {
+  color: #155439;
+  font-weight: 700;
+}
+
+.amble-page .amble-reader-bottom .amble-primary {
+  min-width: 106px;
+}
+
+.amble-page .amble-reader-error {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  margin-block: 8px;
+  padding: 13px 16px;
+  background: #fff0e9;
+  border: 1px solid #cd9e8e;
+  border-radius: 9px;
+  color: var(--amble-reader-danger);
+  line-height: 1.5;
+}
+
+.amble-reader-confirmation {
+  background: #e0efdf;
+  color: #164830;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.amble-reader-brief {
+  padding-left: 20px;
+  margin: 16px 0 0;
+}
+
+.amble-reader-brief li {
+  margin-bottom: 12px;
+}
+
+.amble-page .amble-reader-verdict {
+  margin: 18px 0 12px;
+  font-weight: 650;
+}
+
+.amble-page .amble-report {
+  padding: clamp(16px, 3vw, 26px);
+  overflow: auto;
+}
+
+.amble-report form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.amble-report label {
+  font-weight: 650;
+}
+
+.amble-page .amble-venue[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: min(1440px, calc(100% - 40px));
+  max-width: calc(100% - 40px);
+  height: calc(100dvh - 40px);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--amble-marble);
+}
+
+.amble-venue-bar {
+  padding: 12px 20px;
+}
+
+.amble-venue-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.amble-venue-title > span {
+  font-size: 26px;
+}
+
+.amble-venue-bar a {
+  font-size: 14px;
+  padding-inline: 8px;
+}
+
+.amble-venue-content {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  background: #f6f5ed;
+}
+
+.amble-page .amble-venue iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.amble-page .amble-venue iframe:focus-visible {
+  outline-offset: -4px;
+}
+
+.amble-venue-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 24px;
+  gap: 12px;
+  color: var(--amble-reader-ink);
+}
+
+.amble-venue-message strong {
+  font: 600 clamp(22px, 3vw, 32px)/1.25 Georgia, serif;
+  color: var(--amble-deep);
+}
+
+.amble-venue-message[role="alert"] strong {
+  color: var(--amble-reader-danger);
+}
+
+.amble-motion-controls {
+  margin-top: 20px;
+}
+
+.amble-page .amble-motion-controls [aria-pressed="true"] {
+  background: #dceee1;
+  border-color: #176642;
+  color: #0d4b32;
+}
+
+.amble-world[data-reduced-motion="true"] *,
+.amble-world[data-reduced-motion="true"] *::before,
+.amble-world[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amble-page *,
+  .amble-page *::before,
+  .amble-page *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 759px) {
+  .amble-page [data-testid="amble-dialogue-frame"].amble-reader[open] {
+    inset: auto 8px 8px !important;
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    max-height: calc(82dvh - 8px) !important;
+    padding: 0 !important;
+    margin: 0;
+    border-radius: 15px;
+  }
+
+  .amble-page [data-testid="amble-dialogue-frame"].amble-reader.is-expanded[open] {
+    inset: 6px !important;
+    width: calc(100% - 12px);
+    max-width: calc(100% - 12px);
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px) !important;
+  }
+
+  .amble-reader-top,
+  .amble-reader-bottom,
+  .amble-venue-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .amble-reader-top > div:first-child {
+    flex-basis: 100px;
+  }
+
+  .amble-page .amble-reader-top h2,
+  .amble-page .amble-venue-bar h2 {
+    font-size: 21px;
+  }
+
+  .amble-reader-top .amble-actions {
+    gap: 6px;
+  }
+
+  .amble-reader-top button {
+    padding-inline: 10px;
+  }
+
+  .amble-reader-scroll,
+  .amble-reader.is-expanded .amble-reader-scroll {
+    padding: 15px;
+  }
+
+  .amble-reader-hint {
+    font-size: 12px;
+    flex: 1 1 120px;
+  }
+
+  .amble-page .amble-reader :is(.rs-action, .rs-more-trigger) {
+    padding-inline: 8px;
+  }
+
+  .amble-page .amble-reader
+    :is(.rs-link-card, .rs-quote) > .rs-inset {
+    padding: 13px 14px;
+  }
+
+  .amble-page [data-testid="amble-mode-overlay"].amble-venue[open] {
+    inset: 0 !important;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .amble-venue-bar .amble-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-height: 460px) {
+  .amble-page [data-testid="amble-dialogue-frame"].amble-reader[open],
+  .amble-page [data-testid="amble-dialogue-frame"].amble-reader.is-expanded[open] {
+    inset: 4px !important;
+    width: calc(100% - 8px);
+    height: calc(100dvh - 8px);
+    max-height: calc(100dvh - 8px) !important;
+    margin: auto;
+    overflow: auto;
+  }
+
+  .amble-reader-top,
+  .amble-reader-bottom,
+  .amble-venue-bar {
+    padding-block: 7px;
+  }
+
+  .amble-reader-scroll {
+    min-height: 90px;
+  }
+
+  .amble-reader-eyebrow {
+    display: none;
+  }
+}
+
+/*
+ * Preserve keyboard shortcuts and the header's Close button.
+ * A touch reader only needs a footer when it contains an action.
+ */
+@media (pointer: coarse) {
+  .amble-page .amble-reader .amble-reader-hint {
+    display: none;
+  }
+
+  .amble-page .amble-reader .amble-reader-bottom {
+    justify-content: flex-end;
+  }
+
+  .amble-page .amble-reader .amble-reader-bottom:not(:has(> button)) {
+    display: none;
+  }
+
+  .amble-page .amble-reader
+    .amble-reader-scroll:has(+ .amble-reader-bottom:not(:has(> button))) {
+    border-end-start-radius: 14px;
+    border-end-end-radius: 14px;
+  }
+}
+
+@media (forced-colors: active) {
+  .amble-page .amble-reader,
+  .amble-page .amble-reader .rs-action,
+  .amble-page .amble-reader .rs-warning,
+  .amble-page .amble-venue {
+    border: 1px solid CanvasText;
+  }
+
+  .amble-page .amble-reader .rs-action[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    .surface:not(.icon-cap) > .depth {
+    display: none;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(.rs-inset, .rs-reply, .rs-source, .rs-ai) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .amble-page .amble-reader .amble-reader-scroll
+    :is(a.rs-source, .rs-cta) {
+    color: LinkText;
+  }
+
+  .amble-page .amble-reader-scroll:focus-visible {
+    outline-color: Highlight;
+  }
+}

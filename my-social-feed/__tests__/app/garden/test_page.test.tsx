@@ -18,15 +18,34 @@ beforeEach(() => {
 });
 
 describe("GardenPage", () => {
-  it("plants each post, and opens its tag when picked", async () => {
+  it("selects the first plant by default and keeps the reader open when picked", async () => {
     await act(async () => { render(<GardenPage />); });
     const plant = await screen.findByTestId("plant-1");
+    const otherPlant = screen.getByTestId("plant-2");
+
     expect(plant).toHaveAccessibleName(/bloom, planted by @user1/);
-    expect(screen.queryByTestId("plant-tag")).not.toBeInTheDocument();
+    expect(plant).toHaveAttribute("aria-pressed", "true");
+    expect(plant).toHaveAttribute("aria-controls", "garden-reader");
+    expect(otherPlant).toHaveAttribute("aria-pressed", "false");
+
+    const reader = screen.getByTestId("plant-tag");
+    expect(reader).toHaveAttribute("id", "garden-reader");
+    expect(within(reader).getByText("Tomatoes are in")).toBeInTheDocument();
+
     fireEvent.click(plant);
+    expect(plant).toHaveAttribute("aria-pressed", "true");
     expect(within(screen.getByTestId("plant-tag")).getByText("Tomatoes are in")).toBeInTheDocument();
+
+    fireEvent.click(otherPlant);
+    expect(plant).toHaveAttribute("aria-pressed", "false");
+    expect(otherPlant).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText("Tomatoes are in")).not.toBeInTheDocument();
+    expect(screen.queryByText("Hidden words")).not.toBeInTheDocument();
+
     fireEvent.click(plant);
-    expect(screen.queryByTestId("plant-tag")).not.toBeInTheDocument();
+    expect(plant).toHaveAttribute("aria-pressed", "true");
+    expect(otherPlant).toHaveAttribute("aria-pressed", "false");
+    expect(within(screen.getByTestId("plant-tag")).getByText("Tomatoes are in")).toBeInTheDocument();
   });
 
   it("keeps a warned post's words behind its cover, even in the plant's name", async () => {

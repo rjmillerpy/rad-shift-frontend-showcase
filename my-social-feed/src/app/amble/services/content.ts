@@ -1,36 +1,56 @@
-/**
- * INT-01 client — fetches content for an entity given an optional cursor.
- * Wraps the shared `ambleGet` client so this file only contains the URL
- * shape + Zod validation at the boundary (rule 5).
- *
- * The backend endpoint (GET /amble/content/{entity_id}) shipped in 1.4b,
- * and since 2026-11-25 Amble reads from it: `USE_STUB` is false. The stub
- * (content-stub.ts) stays for working on the town offline.
- */
 import {
   AmbleContentResponseSchema,
   type AmbleContentResponse,
 } from "../data/schema";
 import { ambleGet } from "../lib/api";
+import { assertReader, readerAccount } from "../systems/feedSlots";
 import { fetchStubContent } from "./content-stub";
 
 const ENDPOINT_BASE = "/amble/content";
 
-// An exported const rather than an env var so tests can see which branch
-// runs without process.env plumbing. Set true to work on the town offline.
 export const USE_STUB = false;
 
-/** Fetch the next slice of content for a given entity. `cursor` comes from
-    the previous response's `next_cursor` (null on the first request). */
+/**
+ * An explicit cursor identifies a replayable page. A cursorless request
+ * resumes and advances the server's saved reading position, so it gets
+ * exactly one HTTP attempt.
+ */
 export async function fetchEntityContent(
   entityId: string,
   cursor: string | null,
 ): Promise<AmbleContentResponse> {
-  if (USE_STUB) {
-    return fetchStubContent(entityId, cursor);
+  const explicitCursor = cursor || null;
+
+  if (USE_STUB) return fetchStubContent(entityId, explicitCursor);
+
+  const account = readerAccount();
+  assertReader(account);
+
+  const query = explicitCursor === null
+    ? ""
+    : `?cursor=${encodeURIComponent(explicitCursor)}`;
+
+  const data = await ambleGet<unknown>(
+    `${ENDPOINT_BASE}/${encodeURIComponent(entityId)}${query}`,
+    entityId,
+    {
+      account,
+      checkReader: () => assertReader(account),
+      replayable: explicitCursor !== null,
+    },
+  );
+
+  assertReader(account);
+
+  const parsed = AmbleContentResponseSchema.parse(data);
+
+  if (parsed.entity_id !== entityId) {
+    throw new Error("Content belongs to a different location.");
   }
-  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
-  const url = `${ENDPOINT_BASE}/${encodeURIComponent(entityId)}${query}`;
-  const raw = await ambleGet<unknown>(url, entityId);
-  return AmbleContentResponseSchema.parse(raw);
+
+  if (explicitCursor !== null && parsed.next_cursor === explicitCursor) {
+    throw new Error("The reading cursor did not advance.");
+  }
+
+  return parsed;
 }

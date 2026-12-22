@@ -62,10 +62,7 @@ export const MODE_OPEN_EVENT = "amble:openMode" as const;          // dialogue �
 export const INTERACT_HINT_LABEL = "Press E to interact";
 
 // ── Engagement (Phase 1.5, ENGAGE-01/02) ───────────────────────────────────
-// Fires from the dialogue-frame action bar whenever the player likes,
-// reposts, or saves the currently-visible post. The HUD listens for it to
-// bump the session engagement counter. Same custom-DOM-event pattern as
-// the interaction wiring above.
+// Retained for consumers of successful engagement events.
 export const AMBLE_ENGAGEMENT_EVENT = "amble:engagement" as const;
 
 // ── Entity-anchor debug rendering (removed once real sprites land) ─────────

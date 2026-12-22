@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import api from "@/lib/api";
 import { feedOf, makePost } from "../_feedModeKit";
 
@@ -39,6 +39,6 @@ describe("TarotPage", () => {
 
   it("says it's for fun", async () => {
     await act(async () => { render(<TarotPage />); });
-    expect(await screen.findByText(/For fun, not fortune\./)).toBeInTheDocument();
+    expect(await screen.findByText("Today's spread is drawn at random, just for fun.")).toBeVisible();
   });
 });

@@ -1,46 +1,40 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import AmbleShell from "./ui/AmbleShell";
-import { AUTH_TOKEN_STORAGE_KEY, LOGIN_REDIRECT_URL } from "./data/constants";
+import { LOGIN_REDIRECT_URL } from "./data/constants";
+import {
+  readerAccount,
+  resetReaderFeed,
+  subscribeToReader,
+} from "./systems/feedSlots";
+import "./amble.css";
+import "./reader.css";
 
-const PAGE_BG_COLOR = "#1a1a2e";
-
-type AuthState = "checking" | "authed" | "redirecting";
+const serverSnapshot = (): undefined => undefined;
 
 export default function AmblePage() {
   const router = useRouter();
-  const [state, setState] = useState<AuthState>("checking");
 
-  // Read localStorage directly on mount rather than depending on useAuth's
-  // async token load — otherwise the first render sees token === null and
-  // redirects before the shared hook has a chance to populate it.
+  const account = useSyncExternalStore<string | null | undefined>(
+    subscribeToReader,
+    readerAccount,
+    serverSnapshot,
+  );
+
   useEffect(() => {
-    const stored = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
-    if (stored === null) {
+    if (account === null) {
+      resetReaderFeed();
       router.replace(LOGIN_REDIRECT_URL);
-      setState("redirecting");
-      return;
     }
-    setState("authed");
-  }, [router]);
+  }, [account, router]);
 
-  // Render nothing while we're checking or redirecting so unauthed visitors
-  // never see a flash of the canvas host.
-  if (state !== "authed") return null;
+  if (!account) return null;
 
   return (
-    <div
-      data-testid="amble-page"
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: PAGE_BG_COLOR,
-      }}
-    >
-      <AmbleShell />
+    <div data-testid="amble-page" className="amble-page">
+      <AmbleShell key={account} />
     </div>
   );
 }

@@ -1,11 +1,16 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import api from "@/lib/api";
 
 jest.mock("@/lib/api", () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn(), patch: jest.fn(), interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } }, defaults: { baseURL: "", headers: { common: {} } } } }));
 const mockedApi = api as jest.Mocked<typeof api>;
 const mockPush = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockPush }),
+  usePathname: () => "/mosaic",
+}));
 jest.mock("next/link", () => ({ children, href, ...props }: any) => React.createElement("a", { href, ...props }, children));
 
 import MosaicPage from "@/app/mosaic/page";
@@ -21,15 +26,41 @@ const makePost = (id: number, text: string, overrides: any = {}) => ({
 const samplePosts = [
   makePost(1, "Short text post"),
   makePost(2, "Image post", { image_url: "https://img.com/pic.jpg" }),
-  makePost(3, "A".repeat(400)),  // Long text
+  makePost(3, "A".repeat(400)),
   makePost(4, "Video post", { video_url: "https://vid.com/v.mp4" }),
   makePost(5, "Audio post", { audio_url: "https://aud.com/a.mp3" }),
 ];
 
+const mosaicCss = readFileSync(
+  resolve(__dirname, "../../../src/app/mosaic/mosaic.module.css"),
+  "utf8",
+).replace(/\s+/g, "");
+
+let gridWidth = 1000;
+let widthSpy: jest.SpyInstance;
+
 beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
+  gridWidth = 1000;
+
+  // jsdom has no layout engine. Supply the measured width only for the grid.
+  const originalWidth = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    "clientWidth",
+  )!.get!;
+
+  widthSpy = jest.spyOn(Element.prototype, "clientWidth", "get")
+    .mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "mosaic-grid") return gridWidth;
+      return originalWidth.call(this);
+    });
+
   mockedApi.get.mockResolvedValue({ data: { posts: samplePosts, has_more: true } });
+});
+
+afterEach(() => {
+  widthSpy.mockRestore();
 });
 
 describe("MosaicPage", () => {
@@ -59,13 +90,16 @@ describe("MosaicPage", () => {
     });
   });
 
-  it("shows hover overlay with details", async () => {
+  it("shows the author and image-post text on hover", async () => {
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
+    const tile = await screen.findByTestId("tile-2");
 
-    fireEvent.mouseEnter(screen.getByTestId("tile-1"));
-    expect(screen.getByTestId("hover-1")).toBeInTheDocument();
-    expect(screen.getByText("user1")).toBeInTheDocument();
+    expect(within(tile).queryByText("Image post")).not.toBeInTheDocument();
+    fireEvent.mouseEnter(tile);
+
+    const hover = screen.getByTestId("hover-2");
+    expect(within(hover).getByText("@user2")).toBeInTheDocument();
+    expect(within(hover).getByText("Image post")).toBeInTheDocument();
   });
 
   it("hides hover on mouse leave", async () => {
@@ -92,17 +126,17 @@ describe("MosaicPage", () => {
   it("shows tabs for Discover and Following", async () => {
     await act(async () => { render(<MosaicPage />); });
     await waitFor(() => {
-      expect(screen.getByTestId("tab-algo")).toBeInTheDocument();
-      expect(screen.getByTestId("tab-following")).toBeInTheDocument();
+      expect(screen.getByText("Discover")).toBeInTheDocument();
+      expect(screen.getByText("Following")).toBeInTheDocument();
     });
   });
 
   it("switches to following tab", async () => {
     localStorage.setItem("token", "test-token");
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByTestId("tab-following")).toBeInTheDocument());
+    const following = await screen.findByText("Following");
 
-    await act(async () => { fireEvent.click(screen.getByTestId("tab-following")); });
+    await act(async () => { fireEvent.click(following); });
 
     expect(mockedApi.get).toHaveBeenCalledWith(
       expect.stringContaining("/posts/following"), expect.any(Object)
@@ -111,28 +145,28 @@ describe("MosaicPage", () => {
 
   it("shows load more button when has_more", async () => {
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByTestId("load-more")).toBeInTheDocument());
+    expect(await screen.findByRole("button", { name: /load more/i })).toBeInTheDocument();
   });
 
   it("hides load more when no more posts", async () => {
     mockedApi.get.mockResolvedValue({ data: { posts: samplePosts, has_more: false } });
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.queryByTestId("load-more")).not.toBeInTheDocument());
+    await screen.findByTestId("tile-1");
+    expect(screen.queryByRole("button", { name: /load more/i })).not.toBeInTheDocument();
   });
 
   it("shows video play indicator", async () => {
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => {
-      const videoTile = screen.getByTestId("tile-4");
-      expect(videoTile.querySelector("div[style*='border-left']")).toBeInTheDocument();
-    });
+    const videoTile = await screen.findByTestId("tile-4");
+    expect(within(videoTile).getByText("▶ Video")).toBeVisible();
   });
 
   it("shows multi-image count indicator", async () => {
     const multiImg = makePost(10, "Multi", { image_url: "https://img.com/1.jpg", image_urls: ["https://img.com/1.jpg", "https://img.com/2.jpg", "https://img.com/3.jpg"] });
     mockedApi.get.mockResolvedValue({ data: { posts: [multiImg], has_more: false } });
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByText("📷 3")).toBeInTheDocument());
+    const tile = await screen.findByTestId("tile-10");
+    expect(within(tile).getByText("3 photos")).toBeVisible();
   });
 
   it("shows empty state", async () => {
@@ -146,29 +180,59 @@ describe("MosaicPage", () => {
     await waitFor(() => expect(screen.getByText("Short text post")).toBeInTheDocument());
   });
 
-  it("shows engagement stats on hover", async () => {
+  it("shows engagement stats and reporting in the tile actions menu", async () => {
     await act(async () => { render(<MosaicPage />); });
-    await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
 
-    fireEvent.mouseEnter(screen.getByTestId("tile-1"));
-    expect(screen.getByText("❤️ 1")).toBeInTheDocument();
+    const trigger = await screen.findByRole("button", {
+      name: "More actions for @user1",
+    });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(trigger);
+
+    const menu = await screen.findByRole("group", { name: "More actions" });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    const like = within(menu).getByRole("button", { name: "Like" });
+    expect(like).toHaveTextContent(/Like\s*1$/);
+    expect(like).toHaveAttribute("aria-pressed", "false");
+
+    const laugh = within(menu).getByRole("button", { name: "Laugh" });
+    expect(laugh).toHaveTextContent(/Laugh\s*1$/);
+
+    expect(within(menu).getByRole("button", { name: "Report" })).toBeVisible();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("group", { name: "More actions" })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 
   describe("Honeycomb layout", () => {
-    it("applies hexagon clip-path to tiles", async () => {
+    it("applies hexagon clip-path to tile links and faces", async () => {
       await act(async () => { render(<MosaicPage />); });
-      await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
+      const tile = await screen.findByTestId("tile-1");
 
-      const tile = screen.getByTestId("tile-1");
-      expect(tile.style.clipPath).toContain("polygon(50%");
+      expect(tile.tagName).toBe("A");
+      expect(tile.firstElementChild).toBeInTheDocument();
+
+      // Jest's CSS module mapper does not apply the stylesheet to jsdom.
+      expect(mosaicCss).toMatch(
+        /\.tile\{[^}]*--hex:polygon\(50%1%,99%25\.5%,99%74\.5%,50%99%,1%74\.5%,1%25\.5%\)/,
+      );
+      expect(mosaicCss).toMatch(/\.grid\.tile\.link\{[^}]*clip-path:var\(--hex\)/);
+      expect(mosaicCss).toMatch(/\.face\{[^}]*clip-path:var\(--hex\)/);
     });
 
-    it("positions tiles absolutely within the grid", async () => {
+    it("positions tile wrappers absolutely within the grid", async () => {
       await act(async () => { render(<MosaicPage />); });
-      await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
+      const tile = await screen.findByTestId("tile-1");
+      const wrapper = tile.parentElement!;
 
-      const tile = screen.getByTestId("tile-1");
-      expect(tile.style.position).toBe("absolute");
+      expect(wrapper.parentElement).toBe(screen.getByTestId("mosaic-grid"));
+      expect(wrapper.style.left).toBe("0px");
+      expect(wrapper.style.top).toBe("0px");
+      expect(mosaicCss).toMatch(/\.tile\{[^}]*position:absolute/);
+      expect(mosaicCss).toMatch(/\.grid\{[^}]*position:relative/);
     });
 
     it("places first tile at origin", async () => {
@@ -181,17 +245,16 @@ describe("MosaicPage", () => {
     });
 
     it("offsets second-row tiles horizontally for interlocking", async () => {
-      // Need 6+ posts so post 6 lands in row 1 (row 0 has 5 tiles)
       const manyPosts = Array.from({ length: 9 }, (_, i) => makePost(i + 1, `Post ${i + 1}`));
       mockedApi.get.mockResolvedValue({ data: { posts: manyPosts, has_more: false } });
 
       await act(async () => { render(<MosaicPage />); });
       await waitFor(() => expect(screen.getByTestId("tile-6")).toBeInTheDocument());
 
-      // Post 6 is first in row 1 (odd row), should be offset by HEX_W/2 = 100
       const tile6 = screen.getByTestId("tile-6");
-      const x = parseInt(tile6.getAttribute("data-hex-x")!);
-      expect(x).toBe(100); // half of 200px hex width
+      const x = Number(tile6.getAttribute("data-hex-x"));
+      expect(x).toBe(100);
+      expect(tile6.parentElement!.style.left).toBe("100px");
     });
 
     it("overlaps rows vertically for honeycomb nesting", async () => {
@@ -199,34 +262,72 @@ describe("MosaicPage", () => {
       mockedApi.get.mockResolvedValue({ data: { posts: manyPosts, has_more: false } });
 
       await act(async () => { render(<MosaicPage />); });
-      await waitFor(() => expect(screen.getByTestId("tile-6")).toBeInTheDocument());
+      const tile6 = await screen.findByTestId("tile-6");
 
-      // Row 1 y should be 0.75 * HEX_H, not a full HEX_H away
-      const tile6 = screen.getByTestId("tile-6");
-      const y = parseInt(tile6.getAttribute("data-hex-y")!);
-      // HEX_H = 230, so row 1 top = 230 * 0.75 = 172.5
-      expect(y).toBeLessThan(230);
-      expect(y).toBeGreaterThan(100);
+      const height = Number.parseFloat(screen.getByTestId("tile-1").parentElement!.style.height);
+      const y = Number(tile6.getAttribute("data-hex-y"));
+
+      expect(height).toBeCloseTo(232);
+      expect(y).toBeCloseTo(height * 0.75);
+      expect(y).toBeLessThan(height);
+      expect(Number.parseFloat(tile6.parentElement!.style.top)).toBeCloseTo(y);
     });
 
-    it("tiles have uniform hex dimensions", async () => {
+    it("tiles have uniform dimensions derived from the measured grid width", async () => {
       await act(async () => { render(<MosaicPage />); });
-      await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
+      await screen.findByTestId("tile-1");
 
-      const tile = screen.getByTestId("tile-1");
-      expect(tile.style.width).toBe("200px");
-      expect(tile.style.height).toBe("230px");
+      for (const post of samplePosts) {
+        const wrapper = screen.getByTestId(`tile-${post.id}`).parentElement!;
+        expect(Number.parseFloat(wrapper.style.width)).toBeCloseTo(200);
+        expect(Number.parseFloat(wrapper.style.height)).toBeCloseTo(232);
+      }
     });
 
-    it("scales up hovered tile with higher z-index", async () => {
-      await act(async () => { render(<MosaicPage />); });
-      await waitFor(() => expect(screen.getByTestId("tile-1")).toBeInTheDocument());
+    it("uses two interlocking columns on a narrow grid", async () => {
+      gridWidth = 360;
 
-      const tile = screen.getByTestId("tile-1");
+      await act(async () => { render(<MosaicPage />); });
+
+      const first = await screen.findByTestId("tile-1");
+      const second = screen.getByTestId("tile-2");
+      const third = screen.getByTestId("tile-3");
+
+      expect(first.parentElement!.style.width).toBe("180px");
+      expect(first.parentElement!.style.height).toBe("230px");
+      expect(first).toHaveAttribute("data-hex-x", "0");
+      expect(second).toHaveAttribute("data-hex-x", "180");
+      expect(second).toHaveAttribute("data-hex-y", "0");
+      expect(third).toHaveAttribute("data-hex-x", "90");
+      expect(third).toHaveAttribute("data-hex-y", "172.5");
+    });
+
+    it("lifts hovered tiles and highlights keyboard-selected tiles", async () => {
+      await act(async () => { render(<MosaicPage />); });
+      const tile = await screen.findByTestId("tile-1");
+      const wrapper = tile.parentElement!;
+
+      expect(wrapper).toHaveAttribute("data-selected", "false");
+
       fireEvent.mouseEnter(tile);
-      expect(tile.style.transform).toBe("scale(1.08)");
-      expect(tile.style.filter).toContain("drop-shadow");
-      expect(tile.style.zIndex).toBe("10");
+      expect(screen.getByTestId("hover-1")).toBeInTheDocument();
+
+      expect(mosaicCss).toMatch(
+        /@media\(hover:hover\)\{\.tile:has\(\.link:hover\)\{[^}]*z-index:6/,
+      );
+      expect(mosaicCss).toMatch(
+        /\.tile:has\(\.link:hover\)\{[^}]*filter:drop-shadow\(/,
+      );
+      expect(mosaicCss).toMatch(
+        /\.tile:has\(\.link:hover\)\{[^}]*transform:translateY\(-4px\)/,
+      );
+
+      fireEvent.focus(tile);
+      expect(wrapper).toHaveAttribute("data-selected", "true");
+
+      fireEvent.focus(screen.getByTestId("tile-2"));
+      expect(wrapper).toHaveAttribute("data-selected", "false");
+      expect(screen.getByTestId("tile-2").parentElement).toHaveAttribute("data-selected", "true");
     });
 
     it("row 1 has fewer tiles than row 0 for staggered pattern", async () => {
@@ -236,18 +337,14 @@ describe("MosaicPage", () => {
       await act(async () => { render(<MosaicPage />); });
       await waitFor(() => expect(screen.getByTestId("tile-9")).toBeInTheDocument());
 
-      // Row 0: tiles 1-5 at y=0, Row 1: tiles 6-9 at y=172
-      // Verify tile 5 (last in row 0) and tile 6 (first in row 1) have different y
       const tile5y = parseInt(screen.getByTestId("tile-5").getAttribute("data-hex-y")!);
       const tile6y = parseInt(screen.getByTestId("tile-6").getAttribute("data-hex-y")!);
       expect(tile5y).toBe(0);
       expect(tile6y).toBeGreaterThan(0);
 
-      // Row 1 has 4 tiles (6,7,8,9), row 0 had 5 (1,2,3,4,5)
       const row1Tiles = [6, 7, 8, 9].map(id =>
         parseInt(screen.getByTestId(`tile-${id}`).getAttribute("data-hex-y")!)
       );
-      // All row 1 tiles should share the same y
       expect(new Set(row1Tiles).size).toBe(1);
     });
   });

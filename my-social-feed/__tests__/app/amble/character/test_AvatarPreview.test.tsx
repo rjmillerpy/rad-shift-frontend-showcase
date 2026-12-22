@@ -14,11 +14,18 @@ describe("AvatarPreview", () => {
     expect(canvas.height).toBe(PREVIEW_HEIGHT_PX);
   });
 
-  it("scales the CSS size by the scale prop", () => {
+  it("scales the responsive preview while preserving the canvas aspect ratio", () => {
     render(<AvatarPreview avatar={AVATAR} scale={3} />);
     const canvas = screen.getByTestId("amble-avatar-preview") as HTMLCanvasElement;
-    expect(canvas.style.width).toBe(`${PREVIEW_WIDTH_PX * 3}px`);
-    expect(canvas.style.height).toBe(`${PREVIEW_HEIGHT_PX * 3}px`);
+    const preview = canvas.parentElement!;
+
+    expect(preview).toHaveClass("amble-preview");
+    expect(preview.style.width).toBe(`${PREVIEW_WIDTH_PX * 3}px`);
+    expect(preview.style.maxWidth).toBe("100%");
+    expect(canvas.style.width).toBe("100%");
+    expect(canvas.style.height).toBe("auto");
+    expect(canvas.width).toBe(PREVIEW_WIDTH_PX);
+    expect(canvas.height).toBe(PREVIEW_HEIGHT_PX);
   });
 
   it("re-runs composition when the avatar prop changes", () => {

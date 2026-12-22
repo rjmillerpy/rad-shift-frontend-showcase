@@ -85,7 +85,7 @@ function applyTheme(theme: ThemeId): void {
 }
 
 function isGallery(): boolean {
-  return window.location.pathname.replace(/\/+$/, "") === "/design";
+  return /^\/design\/*$/.test(window.location.pathname);
 }
 
 export function SoftTouchProvider({ children }: { children: ReactNode }) {

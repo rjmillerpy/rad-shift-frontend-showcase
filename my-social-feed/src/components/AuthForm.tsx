@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import api from "@/lib/api";
 import { storeSignIn } from "@/lib/session";
+import { loginWithCode, type LoginResult } from "@/lib/twoStep";
 import { Well } from "@/components/softtouch/Well";
 import SocialButton from "@/components/social/SocialButton";
 import AccountFrame from "@/components/account/AccountFrame";
@@ -12,8 +13,11 @@ import PasswordField from "@/components/account/PasswordField";
 import Feedback from "@/components/account/Feedback";
 import useSubmission from "@/components/account/useSubmission";
 import {
+  accountError,
+  deletionNotice,
   safeRedirect,
   saveLoginNotice,
+  saveWelcomeNotice,
   SIGNUP_MESSAGE,
   takeLoginNotice,
   withRedirect,
@@ -32,12 +36,21 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const loginPath = withRedirect("/login", redirect);
   const birthHint = useId();
   const birthError = useId();
+  const codeHint = useId();
+  const [secondStepPass, setSecondStepPass] = useState("");
   const [dateError, setDateError] = useState("");
   const [notice, setNotice] = useState("");
+  const [deletion, setDeletion] = useState("");
+  const deleted = login ? params.get("deleted") : null;
   const [leaving, setLeaving] = useState(false);
   const submission = useSubmission();
   const disabled = submission.busy || leaving;
   const noticeRead = useRef(false);
+
+  useEffect(() => {
+    // Use the visitor’s local date without a server/client timezone mismatch.
+    setDeletion(deletionNotice(deleted));
+  }, [deleted]);
 
   useEffect(() => {
     if (!login || noticeRead.current) return;
@@ -45,6 +58,46 @@ export default function AuthForm({ mode }: AuthFormProps) {
     const message = takeLoginNotice();
     if (message) setNotice(message);
   }, [login]);
+
+  function finishLogin(result: LoginResult) {
+    storeSignIn(result.access_token, result.email_verified !== false);
+    saveWelcomeNotice(result.deletion_cancelled === true);
+    setLeaving(true);
+    router.push(redirect ?? "/");
+  }
+
+  function returnToPassword() {
+    setSecondStepPass("");
+    submission.setError("");
+    submission.setSuccess("");
+  }
+
+  function submitCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || !secondStepPass) return;
+
+    const form = event.currentTarget;
+    const code = String(new FormData(form).get("code") ?? "").trim();
+
+    if (!code) {
+      submission.setError("Enter a code from your app or a backup code.");
+      form.querySelector("input")?.focus();
+      return;
+    }
+
+    void submission.run(async () => {
+      try {
+        const result = await loginWithCode(secondStepPass, code);
+        finishLogin(result);
+      } catch (reason: unknown) {
+        const message = accountError(reason, "");
+        if (message.startsWith("That took too long")) {
+          setSecondStepPass("");
+        }
+        throw reason;
+      }
+    }, "We couldn’t check your code. Please try again.");
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,16 +141,15 @@ export default function AuthForm({ mode }: AuthFormProps) {
     }
 
     void submission.run(async () => {
-      const response = await api.post(login ? "/auth/login" : "/auth/signup", body);
-
       if (login) {
-        storeSignIn(
-          response.data.access_token,
-          response.data.email_verified !== false,
-        );
-        setLeaving(true);
-        router.push(redirect ?? "/");
+        const { data } = await api.post<LoginResult>("/auth/login", body);
+        if (data.second_step_pass) {
+          setSecondStepPass(data.second_step_pass);
+          return;
+        }
+        finishLogin(data);
       } else {
+        await api.post("/auth/signup", body);
         submission.setSuccess(SIGNUP_MESSAGE);
         saveLoginNotice("signup");
         setLeaving(true);
@@ -108,9 +160,68 @@ export default function AuthForm({ mode }: AuthFormProps) {
       : "Signup failed. Try a different username or email.");
   }
 
+  if (login && secondStepPass) {
+    return (
+      <AccountFrame title="Enter your code" entrance>
+        <p>Open your authenticator app and enter the 6-digit code for RadShift.</p>
+        <form
+          key="code"
+          className="rs-stack rs-access-form rs-account-data"
+          onSubmit={submitCode}
+          noValidate
+        >
+          <div className="rs-access-field">
+            <Well
+              label="Code"
+              name="code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby={codeHint}
+              autoFocus
+              required
+              disabled={disabled}
+            />
+            <p className="rs-small" id={codeHint}>
+              Lost your phone? Enter one of your backup codes instead.
+            </p>
+          </div>
+          <Feedback error={submission.error} />
+          <SocialButton
+            type="submit"
+            treatment="pill"
+            className="rs-access-submit"
+            disabled={disabled}
+            aria-busy={disabled}
+          >
+            Continue
+          </SocialButton>
+          <SocialButton
+            type="button"
+            disabled={disabled}
+            onClick={returnToPassword}
+          >
+            Use a different account
+          </SocialButton>
+          {submission.busy && (
+            <span className="sr" role="status">Checking your code…</span>
+          )}
+        </form>
+      </AccountFrame>
+    );
+  }
+
   return (
     <AccountFrame title={title} entrance>
-      {notice && <Feedback success={notice} />}
+      {deletion ? (
+        <p className="rs-access-deletion-notice" role="status">
+          {deletion}
+        </p>
+      ) : (
+        notice && <Feedback success={notice} />
+      )}
       <form className="rs-stack rs-access-form" onSubmit={submit} noValidate>
         <Well
           label="Username"

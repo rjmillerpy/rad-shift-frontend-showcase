@@ -9,7 +9,7 @@ const INLINE = new Set(["a", "abbr", "b", "em", "i", "mark", "s", "small", "span
 const REFERENCE_HEADING = /^(?:references|sources|bibliography|works cited|citations|further reading|footnotes|endnotes)\s*:?$/i;
 
 // [^<>] and the quote marks excluded inside each pair keep these linear on hostile text.
-const TAG = /<(\/?)([a-z][a-z0-9]*)[^<>]*>/gi;
+const TAG = /<(\/?)([a-z][a-z0-9]*)(?:[^a-z0-9<>][^<>]*)?>/gi;
 const DOUBLE_QUOTED = /(?<![^\s([\u2014\u2013-])["\u201c][^"\u201c\u201d\n]{1,1000}["\u201d](?![a-z])/gi;
 const SINGLE_QUOTED = /(?<![^\s([\u2014\u2013-])\u2018(?:[^\u2018\u2019\n]|\u2019(?=[a-z])){1,1000}\u2019(?![a-z])/gi;
 // Stands in for a quotation, so the words around it don't join into a phrase.

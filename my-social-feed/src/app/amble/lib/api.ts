@@ -1,9 +1,3 @@
-/**
- * Thin wrapper around the shared axios client for Amble endpoints (rules
- * 9, 14, 34, 36, 40, 41, 67). Adds explicit timeouts, bounded retries on
- * idempotent verbs, and a domain error type so callers can react without
- * poking at low-level HTTP status codes.
- */
 import type { AxiosError, AxiosRequestConfig } from "axios";
 import api from "@/lib/api";
 import {
@@ -25,6 +19,7 @@ export type AmbleApiErrorCode =
 export class AmbleApiError extends Error {
   readonly code: AmbleApiErrorCode;
   readonly entityId?: string;
+
   constructor(code: AmbleApiErrorCode, message: string, entityId?: string) {
     super(message);
     this.name = "AmbleApiError";
@@ -53,13 +48,18 @@ const NON_RETRYABLE_CODES = new Set<AmbleApiErrorCode>([
 ]);
 
 function classifyError(cause: unknown, entityId?: string): AmbleApiError {
+  if (cause instanceof AmbleApiError) return cause;
+
   const err = cause as AxiosError | undefined;
-  if (err?.code === "ECONNABORTED") {
+
+  if (err?.code === "ECONNABORTED" || err?.code === "ETIMEDOUT") {
     return new AmbleApiError("timeout", "Request timed out", entityId);
   }
+
   if (!err?.response) {
     return new AmbleApiError("network", "Network error", entityId);
   }
+
   const code = HTTP_STATUS_TO_CODE[err.response.status] ?? "unknown";
   return new AmbleApiError(code, `HTTP ${err.response.status}`, entityId);
 }
@@ -73,38 +73,65 @@ async function withRetry<T>(
   operation: () => Promise<T>,
   maxAttempts: number,
   entityId?: string,
+  checkReader?: () => void,
 ): Promise<T> {
   let lastCause: unknown = null;
+
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    checkReader?.();
+
     try {
       return await operation();
     } catch (cause) {
+      checkReader?.();
       lastCause = cause;
+
       const classified = classifyError(cause, entityId);
       if (NON_RETRYABLE_CODES.has(classified.code)) throw classified;
+
       if (attempt < maxAttempts - 1) await backoffDelay(attempt);
     }
   }
+
   throw classifyError(lastCause, entityId);
 }
 
 const REQUEST_CONFIG: AxiosRequestConfig = { timeout: API_TIMEOUT_MS };
 
-/** GET is idempotent — safe to retry. */
-export async function ambleGet<T>(url: string, entityId?: string): Promise<T> {
+type ReaderGetOptions = {
+  account: string;
+  checkReader: () => void;
+  replayable: boolean;
+};
+
+export async function ambleGet<T>(
+  url: string,
+  entityId?: string,
+  reader?: ReaderGetOptions,
+): Promise<T> {
+  const config = reader
+    ? { ...REQUEST_CONFIG, seenAccount: reader.account }
+    : REQUEST_CONFIG;
+
+  const attempts = reader && !reader.replayable ? 1 : API_RETRY_COUNT;
+
   try {
-    return await withRetry(
-      () => api.get<T>(url, REQUEST_CONFIG).then((r) => r.data),
-      API_RETRY_COUNT,
+    const data = await withRetry(
+      () => api.get<T>(url, config).then((response) => response.data),
+      attempts,
       entityId,
+      reader?.checkReader,
     );
+
+    reader?.checkReader();
+    return data;
   } catch (cause) {
-    console.error("Amble GET failed", { url, entityId, cause });
-    throw cause instanceof AmbleApiError ? cause : classifyError(cause, entityId);
+    reader?.checkReader();
+    console.error("Amble GET failed", { entityId, cause });
+    throw classifyError(cause, entityId);
   }
 }
 
-/** PUT is idempotent — safe to retry. */
 export async function amblePut<T>(url: string, body: unknown): Promise<T> {
   try {
     return await withRetry(
@@ -113,11 +140,10 @@ export async function amblePut<T>(url: string, body: unknown): Promise<T> {
     );
   } catch (cause) {
     console.error("Amble PUT failed", { url, cause });
-    throw cause instanceof AmbleApiError ? cause : classifyError(cause);
+    throw classifyError(cause);
   }
 }
 
-/** POST is NOT retried — the caller decides idempotency. */
 export async function amblePost<T>(
   url: string,
   body: unknown,

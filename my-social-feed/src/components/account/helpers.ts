@@ -43,6 +43,47 @@ export const RESET_MESSAGE =
   "Your password has been reset. You’ve been signed out on every device. Log in with your new password.";
 
 const NOTICE_KEY = "radshift_login_notice";
+const WELCOME_KEY = "radshift_deletion_cancelled";
+
+export const WELCOME_MESSAGE =
+  "Welcome back. Your account won't be deleted.";
+
+export function deletionNotice(value: string | null): string {
+  if (!value || !/^\d+$/.test(value)) return "";
+
+  const seconds = Number(value);
+  if (!Number.isSafeInteger(seconds) || seconds <= 0) return "";
+
+  const date = new Date(seconds * 1000);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const written = date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return `Your account will be deleted on ${written}. Sign in before then to keep it.`;
+}
+
+export function saveWelcomeNotice(cancelled: boolean): void {
+  try {
+    if (cancelled) sessionStorage.setItem(WELCOME_KEY, "1");
+    else sessionStorage.removeItem(WELCOME_KEY);
+  } catch {
+    // Storage restrictions must not prevent sign-in.
+  }
+}
+
+export function takeWelcomeNotice(): string {
+  try {
+    const pending = sessionStorage.getItem(WELCOME_KEY);
+    sessionStorage.removeItem(WELCOME_KEY);
+    return pending === "1" ? WELCOME_MESSAGE : "";
+  } catch {
+    return "";
+  }
+}
 
 export function saveLoginNotice(notice: "signup" | "reset"): void {
   try {

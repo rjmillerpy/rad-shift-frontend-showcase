@@ -37,6 +37,8 @@ export interface Badge {
 
 export interface Profile {
   username: string;
+  /** This account's posts are made by a program. */
+  automated?: boolean;
   bio?: string;
   profile_picture_url?: string;
   banner_url?: string | null;

@@ -1,0 +1,884 @@
+.amble-page {
+  --amble-ink: #233b34;
+  --amble-muted: #52635d;
+  --amble-green: #116146;
+  --amble-deep: #0c4936;
+  --amble-edge: #b4bcb3;
+  --amble-paper: #faf9f3;
+  --amble-marble:
+    linear-gradient(
+      116deg,
+      transparent 18%,
+      rgb(151 168 157 / 8%) 18.3%,
+      transparent 19%,
+      transparent 58%,
+      rgb(145 163 155 / 9%) 58.3%,
+      transparent 59%
+    ),
+    linear-gradient(
+      24deg,
+      transparent 32%,
+      rgb(255 255 255 / 65%) 33%,
+      transparent 35%
+    ),
+    linear-gradient(145deg, #faf9f4, #e5e9e2 57%, #f5f3ed);
+
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(8px, 2.5vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 15%, #354b43, transparent 72%),
+    #172b26;
+  color: var(--amble-ink);
+  font: 15px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.amble-page,
+.amble-page *,
+.amble-page *::before,
+.amble-page *::after {
+  box-sizing: border-box;
+}
+
+.amble-page h1,
+.amble-page h2,
+.amble-page h3,
+.amble-page p,
+.amble-page figure {
+  margin: 0;
+}
+
+.amble-page h1,
+.amble-page h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--amble-deep);
+}
+
+.amble-page h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -0.04em;
+}
+
+.amble-page h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  margin-bottom: 8px;
+}
+
+.amble-page h3 {
+  font-size: 17px;
+}
+
+.amble-page button,
+.amble-page input {
+  font: inherit;
+}
+
+.amble-page :is(button, input, a, canvas, [tabindex]):focus-visible {
+  outline: 3px solid #126ac1;
+  outline-offset: 3px;
+}
+
+.amble-page button {
+  min-height: 39px;
+  padding: 8px 14px;
+  border: 1px solid #b4bcb3;
+  border-radius: 8px;
+  background: linear-gradient(#fffefb, #e5e9e3);
+  color: var(--amble-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 0 #b5bfb5,
+    0 3px 5px rgb(26 53 39 / 9%);
+  cursor: pointer;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.amble-page button:hover:not(:disabled) {
+  border-color: #668b7a;
+  filter: brightness(1.035);
+}
+
+.amble-page button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgb(24 46 36 / 15%);
+}
+
+.amble-page button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.amble-page button.amble-primary {
+  background: linear-gradient(#217b59, #105a42);
+  color: white;
+  border-color: #104f3c;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    0 2px 0 #083f2e,
+    0 3px 5px rgb(26 53 39 / 15%);
+}
+
+.amble-surface,
+.amble-panel {
+  min-width: 0;
+  color: var(--amble-ink);
+  border: 1px solid #c5ccc2;
+  border-radius: 20px;
+  background: var(--amble-marble);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 90%),
+    inset 0 -2px 0 #d1d7cc,
+    0 5px 0 #a6b3a8,
+    0 22px 60px rgb(0 0 0 / 27%);
+}
+
+.amble-world {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1002px);
+  padding: clamp(10px, 1.7vw, 20px);
+  gap: 12px;
+}
+
+.amble-header {
+  order: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 2px 4px 4px;
+}
+
+.amble-brand {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 17px;
+  align-items: center;
+}
+
+.amble-brand h1 {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.amble-back {
+  grid-column: 1 / -1;
+  color: #285d49;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 0;
+  justify-self: start;
+}
+
+.amble-back:hover {
+  text-decoration: underline;
+}
+
+.amble-location {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  color: #405c50;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.amble-location span {
+  color: var(--amble-green);
+  font-size: 11px;
+}
+
+.amble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.amble-route,
+.amble-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 15px;
+  border: 1px solid #a7c1ad;
+  border-radius: 10px;
+  background: #e3f0e5;
+  color: #1e4a36;
+  font-size: 14px;
+}
+
+.amble-route {
+  order: 2;
+}
+
+.amble-route > div,
+.amble-welcome > p {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.amble-playfield {
+  order: 3;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  border-radius: 9px;
+  background: #2b443b;
+  box-shadow:
+    0 0 0 3px #47645a,
+    0 0 0 5px #c8d4c8,
+    inset 0 2px 7px rgb(0 0 0 / 28%);
+}
+
+.amble-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  background: #f4efe4;
+  border-radius: 8px;
+  isolation: isolate;
+}
+
+/* Phaser supplies intrinsic dimensions. Preserve the full 3:2 viewport. */
+.amble-canvas > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  margin: 0 !important;
+  border-radius: inherit;
+  object-fit: contain;
+  touch-action: pan-y;
+}
+
+.amble-canvas > canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.amble-canvas-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  background: #f4efe4;
+  border-radius: inherit;
+  z-index: 2;
+}
+
+.amble-debug {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+}
+
+.amble-prompt-slot {
+  order: 4;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.amble-prompt {
+  border: 1px solid #0a4433;
+  background: #163f33;
+  color: #fff6d5;
+  border-radius: 8px;
+  padding: 7px 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 15%);
+}
+
+.amble-welcome {
+  order: 5;
+}
+
+.amble-footer {
+  order: 6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  color: var(--amble-muted);
+  font-size: 12px;
+}
+
+.amble-mobile-entry {
+  display: none;
+}
+
+.amble-entry {
+  width: min(100%, 460px);
+  padding: clamp(20px, 5vw, 44px);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.amble-entry .amble-actions {
+  justify-content: center;
+}
+
+.amble-entry-brand {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.2em;
+  color: var(--amble-green);
+}
+
+.amble-status {
+  color: #f3f7ed;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.amble-muted {
+  color: var(--amble-muted);
+  font-size: 13px;
+}
+
+.amble-error-text {
+  color: #9b2424;
+}
+
+.amble-panel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(14px, 2.5vw, 26px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+
+.amble-panel-wide {
+  width: min(1000px, calc(100% - 24px));
+}
+
+.amble-panel::backdrop {
+  background: rgb(10 25 22 / 68%);
+  backdrop-filter: blur(3px);
+}
+
+.amble-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #bcc8bd;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amble-muted);
+}
+
+.amble-controls {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.8fr) 1.5fr;
+  gap: 12px;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.amble-controls dt {
+  font-weight: 700;
+}
+
+.amble-controls dd {
+  margin: 0;
+}
+
+.amble-creator {
+  min-width: 0;
+}
+
+.amble-creator-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.85fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 22px 0;
+}
+
+.amble-half {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+.amble-half h3 {
+  padding-bottom: 8px;
+  border-bottom: 2px solid #b7cebf;
+  color: var(--amble-deep);
+}
+
+.amble-attribute {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.amble-attribute legend {
+  color: #385448;
+  font-weight: 650;
+  font-size: 13px;
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.amble-attribute > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.amble-page button.amble-swatch {
+  min-height: 35px;
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.amble-page button.amble-swatch[aria-pressed="true"] {
+  background: #e1f2e7;
+  border-color: #16734e;
+  box-shadow: inset 0 0 0 1px #16734e;
+  color: #104c35;
+  font-weight: 700;
+}
+
+.amble-swatch-color {
+  flex: 0 0 15px;
+  height: 15px;
+  border: 1px solid rgb(0 0 0 / 18%);
+  border-radius: 4px;
+}
+
+.amble-preview-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.amble-preview-column .amble-actions,
+.amble-creator-actions {
+  justify-content: center;
+}
+
+.amble-preview-column button {
+  font-size: 12px;
+}
+
+.amble-preview {
+  position: relative;
+  min-width: 0;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgb(65 105 76 / 17%), transparent 42%),
+    #e6eee0;
+  border: 1px solid #b3c8b8;
+  box-shadow: inset 0 2px 5px rgb(25 50 28 / 12%);
+  border-radius: 12px;
+}
+
+.amble-creator .amble-preview::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  bottom: 4%;
+  border-left: 1px dashed rgb(255 255 255 / 75%);
+  pointer-events: none;
+}
+
+.amble-creator-actions {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #c0cbbf;
+}
+
+.amble-directory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  margin-top: 18px;
+  min-width: 0;
+}
+
+.amble-map-figure {
+  min-width: 0;
+}
+
+.amble-map-figure svg {
+  width: 100%;
+  max-height: 54vh;
+  display: block;
+  border: 1px solid #a7b9a8;
+  border-radius: 12px;
+  background: #dbe8cc;
+}
+
+.amble-map-labels {
+  fill: #253d32;
+  font-family: system-ui, sans-serif;
+  font-size: 2.5px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #eef3dc;
+  stroke-width: 0.65px;
+  stroke-linejoin: round;
+}
+
+.amble-map-figure figcaption {
+  margin: 10px 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.amble-you-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #b42658;
+  margin-right: 5px;
+  box-shadow: 0 0 0 2px white, 0 0 0 3px #57695f;
+}
+
+.amble-directory-list {
+  min-width: 0;
+}
+
+.amble-directory-list label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.amble-directory-list input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: #fffefb;
+  color: #203b30;
+  border: 1px solid #98ad9f;
+  border-radius: 8px;
+  box-shadow: inset 0 2px 4px rgb(32 63 41 / 8%);
+  font-size: 16px;
+}
+
+.amble-directory-list > p {
+  margin-top: 10px;
+}
+
+.amble-directory-list ul {
+  margin: 10px 0 0;
+  padding: 3px 6px 6px 3px;
+  list-style: none;
+  max-height: 49vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.amble-directory-list li {
+  display: grid;
+  gap: 4px;
+  padding: 13px;
+  margin-bottom: 10px;
+  background: rgb(255 255 252 / 77%);
+  border-radius: 10px;
+  border: 1px solid #c7d1c6;
+  font-size: 14px;
+}
+
+.amble-directory-list li.is-destination {
+  border-color: var(--amble-green);
+  box-shadow: inset 0 0 0 1px var(--amble-green);
+}
+
+.amble-directory-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.amble-map-number {
+  flex: 0 0 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--amble-green);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.amble-directory-list .amble-actions {
+  margin-top: 7px;
+}
+
+.amble-directory-list button {
+  font-size: 13px;
+  padding-inline: 11px;
+}
+
+.amble-page [data-testid="amble-dialogue-frame"] button {
+  min-height: 32px;
+}
+
+.amble-page [data-testid="amble-engagement-bar"] {
+  flex-wrap: wrap;
+}
+
+.amble-page [data-testid="amble-mode-overlay"] {
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.amble-page [data-testid="amble-mode-overlay"] > div {
+  flex-wrap: wrap;
+}
+
+.amble-page [data-testid="amble-mode-frame"] {
+  min-height: 0;
+  min-width: 0;
+}
+
+@media (max-width: 759px) {
+  .amble-page {
+    align-items: flex-start;
+    padding: 8px;
+  }
+
+  .amble-world {
+    border-radius: 14px;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .amble-brand {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .amble-brand h1 {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .amble-location {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .amble-header {
+    gap: 12px;
+    padding: 0;
+  }
+
+  .amble-header nav {
+    width: 100%;
+  }
+
+  .amble-header nav button {
+    flex: 1 1 auto;
+    padding-inline: 9px;
+  }
+
+  .amble-page button {
+    min-height: 44px;
+  }
+
+  .amble-mobile-entry {
+    order: 1;
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    background: #ddebe0;
+    border: 1px solid #aec5b4;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #345745;
+  }
+
+  .amble-mobile-entry button {
+    width: 100%;
+  }
+
+  .amble-footer {
+    display: none;
+  }
+
+  .amble-prompt-slot {
+    min-height: 0;
+  }
+
+  .amble-prompt-slot:empty {
+    display: none;
+  }
+
+  .amble-prompt {
+    width: 100%;
+    padding: 9px;
+    font-size: 13px;
+  }
+
+  .amble-panel {
+    padding: 14px;
+    border-radius: 14px;
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .amble-creator-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .amble-preview-column {
+    order: -1;
+    width: 100%;
+  }
+
+  .amble-preview-column .amble-preview {
+    max-width: 150px !important;
+  }
+
+  .amble-half {
+    width: 100%;
+  }
+
+  .amble-page button.amble-swatch {
+    min-height: 40px;
+  }
+
+  .amble-directory-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .amble-directory-list {
+    order: -1;
+  }
+
+  .amble-directory-list ul {
+    max-height: 45dvh;
+  }
+
+  .amble-directory-list .amble-actions button {
+    flex: 1 1 115px;
+  }
+
+  .amble-map-figure svg {
+    max-height: 46dvh;
+  }
+
+  .amble-page [data-testid="amble-dialogue-frame"] {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    max-height: 78dvh !important;
+    padding: 14px !important;
+  }
+
+  .amble-page [data-testid="amble-mode-overlay"] {
+    position: fixed !important;
+    inset: 0 !important;
+    border-radius: 0;
+    height: 100dvh;
+    width: 100%;
+  }
+
+  .amble-page [data-testid="amble-mode-overlay"] > div {
+    gap: 6px !important;
+    padding: 8px !important;
+  }
+
+  .amble-page [data-testid="amble-mode-overlay"] a {
+    margin-left: 0 !important;
+  }
+
+  .amble-page [data-testid="amble-mode-close"] {
+    margin-left: auto !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .amble-world {
+    padding: 10px;
+  }
+
+  .amble-page button {
+    font-size: 13px;
+  }
+
+  .amble-creator-actions button {
+    flex: 1 1 100px;
+  }
+
+  .amble-controls {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .amble-controls dd {
+    margin-bottom: 10px;
+  }
+}

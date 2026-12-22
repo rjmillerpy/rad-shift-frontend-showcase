@@ -98,13 +98,13 @@ export default function RadioPage() {
             </button>
             <button type="button" aria-label="Next post" onClick={next} style={CONTROL}>⏭</button>
           </div>
-          <section data-testid="now-playing" aria-label="Now playing" style={{ background: "#241c16", border: `1px solid ${THEME.border}`, borderRadius: 14, padding: 18 }}>
+          <section data-post-surface="dark" data-testid="now-playing" aria-label="Now playing" style={{ background: "#241c16", border: `1px solid ${THEME.border}`, borderRadius: 14, padding: 18 }}>
             <div style={{ fontSize: 12, letterSpacing: 2, color: AMBER, marginBottom: 6 }}>{playing ? "● ON AIR" : "NOW PLAYING"}</div>
-            <SafePost post={current} index={index} interactions={interactions} coverBackground="#33281f">
+            <SafePost post={current} index={index} interactions={interactions} variant="standard" coverBackground="#33281f">
               <p style={{ margin: "0 0 8px", fontSize: 17, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{current.text}</p>
               {current.audio_url && <audio ref={audioRef} src={current.audio_url} controls preload="none" style={{ width: "100%" }} />}
-              <div style={{ fontSize: 13, color: THEME.muted }}>
-                <Link href={`/profile/${current.username}`} style={{ color: THEME.muted }}>@{current.username}</Link>
+              <div className="rs-post-byline" style={{ fontSize: 13 }}>
+                <Link href={`/profile/${current.username}`} style={{ color: "inherit" }}>@{current.username}</Link>
               </div>
             </SafePost>
           </section>

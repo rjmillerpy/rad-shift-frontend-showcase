@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import PostActions from "@/components/PostActions";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import AutomatedBadge from "@/components/AutomatedBadge";
 import { postActionState } from "@/components/postActionState";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { proxyIfNeeded } from "@/lib/utils";
@@ -25,6 +26,7 @@ export default function SharedPost({ post: shared }: Readonly<{ post: Post }>) {
     <div id={`post-${post.id}`} style={{ ...card, color: "#111", textAlign: "left", maxWidth: 420 }}>
       <Link href={`/profile/${encodeURIComponent(post.username)}`} style={{ fontWeight: 700, color: "#0056b3" }}>{post.username}</Link>
       <AiLabelBadge label={post.ai_label} />
+      <AutomatedBadge automated={post.automated} />
       {covered ? (
         <p>
           Content warning: {post.content_warning}{" "}

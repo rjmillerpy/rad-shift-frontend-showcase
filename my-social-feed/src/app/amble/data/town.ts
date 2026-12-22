@@ -6,7 +6,7 @@
  * Built from the same helpers as any map, so every engine path (collision,
  * interiors, dialogue, roaming NPCs) runs on it.
  */
-import type { InteriorMap, MapManifest } from "./schema";
+import type { InteriorMap, MapManifest, TilePosition } from "./schema";
 import { TILE_IDS, TILE_SIZE_PX } from "./tileset";
 import { deriveCollisionFromGround, fillRect, finalizeLayers, makeGrid } from "./maps/mapBuilder";
 import { assembleInterior, walledRoom } from "./maps/interiors/interiorBuilder";
@@ -119,8 +119,22 @@ const VENUES: ReadonlyArray<Venue> = [
   { entityId: "garden-bed", mode: "garden", speaker: "Garden bed", line: "A raised bed with hand-lettered tags.", action: "Walk the bed" },
 ];
 
+function streetAt({ tileX: x, tileY: y }: TilePosition): string {
+  if (x <= 15 && y >= 18) return "Pond Walk";
+  return Math.abs(x - 19.5) < Math.abs(y - 14.5)
+    ? "Cross Street"
+    : "Main Street";
+}
+
 export const TOWN: Town = {
   map: buildMap(),
+  arrival: { tileX: 26, tileY: 13 },
+  fountain: null,
+  mapLabels: [
+    { x: 2, y: 16, text: "Main St" },
+    { x: 5, y: 27, text: "Pond" },
+  ],
+  streetAt,
   // The grass round the pond, south-west of the crossing.
   parkBounds: { minCol: 2, maxCol: 15, minRow: 18, maxRow: 28 },
   interiors: interiorsById([buildCafe(), buildCafeLoft()]),

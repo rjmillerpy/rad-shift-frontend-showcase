@@ -1,5 +1,6 @@
 "use client";
-import React, { useMemo, useState } from "react";
+
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import ModeShell, { type ModeTheme } from "@/components/feedMode/ModeShell";
 import SafePost from "@/components/feedMode/SafePost";
@@ -8,18 +9,40 @@ import { useFeed, type FeedTab } from "@/hooks/useFeed";
 import { usePostInteractions } from "@/hooks/usePostInteractions";
 import { PAGE_SIZE } from "@/lib/constants";
 import { DRAW_FROM, drawSpread, type TarotCard } from "./spread";
+import styles from "./tarot.module.css";
 
-const GOLD = "#d8b45a";
 const THEME: ModeTheme = {
-  background: "#1b1030", text: "#f1e8ff", muted: "#b9a6d8", border: "#4b3474",
-  activeBackground: GOLD, activeText: "#1b1030", font: "Georgia, serif",
-};
-const CARD: React.CSSProperties = {
-  flex: "1 1 220px", maxWidth: 320, minHeight: 380, borderRadius: 14, border: `2px solid ${GOLD}`,
-  padding: 18, boxSizing: "border-box", display: "flex", flexDirection: "column",
+  background: "#1b1030",
+  text: "#f1e8ff",
+  muted: "#d0bfe8",
+  border: "#4b3474",
+  activeBackground: "#d8b45a",
+  activeText: "#1b1030",
+  font: "Georgia, serif",
 };
 
-/** The feed as a daily three-card tarot spread (product roadmap Phase 5). */
+function CardBack({ position }: { position: TarotCard["position"] }) {
+  return (
+    <>
+      <span className={styles.border} aria-hidden="true" />
+      <span className={styles.cornerStars} aria-hidden="true">
+        <span>✧</span><span>✧</span>
+        <span>✧</span><span>✧</span>
+      </span>
+
+      <span className={styles.constellation} aria-hidden="true">
+        <span className={styles.moon}>☾</span>
+        <span className={styles.orbit}>
+          <span className={styles.sun}>✴</span>
+        </span>
+        <span className={styles.stars}>✦　·　✦</span>
+      </span>
+
+      <span className={styles.position}>{position}</span>
+    </>
+  );
+}
+
 export default function TarotPage() {
   const [tab, setTab] = useState<FeedTab>("algo");
   const feed = useFeed(tab, Math.max(PAGE_SIZE, DRAW_FROM));
@@ -28,34 +51,72 @@ export default function TarotPage() {
   const spread = useMemo(() => drawSpread(feed.posts, today), [feed.posts, today]);
   const [turned, setTurned] = useState<ReadonlySet<string>>(new Set());
 
-  const changeTab = (t: FeedTab) => { setTab(t); setTurned(new Set()); };
-  const turn = (card: TarotCard) => setTurned((prev) => new Set(prev).add(card.position));
+  const changeTab = (next: FeedTab) => {
+    setTab(next);
+    setTurned(new Set());
+  };
+
+  const turn = (card: TarotCard) => {
+    setTurned((previous) => new Set(previous).add(card.position));
+  };
 
   return (
-    <ModeShell title="Tarot" theme={THEME} tab={tab} onTabChange={changeTab} feed={feed} settingsPath="/settings/algo"
-      loadingText="Shuffling the deck…" emptyText="The cards are silent today." hideLoadMore maxWidth={1040}
-      subtitle={<div style={{ fontSize: 13, color: THEME.muted, marginTop: 6 }}>Today&apos;s spread, drawn at random from your feed. For fun, not fortune.</div>}>
-      <div data-testid="tarot-spread" style={{ display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
-        {spread.map((card, i) => {
+    <ModeShell
+      title="Tarot"
+      theme={THEME}
+      tab={tab}
+      onTabChange={changeTab}
+      feed={feed}
+      settingsPath="/settings/algo"
+      loadingText="Shuffling the deck…"
+      emptyText="The cards are silent today."
+      hideLoadMore
+      maxWidth={1040}
+      subtitle={
+        <div className={styles.intro}>
+          <p>Choose a card to reveal a post from your feed.</p>
+          <small>Today&apos;s spread is drawn at random, just for fun.</small>
+        </div>
+      }
+    >
+      <div data-testid="tarot-spread" className={styles.spread}>
+        {spread.map((card, index) => {
           const { post } = card;
+
           if (!turned.has(card.position)) {
             return (
-              <button key={card.position} type="button" onClick={() => turn(card)} aria-label={`Turn over the ${card.position} card`}
-                style={{ ...CARD, cursor: "pointer", alignItems: "center", justifyContent: "center", color: GOLD, fontFamily: "inherit",
-                  background: "repeating-linear-gradient(45deg, #2a1a4a, #2a1a4a 10px, #321f58 10px, #321f58 20px)" }}>
-                <span aria-hidden="true" style={{ fontSize: 46 }}>✶</span>
-                <span style={{ fontSize: 18, marginTop: 12 }}>{card.position}</span>
+              <button
+                key={card.position}
+                className={styles.back}
+                type="button"
+                onClick={() => turn(card)}
+                aria-label={`Turn over the ${card.position} card`}
+              >
+                <CardBack position={card.position} />
               </button>
             );
           }
+
           return (
-            <article key={card.position} data-testid={`tarot-${card.position.toLowerCase()}`} style={{ ...CARD, background: "#f6efe0", color: "#2a1a4a" }}>
-              <div style={{ textAlign: "center", fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "#7a5c1e" }}>{card.position}</div>
-              <h2 style={{ textAlign: "center", margin: "6px 0 12px", fontSize: 22 }}>{card.arcana}</h2>
-              <SafePost post={post} index={i} interactions={interactions} coverBackground="#eadfc8">
-                <p style={{ margin: "0 0 8px", lineHeight: 1.5, whiteSpace: "pre-wrap", flex: 1 }}>{post.text}</p>
-                <div style={{ fontSize: 13, fontStyle: "italic" }}>
-                  — <Link href={`/profile/${post.username}`} style={{ color: "#4b3474" }}>@{post.username}</Link>
+            <article
+              key={card.position}
+              data-post-surface="paper"
+              data-testid={`tarot-${card.position.toLowerCase()}`}
+              className={styles.face}
+            >
+              <div className={styles.facePosition}>{card.position}</div>
+              <h2>{card.arcana}</h2>
+
+              <SafePost
+                post={post}
+                index={index}
+                interactions={interactions}
+                variant="standard"
+                coverBackground="#eadfc8"
+              >
+                <p className={styles.words}>{post.text}</p>
+                <div className={styles.author}>
+                  — <Link href={`/profile/${post.username}`}>@{post.username}</Link>
                 </div>
               </SafePost>
             </article>

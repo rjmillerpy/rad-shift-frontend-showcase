@@ -33,13 +33,12 @@ const renderBar = (overrides: Partial<Props> = {}) => {
 describe("ContextBar", () => {
   it("shows the selected topic as the current location", () => {
     renderBar();
-    expect(screen.getByTestId("context-bar")).toHaveTextContent("Path:");
-    expect(screen.getByText("Technology")).toBeInTheDocument();
+    expect(screen.getByText("Path")).toBeInTheDocument();
+    expect(screen.getByText("Technology")).toHaveAttribute("data-bubble-heading");
   });
 
   it("shows a truncated preview of the selected post instead of the topic", () => {
     renderBar({ selectedPost: makePost() });
-    // 25 characters of the post text followed by an ellipsis
     expect(screen.getByText("A fairly long post about …")).toBeInTheDocument();
     expect(screen.queryByText("Technology")).not.toBeInTheDocument();
   });
@@ -51,7 +50,7 @@ describe("ContextBar", () => {
   ])("session goal is %s", (_name, sessionGoal, visible) => {
     renderBar({ sessionGoal });
     const goal = screen.queryByTestId("session-goal");
-    if (visible) expect(goal).toHaveTextContent(`🎯 ${sessionGoal}`);
+    if (visible) expect(goal).toHaveTextContent(`Intention ${sessionGoal}`);
     else expect(goal).not.toBeInTheDocument();
   });
 
@@ -65,15 +64,31 @@ describe("ContextBar", () => {
     const bar = screen.getByTestId("context-bar");
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Science")).toBeInTheDocument();
-    // 20 characters of the post text followed by an ellipsis
     expect(screen.getByText("Another long post ab…")).toBeInTheDocument();
-    expect(bar.textContent?.match(/→/g)).toHaveLength(3);
+    expect(bar.textContent?.match(/›/g)).toHaveLength(3);
     expect(bar.textContent).toMatch(/Overview.*Science.*Another long post ab….*Technology/);
   });
 
-  it("renders no breadcrumb arrows when there is no history", () => {
+  it("renders no breadcrumb separators when there is no history", () => {
     renderBar({ navHistory: [] });
-    expect(screen.getByTestId("context-bar").textContent).not.toContain("→");
+    expect(screen.getByTestId("context-bar").textContent).not.toContain("›");
+  });
+
+  it("retains the last three history entries and marks omitted history", () => {
+    renderBar({
+      navHistory: [
+        { topic: null, post: null },
+        { topic: { label: "Science", color: "#3498db" }, post: null },
+        { topic: { label: "Books", color: "#6c5ce7" }, post: null },
+        { topic: { label: "Music", color: "#e67e22" }, post: null },
+      ],
+    });
+
+    expect(screen.getByText("…")).toBeInTheDocument();
+    expect(screen.queryByText("Overview")).not.toBeInTheDocument();
+    expect(screen.getByTestId("context-bar").textContent)
+      .toMatch(/….*Science.*Books.*Music.*Technology/);
+    expect(screen.getAllByText("›")).toHaveLength(3);
   });
 
   it.each([
@@ -86,26 +101,26 @@ describe("ContextBar", () => {
   ])("focus timer — %s (%is) reads %s", (_name, focusTimer, formatted, nudged) => {
     renderBar({ focusTimer });
     const timer = screen.getByTestId("focus-timer");
-    expect(timer).toHaveTextContent(`⏱ ${formatted}`);
+    expect(timer).toHaveClass("bubble-timer");
+    expect(timer.textContent).toBe(`${formatted}${nudged ? " stay longer" : ""}`);
+
     if (nudged) {
-      expect(timer).toHaveTextContent("stay longer");
-      expect(timer).toHaveStyle({ color: "#e74c3c" });
+      expect(screen.getByText("stay longer").parentElement).toBe(timer);
     } else {
       expect(timer).not.toHaveTextContent("stay longer");
-      expect(timer).toHaveStyle({ color: "#2ecc71" });
     }
   });
 
   it.each([
-    ["no depth", 0, ""],
-    ["one level", 1, "🔵"],
-    ["three levels", 3, "🔵🔵🔵"],
-    ["the cap", 5, "🔵🔵🔵🔵🔵"],
-    ["one past the cap", 6, "🔵🔵🔵🔵🔵 +1"],
-    ["far past the cap", 12, "🔵🔵🔵🔵🔵 +7"],
-  ])("depth indicator — %s (%i) reads %p", (_name, depthLevel, expected) => {
+    ["no depth", 0],
+    ["one level", 1],
+    ["three levels", 3],
+    ["five levels", 5],
+    ["six levels", 6],
+    ["twelve levels", 12],
+  ])("depth indicator — %s (%i) shows the exact depth", (_name, depthLevel) => {
     renderBar({ depthLevel });
-    expect(screen.getByTestId("depth-indicator").textContent).toBe(expected);
+    expect(screen.getByTestId("depth-indicator").textContent).toBe(`Depth ${depthLevel}`);
   });
 
   it("calls onTakeBreak when the break button is clicked", () => {

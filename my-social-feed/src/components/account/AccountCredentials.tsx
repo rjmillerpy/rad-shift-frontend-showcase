@@ -19,7 +19,7 @@ type Props = {
   onPasswordChanged: () => void;
 };
 
-function SectionHeading({
+export function SectionHeading({
   icon,
   title,
   id,

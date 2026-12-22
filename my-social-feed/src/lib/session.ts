@@ -9,14 +9,29 @@ import { API_URL } from "./config";
 // Renew a little early, so a token can't run out on its way to the server.
 const RENEW_BEFORE_MS = 30_000;
 
+/** Storage events only reach other tabs; this one tells this tab that the signed-in account changed. */
+export const SESSION_ACCOUNT_EVENT = "radshift:session-account";
+
+function announceAccountChange(before: string | null): void {
+  if (typeof window === "undefined") return;
+  const after = localStorage.getItem("token");
+  if ((before && accountOf(before)) !== (after && accountOf(after))) {
+    window.dispatchEvent(new Event(SESSION_ACCOUNT_EVENT));
+  }
+}
+
 export function clearSignIn(): void {
+  const before = localStorage.getItem("token");
   localStorage.removeItem("token");
   localStorage.removeItem("email_verified");
+  announceAccountChange(before);
 }
 
 export function storeSignIn(accessToken: string, emailVerified: boolean): void {
+  const before = localStorage.getItem("token");
   localStorage.setItem("token", accessToken);
   localStorage.setItem("email_verified", String(emailVerified));
+  announceAccountChange(before);
 }
 
 function claimsOf(token: string): { exp?: unknown; sub?: unknown } {

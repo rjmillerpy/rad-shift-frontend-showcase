@@ -1,50 +1,178 @@
-/**
- * Anchors that show the reader's own feed (data/townTypes.ts feedSlots): the
- * dungeon's wall scratchings, in feed order. The feed is read once per visit
- * to the town and shared by every slot, so the floors read top to bottom.
- */
 import api from "@/lib/api";
+import { accountOf, SESSION_ACCOUNT_EVENT } from "@/lib/session";
 import type { Post } from "@/types/post";
-import type { AmblePost } from "../data/schema";
+import { AUTH_TOKEN_STORAGE_KEY, API_TIMEOUT_MS } from "../data/constants";
+import { AmblePostSchema, type AmblePost } from "../data/schema";
 
-let feed: Promise<Post[]> | null = null;
+type FeedEntry = {
+  account: string;
+  limit: number;
+  posts: Promise<Post[]>;
+};
 
-/** The first `limit` posts of the reader's feed, fetched once; a failed fetch is retried next time. */
-export function readerFeed(limit: number): Promise<Post[]> {
-  feed ??= api
-    .get("/posts/algo", { params: { offset: 0, limit } })
-    .then((res) => (res?.data?.posts ?? []) as Post[])
-    .catch((error: unknown) => {
-      feed = null;
-      throw error;
-    });
-  return feed;
+let feed: FeedEntry | null = null;
+let generation = 0;
+
+export function readerAccount(): string | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const token = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    return token ? accountOf(token) : null;
+  } catch {
+    return null;
+  }
 }
 
-/** How many feed posts the town's slots need. */
+export function subscribeToReader(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+
+  let account = readerAccount();
+
+  const check = () => {
+    const next = readerAccount();
+    if (account === next) return;
+
+    account = next;
+    resetReaderFeed();
+    listener();
+  };
+
+  const storage = (event: StorageEvent) => {
+    if (event.key === null || event.key === AUTH_TOKEN_STORAGE_KEY) {
+      check();
+    }
+  };
+
+  window.addEventListener("storage", storage);
+  window.addEventListener(SESSION_ACCOUNT_EVENT, check);
+  window.addEventListener("pageshow", check);
+  window.addEventListener("focus", check);
+  document.addEventListener("visibilitychange", check);
+
+  return () => {
+    window.removeEventListener("storage", storage);
+    window.removeEventListener(SESSION_ACCOUNT_EVENT, check);
+    window.removeEventListener("pageshow", check);
+    window.removeEventListener("focus", check);
+    document.removeEventListener("visibilitychange", check);
+  };
+}
+
+export function resetReaderFeed(): void {
+  generation += 1;
+  feed = null;
+}
+
+export function assertReader(account: string | null): asserts account is string {
+  if (!account || readerAccount() !== account) {
+    throw new Error("The signed-in reader changed.");
+  }
+}
+
+/**
+ * A visit has one ordered feed snapshot. A larger response can also
+ * satisfy a smaller request. Failed requests never become cached results.
+ */
+export function readerFeed(limit: number): Promise<Post[]> {
+  const account = readerAccount();
+
+  if (!account) {
+    resetReaderFeed();
+    return Promise.reject(new Error("Sign in to read your feed."));
+  }
+
+  if (!Number.isSafeInteger(limit) || limit <= 0) {
+    return Promise.resolve([]);
+  }
+
+  if (feed && feed.account !== account) resetReaderFeed();
+
+  const visit = generation;
+
+  if (!feed || feed.limit < limit) {
+    const config = {
+      params: { offset: 0, limit },
+      timeout: API_TIMEOUT_MS,
+      seenAccount: account,
+    };
+
+    const posts: Promise<Post[]> = api
+      .get("/posts/algo", config)
+      .then((response) => {
+        assertReader(account);
+
+        if (generation !== visit) {
+          throw new Error("This Amble visit has ended.");
+        }
+
+        const rows: unknown = response.data?.posts;
+        if (!Array.isArray(rows)) throw new Error("Invalid reader feed.");
+
+        return rows.map((row: unknown) => {
+          if (
+            !row ||
+            typeof row !== "object" ||
+            !("username" in row) ||
+            typeof row.username !== "string"
+          ) {
+            throw new Error("Invalid reader feed post.");
+          }
+
+          const parsed = AmblePostSchema.parse({
+            ...row,
+            author: row.username,
+          });
+
+          return {
+            ...row,
+            ...toFeedPost(parsed),
+          } as Post;
+        });
+      })
+      .catch((error: unknown) => {
+        if (feed?.posts === posts) feed = null;
+        throw error;
+      });
+
+    feed = { account, limit, posts };
+  }
+
+  return feed.posts.then((posts) => {
+    assertReader(account);
+
+    if (generation !== visit) {
+      throw new Error("This Amble visit has ended.");
+    }
+
+    return posts.slice(0, limit);
+  });
+}
+
 export function slotsNeeded(slots: Readonly<Record<string, number>>): number {
   const places = Object.values(slots);
   return places.length === 0 ? 0 : Math.max(...places) + 1;
 }
 
-/** A feed post in the shape the dialogue frame shows, safety labels included. */
 export function toAmblePost(post: Post): AmblePost {
-  return {
-    id: post.id,
+  return AmblePostSchema.parse({
+    ...post,
     author: post.username,
-    text: post.text,
-    unix_timestamp: post.unix_timestamp,
-    likes: post.likes ?? 0,
-    reposts: post.reposts ?? 0,
-    saves: post.saves ?? 0,
-    liked_by_me: Boolean(post.liked_by_me),
-    reposted_by_me: Boolean(post.reposted_by_me),
     content_warning: post.content_warning ?? null,
     ai_label: post.ai_label ?? null,
     community_note: post.community_note ?? null,
+  });
+}
+
+export function toFeedPost(post: AmblePost): Post {
+  const { author, ...rest } = post;
+
+  return {
+    ...rest,
+    username: author,
+    shares: post.shares ?? 0,
+    laughs: post.laughs ?? 0,
   };
 }
 
-export function _resetReaderFeedForTests(): void {
-  feed = null;
-}
+export const _resetReaderFeedForTests = resetReaderFeed;

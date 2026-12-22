@@ -191,9 +191,12 @@ describe("LedgerPage", () => {
     expect(screen.queryByTestId("ledger-load-more")).not.toBeInTheDocument();
   });
 
-  it("shows a toast when a fake ribbon button is clicked", async () => {
+  it("explains that changes are not saved when Save is clicked", async () => {
     await renderLedger([makePost()]);
+    fireEvent.click(screen.getByText("Ribbon tools"));
     fireEvent.click(screen.getByTestId("ledger-fun-save"));
-    expect(screen.getByTestId("ledger-fun-toast").textContent).toMatch(/Autosaved/);
+    const toast = screen.getByTestId("ledger-fun-toast");
+    expect(toast).toHaveTextContent(/^Changes aren't saved$/);
+    expect(toast).not.toHaveTextContent(/Autosaved/i);
   });
 });

@@ -1,3 +1,4 @@
+
 /**
  * Pure movement logic. Deliberately framework-free (no Phaser types) so it's
  * unit-testable without a canvas (rules 7, 54). The Phaser scene calls into
@@ -10,7 +11,10 @@ import {
   DASH_DURATION_MS,
   DASH_MULTIPLIER,
   MS_PER_SECOND,
+  PLACEHOLDER_TILE_SIZE_PX,
 } from "../data/constants";
+
+const MAX_SUBSTEP_PX = PLACEHOLDER_TILE_SIZE_PX / 2;
 
 export type Direction = {
   dx: -1 | 0 | 1;
@@ -29,9 +33,7 @@ export type Position = {
   y: number;
 };
 
-/** Resolve the direction implied by the current key state. Opposing keys
-    cancel (left+right → 0). Diagonals are un-normalized on purpose — a real
-    normalization pass belongs in Phase 1.2 alongside collision. */
+/** Keep discrete axes for facing. Normalize only when applying distance. */
 export function directionFromKeys(keys: KeysDown): Direction {
   const dx: -1 | 0 | 1 = keys.right && !keys.left ? 1 : keys.left && !keys.right ? -1 : 0;
   const dy: -1 | 0 | 1 = keys.down && !keys.up ? 1 : keys.up && !keys.down ? -1 : 0;
@@ -45,9 +47,10 @@ export function stepPixels(deltaMs: number): number {
 
 /** Returns a NEW position — never mutates (rule 12). */
 export function move(position: Position, direction: Direction, step: number): Position {
+  const distance = direction.dx && direction.dy ? step * Math.SQRT1_2 : step;
   return {
-    x: position.x + direction.dx * step,
-    y: position.y + direction.dy * step,
+    x: position.x + direction.dx * distance,
+    y: position.y + direction.dy * distance,
   };
 }
 
@@ -113,9 +116,19 @@ export function moveWithCollision(
   step: number,
   isBlocked: (x: number, y: number) => boolean,
 ): Position {
-  const candidateX = position.x + direction.dx * step;
-  const candidateY = position.y + direction.dy * step;
-  const nextX = isBlocked(candidateX, position.y) ? position.x : candidateX;
-  const nextY = isBlocked(nextX, candidateY) ? position.y : candidateY;
-  return { x: nextX, y: nextY };
+  if (!Number.isFinite(step) || step === 0) return { ...position };
+  // Sample more frequently than the narrowest player/roamer collision box.
+  const count = Math.ceil(Math.abs(step) / MAX_SUBSTEP_PX);
+  const delta = move({ x: 0, y: 0 }, direction, step / count);
+  let { x, y } = position;
+  for (let i = 0; i < count; i += 1) {
+    const previousX = x;
+    const previousY = y;
+    const nextX = x + delta.x;
+    const nextY = y + delta.y;
+    if (delta.x !== 0 && !isBlocked(nextX, y)) x = nextX;
+    if (delta.y !== 0 && !isBlocked(x, nextY)) y = nextY;
+    if (x === previousX && y === previousY) break;
+  }
+  return { x, y };
 }

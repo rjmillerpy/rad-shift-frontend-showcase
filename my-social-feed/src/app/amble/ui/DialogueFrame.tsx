@@ -1,339 +1,519 @@
 "use client";
-import AiLabelBadge from "@/components/AiLabelBadge";
-import CommunityNote from "@/components/CommunityNote";
-import WarningCover from "@/components/feedMode/WarningCover";
-import { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
+
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import { accuse, verdictLine, type CaseState } from "@/app/detective/caseStore";
 import {
   DIALOGUE_CLOSE_EVENT,
   DIALOGUE_OPEN_EVENT,
   INTERACT_EVENT,
   MODE_OPEN_EVENT,
 } from "../data/constants";
+import type { AmblePost, EntityAnchor } from "../data/schema";
 import {
   resolveInteraction,
   type InteractionResult,
+  type PostContent,
 } from "../systems/handlers";
-import type { AmblePost, EntityAnchor } from "../data/schema";
-import EngagementBar from "./EngagementBar";
-import { accuse, verdictLine, type CaseState } from "@/app/detective/caseStore";
-import { statementText } from "../systems/detective";
+import { entityName } from "../systems/places";
+import {
+  readerAccount,
+  subscribeToReader,
+  toAmblePost,
+} from "../systems/feedSlots";
+import { EngagementProvider } from "./EngagementBar";
+import ReaderPost from "./ReaderPost";
+import Panel from "./Panel";
 
-type Actions = {
-  enter: (mode: string) => void;
-  accuse: (state: CaseState, suspect: string) => void;
-};
+type Result = Exclude<InteractionResult, { kind: "error" }>;
 
-const FRAME_BG = "rgba(20, 20, 22, 0.94)";
-const FRAME_BORDER = "rgba(255, 255, 255, 0.35)";
-const SPEAKER_COLOR = "#f9c74f";
-const BODY_COLOR = "#f4efe4";
-const HINT_COLOR = "rgba(244, 239, 228, 0.55)";
-const META_COLOR = "rgba(244, 239, 228, 0.7)";
-const ADVANCE_ACCENT = "#7bc678";
-
-const frameStyle: React.CSSProperties = {
-  position: "absolute",
-  left: 24,
-  right: 24,
-  bottom: 24,
-  minHeight: 90,
-  padding: "16px 20px",
-  background: FRAME_BG,
-  border: `2px solid ${FRAME_BORDER}`,
-  borderRadius: 8,
-  color: BODY_COLOR,
-  fontFamily: "system-ui, sans-serif",
-  fontSize: 14,
-  lineHeight: 1.5,
-  zIndex: 20,
-  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.4)",
-};
-
-type ViewState =
+type View =
   | { kind: "loading" }
   | { kind: "error" }
-  | { kind: "result"; result: InteractionResult; cursor: string | null };
+  | { kind: "result"; result: Result };
 
-/**
- * JRPG-style dialogue frame (MOVE-04). Shown at the bottom of the canvas.
- * Async path (CONTENT-01..06):
- *   - INTERACT_EVENT arrives with the target entity
- *   - fires DIALOGUE_OPEN_EVENT so the scene freezes the avatar
- *   - fetches content via `resolveInteraction` (sync handler → line,
- *     otherwise INT-01 → posts or empty state)
- *   - renders loading → post / line / empty-state
- *   - Enter/Escape closes; if the response has `next_cursor`, Space
- *     advances to the next post (CONTENT-04 freshness on re-interaction).
- *
- * Cursors are tracked per-entity for the lifetime of the tab. Persistence
- * across sessions lands in Phase 1.4d (server-side cursor table).
- */
+type Position = {
+  cursor: string | null;
+  remaining: readonly AmblePost[];
+  visited: ReadonlySet<string>;
+};
+
+function canAdvance(page: PostContent): boolean {
+  return page.posts.length > 1 || page.nextCursor !== null;
+}
+
 export default function DialogueFrame() {
-  const [view, setView] = useState<ViewState | null>(null);
-  const currentEntity = useRef<EntityAnchor | null>(null);
-  const cursorByEntity = useRef<Map<string, string | null>>(new Map());
+  return (
+    <EngagementProvider>
+      <Dialogue />
+    </EngagementProvider>
+  );
+}
+
+function Dialogue() {
+  const [view, setView] = useState<View | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [encounter, setEncounter] = useState("");
+  const [sequence, setSequence] = useState(0);
+
+  const entity = useRef<EntityAnchor | null>(null);
+  const positions = useRef(new Map<string, Position>());
+  const account = useRef<string | null>(null);
+  const requestId = useRef(0);
+  const loading = useRef(false);
+  const body = useRef<HTMLDivElement>(null);
 
   const close = useCallback(() => {
+    requestId.current += 1;
+    loading.current = false;
+    entity.current = null;
     setView(null);
-    currentEntity.current = null;
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent(DIALOGUE_CLOSE_EVENT));
-    }
+    setExpanded(false);
+    window.dispatchEvent(new CustomEvent(DIALOGUE_CLOSE_EVENT));
   }, []);
 
-  /** Step into a venue's mode: the overlay takes over, and keeps the avatar still until it closes. */
   const enter = useCallback((mode: string) => {
+    requestId.current += 1;
+    loading.current = false;
+    entity.current = null;
     setView(null);
-    currentEntity.current = null;
-    window.dispatchEvent(new CustomEvent(MODE_OPEN_EVENT, { detail: { mode } }));
+    setExpanded(false);
+
+    window.dispatchEvent(
+      new CustomEvent(MODE_OPEN_EVENT, { detail: { mode } }),
+    );
   }, []);
 
-  /** Name a suspect in today's case; the town and the Detective tab share the outcome. */
-  const name = useCallback((state: CaseState, suspect: string) => {
-    const next = accuse(state, suspect);
-    setView((v) => (v?.kind === "result" && v.result.kind === "suspect" ? { ...v, result: { ...v.result, state: next } } : v));
-  }, []);
+  const load = useCallback(async (target: EntityAnchor) => {
+    const id = ++requestId.current;
+    const owner = readerAccount();
+    const binding = target.contentId ?? target.id;
 
-  const load = useCallback(async (entity: EntityAnchor, cursor: string | null) => {
-    setView({ kind: "loading" });
-    try {
-      const result = await resolveInteraction(entity, cursor);
-      // If a new interact fired while we were loading, the ref will differ —
-      // drop this response on the floor to avoid stomping the newer one.
-      if (currentEntity.current?.id !== entity.id) return;
-      const nextCursor =
-        result.kind === "posts" ? result.nextCursor : cursor;
-      cursorByEntity.current.set(entity.id, nextCursor);
-      setView({ kind: "result", result, cursor });
-    } catch {
-      if (currentEntity.current?.id !== entity.id) return;
-      setView({ kind: "error" });
+    if (account.current !== owner) {
+      positions.current.clear();
+      account.current = owner;
     }
-  }, []);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onInteract = (event: Event) => {
-      const detail = (event as CustomEvent<{ entity?: EntityAnchor }>).detail;
-      if (!detail?.entity) return;
-      currentEntity.current = detail.entity;
-      const cursor = cursorByEntity.current.get(detail.entity.id) ?? null;
-      window.dispatchEvent(new CustomEvent(DIALOGUE_OPEN_EVENT));
-      void load(detail.entity, cursor);
-    };
-    window.addEventListener(INTERACT_EVENT, onInteract);
-    return () => window.removeEventListener(INTERACT_EVENT, onInteract);
-  }, [load]);
+    const position = positions.current.get(binding);
+    const cursor = position?.cursor ?? null;
 
-  // A layout effect, so the keys work from the moment the prompt ("Enter to
-  // listen") is on screen: with a plain effect an Enter pressed right after
-  // it appears could arrive before anything listened for it.
-  useLayoutEffect(() => {
-    if (!view || typeof window === "undefined") return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && view.kind === "result" && view.result.kind === "venue") {
-        e.preventDefault();
-        enter(view.result.mode.key);
-        return;
-      }
-      if (e.key === "Enter" || e.key === "Escape") {
-        e.preventDefault();
+    loading.current = true;
+    setView({ kind: "loading" });
+
+    try {
+      const cached = Boolean(position?.remaining.length);
+
+      const result: InteractionResult = position?.remaining.length
+        ? {
+            kind: "posts",
+            posts: position.remaining,
+            nextCursor: cursor,
+          }
+        : await resolveInteraction(target, cursor);
+
+      if (requestId.current !== id) return;
+
+      if (owner !== readerAccount()) {
+        positions.current.clear();
         close();
         return;
       }
-      // Space advances to the next post if the current result has one.
-      if (e.key === " " && view.kind === "result" && view.result.kind === "posts") {
-        const entity = currentEntity.current;
-        if (!entity) return;
-        const nextCursor = view.result.nextCursor;
-        if (nextCursor === null) return;
-        e.preventDefault();
-        void load(entity, nextCursor);
+
+      if (result.kind === "error") {
+        setView({ kind: "error" });
+        return;
       }
+
+      if (result.kind === "posts") {
+        if (!result.posts.length) {
+          setView({ kind: "error" });
+          return;
+        }
+
+        const visited = new Set(position?.visited ?? []);
+
+        if (!cached && cursor !== null) visited.add(cursor);
+
+        if (
+          !cached &&
+          result.nextCursor !== null &&
+          visited.has(result.nextCursor)
+        ) {
+          setView({ kind: "error" });
+          return;
+        }
+
+        const remaining = result.posts.slice(1);
+
+        if (!remaining.length && result.nextCursor === null) {
+          positions.current.delete(binding);
+        } else {
+          positions.current.set(binding, {
+            cursor: result.nextCursor,
+            remaining,
+            visited,
+          });
+        }
+      } else if (result.kind === "empty") {
+        positions.current.delete(binding);
+      }
+
+      setSequence((previous) => previous + 1);
+      setView({ kind: "result", result });
+    } catch {
+      if (requestId.current !== id) return;
+
+      if (owner !== readerAccount()) {
+        positions.current.clear();
+        close();
+        return;
+      }
+
+      setView({ kind: "error" });
+    } finally {
+      if (requestId.current === id) loading.current = false;
+    }
+  }, [close]);
+
+  const advance = useCallback(() => {
+    if (loading.current || !entity.current) return;
+
+    body.current?.focus({ preventScroll: true });
+    void load(entity.current);
+  }, [load]);
+
+  useEffect(() => {
+    const onInteract = (event: Event) => {
+      const target = (
+        event as CustomEvent<{ entity?: EntityAnchor }>
+      ).detail?.entity;
+
+      if (!target) return;
+
+      entity.current = target;
+      setEncounter(entityName(target));
+      setExpanded(false);
+
+      window.dispatchEvent(new CustomEvent(DIALOGUE_OPEN_EVENT));
+      void load(target);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [view, close, load, enter]);
+
+    const unsubscribe = subscribeToReader(() => {
+      positions.current.clear();
+      if (entity.current) close();
+    });
+
+    window.addEventListener(INTERACT_EVENT, onInteract);
+
+    return () => {
+      requestId.current += 1;
+      unsubscribe();
+      window.removeEventListener(INTERACT_EVENT, onInteract);
+    };
+  }, [load, close]);
+
+  useLayoutEffect(() => {
+    if (!body.current) return;
+
+    body.current.scrollTop = 0;
+    body.current.focus({ preventScroll: true });
+  }, [sequence]);
+
+  const name = (state: CaseState, suspect: string) => {
+    if (account.current !== readerAccount()) {
+      close();
+      return;
+    }
+
+    const next = accuse(state, suspect);
+
+    setView((previous) => {
+      if (
+        previous?.kind !== "result" ||
+        previous.result.kind !== "suspect"
+      ) {
+        return previous;
+      }
+
+      return {
+        kind: "result",
+        result: { ...previous.result, state: next },
+      };
+    });
+  };
 
   if (!view) return null;
 
+  const result = view.kind === "result" ? view.result : null;
+  const posts = result?.kind === "posts" ? result : null;
+  const venue = result?.kind === "venue" ? result : null;
+  const next = posts && canAdvance(posts);
+  const expandable = Boolean(
+    posts ||
+    result?.kind === "suspect" ||
+    (venue && venue.brief?.length),
+  );
+
+  function shortcut(event: KeyboardEvent<HTMLDialogElement>) {
+    if (
+      event.repeat ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+
+    // Only the reading area and dialog itself own reading shortcuts.
+    if (event.target !== body.current && event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key === " " && next) {
+      event.preventDefault();
+      advance();
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (venue) enter(venue.mode.key);
+      else close();
+    }
+  }
+
   return (
-    <div data-testid="amble-dialogue-frame" style={frameStyle}>
-      {renderBody(view, { enter, accuse: name })}
-      <div data-testid="amble-dialogue-hint" style={hintStyle}>
-        {renderHint(view)}
+    <Panel
+      title="Amble dialogue"
+      testId="amble-dialogue-frame"
+      customHeader
+      className={`amble-reader${expanded ? " is-expanded" : ""}`}
+      onClose={close}
+      onShortcut={shortcut}
+    >
+      <header className="amble-reader-top">
+        <div>
+          <span className="amble-reader-eyebrow">
+            {expanded ? "Reading in Amble" : "Around town"}
+          </span>
+
+          <h2>{encounter}</h2>
+        </div>
+
+        <div className="amble-actions">
+          {expandable && (
+            <button
+              type="button"
+              data-testid="amble-dialogue-expand"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? "Collapse" : "Expand"}
+            </button>
+          )}
+
+          <button
+            type="button"
+            data-testid="amble-dialogue-close"
+            onClick={close}
+          >
+            Close
+          </button>
+        </div>
+      </header>
+
+      <div
+        ref={body}
+        className="amble-reader-scroll"
+        tabIndex={0}
+        data-initial-focus
+        role="region"
+        aria-label="Reading area"
+        aria-busy={view.kind === "loading"}
+        data-testid="amble-dialogue-scroll"
+      >
+        {view.kind === "loading" && (
+          <p role="status" data-testid="amble-dialogue-loading">
+            Loading…
+          </p>
+        )}
+
+        {view.kind === "error" && (
+          <div
+            role="alert"
+            data-testid="amble-dialogue-error"
+            className="amble-reader-error"
+          >
+            <strong>Lost the signal</strong>
+            <p>Couldn&apos;t load this part of town.</p>
+            <button type="button" onClick={advance}>Retry</button>
+          </div>
+        )}
+
+        {result?.kind === "line" && (
+          <>
+            <h3 data-testid="amble-dialogue-speaker">
+              {result.line.speaker}
+            </h3>
+
+            <p data-testid="amble-dialogue-text">{result.line.text}</p>
+          </>
+        )}
+
+        {result?.kind === "empty" && (
+          <>
+            <h3 data-testid="amble-dialogue-speaker">
+              {result.fallback.speaker}
+            </h3>
+
+            <p data-testid="amble-dialogue-empty">
+              {result.fallback.text}
+            </p>
+          </>
+        )}
+
+        {posts && (
+          <ReaderPost
+            key={posts.posts[0].id}
+            post={posts.posts[0]}
+            expanded={expanded}
+          />
+        )}
+
+        {venue && (
+          <>
+            <h3 data-testid="amble-dialogue-speaker">
+              {venue.venue.speaker}
+            </h3>
+
+            <p data-testid="amble-dialogue-text">{venue.venue.line}</p>
+
+            {venue.brief && (
+              <ul
+                className="amble-reader-brief"
+                data-testid="amble-venue-brief"
+              >
+                {venue.brief.map((entry, index) =>
+                  typeof entry === "string" ? (
+                    <li key={`line-${index}`}>{entry}</li>
+                  ) : (
+                    <li key={`evidence-${entry.evidence.id}`}>
+                      <strong>The evidence</strong>
+
+                      <ReaderPost
+                        post={toAmblePost(entry.evidence)}
+                        expanded={expanded}
+                        evidence
+                      />
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </>
+        )}
+
+        {result?.kind === "suspect" && (
+          <Suspect result={result} expanded={expanded} onAccuse={name} />
+        )}
       </div>
-    </div>
+
+      <footer className="amble-reader-bottom">
+        <div
+          className="amble-reader-hint"
+          data-testid="amble-dialogue-hint"
+        >
+          {venue ? (
+            <>Enter to {venue.venue.action.toLowerCase()} · Esc to leave</>
+          ) : (
+            <>
+              {next && <span>Space for next</span>}
+              <span>Enter / Esc to close</span>
+            </>
+          )}
+        </div>
+
+        {next && (
+          <button
+            type="button"
+            data-testid="amble-dialogue-next"
+            className="amble-primary"
+            onClick={advance}
+          >
+            Next <span aria-hidden="true">→</span>
+          </button>
+        )}
+
+        {venue && (
+          <button
+            type="button"
+            data-testid="amble-venue-enter"
+            className="amble-primary"
+            onClick={() => enter(venue.mode.key)}
+          >
+            {venue.mode.emoji} {venue.venue.action}: {venue.mode.name}
+          </button>
+        )}
+      </footer>
+    </Panel>
   );
 }
 
-const hintStyle: React.CSSProperties = {
-  color: HINT_COLOR,
-  fontSize: 11,
-  marginTop: 12,
-  textAlign: "right",
-};
+function Suspect({
+  result,
+  expanded,
+  onAccuse,
+}: {
+  result: Extract<Result, { kind: "suspect" }>;
+  expanded: boolean;
+  onAccuse: (state: CaseState, suspect: string) => void;
+}) {
+  const { suspect, state } = result;
+  const statements = state.case.statements[suspect] ?? [];
+  const done = state.solved || state.cleared.includes(suspect);
 
-function renderBody(view: ViewState, { enter, accuse: name }: Actions) {
-  if (view.kind === "loading") {
-    return (
-      <div data-testid="amble-dialogue-loading" style={{ opacity: 0.7 }}>
-        Loading…
-      </div>
-    );
-  }
-  if (view.kind === "error") {
-    return (
-      <div data-testid="amble-dialogue-error">
-        <div style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}>
-          Hmm
-        </div>
-        Something went wrong. Try again in a moment.
-      </div>
-    );
-  }
-  const { result } = view;
-  if (result.kind === "line") {
-    return (
-      <>
-        <div
-          data-testid="amble-dialogue-speaker"
-          style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}
-        >
-          {result.line.speaker}
-        </div>
-        <div data-testid="amble-dialogue-text">{result.line.text}</div>
-      </>
-    );
-  }
-  if (result.kind === "venue") {
-    return (
-      <>
-        <div
-          data-testid="amble-dialogue-speaker"
-          style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}
-        >
-          {result.venue.speaker}
-        </div>
-        <div data-testid="amble-dialogue-text">{result.venue.line}</div>
-        {result.brief && (
-          <ul data-testid="amble-venue-brief" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
-            {result.brief.map((line) => <li key={line}>{line}</li>)}
-          </ul>
-        )}
-        <button
-          type="button"
-          data-testid="amble-venue-enter"
-          onClick={() => enter(result.mode.key)}
-          style={{ marginTop: 10, padding: "6px 14px", background: ADVANCE_ACCENT, color: "#14210f", border: 0, borderRadius: 6, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
-        >
-          {result.mode.emoji} {result.venue.action}: {result.mode.name}
-        </button>
-      </>
-    );
-  }
-  if (result.kind === "suspect") {
-    const { state, suspect } = result;
-    const statements = state.case.statements[suspect] ?? [];
-    const done = state.solved || state.cleared.includes(suspect);
-    return (
-      <>
-        <div data-testid="amble-dialogue-speaker" style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}>
-          @{suspect}, a suspect in {state.case.title}
-        </div>
-        <div data-testid="amble-suspect-statements">
-          {statements.length === 0
-            ? <em>&ldquo;I&apos;ve got nothing to say.&rdquo;</em>
-            : statements.map((p) => <div key={p.id} style={{ marginBottom: 4 }}>&ldquo;{statementText(p)}&rdquo;</div>)}
-        </div>
-        <div role="status" data-testid="amble-case-verdict" style={{ marginTop: 8, color: META_COLOR }}>{verdictLine(state)}</div>
-        <button
-          type="button"
-          data-testid="amble-accuse"
-          disabled={done}
-          onClick={() => name(state, suspect)}
-          style={{ marginTop: 8, padding: "6px 14px", background: done ? "#555" : "#c0392b", color: "#fff", border: 0, borderRadius: 6, fontWeight: 600, cursor: done ? "default" : "pointer", fontFamily: "inherit" }}
-        >
-          Accuse @{suspect}
-        </button>
-      </>
-    );
-  }
-  if (result.kind === "empty") {
-    return (
-      <>
-        <div
-          data-testid="amble-dialogue-speaker"
-          style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 6 }}
-        >
-          {result.fallback.speaker}
-        </div>
-        <div data-testid="amble-dialogue-empty">{result.fallback.text}</div>
-      </>
-    );
-  }
-  // result.kind === "posts"
-  const post = result.posts[0];
-  if (!post) {
-    return <div>Nothing to see.</div>;
-  }
-  return <PostBody post={post} />;
-}
-
-function PostBody({ post }: { post: AmblePost }) {
   return (
     <>
-      <div
-        data-testid="amble-dialogue-speaker"
-        style={{ color: SPEAKER_COLOR, fontWeight: 600, marginBottom: 4 }}
-      >
-        @{post.author}
-      </div>
-      <AiLabelBadge label={post.ai_label} />
-      <WarningCover post={post} background="rgba(255,255,255,0.08)">
-        <div data-testid="amble-dialogue-post-text">{post.text}</div>
-        {post.community_note && (
-          <CommunityNote postId={post.id} note={post.community_note} canAddNote={false} />
-        )}
-      </WarningCover>
-      <div
-        data-testid="amble-dialogue-post-timestamp"
-        style={{ color: META_COLOR, fontSize: 11, marginTop: 8 }}
-      >
-        {formatTimestamp(post.unix_timestamp)}
-      </div>
-      <EngagementBar post={post} />
-    </>
-  );
-}
+      <h3 data-testid="amble-dialogue-speaker">
+        @{suspect}, a suspect in {state.case.title}
+      </h3>
 
-function formatTimestamp(unixSeconds: number): string {
-  const date = new Date(unixSeconds * 1000);
-  return date.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
+      <div data-testid="amble-suspect-statements">
+        {!statements.length ? (
+          <em>&ldquo;I&apos;ve got nothing to say.&rdquo;</em>
+        ) : statements.map((post) => (
+          <ReaderPost
+            key={post.id}
+            post={toAmblePost(post)}
+            expanded={expanded}
+            evidence
+          />
+        ))}
+      </div>
 
-function renderHint(view: ViewState): React.ReactNode {
-  if (view.kind === "result" && view.result.kind === "venue") {
-    return `Enter to ${view.result.venue.action.toLowerCase()} · Esc to leave`;
-  }
-  if (view.kind !== "result" || view.result.kind !== "posts") {
-    return "Enter / Esc to close";
-  }
-  const canAdvance = view.result.nextCursor !== null;
-  return (
-    <>
-      {canAdvance && (
-        <span style={{ color: ADVANCE_ACCENT, marginRight: 12 }}>
-          Space for next
-        </span>
-      )}
-      Enter / Esc to close
+      <p
+        role="status"
+        className="amble-reader-verdict"
+        data-testid="amble-case-verdict"
+      >
+        {verdictLine(state)}
+      </p>
+
+      <button
+        type="button"
+        data-testid="amble-accuse"
+        disabled={done}
+        onClick={() => onAccuse(state, suspect)}
+      >
+        Accuse @{suspect}
+      </button>
     </>
   );
 }

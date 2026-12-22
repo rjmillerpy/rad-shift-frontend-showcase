@@ -12,6 +12,7 @@ import {
   safetyCode,
   type EncryptedMessage,
   type MyDevice,
+  byCodeUnit,
 } from "@/lib/dmCrypto";
 import { useLiveEvents } from "@/hooks/useLiveEvents";
 import type { Conversation } from "@/types/dm";
@@ -25,7 +26,7 @@ function knownKey(conv: Conversation): string {
 }
 
 function theirKeys(conv: Conversation): string {
-  return conv.devices.filter((d) => !d.mine).map((d) => d.public_key).sort().join(",");
+  return conv.devices.filter((d) => !d.mine).map((d) => d.public_key).sort(byCodeUnit).join(",");
 }
 
 type Props = { conversationId: number; device: MyDevice; onChanged: () => void; onLeave: () => void };

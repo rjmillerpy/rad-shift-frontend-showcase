@@ -28,13 +28,13 @@ export default function CommunityNote({ postId, note, canAddNote }: CommunityNot
       {note && <ShownNote note={note} />}
 
       {canAddNote && !sent && !writing && (
-        <SocialButton
-          treatment="flat"
-          className="rs-quiet"
+        <button
+          type="button"
+          className="rs-add-context"
           onClick={() => setWriting(true)}
         >
           Add context
-        </SocialButton>
+        </button>
       )}
 
       {writing && (

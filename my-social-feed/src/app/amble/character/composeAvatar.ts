@@ -1,161 +1,166 @@
-/**
- * Pure canvas-2D composition for the bilateral placeholder avatar.
- *
- * Each half is a stack of colored rectangles drawn in this z-order:
- *   1. skin body (head + torso + legs)
- *   2. clothing (torso + legs)
- *   3. hair (crown + optional trailing shape from HAIR_SHAPES)
- *
- * The two halves are drawn side-by-side; the vertical mirror line falls on
- * `canvas.width / 2`. Real pixel art (per the sprite manifest) will swap in
- * later — the callsite doesn't need to change because it will keep drawing
- * layered shapes at the same anchor points.
- *
- * Kept framework-free so it's testable without a browser (jest-canvas-mock
- * provides the CanvasRenderingContext2D surface). Rule 7.
- */
-import type { AvatarHalf } from "../data/schema";
+import type { Avatar, AvatarHalf } from "../data/schema";
 import {
   CLOTHING_COLORS,
   HAIRSTYLE_COLORS,
   SKIN_TONE_COLORS,
+  type ClothingId,
   type HairstyleId,
+  type SkinToneId,
 } from "./constants";
 
 export type Side = "left" | "right";
 
-// Relative anchor points (fractions of the half-canvas rect). Kept as a
-// single table so the whole avatar can be re-tuned in one place (rule 16).
-const ANCHORS = {
-  head:   { x: 0.20, y: 0.10, w: 0.60, h: 0.28 },
-  torso:  { x: 0.16, y: 0.38, w: 0.68, h: 0.30 },
-  legs:   { x: 0.24, y: 0.68, w: 0.52, h: 0.28 },
-  crown:  { x: 0.16, y: 0.06, w: 0.68, h: 0.14 },
-} as const;
+const OUTLINE = "#282739";
+const TROUSERS = "#344259";
+const SHOES = "#302b35";
 
-// Gender-driven silhouette tweaks. Kept small — the point is that boy and
-// girl produce visually different halves without needing separate assets.
-const GENDER_TORSO_INSET_PX = {
-  boy: 0,
-  girl: 4,
-} as const;
-
-// Hair silhouette variations — each hairstyle draws a slightly different
-// shape past the crown so the placeholder tells you what you picked.
-const HAIR_SHAPES: Record<HairstyleId, "flat" | "long" | "puff" | "buzz" | "tail"> = {
-  short: "flat",
-  long: "long",
-  curly: "puff",
-  buzz: "buzz",
-  ponytail: "tail",
-};
-
-// ── Public API ─────────────────────────────────────────────────────────────
-
-/** Clear + render both halves onto the target canvas. */
-export function composeAvatarToCanvas(
-  canvas: HTMLCanvasElement,
-  avatar: { left: AvatarHalf; right: AvatarHalf },
-): void {
-  const ctx = canvas.getContext("2d");
-  if (ctx === null) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawHalf(ctx, avatar.left, "left", canvas.width, canvas.height);
-  drawHalf(ctx, avatar.right, "right", canvas.width, canvas.height);
-  drawMirrorLine(ctx, canvas.width, canvas.height);
+function paletteColor<T extends string>(
+  palette: Record<T, string>,
+  value: string,
+  fallback: T,
+): string {
+  return Object.prototype.hasOwnProperty.call(palette, value)
+    ? palette[value as T]
+    : palette[fallback];
 }
 
-// ── Private helpers ────────────────────────────────────────────────────────
+/**
+ * One 32 × 40 pixel silhouette. Each side uses coordinates measured
+ * outward from the shared centre line.
+ */
+export function composeAvatarToCanvas(
+  canvas: HTMLCanvasElement,
+  avatar: Avatar,
+): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.scale(canvas.width / 32, canvas.height / 40);
+  ctx.translate(16, 0);
+
+  drawHalf(ctx, avatar.left, "left");
+  drawHalf(ctx, avatar.right, "right");
+
+  ctx.restore();
+}
 
 function drawHalf(
   ctx: CanvasRenderingContext2D,
   half: AvatarHalf,
   side: Side,
-  totalWidth: number,
-  totalHeight: number,
-): void {
-  const halfWidth = totalWidth / 2;
-  const originX = side === "left" ? 0 : halfWidth;
-  drawSkin(ctx, half, originX, halfWidth, totalHeight);
-  drawClothing(ctx, half, originX, halfWidth, totalHeight);
-  drawHair(ctx, half, originX, halfWidth, totalHeight);
-}
-
-function drawSkin(
-  ctx: CanvasRenderingContext2D,
-  half: AvatarHalf,
-  originX: number,
-  halfWidth: number,
-  totalHeight: number,
-): void {
-  ctx.fillStyle = SKIN_TONE_COLORS[half.skin_tone as keyof typeof SKIN_TONE_COLORS];
-  fillAnchor(ctx, ANCHORS.head, originX, halfWidth, totalHeight);
-  fillAnchor(ctx, ANCHORS.torso, originX, halfWidth, totalHeight);
-  fillAnchor(ctx, ANCHORS.legs, originX, halfWidth, totalHeight);
-}
-
-function drawClothing(
-  ctx: CanvasRenderingContext2D,
-  half: AvatarHalf,
-  originX: number,
-  halfWidth: number,
-  totalHeight: number,
-): void {
-  ctx.fillStyle = CLOTHING_COLORS[half.clothing as keyof typeof CLOTHING_COLORS];
-  const inset = GENDER_TORSO_INSET_PX[half.gender];
-  const torso = { ...ANCHORS.torso };
-  fillAnchor(ctx, torso, originX + inset, halfWidth - inset * 2, totalHeight);
-  fillAnchor(ctx, ANCHORS.legs, originX, halfWidth, totalHeight);
-}
-
-function drawHair(
-  ctx: CanvasRenderingContext2D,
-  half: AvatarHalf,
-  originX: number,
-  halfWidth: number,
-  totalHeight: number,
-): void {
-  ctx.fillStyle = HAIRSTYLE_COLORS[half.hairstyle as keyof typeof HAIRSTYLE_COLORS];
-  fillAnchor(ctx, ANCHORS.crown, originX, halfWidth, totalHeight);
-  const shape = HAIR_SHAPES[half.hairstyle as HairstyleId] ?? "flat";
-  if (shape === "long") {
-    ctx.fillRect(originX + halfWidth * 0.20, totalHeight * 0.14, halfWidth * 0.60, totalHeight * 0.30);
-  } else if (shape === "puff") {
-    ctx.fillRect(originX + halfWidth * 0.10, totalHeight * 0.04, halfWidth * 0.80, totalHeight * 0.10);
-  } else if (shape === "tail") {
-    ctx.fillRect(originX + halfWidth * 0.70, totalHeight * 0.12, halfWidth * 0.14, totalHeight * 0.24);
-  }
-  // "buzz" and "flat" render just the crown block — no additional shape.
-}
-
-function drawMirrorLine(
-  ctx: CanvasRenderingContext2D,
-  totalWidth: number,
-  totalHeight: number,
 ): void {
   ctx.save();
-  ctx.strokeStyle = "rgba(0,0,0,0.08)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(totalWidth / 2, 0);
-  ctx.lineTo(totalWidth / 2, totalHeight);
-  ctx.stroke();
-  ctx.restore();
-}
+  if (side === "left") ctx.scale(-1, 1);
 
-type Anchor = { x: number; y: number; w: number; h: number };
-
-function fillAnchor(
-  ctx: CanvasRenderingContext2D,
-  anchor: Anchor,
-  originX: number,
-  halfWidth: number,
-  totalHeight: number,
-): void {
-  ctx.fillRect(
-    originX + anchor.x * halfWidth,
-    anchor.y * totalHeight,
-    anchor.w * halfWidth,
-    anchor.h * totalHeight,
+  const skin = paletteColor<SkinToneId>(
+    SKIN_TONE_COLORS, half.skin_tone, "peach",
   );
+  const hair = paletteColor<HairstyleId>(
+    HAIRSTYLE_COLORS, half.hairstyle, "short",
+  );
+  const cloth = paletteColor<ClothingId>(
+    CLOTHING_COLORS, half.clothing, "hoodie",
+  );
+
+  const box = (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color: string,
+  ) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, width, height);
+  };
+
+  const shoulder = half.gender === "girl" ? 7 : 8;
+
+  // Legs, shoes and the shared waist.
+  box(0, 26, 7, 5, OUTLINE);
+  box(1, 29, 6, 8, OUTLINE);
+  box(2, 29, 4, 7, TROUSERS);
+  box(0, 27, 6, 3, TROUSERS);
+  box(1, 35, 7, 3, SHOES);
+  box(2, 35, 4, 1, "#77778a");
+
+  // Arms and coat silhouette.
+  box(0, 18, shoulder, 11, OUTLINE);
+  box(shoulder - 1, 20, 4, 9, OUTLINE);
+  box(shoulder, 21, 2, 6, cloth);
+  box(shoulder, 27, 2, 2, skin);
+  box(0, 19, shoulder - 1, 9, cloth);
+  box(0, 17, 3, 4, skin);
+
+  if (half.clothing === "dress") {
+    box(0, 26, 8, 5, OUTLINE);
+    box(0, 26, 7, 4, cloth);
+    box(0, 24, 6, 1, "#ffb59d");
+  } else if (half.clothing === "overalls") {
+    box(0, 19, shoulder - 1, 6, "#f5dfae");
+    box(3, 19, 2, 7, cloth);
+    box(0, 23, 6, 5, cloth);
+    box(3, 23, 1, 1, "#ffdc72");
+  } else if (half.clothing === "jacket") {
+    box(0, 20, 2, 8, "#f7efdd");
+    box(2, 20, 2, 3, "#432c67");
+    box(3, 25, 2, 1, "#e7c675");
+  } else if (half.clothing === "tee") {
+    box(shoulder, 24, 2, 5, skin);
+    box(0, 20, 3, 1, "#fff0b6");
+  } else {
+    box(0, 19, 5, 2, "#273d61");
+    box(2, 21, 1, 3, "#e7e1d1");
+    box(0, 25, 4, 1, "#2c466b");
+  }
+
+  // Head and ears meet at the centre without a gap.
+  box(0, 4, 7, 14, OUTLINE);
+  box(0, 6, 8, 10, OUTLINE);
+  box(0, 6, 7, 10, skin);
+  box(0, 15, 6, 2, skin);
+  box(7, 11, 2, 4, OUTLINE);
+  box(7, 12, 1, 2, skin);
+
+  // Pixel features.
+  box(3, 10, 2, 3, OUTLINE);
+  box(3, 10, 1, 1, "#ffffff");
+  box(0, 14, 2, 1, "#8b4d43");
+
+  const buzz = half.hairstyle === "buzz";
+  box(0, buzz ? 4 : 2, 6, buzz ? 3 : 6, OUTLINE);
+  box(5, buzz ? 5 : 4, 3, 5, OUTLINE);
+  box(0, buzz ? 5 : 3, 6, buzz ? 2 : 4, hair);
+  box(5, buzz ? 6 : 5, 2, 4, hair);
+
+  switch (half.hairstyle) {
+    case "long":
+      box(7, 6, 3, 15, OUTLINE);
+      box(7, 7, 2, 13, hair);
+      box(5, 6, 2, 5, hair);
+      break;
+    case "curly":
+      box(1, 1, 4, 5, hair);
+      box(5, 2, 4, 5, hair);
+      box(7, 5, 3, 5, hair);
+      box(2, 6, 2, 2, hair);
+      break;
+    case "ponytail":
+      box(7, 5, 5, 5, OUTLINE);
+      box(9, 8, 4, 8, OUTLINE);
+      box(8, 6, 3, 3, hair);
+      box(10, 8, 2, 7, hair);
+      box(7, 6, 2, 2, "#db695f");
+      break;
+    case "buzz":
+      box(6, 7, 1, 3, hair);
+      break;
+    default:
+      box(0, 6, 3, 2, hair);
+      box(5, 7, 2, 3, hair);
+  }
+
+  ctx.restore();
 }

@@ -17,7 +17,7 @@ export type UseAvatarResult = {
   avatar: Avatar | null;
   error: string | null;
   saving: boolean;
-  saveAvatar: (avatar: Avatar) => Promise<void>;
+  saveAvatar: (avatar: Avatar, onSaved?: () => void) => Promise<void>;
   refresh: () => Promise<void>;
 };
 
@@ -68,7 +68,7 @@ export function useAvatar(): UseAvatarResult {
   }, [refresh]);
 
   const saveAvatar = useCallback(
-    async (next: Avatar): Promise<void> => {
+    async (next: Avatar, onSaved?: () => void): Promise<void> => {
       const validated = AvatarSchema.safeParse(next);
       if (!validated.success) {
         setError(VALIDATION_MESSAGE);
@@ -79,13 +79,16 @@ export function useAvatar(): UseAvatarResult {
       try {
         const raw = await amblePut<unknown>(ENDPOINT, { avatar: validated.data });
         const parsed = AvatarResponseSchema.parse(raw);
+        if (!parsed.exists || parsed.avatar === null) throw new Error(SAVE_ERROR_MESSAGE);
         applyResponse(parsed);
       } catch (cause) {
         console.error("useAvatar.saveAvatar failed", { cause });
         setError(SAVE_ERROR_MESSAGE);
+        return;
       } finally {
         setSaving(false);
       }
+      onSaved?.();
     },
     [applyResponse],
   );

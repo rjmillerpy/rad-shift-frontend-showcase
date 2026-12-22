@@ -8,40 +8,52 @@ import {
   DIALOGUE_CLOSE_EVENT,
   DIALOGUE_OPEN_EVENT,
 } from "../data/constants";
+import { PANEL_EVENT } from "../systems/places";
 import type { KeysDown } from "../systems/movement";
-
-/** Input, camera and window-event plumbing shared by every walkable scene
-    (the town, AmbleScene, and building interiors, InteriorScene). Each
-    listener removes itself when the scene shuts down. */
 
 export type MovementKeys = {
   cursors: Phaser.Types.Input.Keyboard.CursorKeys;
   wasd: Record<"W" | "A" | "S" | "D", Phaser.Input.Keyboard.Key>;
-  /** E: talk to / enter whatever is in front of the avatar. */
   interactKey: Phaser.Input.Keyboard.Key;
-  /** Shift: the dash modifier (the town uses it). */
   shiftKey: Phaser.Input.Keyboard.Key;
 };
 
-/** Arrow keys and WASD both move; null when the scene has no keyboard. */
 export function createMovementKeys(scene: Phaser.Scene): MovementKeys | null {
   const keyboard = scene.input.keyboard;
   if (!keyboard) return null;
   const { KeyCodes } = Phaser.Input.Keyboard;
+  const cursors = keyboard.createCursorKeys();
+
+  if (typeof keyboard.removeCapture === "function") {
+    for (const code of [
+      KeyCodes.SPACE,
+      KeyCodes.LEFT,
+      KeyCodes.RIGHT,
+      KeyCodes.UP,
+      KeyCodes.DOWN,
+      KeyCodes.SHIFT,
+    ]) {
+      if (code !== undefined) keyboard.removeCapture(code);
+    }
+  }
+
   return {
-    cursors: keyboard.createCursorKeys(),
+    cursors,
     wasd: {
-      W: keyboard.addKey(KeyCodes.W),
-      A: keyboard.addKey(KeyCodes.A),
-      S: keyboard.addKey(KeyCodes.S),
-      D: keyboard.addKey(KeyCodes.D),
+      W: keyboard.addKey(KeyCodes.W, false),
+      A: keyboard.addKey(KeyCodes.A, false),
+      S: keyboard.addKey(KeyCodes.S, false),
+      D: keyboard.addKey(KeyCodes.D, false),
     },
-    interactKey: keyboard.addKey(KeyCodes.E),
-    shiftKey: keyboard.addKey(KeyCodes.SHIFT),
+    interactKey: keyboard.addKey(KeyCodes.E, false),
+    shiftKey: keyboard.addKey(KeyCodes.SHIFT, false),
   };
 }
 
-export function keysDown({ cursors, wasd }: Pick<MovementKeys, "cursors" | "wasd">): KeysDown {
+export function keysDown({
+  cursors,
+  wasd,
+}: Pick<MovementKeys, "cursors" | "wasd">): KeysDown {
   return {
     left: cursors.left.isDown || wasd.A.isDown,
     right: cursors.right.isDown || wasd.D.isDown,
@@ -52,8 +64,11 @@ export function keysDown({ cursors, wasd }: Pick<MovementKeys, "cursors" | "wasd
 
 type Bounds = { x: number; y: number; width: number; height: number };
 
-/** The main camera follows the avatar inside the map's bounds. */
-export function followWithCamera(scene: Phaser.Scene, bounds: Bounds, target: Phaser.GameObjects.GameObject): void {
+export function followWithCamera(
+  scene: Phaser.Scene,
+  bounds: Bounds,
+  target: Phaser.GameObjects.GameObject,
+): void {
   const cam = scene.cameras.main;
   cam.setBounds(bounds.x, bounds.y, bounds.width, bounds.height);
   cam.setZoom(CAMERA_ZOOM);
@@ -61,29 +76,118 @@ export function followWithCamera(scene: Phaser.Scene, bounds: Bounds, target: Ph
   cam.setDeadzone(CAMERA_DEADZONE_WIDTH_PX, CAMERA_DEADZONE_HEIGHT_PX);
 }
 
-/** Add window listeners for the scene's lifetime. */
-function listenUntilShutdown(scene: Phaser.Scene, listeners: Record<string, EventListener>): void {
+export function listenUntilShutdown(
+  scene: Phaser.Scene,
+  listeners: Record<string, EventListener>,
+): void {
   if (typeof window === "undefined") return;
-  for (const [type, listener] of Object.entries(listeners)) window.addEventListener(type, listener);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-    for (const [type, listener] of Object.entries(listeners)) window.removeEventListener(type, listener);
-  });
+
+  for (const [type, listener] of Object.entries(listeners)) {
+    window.addEventListener(type, listener);
+  }
+
+  const cleanup = () => {
+    for (const [type, listener] of Object.entries(listeners)) {
+      window.removeEventListener(type, listener);
+    }
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    scene.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+  };
+
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+  scene.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
 }
 
-/** The floating debug button's zoom changes, applied to the main camera. */
 export function listenForZoom(scene: Phaser.Scene): void {
+  if (process.env.NODE_ENV !== "development") return;
+
   listenUntilShutdown(scene, {
-    [CAMERA_ZOOM_EVENT]: (event: Event) => {
+    [CAMERA_ZOOM_EVENT]: (event) => {
       const zoom = (event as CustomEvent<{ zoom?: number }>).detail?.zoom;
-      if (typeof zoom === "number") scene.cameras.main.setZoom(zoom);
+      if (typeof zoom === "number" && Number.isFinite(zoom) && zoom > 0) {
+        scene.cameras.main.setZoom(zoom);
+      }
     },
   });
 }
 
-/** The React dialogue frame opening and closing (movement pauses while it's open). */
-export function listenForDialogue(scene: Phaser.Scene, onChange: (open: boolean) => void): void {
+export function listenForDialogue(
+  scene: Phaser.Scene,
+  onChange: (open: boolean) => void,
+): void {
+  let dialogue = false;
+  let panel = scene.game.canvas.parentElement?.dataset.paused === "true";
+
+  const sync = () => {
+    scene.input.keyboard?.resetKeys();
+    onChange(dialogue || panel);
+  };
+
   listenUntilShutdown(scene, {
-    [DIALOGUE_OPEN_EVENT]: () => onChange(true),
-    [DIALOGUE_CLOSE_EVENT]: () => onChange(false),
+    [DIALOGUE_OPEN_EVENT]: () => {
+      dialogue = true;
+      sync();
+    },
+    [DIALOGUE_CLOSE_EVENT]: () => {
+      dialogue = false;
+      sync();
+    },
+    [PANEL_EVENT]: (event) => {
+      panel = Boolean((event as CustomEvent<{ open: boolean }>).detail?.open);
+      sync();
+    },
+    blur: sync,
+    focusin: sync,
+  });
+
+  sync();
+}
+
+/**
+ * Only the canvas and unfocused document own walking shortcuts.
+ * Phaser captures no native editing or button keys.
+ */
+export function gameOwnsKeyboard(scene: Phaser.Scene): boolean {
+  const active = document.activeElement;
+  return (
+    active === null ||
+    active === document.body ||
+    active === document.documentElement ||
+    active === scene.game.canvas
+  );
+}
+
+export function bindGameKeyboard(
+  scene: Phaser.Scene,
+  paused: () => boolean,
+): void {
+  const canvas = scene.game.canvas;
+  canvas.tabIndex = 0;
+  canvas.setAttribute("aria-label", "Amble town. Arrow keys or WASD to walk, E to interact.");
+
+  const focus = () => canvas.focus({ preventScroll: true });
+  canvas.addEventListener("pointerdown", focus);
+
+  const remove = () => canvas.removeEventListener("pointerdown", focus);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, remove);
+  scene.events.once(Phaser.Scenes.Events.DESTROY, remove);
+
+  listenUntilShutdown(scene, {
+    keydown: (event) => {
+      const key = event as KeyboardEvent;
+      if (
+        paused() ||
+        !gameOwnsKeyboard(scene) ||
+        key.defaultPrevented ||
+        key.isComposing ||
+        key.ctrlKey ||
+        key.metaKey ||
+        key.altKey
+      ) return;
+
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key.key)) {
+        key.preventDefault();
+      }
+    },
   });
 }

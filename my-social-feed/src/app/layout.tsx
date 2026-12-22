@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Audiowide, DM_Sans, Orbitron } from "next/font/google";
 import localFont from "next/font/local";
 import { BRAND_NAME } from "@/lib/brand";
@@ -11,6 +12,7 @@ import PageViewTracker from "@/components/PageViewTracker";
 import AmbleEmbedBridge from "@/components/AmbleEmbedBridge";
 import { MaterialDefinitions } from "@/components/softtouch/MaterialDefinitions";
 import AppShell from "@/components/softtouch/AppShell";
+import WelcomeNotice from "@/components/account/WelcomeNotice";
 import { SoftTouchProvider } from "@/lib/softtouch/useSoftTouch";
 import { SOFT_TOUCH_SCRIPT } from "@/lib/softtouch/bootstrap";
 import {
@@ -58,11 +60,13 @@ export const metadata: Metadata = {
   description: BRAND_NAME,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html
       lang="en"
@@ -73,12 +77,16 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SOFT_TOUCH_SCRIPT }} />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: SOFT_TOUCH_SCRIPT }}
+        />
       </head>
       <body className="antialiased">
         <MaterialDefinitions />
         <SoftTouchProvider>
           <GlobalAudioProvider>
+            <WelcomeNotice />
             {children}
             <AppShell />
             <MiniPlayer />

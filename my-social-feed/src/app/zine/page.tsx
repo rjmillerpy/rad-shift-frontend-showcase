@@ -53,13 +53,13 @@ export default function ZinePage() {
           const picture = post.image_urls?.[0] || post.image_url;
           const ink = cut.inverted ? "#fff" : "#111";
           return (
-            <article key={post.id} data-testid={`clipping-${post.id}`} style={{
+            <article key={post.id} data-post-surface={cut.inverted ? "dark" : "paper"} data-testid={`clipping-${post.id}`} style={{
               breakInside: "avoid", position: "relative", margin: "18px 4px 26px", padding: "14px 14px 8px",
               background: cut.inverted ? "#111" : "#fdfdfb", color: ink, fontFamily: cut.font,
               transform: `rotate(${cut.tilt}deg)`, boxShadow: "2px 3px 0 rgba(0,0,0,0.25)",
             }}>
               {cut.taped && <span aria-hidden="true" style={{ position: "absolute", top: -9, left: "35%", width: 64, height: 18, background: "rgba(240,230,170,0.75)", transform: "rotate(-4deg)" }} />}
-              <SafePost post={post} index={i} interactions={interactions} coverBackground="#e9e6dd">
+              <SafePost post={post} index={i} interactions={interactions} coverBackground={cut.inverted ? "#282828" : "#e9e6dd"}>
                 {picture && (
                   <img src={picture} srcSet={srcSetFor(post.image_variants, picture)} sizes={GALLERY_CELL_SIZES} alt=""
                     style={{ width: "100%", filter: "grayscale(1) contrast(1.6)", marginBottom: 8 }} />

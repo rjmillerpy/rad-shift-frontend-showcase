@@ -377,4 +377,28 @@ describe("PostCard", () => {
     show({ ai_label: "author", content_warning: "spoilers" });
     expect(screen.getByText(/AI-generated/)).toBeInTheDocument();
   });
+
+  it("labels automated accounts even without an AI label", () => {
+    show({ automated: true, ai_label: null });
+
+    expect(screen.getByText("Automated")).toBeVisible();
+    expect(screen.getByTitle("Automated account: posts are made by a program"))
+      .toBeInTheDocument();
+    expect(screen.queryByText(/AI-generated/)).not.toBeInTheDocument();
+  });
+
+  it("shows both labels above a content warning", () => {
+    show({ automated: true, ai_label: "author", content_warning: "spoilers" });
+
+    expect(screen.getByText("Automated")).toBeVisible();
+    expect(screen.getByText(/AI-generated/)).toBeVisible();
+    expect(screen.queryByText("Hello world")).not.toBeInTheDocument();
+  });
+
+  it.each([false, undefined])("omits the automated label for %s", (automated) => {
+    show({ automated, ai_label: "author" });
+
+    expect(screen.queryByText("Automated")).not.toBeInTheDocument();
+    expect(screen.getByText(/AI-generated/)).toBeInTheDocument();
+  });
 });

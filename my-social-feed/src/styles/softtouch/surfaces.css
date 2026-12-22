@@ -1,0 +1,472 @@
+/* Fixed-colour post surfaces own their ink independently of the finish. */
+[data-post-surface="paper"] {
+  --surface-ink:#222622;
+  --surface-ink-muted:#48534e;
+  --surface-accent:#145444;
+  --surface-key-face:#edf1ee;
+  --surface-key-ink:#192d27;
+  --surface-key-selected:#155341;
+  --surface-key-selected-ink:#fff;
+  --surface-key-light:linear-gradient(145deg,#fff9,transparent 65%);
+  --surface-key-shadow:0 2px 3px #162b2533,0 1px 1px #162b2526;
+  --surface-key-sink:inset 0 2px 4px #162b2540;
+  --surface-menu:#fafaf6;
+  --surface-hover:#173c3212;
+  --surface-pressed:#173c3226;
+  color-scheme:light;
+}
+
+[data-post-surface="dark"] {
+  --surface-ink:#f7f5ef;
+  --surface-ink-muted:#d0d3cd;
+  --surface-accent:#a5efd5;
+  --surface-key-face:#343e40;
+  --surface-key-ink:#f5faf8;
+  --surface-key-selected:#a5efd5;
+  --surface-key-selected-ink:#102e25;
+  --surface-key-light:linear-gradient(145deg,#ffffff20,transparent 65%);
+  --surface-key-shadow:0 2px 4px #0007,0 1px 1px #0005;
+  --surface-key-sink:inset 0 2px 4px #0008;
+  --surface-menu:#202725;
+  --surface-hover:#ffffff14;
+  --surface-pressed:#ffffff26;
+  color-scheme:dark;
+}
+
+[data-post-surface] {
+  color:var(--surface-ink);
+}
+
+.rs-safe-post {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  color:var(--surface-ink,inherit);
+}
+
+.rs-safe-post :is(.rs-ai,.rs-context,.rs-meta,.rs-attribution,.rs-source),
+[data-post-surface] :is(.rs-byline,.rs-author,.rs-words,.rs-small),
+.rs-actions,
+.rs-action-count,
+.rs-action-caption {
+  color:var(--surface-ink,var(--st-ink,var(--ink)));
+}
+
+.rs-safe-post .rs-ai,
+[data-post-surface] :is(.rs-meta,.rs-byline time,.rs-post-byline) {
+  color:var(--surface-ink-muted,var(--st-ink,var(--ink)));
+}
+
+.rs-safe-post .rs-ai {
+  margin-block:0 6px;
+}
+
+.rs-ai[role="img"] {
+  display:inline-flex;
+  align-items:center;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  font-size:.875rem;
+}
+
+.rs-safe-post .rs-ai strong {
+  color:var(--surface-ink,inherit);
+}
+
+.rs-safe-post .rs-context {
+  gap:6px;
+  margin-top:4px;
+}
+
+.rs-safe-post .rs-context>.rs-inset {
+  color:var(--surface-ink,var(--st-ink,var(--ink)));
+  padding:12px 0;
+  gap:4px;
+}
+
+[data-post-surface] .rs-context>.rs-inset>.depth {
+  display:none;
+}
+
+[data-post-surface] .rs-context>.rs-inset strong,
+[data-post-surface] .rs-context .rs-link {
+  color:var(--surface-accent);
+}
+
+.rs-context .rs-add-context,
+.rs-warning button,
+.rs-more-trigger,
+.rs-mode-control {
+  box-sizing:border-box;
+  min-width:44px;
+  min-height:44px;
+  max-width:100%;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.rs-context .rs-add-context,
+.rs-warning button,
+.rs-more-trigger {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--surface-accent,var(--st-ink,var(--ink)));
+  font:650 13px/1.35 var(--st-body-font);
+  padding:6px 8px;
+}
+
+.rs-context .rs-add-context {
+  padding-inline:4px;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-thickness:1px;
+}
+
+.rs-warning {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 12px;
+  padding:10px 12px;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+  font:500 14px/1.5 var(--st-body-font);
+}
+
+.rs-warning>span {
+  flex:1 1 150px;
+  min-width:0;
+}
+
+.rs-warning button {
+  color:inherit;
+  font-weight:750;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-thickness:1px;
+}
+
+/* Match the visible depth of the key underside in samples.css.
+   Include the contact blur, without reserving the diffuse ambient shadow.
+   Paper and shallow finishes retain the original minimum gap. */
+:is(.finish[data-sample="paper"],:root[data-material="paper"]) {
+  --rs-cap-depth:1px;
+}
+
+:is(.finish[data-sample="linen"],.finish[data-sample="rubber"],.finish[data-sample="carbon"],:root[data-material="linen"],:root[data-material="rubber"],:root[data-material="carbon"]) {
+  --rs-cap-depth:2px;
+}
+
+:is(.finish[data-sample="marble"],.finish[data-sample="glass"],.finish[data-sample="aluminium"],.finish[data-sample="obsidian"],:root[data-material="marble"],:root[data-material="glass"],:root[data-material="aluminium"],:root[data-material="obsidian"]) {
+  --rs-cap-depth:3px;
+}
+
+:is(.finish[data-sample="leather"],.finish[data-sample="walnut"],.finish[data-sample="ceramic"],:root[data-material="leather"],:root[data-material="walnut"],:root[data-material="ceramic"]) {
+  --rs-cap-depth:4px;
+}
+
+:is(.finish[data-sample="felt"],:root[data-material="felt"]) {
+  --rs-cap-depth:5px;
+}
+
+.rs-actions:is([data-variant="compact"],[data-variant="standard"]) {
+  align-items:flex-start;
+  gap:4px;
+  padding-block:4px;
+}
+
+:root .rs-actions:is([data-variant="compact"],[data-variant="standard"]) .rs-action.surface {
+  min-width:44px;
+  min-height:44px;
+  padding:7px 5px;
+  gap:3px;
+  justify-content:flex-start;
+  border-radius:10px;
+}
+
+/* Reserve clearance only on vertically stacked keys with a count.
+   Horizontal menu rows and keys without counts keep their existing spacing. */
+:root .rs-actions:is(
+  [data-variant="compact"],
+  [data-variant="standard"],
+  [data-variant="expanded"],
+  [data-variant="full"]
+) .rs-action.surface:has(>.icon-cap + .rs-action-count) {
+  min-width:44px;
+  min-height:44px;
+  row-gap:max(3px,calc(var(--rs-cap-depth,1px) + 2px));
+}
+
+:root .rs-actions .rs-action.surface,
+:root .rs-actions .rs-action.surface:is(:hover,:active,.is-down,:focus-visible),
+:root .rs-actions .rs-action .rs-action-count {
+  color:var(--surface-ink,var(--st-ink,var(--ink)));
+}
+
+:root .rs-actions .rs-action.surface .rs-action-count {
+  color:var(--surface-ink,var(--st-ink,var(--ink)))!important;
+  -webkit-text-fill-color:currentColor!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+
+/* Counts and captions sit on the post, outside the painted key cap.
+   Override material-specific text paint, including WebKit text fill. */
+:root [data-post-surface] .rs-actions .rs-action.surface
+  :is(.rs-action-count,.rs-action-caption),
+:root [data-post-surface] .rs-actions .rs-action.surface:is(
+  :hover,:active,:focus-visible,.is-down,[aria-pressed="true"]
+) :is(.rs-action-count,.rs-action-caption) {
+  color:var(--surface-ink)!important;
+  -webkit-text-fill-color:var(--surface-ink)!important;
+  text-shadow:none!important;
+  opacity:1!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+  background:transparent!important;
+}
+
+[data-post-surface] .rs-actions .rs-action>.depth {
+  display:none;
+}
+
+:root [data-post-surface] .rs-actions .rs-action .icon-cap.surface,
+:root [data-post-surface] .rs-actions .rs-action:is(:hover,:active,:focus-visible) .icon-cap.surface {
+  --face:var(--surface-key-face);
+  --alpha:100%;
+  --paint-tex:var(--key-tex);
+  --paint-size:var(--key-tex-size);
+  --surface-tex-blend:soft-light;
+  --local-grain:.09;
+  --light:var(--surface-key-light);
+  --reflection:inset 0 1px 1px #ffffff38;
+  --relief:var(--surface-key-shadow);
+  --silhouette:drop-shadow(0 2px 2px #0003);
+  --edge-filter:none;
+  --blur:none;
+  color:var(--surface-key-ink);
+}
+
+:root [data-post-surface] .rs-actions .rs-action[aria-pressed="true"] .icon-cap.surface {
+  --face:var(--surface-key-selected);
+  --light:none;
+  --relief:var(--surface-key-sink);
+  --silhouette:none;
+  color:var(--surface-key-selected-ink);
+}
+
+:root [data-post-surface] .rs-actions .rs-action .icon-cap>.i {
+  color:inherit;
+}
+
+.rs-more-trigger {
+  flex:none;
+  padding:7px;
+  color:var(--surface-ink,var(--st-ink,var(--ink)));
+}
+
+.rs-more-trigger svg {
+  width:26px;
+  height:26px;
+  fill:currentColor;
+}
+
+.rs-more-panel {
+  position:fixed;
+  z-index:10000;
+  box-sizing:border-box;
+  width:min(248px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding:8px;
+  padding:8px;
+  border-radius:16px;
+  background:var(--surface-menu,var(--mat-panel,var(--panel)));
+  color:var(--surface-ink,var(--st-ink,var(--ink)));
+  box-shadow:0 10px 30px #0004,0 2px 6px #0003;
+  font-family:var(--st-body-font);
+}
+
+.rs-more-panel .rs-actions {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:2px;
+  padding:0;
+}
+
+:root .rs-more-panel .rs-actions .rs-action.surface {
+  width:100%;
+  min-width:44px;
+  min-height:48px;
+  padding:7px 10px;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  text-align:start;
+  border-radius:10px;
+  --rs-icon-size:28px;
+}
+
+.rs-more-panel .rs-action-caption {
+  font-size:14px;
+}
+
+.rs-more-panel .rs-action-count {
+  margin-inline-start:auto;
+}
+
+.rs-mode-frame :is(button,a,summary):not(.icon-cap),
+.rs-safe-post :is(button,a,summary) {
+  box-sizing:border-box;
+  min-width:44px;
+  min-height:44px;
+  touch-action:manipulation;
+}
+
+.rs-mode-frame a:not(.surface),
+.rs-safe-post a:not(.surface) {
+  display:inline-flex;
+  align-items:center;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  vertical-align:middle;
+}
+
+.rs-mode-frame summary {
+  align-content:center;
+  cursor:pointer;
+}
+
+.rs-mode-tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.rs-mode-tabs .rs-mode-control {
+  padding:8px 16px;
+  border-radius:24px;
+  border:1px solid currentColor;
+  background:transparent;
+  color:inherit;
+  font-family:inherit;
+  font-size:13px;
+  line-height:1.3;
+  font-weight:600;
+}
+
+.rs-mode-tabs .rs-mode-control[aria-selected="true"] {
+  border-color:transparent;
+  font-weight:750;
+}
+
+@media(hover:hover) {
+  :is(.rs-add-context,.rs-warning button,.rs-more-trigger):hover:not(:disabled),
+  [data-post-surface] .rs-actions .rs-action.surface:hover:not(:disabled) {
+    background-color:var(--surface-hover,color-mix(in srgb,currentColor 8%,transparent));
+  }
+
+  .rs-mode-frame :is(button,a,summary):not(.surface):hover:not(:disabled),
+  .rs-safe-post a:not(.surface):hover {
+    text-decoration:underline;
+    text-decoration-thickness:2px;
+    text-underline-offset:4px;
+  }
+
+  .rs-mode-frame .rs-mode-control:hover:not(:disabled) {
+    box-shadow:0 2px 4px #0002;
+  }
+}
+
+.rs-more-trigger[aria-expanded="true"],
+:is(.rs-add-context,.rs-warning button,.rs-more-trigger,.rs-action):active:not(:disabled),
+[data-post-surface] .rs-actions .rs-action.surface:active:not(:disabled) {
+  background-color:var(--surface-pressed,color-mix(in srgb,currentColor 15%,transparent));
+}
+
+:root [data-post-surface] .rs-actions .rs-action:active .icon-cap.surface {
+  --relief:var(--surface-key-sink);
+  --silhouette:none;
+}
+
+:is(.rs-mode-frame,.rs-safe-post,.rs-context,.rs-warning,.rs-actions,.rs-more-panel)
+  :is(button,a,summary,input,textarea,select):focus-visible {
+  position:relative;
+  z-index:4;
+  outline:3px solid #111!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 2px #fff,0 0 0 6px #fff!important;
+}
+
+:is(.rs-mode-frame,.rs-safe-post,.rs-context,.rs-warning,.rs-actions,.rs-more-panel)
+  :is(button,input,textarea,select):disabled {
+  cursor:not-allowed!important;
+  opacity:.5;
+  transform:none!important;
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .rs-add-context,
+  .rs-more-trigger,
+  .rs-warning button,
+  .rs-mode-control {
+    transition:background-color .15s ease,transform .15s ease,box-shadow .15s ease;
+  }
+
+  .rs-mode-frame :is(button,a,summary):not(.surface):active:not(:disabled),
+  :is(.rs-add-context,.rs-more-trigger,.rs-warning button):active:not(:disabled) {
+    translate:0 1px;
+  }
+}
+
+.rs-mosaic-actions {
+  position:absolute;
+  z-index:12;
+  width:44px;
+  height:44px;
+}
+
+.rs-mosaic-actions>.rs-more-trigger {
+  background:#19211f;
+  color:#fff;
+  border-radius:50%;
+  box-shadow:0 2px 5px #0005;
+}
+
+.rs-mosaic-actions>.rs-more-trigger:is(:hover,:active,[aria-expanded="true"]) {
+  background:#354840;
+}
+
+@media(forced-colors:active) {
+  .rs-more-panel,
+  .rs-warning,
+  .rs-mode-control,
+  .rs-more-trigger,
+  .rs-add-context {
+    background:Canvas!important;
+    color:CanvasText!important;
+    border:1px solid ButtonText!important;
+    box-shadow:none!important;
+  }
+
+  :root [data-post-surface] .rs-actions .rs-action.surface
+    :is(.rs-action-count,.rs-action-caption) {
+    color:ButtonText!important;
+    -webkit-text-fill-color:ButtonText!important;
+  }
+
+  :is(.rs-mode-frame,.rs-safe-post,.rs-actions,.rs-more-panel)
+    :is(button,a,summary,input,textarea,select):focus-visible {
+    outline:3px solid Highlight!important;
+    box-shadow:none!important;
+  }
+}

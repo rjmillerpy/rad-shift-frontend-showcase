@@ -15,6 +15,7 @@ import EditablePostText from "@/components/social/EditablePostText";
 import usePostChanges, { type PostChanges } from "@/components/social/usePostChanges";
 import QuotedPostPreview from "@/components/QuotedPostPreview";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import AutomatedBadge from "@/components/AutomatedBadge";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
 
@@ -151,6 +152,7 @@ export default function ReplyThread(props: ReplyThreadProps) {
 
               <PostHistory post={reply} />
               <AiLabelBadge label={reply.ai_label} />
+              <AutomatedBadge automated={reply.automated} />
               <PostCover warning={reply.content_warning}>
                 <EditablePostText
                   post={{ ...reply, parent_post_id: reply.parent_post_id ?? parentId }}

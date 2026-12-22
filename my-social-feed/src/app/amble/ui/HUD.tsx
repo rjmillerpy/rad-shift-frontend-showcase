@@ -1,127 +1,230 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
-  AMBLE_ENGAGEMENT_EVENT,
   DIALOGUE_CLOSE_EVENT,
   DIALOGUE_OPEN_EVENT,
   INTERACT_HINT_EVENT,
   INTERACT_HINT_LABEL,
 } from "../data/constants";
+import {
+  initialLocation,
+  locationName,
+  nextWaypoint,
+  type DirectoryEntry,
+  type PlayerLocation,
+} from "../systems/places";
+import { activatePrompt, isPromptKey } from "./interactionInput";
+import styles from "./InteractionPrompt.module.css";
 
-const HUD_BG = "rgba(37, 36, 35, 0.85)";
-const HUD_TEXT = "#ffffff";
-const HUD_BORDER = "rgba(255,255,255,0.15)";
-const HINT_BG = "rgba(37, 36, 35, 0.9)";
-const HINT_ACCENT = "#f9c74f";
+const EMPTY_HINT_MS = 3000;
+const EMPTY_HINT = "Nothing to look at here. Walk up to a person or a sign.";
 
 type Props = {
   onEditAvatar: () => void;
+  onMap?: () => void;
+  onControls?: () => void;
+  location?: PlayerLocation;
+  destination?: DirectoryEntry | null;
+  onClearRoute?: () => void;
+  panelOpen?: boolean;
+  touchOnly?: boolean;
 };
 
-/** Small in-game HUD anchored to the top-left of the game canvas.
-    Currently exposes the "Edit avatar" affordance (CHAR-06) plus the
-    interact-hint prompt (MOVE-03: interactables must be visually
-    discoverable). The hint appears near the bottom-centre when the scene
-    reports an adjacent entity and hides while the dialogue is open. */
-export default function HUD({ onEditAvatar }: Props) {
-  const [hintEntityId, setHintEntityId] = useState<string | null>(null);
+export default function HUD({
+  onEditAvatar,
+  onMap,
+  onControls,
+  location = initialLocation(),
+  destination,
+  onClearRoute,
+  panelOpen = false,
+  touchOnly = false,
+}: Props) {
+  const [hint, setHint] = useState<string | null>(null);
   const [dialogueOpen, setDialogueOpen] = useState(false);
-  const [engagementCount, setEngagementCount] = useState(0);
+  const [emptyAttempt, setEmptyAttempt] = useState(0);
+  const attemptId = useRef(0);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     const onHint = (event: Event) => {
-      const detail = (event as CustomEvent<{ entityId: string | null }>).detail;
-      setHintEntityId(detail?.entityId ?? null);
+      const detail = (event as CustomEvent<{
+        entityId: string | null;
+        label?: string | null;
+      }>).detail;
+
+      const next = detail?.entityId
+        ? detail.label?.trim() || INTERACT_HINT_LABEL
+        : null;
+
+      setHint(next);
+      if (next) setEmptyAttempt(0);
     };
-    const onOpen = () => setDialogueOpen(true);
+
+    const onOpen = () => {
+      setDialogueOpen(true);
+      setEmptyAttempt(0);
+    };
+
     const onClose = () => setDialogueOpen(false);
-    const onEngage = () => setEngagementCount((n) => n + 1);
+
     window.addEventListener(INTERACT_HINT_EVENT, onHint);
     window.addEventListener(DIALOGUE_OPEN_EVENT, onOpen);
     window.addEventListener(DIALOGUE_CLOSE_EVENT, onClose);
-    window.addEventListener(AMBLE_ENGAGEMENT_EVENT, onEngage);
+
     return () => {
       window.removeEventListener(INTERACT_HINT_EVENT, onHint);
       window.removeEventListener(DIALOGUE_OPEN_EVENT, onOpen);
       window.removeEventListener(DIALOGUE_CLOSE_EVENT, onClose);
-      window.removeEventListener(AMBLE_ENGAGEMENT_EVENT, onEngage);
     };
   }, []);
 
-  const showHint = hintEntityId !== null && !dialogueOpen;
+  useEffect(() => {
+    if (panelOpen || dialogueOpen || hint) {
+      setEmptyAttempt(0);
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        isPromptKey(event) ||
+        event.repeat ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        (event.code !== "KeyE" && event.key.toLowerCase() !== "e")
+      ) {
+        return;
+      }
+
+      const target = event.target;
+
+      if (
+        target instanceof HTMLElement &&
+        (
+          target.isContentEditable ||
+          target.closest(
+            'input, textarea, select, button, a, [role="dialog"], [contenteditable="true"]',
+          )
+        )
+      ) {
+        return;
+      }
+
+      if (document.querySelector('[aria-modal="true"]')) return;
+
+      attemptId.current += 1;
+      setEmptyAttempt(attemptId.current);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [hint, panelOpen, dialogueOpen]);
+
+  useEffect(() => {
+    if (!emptyAttempt) return;
+
+    const timeout = window.setTimeout(() => {
+      setEmptyAttempt(0);
+    }, EMPTY_HINT_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [emptyAttempt]);
+
+  const waypoint = destination ? nextWaypoint(location, destination) : null;
+  const canShowPrompt = !dialogueOpen && !panelOpen;
+  const touchLabel = hint === INTERACT_HINT_LABEL
+    ? "Interact"
+    : hint?.replace(/^E\s*·\s*/i, "");
 
   return (
     <>
-      {showHint && (
-        <div
-          data-testid="amble-interact-hint"
-          style={{
-            position: "absolute",
-            bottom: 96,
-            left: "50%",
-            transform: "translateX(-50%)",
-            padding: "6px 12px",
-            background: HINT_BG,
-            color: HUD_TEXT,
-            border: `1px solid ${HINT_ACCENT}`,
-            borderRadius: 6,
-            fontFamily: "system-ui, sans-serif",
-            fontSize: 13,
-            zIndex: 15,
-            pointerEvents: "none",
-          }}
-        >
-          <span style={{ color: HINT_ACCENT, marginRight: 6 }}>◆</span>
-          {INTERACT_HINT_LABEL}
+      <header className="amble-header" data-testid="amble-hud">
+        <div className="amble-brand">
+          <Link href="/" className="amble-back">← Back to RadShift</Link>
+          <h1>Amble</h1>
+          <div className="amble-location" data-testid="amble-location">
+            <span aria-hidden="true">◆</span> {locationName(location)}
+          </div>
+        </div>
+
+        <nav className="amble-actions" aria-label="Amble">
+          <button
+            type="button"
+            className="amble-primary"
+            data-testid="amble-map-button"
+            onClick={onMap}
+            disabled={dialogueOpen}
+          >
+            Map
+          </button>
+          <button
+            type="button"
+            onClick={onControls}
+            disabled={dialogueOpen}
+          >
+            Controls
+          </button>
+          <button
+            type="button"
+            data-testid="amble-hud-edit-avatar"
+            onClick={onEditAvatar}
+            disabled={dialogueOpen}
+          >
+            Avatar
+          </button>
+        </nav>
+      </header>
+
+      {destination && (
+        <div className="amble-route" data-testid="amble-route">
+          <div>
+            <strong>{destination.mode.name}</strong>
+            {waypoint && (
+              <span> · {waypoint.final ? destination.venue.speaker : waypoint.label}</span>
+            )}
+          </div>
+          <button type="button" onClick={onClearRoute} disabled={dialogueOpen}>
+            Clear route
+          </button>
         </div>
       )}
+
       <div
-        data-testid="amble-hud"
-        style={{
-          position: "absolute",
-          top: 12,
-          left: 12,
-          display: "flex",
-          gap: 8,
-          alignItems: "center",
-          padding: "6px 10px",
-          background: HUD_BG,
-          color: HUD_TEXT,
-          border: `1px solid ${HUD_BORDER}`,
-          borderRadius: 6,
-          fontFamily: "system-ui, sans-serif",
-          fontSize: 12,
-          zIndex: 5,
-        }}
+        className="amble-prompt-slot"
+        aria-live="polite"
+        aria-atomic="true"
       >
-        <button
-          type="button"
-          data-testid="amble-hud-edit-avatar"
-          onClick={onEditAvatar}
-          style={{
-            background: "transparent",
-            border: "none",
-            color: HUD_TEXT,
-            cursor: "pointer",
-            padding: 0,
-            fontSize: 12,
-            textDecoration: "underline",
-          }}
-        >
-          Edit avatar
-        </button>
-        <span
-          data-testid="amble-hud-engagement-count"
-          title="Engagements this session"
-          style={{
-            color: HINT_ACCENT,
-            marginLeft: 4,
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          ◆ {engagementCount}
-        </span>
+        {canShowPrompt && hint && (
+          touchOnly ? (
+            <button
+              type="button"
+              data-testid="amble-interact-hint"
+              className={`amble-prompt ${styles.touchPrompt}`}
+              onClick={activatePrompt}
+            >
+              {touchLabel}
+            </button>
+          ) : (
+            <div data-testid="amble-interact-hint" className="amble-prompt">
+              {hint}
+            </div>
+          )
+        )}
+
+        {canShowPrompt && !hint && emptyAttempt > 0 && (
+          <div
+            key={emptyAttempt}
+            data-testid="amble-empty-interaction"
+            className={`amble-prompt ${styles.emptyPrompt}`}
+          >
+            {EMPTY_HINT}
+          </div>
+        )}
       </div>
     </>
   );

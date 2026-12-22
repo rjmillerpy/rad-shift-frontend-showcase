@@ -1,7 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { API_URL } from "./config";
 import { feedModeOf } from "./feedMode";
-import { clearSignIn, freshToken, renewToken } from "./session";
+import { accountOf, clearSignIn, freshToken, renewToken } from "./session";
 
 // What the API tells a banned or suspended account, on everything but its own
 // decisions and appeals (backend app/common/constants.py).
@@ -25,6 +25,11 @@ api.interceptors.request.use(async (config) => {
   if (config.url?.startsWith("/auth/")) config.withCredentials = true;
   if (typeof window !== "undefined") {
     const token = await freshToken();
+    // A queued impression must never follow a reader across an account switch.
+    const { seenAccount } = config as InternalAxiosRequestConfig & { seenAccount?: string };
+    if (seenAccount !== undefined && (!token || accountOf(token) !== seenAccount)) {
+      throw new axios.CanceledError();
+    }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

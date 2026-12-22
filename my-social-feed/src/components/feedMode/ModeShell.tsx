@@ -58,7 +58,7 @@ export default function ModeShell({
   const quiet: React.CSSProperties = { color: theme.muted, textAlign: "center", padding: 40 };
 
   return (
-    <div style={{ minHeight: "100vh", background: theme.background, color: theme.text, fontFamily: theme.font }}>
+    <div className="rs-mode-frame" style={{ minHeight: "100vh", background: theme.background, color: theme.text, fontFamily: theme.font }}>
       <FloatingButtons feedSettingsPath={settingsPath} />
       <div style={{ padding: 20, maxWidth, margin: "0 auto" }}>
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
@@ -66,23 +66,33 @@ export default function ModeShell({
             <h1 style={{ margin: 0, fontSize: 28, fontWeight: "bold" }}>{title}</h1>
             {subtitle}
           </div>
-          <div role="tablist" aria-label="Feed" style={{ display: "flex", gap: 8 }}>
+          <div role="tablist" aria-label="Feed" className="rs-mode-tabs">
             {FEED_TABS.map((t) => (
               <button
                 key={t}
+                type="button"
+                className="rs-mode-control"
                 role="tab"
                 aria-selected={tab === t}
+                tabIndex={tab === t ? 0 : -1}
                 data-testid={`tab-${t}`}
                 onClick={() => onTabChange(t)}
+                onKeyDown={(event) => {
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const next = event.key === "Home" ? 0
+                    : event.key === "End" ? FEED_TABS.length - 1
+                    : (FEED_TABS.indexOf(t) + (event.key === "ArrowRight" ? 1 : -1)
+                      + FEED_TABS.length) % FEED_TABS.length;
+                  const target = FEED_TABS[next];
+                  if (!target) return;
+                  onTabChange(target);
+                  event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+                }}
                 style={{
-                  padding: "6px 16px",
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: 20,
                   background: tab === t ? theme.activeBackground : "transparent",
-                  color: tab === t ? theme.activeText : theme.muted,
-                  cursor: "pointer",
-                  fontSize: 13,
-                  fontFamily: "inherit",
+                  color: tab === t ? theme.activeText : theme.text,
                 }}
               >
                 {TAB_LABELS[t]}
@@ -100,9 +110,11 @@ export default function ModeShell({
         {hasMore && !hideLoadMore && posts.length > 0 && (
           <div style={{ textAlign: "center", padding: 24, marginTop: 16 }}>
             <button
+              type="button"
+              className="rs-mode-control"
               data-testid="load-more"
               onClick={loadMore}
-              style={{ padding: "10px 24px", background: "transparent", color: theme.muted, border: `1px solid ${theme.border}`, borderRadius: 8, cursor: "pointer", fontSize: 14, fontFamily: "inherit" }}
+              style={{ padding: "10px 24px", background: "transparent", color: theme.text, border: "1px solid currentColor", borderRadius: 8, fontSize: 14, fontFamily: "inherit" }}
             >
               Load more
             </button>

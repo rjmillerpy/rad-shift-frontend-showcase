@@ -25,7 +25,7 @@ const FOCUS_TIMER_TICK_MS = 1000;
     on wide screens, is the body's side padding). */
 function stageSize(): ViewportSize {
   const { paddingLeft, paddingRight } = getComputedStyle(document.body);
-  const reserved = (parseFloat(paddingLeft) || 0) + (parseFloat(paddingRight) || 0);
+  const reserved = (Number.parseFloat(paddingLeft) || 0) + (Number.parseFloat(paddingRight) || 0);
   return { w: window.innerWidth - reserved, h: window.innerHeight };
 }
 

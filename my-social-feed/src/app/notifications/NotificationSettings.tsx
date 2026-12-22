@@ -31,13 +31,14 @@ export default function NotificationSettings() {
 
   const toggle = async (kind: NotificationKind) => {
     if (!off) return;
+    const before = off;
     const next = off.includes(kind) ? off.filter((k) => k !== kind) : [...off, kind];
     setOff(next);
     try {
       await api.put("/notifications/settings", { off: next });
       setStatus("Saved");
     } catch {
-      setOff(off);
+      setOff(before);
       setStatus("Couldn't save");
     }
   };

@@ -4,7 +4,7 @@
  * is on (services/content-stub.ts). data/town.ts picks the town the app runs:
  * production's is private; the public build ships a small demo town.
  */
-import type { AmblePost, InteriorMap, MapManifest } from "./schema";
+import type { AmblePost, InteriorMap, MapManifest, TilePosition } from "./schema";
 
 export type StubPost = Pick<AmblePost, "author" | "text" | "unix_timestamp">;
 
@@ -39,8 +39,18 @@ export type TownDetective = {
 /** An inclusive rectangle of tiles. */
 export type TileBounds = { minCol: number; maxCol: number; minRow: number; maxRow: number };
 
+/** Words on the directory's map, placed in tiles and turned by `rotate` degrees. */
+export type MapLabel = { x: number; y: number; text: string; rotate?: number };
+
 export type Town = {
   map: MapManifest;
+  /** Where a new visitor stands. */
+  arrival: TilePosition;
+  /** The centre of the town's fountain; null for a town without one. */
+  fountain: TilePosition | null;
+  mapLabels: ReadonlyArray<MapLabel>;
+  /** The street or place an outdoor tile is on: "Main Street". */
+  streetAt: (position: TilePosition) => string;
   /** Where park loiterers appear (systems/roamingNpcs.ts); null for no park. */
   parkBounds: TileBounds | null;
   interiors: Readonly<Record<string, InteriorMap>>;

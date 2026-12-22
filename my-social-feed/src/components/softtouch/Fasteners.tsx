@@ -75,8 +75,8 @@ function obstaclesFor(host: HTMLElement, origin: DOMRect): Box[] {
 function pixelToken(style: CSSStyleDeclaration, property: string): number {
   const value = style.getPropertyValue(property).trim();
   return /^(?:\d+(?:\.\d*)?|\.\d+)px$/.test(value)
-    ? parseFloat(value)
-    : NaN;
+    ? Number.parseFloat(value)
+    : Number.NaN;
 }
 
 function place(host: HTMLElement, forcedColors: boolean): void {

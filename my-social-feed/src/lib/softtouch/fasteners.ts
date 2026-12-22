@@ -76,14 +76,14 @@ export function geometryLength(value: string, base: number): number {
 
   text = text.replace(/\s+/g, "");
   const terms = text.match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px|%)?/g);
-  if (!terms || terms.join("") !== text) return NaN;
+  if (!terms || terms.join("") !== text) return Number.NaN;
 
   let result = 0;
   for (const term of terms) {
-    const number = parseFloat(term);
+    const number = Number.parseFloat(term);
     if (term.endsWith("%")) result += number * base / 100;
     else if (term.endsWith("px") || number === 0) result += number;
-    else return NaN;
+    else return Number.NaN;
   }
 
   return result;
