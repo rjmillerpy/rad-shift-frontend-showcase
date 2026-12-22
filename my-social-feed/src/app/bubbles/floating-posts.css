@@ -1,0 +1,793 @@
+/* Shared floating fields */
+
+.rs-bubbles .bubble-overview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.rs-bubbles .bubble-overview > .bubble-header,
+.rs-bubbles .bubble-overview > .bubble-goal-form,
+.rs-bubbles .bubble-overview > .bubble-goal-summary,
+.rs-bubbles .bubble-overview > .bubble-restore-row {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.rs-bubbles .bubble-overview .bubble-profile > button {
+  translate: none;
+  transform: none !important;
+}
+
+.rs-bubbles .bubble-restore-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 44px;
+}
+
+.rs-bubbles .bubble-restore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 6px;
+  background: transparent;
+  border: 0;
+  color: var(--bubble-accent);
+  font: 500 13px/1.3 var(--st-body-font, system-ui, sans-serif);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 8px;
+}
+
+.rs-bubbles .bubble-restore:hover {
+  color: #fff;
+}
+
+.rs-bubbles .floating-topic-field {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.rs-bubbles .floating-topic-field::before {
+  content: "";
+  display: block;
+  height: var(--field-height, 100%);
+  width: 1px;
+  pointer-events: none;
+}
+
+/* Stationary nodes and floating posts share one coordinate system. */
+
+.rs-bubbles .bubble-constellation {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  min-width: 0;
+}
+
+.rs-bubbles .bubble-constellation > .bubble-orbit-field,
+.rs-bubbles .bubble-constellation > .floating-post-field {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: stretch;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+
+.rs-bubbles .bubble-constellation > .bubble-orbit-field {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rs-bubbles .bubble-orbit-field .bubble-center-art > div:last-child,
+.rs-bubbles .bubble-orbit-field .bubble-orbit-art > div,
+.rs-bubbles .bubble-orbit-field button,
+.rs-bubbles .bubble-orbit-field [role="button"] {
+  pointer-events: auto;
+}
+
+.rs-bubbles .bubble-orbit-field .bubble-orbit-art > div {
+  transform: none !important;
+}
+
+.rs-bubbles .bubble-orbit-field .bubble-connections {
+  pointer-events: none;
+}
+
+.rs-bubbles .bubble-constellation > .bubble-orbit-footer {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  z-index: 3;
+}
+
+.rs-bubbles .floating-post-field {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  overflow: clip;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 45%, #22536935, transparent 75%);
+  pointer-events: none;
+}
+
+.rs-bubbles .floating-post-field:empty {
+  background: none;
+}
+
+/* Explicit dimensions prevent intrinsic grid sizing from shrinking
+   a floating cell to the minimum width of its descendants. */
+
+.rs-bubbles .floating-post,
+.rs-bubbles .floating-topic {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  width: var(--bubble-diameter, 148px);
+  height: var(--bubble-diameter, 148px);
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: center;
+  border-radius: 50%;
+  transition: none;
+  translate: none;
+  scale: 1;
+}
+
+.rs-bubbles .floating-post:is(:hover, :focus-within),
+.rs-bubbles .floating-topic:is(:hover, :focus-within) {
+  z-index: 20;
+}
+
+/* The simulated topic diameter and the painted diameter are identical. */
+
+.rs-bubbles .floating-topic .bubble-topic {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  translate: none;
+  scale: 1;
+  pointer-events: auto;
+  overflow: hidden;
+  border-radius: 50%;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+  font-size: clamp(11px, calc(var(--bubble-diameter) * 0.12), 16px);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.rs-bubbles .floating-topic .bubble-topic > span {
+  display: block;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 0;
+  max-width: 88%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  text-overflow: ellipsis;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.rs-bubbles .floating-topic .bubble-topic:hover,
+.rs-bubbles .floating-topic .bubble-topic:focus-visible {
+  scale: 1;
+  filter: brightness(1.13);
+}
+
+/* Post artwork */
+
+.rs-bubbles .floating-post-content {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  transform-origin: center;
+  background:
+    radial-gradient(circle at 30% 16%, #ffffff12, transparent 32%),
+    radial-gradient(circle, #193c4a60 0%, #193c4a28 65%, transparent 71%);
+}
+
+.rs-bubbles .floating-post .bubble-orbit-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* OrbitBubble renders a positioned div containing a positioned button.
+   Both levels have inline dimensions and offsets. */
+
+.rs-bubbles .floating-post .bubble-orbit-art > div {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  transform-origin: center !important;
+  pointer-events: auto;
+}
+
+.rs-bubbles .floating-post .bubble-orbit-art > div > button {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: none !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  pointer-events: auto;
+  overflow: hidden !important;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.rs-bubbles .floating-post[data-media="false"]
+.bubble-orbit-art > div {
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+}
+
+.rs-bubbles .floating-post[data-media="false"]
+.bubble-orbit-art > div > button {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center !important;
+  justify-content: center !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.18 !important;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none;
+}
+
+/* TextBubbleContent is the direct child of the OrbitBubble button.
+   Its avatar and caption share a centred rectangle inside the circle. */
+
+.rs-bubbles .floating-post[data-media="false"]
+.bubble-orbit-art > div > button > .bubble-text-content {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 76%;
+  min-width: 0;
+  max-width: 76%;
+  max-height: 72%;
+  margin: 0;
+  padding: 0;
+  gap: 4px !important;
+  overflow: hidden;
+}
+
+.rs-bubbles .floating-post[data-media="false"]
+.bubble-text-content > img {
+  display: block;
+  flex: 0 0 auto;
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px;
+  max-height: 22px;
+  object-fit: cover;
+}
+
+.rs-bubbles .floating-post[data-media="false"]
+.bubble-text-content > .bubble-text-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 3.54em;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.18 !important;
+  text-align: center;
+  overflow: hidden;
+  white-space: normal !important;
+  text-overflow: ellipsis;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none;
+}
+
+.rs-bubbles .floating-post[data-media="false"]
+.bubble-orbit-art [data-testid="visited-indicator"] {
+  top: 12% !important;
+  right: 15% !important;
+}
+
+/* Preserve the distinct image, television and radio artwork. */
+
+.rs-bubbles .floating-post[data-media-type="image"]
+.bubble-orbit-art > div {
+  inset: 15% !important;
+  width: 70% !important;
+  height: 70% !important;
+}
+
+.rs-bubbles .floating-post[data-media-type="image"]
+.bubble-orbit-art > div > button {
+  padding: 0 !important;
+}
+
+.rs-bubbles .floating-post[data-media-type="video"]
+.bubble-orbit-art > div {
+  inset: 12% 9% !important;
+  width: 82% !important;
+  height: 76% !important;
+}
+
+.rs-bubbles .floating-post[data-media-type="audio"]
+.bubble-orbit-art > div {
+  inset: 9% 12% !important;
+  width: 76% !important;
+  height: 82% !important;
+}
+
+.rs-bubbles .floating-post:is(
+  [data-media-type="video"],
+  [data-media-type="audio"]
+) .bubble-orbit-art > div > button {
+  inset: 20% 0 0 !important;
+  width: 100% !important;
+  height: 80% !important;
+  padding: 3px !important;
+}
+
+.rs-bubbles .floating-post [data-testid="tv-antennae"],
+.rs-bubbles .floating-post [data-testid="radio-antenna"] {
+  height: 20% !important;
+  overflow: hidden;
+}
+
+.rs-bubbles .floating-post [data-testid="tv-antennae"] {
+  left: calc(50% - 10px) !important;
+}
+
+.rs-bubbles .floating-post [data-testid="radio-antenna"] {
+  right: 15% !important;
+}
+
+.rs-bubbles .floating-post .bubble-labels {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  z-index: 12;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* Rim controls have a 44px hit area around smaller visible discs. */
+
+.rs-bubbles .floating-post-actions {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 1;
+}
+
+.rs-bubbles .bubble-rim-action {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e9f8fb;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  z-index: 16;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rs-bubbles .bubble-rim-action > span {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid #9ab8c5;
+  border-radius: 50%;
+  background: #193744;
+  box-shadow:
+    inset 0 1px 2px #ffffff30,
+    0 2px 6px #0005;
+  font: 650 18px/1 var(--st-body-font, system-ui, sans-serif);
+  pointer-events: none;
+}
+
+.rs-bubbles .bubble-rim-action:is(.bubble-pop, .topic-pop) > span {
+  background: #22564c;
+  border-color: #b6f7df;
+  color: #d3fff0;
+  font-size: 21px;
+}
+
+.rs-bubbles .floating-more > span {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.rs-bubbles .floating-post .bubble-pop {
+  right: 0;
+  top: 0;
+}
+
+.rs-bubbles .floating-post .floating-more {
+  left: 0;
+  bottom: 0;
+}
+
+.rs-bubbles .floating-topic .topic-pop {
+  right: -2px;
+  top: -2px;
+}
+
+.rs-bubbles .floating-topic .topic-pop > span {
+  width: 24px;
+  height: 24px;
+  font-size: 19px;
+}
+
+.rs-bubbles .bubble-rim-action:hover > span,
+.rs-bubbles .bubble-rim-action:focus-visible > span {
+  background: #376c66;
+  border-color: #fff;
+  color: #fff;
+}
+
+.rs-bubbles .bubble-rim-action:active > span {
+  background: #173a34;
+}
+
+.rs-bubbles .bubble-rim-action:focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: -5px !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rs-bubbles .floating-post:not(:hover):not(:focus-within)
+  .floating-post-actions {
+    opacity: 0;
+  }
+
+  .rs-bubbles .floating-post:not(:hover):not(:focus-within)
+  .floating-post-actions button {
+    pointer-events: none;
+  }
+
+  .rs-bubbles .floating-post:is(:hover, :focus-within)
+  .floating-post-actions {
+    opacity: 1;
+  }
+
+  .rs-bubbles .floating-post:is(:hover, :focus-within)
+  .floating-post-actions button {
+    pointer-events: auto;
+  }
+}
+
+@media (any-pointer: coarse), (hover: none) {
+  .rs-bubbles .floating-post .floating-post-actions {
+    opacity: 1 !important;
+  }
+
+  .rs-bubbles .floating-post .floating-post-actions button {
+    pointer-events: auto !important;
+  }
+}
+
+/* Pop animations leave the simulation transform on the parent. */
+
+.rs-bubbles :is(.floating-post, .floating-topic)[data-popping="true"] {
+  z-index: 25;
+}
+
+.rs-bubbles :is(.floating-post, .floating-topic)[data-popping="true"] *,
+.rs-bubbles .floating-post[data-popping="true"]
+.floating-post-actions button {
+  pointer-events: none !important;
+}
+
+.rs-bubbles .floating-post[data-popping="true"] .floating-post-content,
+.rs-bubbles .floating-topic[data-popping="true"] .bubble-topic {
+  animation: floating-post-pop 220ms ease-out both;
+}
+
+.rs-bubbles .floating-topic[data-popping="true"] .topic-pop {
+  opacity: 0;
+}
+
+.rs-bubbles :is(.floating-post, .floating-topic)[data-popping="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border: 3px dashed #b6f7df;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: floating-post-burst 220ms ease-out both;
+}
+
+@keyframes floating-post-pop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  35% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(.2);
+    opacity: 0;
+  }
+}
+
+@keyframes floating-post-burst {
+  0% {
+    transform: scale(.6) rotate(0deg);
+    opacity: 0;
+  }
+
+  30% {
+    opacity: .95;
+  }
+
+  100% {
+    transform: scale(1.8) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes floating-post-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.rs-bubbles :is(.floating-post, .floating-topic)[data-reduced="true"] {
+  will-change: auto;
+}
+
+.rs-bubbles .floating-post[data-reduced="true"][data-popping="true"]
+.floating-post-content,
+.rs-bubbles .floating-topic[data-reduced="true"][data-popping="true"]
+.bubble-topic {
+  animation: floating-post-fade 220ms ease-out both;
+}
+
+.rs-bubbles :is(.floating-post, .floating-topic)[data-reduced="true"][data-popping="true"]::after {
+  content: none;
+  animation: none;
+}
+
+.rs-bubbles .bubble-feed-status,
+.rs-bubbles .bubble-control-caption {
+  text-transform: lowercase;
+}
+
+.rs-bubbles .bubble-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 680px) {
+  .rs-bubbles .bubble-overview {
+    padding: 12px 10px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .rs-bubbles .bubble-overview .bubble-header {
+    row-gap: 8px;
+  }
+
+  .rs-bubbles .bubble-overview .bubble-heading p {
+    margin-top: 3px;
+  }
+
+  .rs-bubbles .bubble-overview .bubble-goal-form,
+  .rs-bubbles .bubble-overview .bubble-goal-summary {
+    margin-top: 8px;
+    padding: 10px;
+  }
+
+  .rs-bubbles .bubble-orbit-field {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 4px;
+  }
+
+  .rs-bubbles .bubble-orbit-field .bubble-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .rs-bubbles .bubble-orbit-field .bubble-orbit-cell {
+    padding-inline: 0;
+  }
+
+  .rs-bubbles .floating-post[data-media="false"]
+  .bubble-orbit-art > div > button {
+    font-size: 12px !important;
+    padding: 0 !important;
+  }
+
+  .rs-bubbles .floating-post[data-media="false"]
+  .bubble-text-content > img {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .rs-bubbles .floating-topic .bubble-topic {
+    padding: 0;
+    line-height: 1.1;
+  }
+
+  .rs-bubbles .floating-topic .topic-pop {
+    top: -5px;
+    right: -5px;
+  }
+
+  .rs-bubbles .floating-topic .topic-pop > span {
+    width: 21px;
+    height: 21px;
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-bubbles .floating-post-actions {
+    transition: opacity 120ms ease;
+  }
+
+  .rs-bubbles .bubble-rim-action > span {
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-bubbles .floating-post,
+  .rs-bubbles .floating-topic {
+    will-change: auto;
+  }
+
+  .rs-bubbles .floating-topic .bubble-topic,
+  .rs-bubbles .floating-post .bubble-orbit-art > div {
+    transform: none !important;
+    translate: none !important;
+    scale: 1 !important;
+    transition: none !important;
+  }
+
+  .rs-bubbles .floating-post[data-popping="true"] .floating-post-content,
+  .rs-bubbles .floating-topic[data-popping="true"] .bubble-topic {
+    animation: floating-post-fade 220ms ease-out both;
+  }
+
+  .rs-bubbles :is(.floating-post, .floating-topic)[data-popping="true"]::after {
+    content: none;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .rs-bubbles .bubble-rim-action > span {
+    border: 2px solid ButtonText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .rs-bubbles :is(.floating-post, .floating-topic)[data-popping="true"]::after {
+    border-color: Highlight;
+  }
+
+  .rs-bubbles .bubble-restore {
+    color: LinkText;
+  }
+}

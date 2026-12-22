@@ -11,12 +11,12 @@ import { extractPostCategories } from "./orbit";
 import { useBubblesData } from "./useBubblesData";
 import { useQuickAction } from "./useQuickAction";
 import {
-  useBubbleAnimation,
   useCarouselAutoRotate,
   useFocusTimer,
   useAllTopics,
   useViewportDimensions,
 } from "./useAnimation";
+import { useFloatingPosts } from "./useFloatingPosts";
 import SessionGoalPrompt from "./SessionGoalPrompt";
 import ContextBar from "./ContextBar";
 import { FloatingProfileBubble } from "./ProfileBubble";
@@ -24,6 +24,16 @@ import Constellation from "./Constellation";
 import OverviewBubble from "./OverviewBubble";
 import FabButton from "./FabButton";
 import "./bubbles.css";
+import "./floating-posts.css";
+
+const TOPIC_POP_MS = 220;
+
+const FIXED_PROFILE = {
+  x: 0,
+  y: 0,
+  vx: 0,
+  vy: 0,
+};
 
 export default function BubblesFeedPage() {
   const router = useRouter();
@@ -41,14 +51,26 @@ export default function BubblesFeedPage() {
   const [depthLevel, setDepthLevel] = useState(0);
   const [focusTimerActive, setFocusTimerActive] = useState(false);
 
+  const [poppedTopics, setPoppedTopics] = useState<Set<string>>(new Set());
+  const [poppingTopics, setPoppingTopics] = useState<Set<string>>(new Set());
+  const [topicAnnouncement, setTopicAnnouncement] = useState("");
+
   const lastDrillTime = useRef(0);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const goalButton = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const overviewScroll = useRef(0);
   const previousTopic = useRef<HTMLButtonElement | null>(null);
+  const topicField = useRef<HTMLDivElement>(null);
+  const restoreTopicsButton = useRef<HTMLButtonElement>(null);
+  const restoreTopicFocus = useRef(false);
+
+  const popTimers = useRef(
+    new Map<string, ReturnType<typeof setTimeout>>(),
+  );
 
   const dimensions = useViewportDimensions();
+
   const {
     profilePic, bubbleSettings, subcategories, setSubcategories,
     posts, setPosts, loadingPosts, fetchSubcategories, fetchTopicPosts,
@@ -57,27 +79,123 @@ export default function BubblesFeedPage() {
 
   const isZoomed = !!(selectedTopic || selectedPost);
   const allTopicsList = useAllTopics(dimensions, bubbleSettings);
-  const { bubbles, profileBubble } = useBubbleAnimation({
-    dimensions,
-    initialBubbles: allTopicsList,
-    isZoomed,
+
+  const topics = allTopicsList.map((bubble, id) => ({
+    bubble,
+    id,
+    key: `${bubble.tab ?? "topic"}:${bubble.label.toLowerCase()}`,
+  }));
+
+  // Popped topics remain mounted only while their exit animation runs.
+  const visibleTopics = topics.filter(({ key }) =>
+    !poppedTopics.has(key) || poppingTopics.has(key),
+  );
+
+  const {
+    register: registerTopic,
+    hold: holdTopic,
+    reduced: reducedTopics,
+  } = useFloatingPosts({
+    field: topicField,
+    ids: visibleTopics.map(({ id }) => id),
+    identity: JSON.stringify(topics.map(({ key }) => key)),
+    fallbackWidth: Math.max(1, dimensions.w - 24),
+    viewportHeight: dimensions.h,
+    mode: "topics",
+    paused: isZoomed,
+    totalCount: topics.length,
   });
+
   const { carouselIndex, setCarouselIndex } = useCarouselAutoRotate(posts);
   const { focusTimer, setFocusTimer } = useFocusTimer(focusTimerActive);
   const handleQuickAction = useQuickAction(setPosts);
 
   useEffect(() => {
+    const timers = popTimers.current;
+
     return () => {
       if (transitionTimer.current !== null) {
         clearTimeout(transitionTimer.current);
       }
+
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
     };
   }, []);
+
+  useEffect(() => {
+    if (!restoreTopicFocus.current || isZoomed) return;
+    restoreTopicFocus.current = false;
+
+    const next = topicField.current?.querySelector<HTMLButtonElement>(
+      '.floating-topic[data-popping="false"] .bubble-topic',
+    );
+
+    (next ?? restoreTopicsButton.current)?.focus({ preventScroll: true });
+  }, [poppedTopics, poppingTopics, isZoomed]);
+
+  function popTopic(id: number, key: string, label: string) {
+    if (
+      isZoomed ||
+      poppedTopics.has(key) ||
+      popTimers.current.has(key)
+    ) return;
+
+    const node = topicField.current?.querySelector<HTMLElement>(
+      `[data-topic-id="${id}"]`,
+    );
+
+    const hadFocus = !!node?.contains(document.activeElement);
+
+    holdTopic(id, true);
+
+    // Record the dismissal immediately. The timer only finishes the exit.
+    setPoppedTopics((current) => new Set(current).add(key));
+    setPoppingTopics((current) => new Set(current).add(key));
+    setTopicAnnouncement(`${label} popped`);
+
+    const timer = setTimeout(() => {
+      popTimers.current.delete(key);
+
+      if (
+        hadFocus &&
+        (document.activeElement === document.body ||
+          node?.contains(document.activeElement))
+      ) {
+        restoreTopicFocus.current = true;
+      }
+
+      setPoppingTopics((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
+
+      holdTopic(id, false);
+    }, TOPIC_POP_MS);
+
+    popTimers.current.set(key, timer);
+  }
+
+  function bringBackTopics() {
+    popTimers.current.forEach((timer) => clearTimeout(timer));
+    popTimers.current.clear();
+
+    topics.forEach(({ id, key }) => {
+      if (poppingTopics.has(key)) holdTopic(id, false);
+    });
+
+    restoreTopicFocus.current = true;
+    setPoppingTopics(new Set());
+    setPoppedTopics(new Set());
+    setTopicAnnouncement("Popped topics restored");
+  }
 
   const navigate = useCallback((change: () => void) => {
     if (transitionTimer.current !== null) return;
 
     setTransitioning(true);
+
     const reduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
     )?.matches ?? false;
@@ -91,7 +209,10 @@ export default function BubblesFeedPage() {
         const container = stage.current;
         if (!container) return;
 
-        const destination = container.querySelector<HTMLElement>("[data-bubble-heading]");
+        const destination = container.querySelector<HTMLElement>(
+          "[data-bubble-heading]",
+        );
+
         if (destination) {
           destination.focus({ preventScroll: true });
           container.scrollTop = 0;
@@ -118,6 +239,7 @@ export default function BubblesFeedPage() {
 
   function canDrill() {
     const now = Date.now();
+
     if (
       transitionTimer.current !== null ||
       now - lastDrillTime.current < COOLDOWN_MS
@@ -142,7 +264,10 @@ export default function BubblesFeedPage() {
     setFocusTimerActive(true);
 
     navigate(() => {
-      setNavHistory((prev) => [...prev, { topic: selectedTopic, post: selectedPost }]);
+      setNavHistory((prev) => [
+        ...prev,
+        { topic: selectedTopic, post: selectedPost },
+      ]);
       setDepthLevel((value) => value + 1);
       setSelectedTopic(topic);
       setSelectedPost(null);
@@ -160,12 +285,17 @@ export default function BubblesFeedPage() {
     setFocusTimer(0);
 
     navigate(() => {
-      setNavHistory((prev) => [...prev, { topic: selectedTopic, post: selectedPost }]);
+      setNavHistory((prev) => [
+        ...prev,
+        { topic: selectedTopic, post: selectedPost },
+      ]);
+
       setDepthLevel((value) => value + 1);
       setSelectedPost(post);
 
       const cats = extractPostCategories(post);
       const query = cats[0] || post.text.split(" ").slice(0, 3).join(" ");
+
       const nextTopic: TopicDef = {
         label: query,
         color: selectedTopic?.color || "#007bff",
@@ -182,6 +312,7 @@ export default function BubblesFeedPage() {
 
   function handlePaginate() {
     if (!selectedTopic || loadingPosts) return;
+
     const next = postOffset + POST_PAGE_SIZE;
     setPostOffset(next);
     void fetchTopicPosts(selectedTopic, next);
@@ -189,12 +320,14 @@ export default function BubblesFeedPage() {
 
   function handleBack() {
     const previous = navHistory[navHistory.length - 1];
+
     if (!previous?.topic) {
       handleBackToOverview();
       return;
     }
 
     const topic = previous.topic;
+
     navigate(() => {
       setNavHistory((history) => history.slice(0, -1));
       setDepthLevel((value) => Math.max(0, value - 1));
@@ -229,7 +362,11 @@ export default function BubblesFeedPage() {
 
   return (
     <div className="rs-bubbles" data-post-surface="dark">
-      <FloatingButtons hideProfilePic hideComposer feedSettingsPath="/settings/bubbles" />
+      <FloatingButtons
+        hideProfilePic
+        hideComposer
+        feedSettingsPath="/settings/bubbles"
+      />
 
       <div
         ref={stage}
@@ -244,6 +381,18 @@ export default function BubblesFeedPage() {
             </div>
 
             <div className="bubble-tools">
+              {poppedTopics.size > 0 && (
+                <button
+                  ref={restoreTopicsButton}
+                  type="button"
+                  className="bubble-intention"
+                  aria-label="bring back popped topics"
+                  onClick={bringBackTopics}
+                >
+                  bring back popped topics
+                </button>
+              )}
+
               <button
                 ref={goalButton}
                 type="button"
@@ -261,14 +410,11 @@ export default function BubblesFeedPage() {
               </button>
 
               {token && (
-                <div
-                  className="bubble-profile"
-                  style={{
-                    "--profile-x": `${Math.sin(profileBubble.x / 70) * 2}px`,
-                    "--profile-y": `${Math.sin(profileBubble.y / 70) * 2}px`,
-                  } as React.CSSProperties}
-                >
-                  <FloatingProfileBubble profilePic={profilePic} bubble={profileBubble} />
+                <div className="bubble-profile">
+                  <FloatingProfileBubble
+                    profilePic={profilePic}
+                    bubble={FIXED_PROFILE}
+                  />
                 </div>
               )}
 
@@ -293,12 +439,30 @@ export default function BubblesFeedPage() {
             </p>
           )}
 
-          <div className="bubble-field" aria-label="Topics" role="group">
-            {bubbles.map((bubble, index) => (
+          <div className="bubble-restore-row" aria-hidden="true" />
+
+          <span className="bubble-sr-only" aria-live="polite" aria-atomic="true">
+            {topicAnnouncement}
+          </span>
+
+          <div
+            ref={topicField}
+            className="bubble-field floating-topic-field"
+            aria-label="Topics"
+            role="group"
+            data-reduced={reducedTopics}
+          >
+            {visibleTopics.map(({ bubble, id, key }) => (
               <OverviewBubble
-                key={`${bubble.label}-${index}`}
+                key={`${key}-${id}`}
+                id={id}
                 bubble={bubble}
                 dimIfZoomed={isZoomed}
+                popping={poppingTopics.has(key)}
+                reduced={reducedTopics}
+                register={registerTopic}
+                hold={holdTopic}
+                onPop={() => popTopic(id, key, bubble.label)}
                 onClick={() => handleTopicClick({
                   label: bubble.label,
                   color: bubble.color,

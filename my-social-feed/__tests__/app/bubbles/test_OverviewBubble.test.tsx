@@ -10,6 +10,11 @@ const css = readFileSync(
   "utf8",
 );
 
+const floatingCss = readFileSync(
+  join(__dirname, "../../../src/app/bubbles/floating-posts.css"),
+  "utf8",
+);
+
 const makeBubble = (overrides: Partial<Bubble> = {}): Bubble => ({
   label: "Technology",
   color: "#e74c3c",
@@ -24,49 +29,102 @@ const makeBubble = (overrides: Partial<Bubble> = {}): Bubble => ({
 
 describe("OverviewBubble", () => {
   it("renders the topic label as a titled button", () => {
-    render(<OverviewBubble bubble={makeBubble()} dimIfZoomed={false} onClick={jest.fn()} />);
+    render(
+      <OverviewBubble
+        bubble={makeBubble()}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
     const button = screen.getByRole("button", { name: "Technology" });
     expect(button).toHaveAttribute("title", "Technology");
   });
 
   it("calls onClick when clicked", () => {
     const onClick = jest.fn();
-    render(<OverviewBubble bubble={makeBubble()} dimIfZoomed={false} onClick={onClick} />);
+
+    render(
+      <OverviewBubble
+        bubble={makeBubble()}
+        dimIfZoomed={false}
+        onClick={onClick}
+      />,
+    );
+
     fireEvent.click(screen.getByTitle("Technology"));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it.each([
-    ["80px bubble", { x: 200, y: 150, size: 80, isFeed: false }, "93%"],
-    ["90px feed-sized bubble", { x: 45, y: 45, size: 90, isFeed: true }, "100%"],
-    ["odd size", { x: 100, y: 100, size: 75, isFeed: false }, "90.5%"],
-  ])("centres a %s in a reserved cell with bounded drift", (_name, geometry, expectedSize) => {
-    render(<OverviewBubble bubble={makeBubble(geometry)} dimIfZoomed={false} onClick={jest.fn()} />);
+    { name: "80px bubble", x: 200, y: 150, size: 80, isFeed: false },
+    { name: "90px feed bubble", x: 45, y: 45, size: 90, isFeed: true },
+    { name: "odd size", x: 100, y: 100, size: 75, isFeed: false },
+  ])("fills the simulated circle for $name", ({
+    x, y, size, isFeed,
+  }) => {
+    const register = jest.fn();
+
+    render(
+      <OverviewBubble
+        id={12}
+        bubble={makeBubble({ x, y, size, isFeed })}
+        dimIfZoomed={false}
+        register={register}
+        onClick={jest.fn()}
+      />,
+    );
+
     const button = screen.getByTitle("Technology");
     const slot = button.parentElement!;
 
-    expect(slot).toHaveClass("bubble-slot");
+    expect(slot).toHaveClass("bubble-slot", "floating-topic");
     expect(button).toHaveClass("bubble-topic");
-    expect(slot.style.getPropertyValue("--topic-size")).toBe(expectedSize);
+    expect(slot.style.getPropertyValue("--topic-size")).toBe("100%");
     expect(slot.style.getPropertyValue("--topic-color")).toBe("#e74c3c");
 
-    const dx = parseFloat(slot.style.getPropertyValue("--drift-x"));
-    const dy = parseFloat(slot.style.getPropertyValue("--drift-y"));
-    expect(dx).toBeCloseTo(Math.sin(geometry.x / 64) * 3);
-    expect(dy).toBeCloseTo(Math.sin(geometry.y / 58) * 4);
-    expect(Math.abs(dx)).toBeLessThanOrEqual(3);
-    expect(Math.abs(dy)).toBeLessThanOrEqual(4);
+    expect(register).toHaveBeenCalledWith(12, slot);
 
-    expect(css).toMatch(/\.bubble-slot\s*\{[^}]*place-items:\s*center/);
-    expect(css).toMatch(/\.bubble-topic\s*\{[^}]*width:\s*var\(--topic-size\)/);
+    // The simulation owns the parent transform. A second translation
+    // on the button would separate visual and collision geometry.
+    expect(slot.style.getPropertyValue("--drift-x")).toBe("");
+    expect(slot.style.getPropertyValue("--drift-y")).toBe("");
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic\s*\{[^}]*width:\s*var\(--bubble-diameter/,
+    );
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic\s*\{[^}]*height:\s*var\(--bubble-diameter/,
+    );
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic\s*\{[^}]*width:\s*100%/,
+    );
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic\s*\{[^}]*height:\s*100%/,
+    );
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic\s*\{[^}]*translate:\s*none/,
+    );
   });
 
   it.each([
     ["disabled while zoomed", true],
     ["enabled in the overview", false],
-  ])("is %s", (_name, dimIfZoomed) => {
+  ] as const)("is %s", (_name, dimIfZoomed) => {
     const onClick = jest.fn();
-    render(<OverviewBubble bubble={makeBubble()} dimIfZoomed={dimIfZoomed} onClick={onClick} />);
+
+    render(
+      <OverviewBubble
+        bubble={makeBubble()}
+        dimIfZoomed={dimIfZoomed}
+        onClick={onClick}
+      />,
+    );
+
     const button = screen.getByTitle("Technology");
 
     if (dimIfZoomed) expect(button).toBeDisabled();
@@ -77,37 +135,144 @@ describe("OverviewBubble", () => {
   });
 
   it.each([
-    ["feed bubble", true, "100%"],
-    ["general bubble", false, "93%"],
-  ])("styles a %s distinctly", (_name, isFeed, expectedSize) => {
-    render(<OverviewBubble bubble={makeBubble({ isFeed })} dimIfZoomed={false} onClick={jest.fn()} />);
+    ["feed bubble", true],
+    ["general bubble", false],
+  ] as const)("styles a %s distinctly", (_name, isFeed) => {
+    render(
+      <OverviewBubble
+        bubble={makeBubble({ isFeed })}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
     const button = screen.getByTitle("Technology");
 
     expect(button).toHaveClass("bubble-topic");
     expect(button).toHaveAttribute("data-feed", String(isFeed));
-    expect(button.parentElement!.style.getPropertyValue("--topic-size")).toBe(expectedSize);
+    expect(button.parentElement!.style.getPropertyValue("--topic-size"))
+      .toBe("100%");
+
     expect(css).toMatch(/\.bubble-topic\s*\{[^}]*border:\s*1px solid/);
-    expect(css).toMatch(/\.bubble-topic\[data-feed="true"\]\s*\{[^}]*border-width:\s*2px/);
+
+    expect(css).toMatch(
+      /\.bubble-topic\[data-feed="true"\]\s*\{[^}]*border-width:\s*2px/,
+    );
   });
 
-  it("uses CSS hover feedback and respects reduced motion", () => {
-    render(<OverviewBubble bubble={makeBubble()} dimIfZoomed={false} onClick={jest.fn()} />);
+  it("keeps photography on one line with its full accessible name", () => {
+    render(
+      <OverviewBubble
+        bubble={makeBubble({ label: "photography" })}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "photography" });
+
+    expect(button).toHaveAttribute("title", "photography");
+    expect(button).toHaveTextContent("photography");
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic > span\s*\{[^}]*white-space:\s*nowrap/,
+    );
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic > span\s*\{[^}]*word-break:\s*normal/,
+    );
+  });
+
+  it("reduces the label font when its measured width exceeds the circle", () => {
+    const { rerender } = render(
+      <OverviewBubble
+        bubble={makeBubble()}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
+    const button = screen.getByTitle("Technology");
+    const label = button.querySelector("span")!;
+
+    Object.defineProperty(button, "clientWidth", {
+      configurable: true,
+      value: 74,
+    });
+
+    Object.defineProperty(label, "scrollWidth", {
+      configurable: true,
+      get: () => Math.ceil(parseFloat(label.style.fontSize || "11") * 7),
+    });
+
+    rerender(
+      <OverviewBubble
+        bubble={makeBubble({ label: "photography" })}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
+    expect(parseFloat(label.style.fontSize)).toBeLessThan(11);
+    expect(label.scrollWidth).toBeLessThanOrEqual(65);
+    expect(button).toHaveAccessibleName("photography");
+  });
+
+  it("holds the simulated circle during hover and focus", () => {
+    const hold = jest.fn();
+
+    render(
+      <OverviewBubble
+        id={7}
+        bubble={makeBubble()}
+        dimIfZoomed={false}
+        hold={hold}
+        onClick={jest.fn()}
+      />,
+    );
+
     const button = screen.getByTitle("Technology");
 
-    expect(button).toHaveClass("bubble-topic");
+    fireEvent.mouseEnter(button);
+    expect(hold).toHaveBeenLastCalledWith(7, true);
+
+    fireEvent.mouseLeave(button);
+    expect(hold).toHaveBeenLastCalledWith(7, false);
+
+    fireEvent.focus(button);
+    expect(hold).toHaveBeenLastCalledWith(7, true);
+
+    fireEvent.blur(button);
+    expect(hold).toHaveBeenLastCalledWith(7, false);
+  });
+
+  it("uses hover feedback without growing beyond the collision circle", () => {
+    render(
+      <OverviewBubble
+        bubble={makeBubble()}
+        dimIfZoomed={false}
+        onClick={jest.fn()}
+      />,
+    );
+
+    const button = screen.getByTitle("Technology");
+
     fireEvent.mouseEnter(button);
     expect(button.style.transform).toBe("");
+
     fireEvent.mouseLeave(button);
     expect(button.style.transform).toBe("");
 
-    expect(css).toMatch(
-      /@media\s*\(hover:\s*hover\)\s*\{\s*\.bubble-topic:hover\s*\{[^}]*filter:\s*brightness\(1\.12\)/,
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic:hover[^{}]*\{[^}]*scale:\s*1\s*;/,
     );
-    expect(css).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*no-preference\)[\s\S]*?\.bubble-topic:hover\s*\{[^}]*scale:\s*1\.035/,
+
+    expect(floatingCss).toMatch(
+      /\.floating-topic \.bubble-topic:hover[^{}]*\{[^}]*filter:\s*brightness/,
     );
-    expect(css).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^{}]*\.bubble-topic[^{}]*\{[^}]*translate:\s*none/,
+
+    expect(floatingCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?translate:\s*none/,
     );
   });
 });

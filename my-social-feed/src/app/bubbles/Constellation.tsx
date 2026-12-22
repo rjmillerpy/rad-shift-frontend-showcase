@@ -13,6 +13,11 @@ import QuickActionMenu from "./QuickActionMenu";
 import { PinnedProfileBubble } from "./ProfileBubble";
 import CenterBubble from "./CenterBubble";
 import OrbitBubble from "./OrbitBubble";
+import FloatingPost from "./FloatingPost";
+import { useFloatingPosts } from "./useFloatingPosts";
+import "./floating-posts.css";
+
+const POP_MS = 220;
 
 type Props = {
   selectedPost: Post | null;
@@ -74,12 +79,24 @@ function relatedItems(
   return [...categories, ...micros];
 }
 
-export default function Constellation({
+// Remount local simulation and dismissal state when entering another topic
+// or selecting another centre post. Pending pop timers are cleaned up too.
+export default function Constellation(props: Props) {
+  const identity = JSON.stringify([
+    props.selectedTopic?.label,
+    props.selectedTopic?.tab,
+    props.selectedPost?.id,
+  ]);
+
+  return <ConstellationView key={identity} {...props} identity={identity} />;
+}
+
+function ConstellationView({
   selectedPost, selectedTopic, posts, subcategories, dimensions, token,
   profilePic, loadingPosts, visitedTopics, visitedPosts,
   carouselIndex, setCarouselIndex, onTopicClick, onPostClick,
-  onBack, onHome, onPaginate, onQuickAction,
-}: Props) {
+  onBack, onHome, onPaginate, onQuickAction, identity,
+}: Props & { identity: string }) {
   const router = useRouter();
   const [hoveredPost, setHoveredPost] = useState<Post | null>(null);
   const [hoverPos, setHoverPos] = useState<Point>({ x: 0, y: 0 });
@@ -88,8 +105,17 @@ export default function Constellation({
   const [quickPost, setQuickPost] = useState<Post | null>(null);
   const [quickPos, setQuickPos] = useState<Point>({ x: 0, y: 0 });
   const [pageStart, setPageStart] = useState(0);
+  const [dismissed, setDismissed] = useState<Set<number>>(new Set());
+  const [popping, setPopping] = useState<Set<number>>(new Set());
+  const [announcement, setAnnouncement] = useState("");
+
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const refillPending = useRef(false);
+  const requestedAt = useRef<number | null>(null);
+  const restoreFocus = useRef(false);
 
   const field = useRef<HTMLDivElement>(null);
+  const postField = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<{ origin: Point; ends: Point[] } | null>(null);
 
   const color = selectedTopic?.color || "#007bff";
@@ -97,42 +123,90 @@ export default function Constellation({
     0.5,
     Math.min(1.5, Math.min(dimensions.w, dimensions.h) / VIEW_SCALE_REF_PX),
   );
+
   const categories = relatedItems(selectedPost, selectedTopic, subcategories);
   const target = Math.max(8, Math.min(24, Math.round(
     dimensions.w * dimensions.h / 40000,
   )));
   const capacity = Math.max(3, target - 3 - categories.length);
-  const available = posts.filter((post) => post.id !== selectedPost?.id);
-  const start = pageStart < available.length
-    ? pageStart
-    : Math.max(0, Math.floor((available.length - 1) / capacity) * capacity);
+
+  const seen = new Set<number>();
+  const available = posts.filter((post) => {
+    if (
+      post.id === selectedPost?.id ||
+      dismissed.has(post.id) ||
+      seen.has(post.id)
+    ) return false;
+
+    seen.add(post.id);
+    return true;
+  });
+
+  const start = Math.min(pageStart, available.length);
   const visible = available.slice(start, start + capacity);
 
-  const items: OrbitItem[] = [
+  const controls: OrbitItem[] = [
     { type: "back", label: "Back" },
     { type: "balloon", label: "🎈" },
     { type: "paginate", label: "More" },
     ...categories,
-    ...visible.map((post): OrbitItem => ({
-      type: "post",
-      label: post.text,
-      post,
-    })),
   ];
 
-  const identity = `${selectedTopic?.label ?? ""}-${selectedPost?.id ?? ""}`;
+  const { register, hold, reduced } = useFloatingPosts({
+    field: postField,
+    ids: visible.map((post) => post.id),
+    identity,
+    fallbackWidth: Math.max(176, dimensions.w - 24),
+    viewportHeight: dimensions.h,
+  });
 
   useEffect(() => {
-    setPageStart(0);
-    setHoveredPost(null);
-    setQuickPost(null);
-  }, [identity]);
+    const activeTimers = timers.current;
+    return () => {
+      activeTimers.forEach((timer) => clearTimeout(timer));
+      activeTimers.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (requestedAt.current !== null && posts.length !== requestedAt.current) {
+      requestedAt.current = null;
+    }
+
+    if (!refillPending.current || loadingPosts) return;
+
+    refillPending.current = false;
+
+    if (
+      available.length - start < capacity &&
+      requestedAt.current !== posts.length
+    ) {
+      requestedAt.current = posts.length;
+      onPaginate();
+    }
+  }, [dismissed, available.length, capacity, loadingPosts, onPaginate, posts.length, start]);
+
+  useEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+
+    const next = postField.current?.querySelector<HTMLButtonElement>(
+      '.floating-post[data-popping="false"] .bubble-orbit-art button',
+    );
+    const more = field.current?.querySelector<HTMLButtonElement>(
+      '[data-kind="paginate"] button',
+    );
+
+    (next || more)?.focus({ preventScroll: true });
+  }, [dismissed]);
 
   useEffect(() => {
     const container = field.current;
     if (!container) return;
 
-    const measure = () => {
+    function measure() {
+      if (!container) return;
+
       const bounds = container.getBoundingClientRect();
       const center = container.querySelector<HTMLElement>(".bubble-center-art");
       if (!center) return;
@@ -152,7 +226,7 @@ export default function Constellation({
           point,
         ),
       });
-    };
+    }
 
     measure();
 
@@ -167,9 +241,11 @@ export default function Constellation({
       .forEach((element) => observer.observe(element));
 
     return () => observer.disconnect();
-  }, [identity, items.length, dimensions.w, dimensions.h, start]);
+  }, [controls.length, dimensions.w, dimensions.h]);
 
   function openMenu(post: Post, x: number, y: number) {
+    if (timers.current.has(post.id)) return;
+
     setHoveredPost(null);
     setQuickPost(post);
     setQuickPos({
@@ -179,12 +255,106 @@ export default function Constellation({
   }
 
   function paginate() {
+    if (loadingPosts) return;
+
+    setHoveredPost(null);
+    setQuickPost(null);
+
     if (start + capacity < available.length) {
       setPageStart(start + capacity);
-    } else if (!loadingPosts) {
-      setPageStart(available.length);
+    } else {
+      requestedAt.current = posts.length;
       onPaginate();
+
+      // A full page can advance immediately. A partial page stays visible
+      // while the existing hook appends its next batch.
+      if (visible.length === capacity) {
+        setPageStart(start + capacity);
+      }
     }
+  }
+
+  function pop(id: number) {
+    if (timers.current.has(id) || dismissed.has(id)) return;
+
+    const node = postField.current?.querySelector<HTMLElement>(
+      `[data-post-id="${id}"]`,
+    );
+
+    const hadFocus = !!node?.contains(document.activeElement);
+
+    setHoveredPost((current) => current?.id === id ? null : current);
+    setQuickPost((current) => current?.id === id ? null : current);
+    setPopping((current) => new Set(current).add(id));
+    hold(id, true);
+
+    const timer = setTimeout(() => {
+      timers.current.delete(id);
+
+      if (
+        hadFocus &&
+        (node?.contains(document.activeElement) ||
+          document.activeElement === document.body)
+      ) {
+        restoreFocus.current = true;
+      }
+
+      refillPending.current = true;
+      setDismissed((current) => new Set(current).add(id));
+      setPopping((current) => {
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
+
+      setAnnouncement("bubble popped");
+      hold(id, false);
+    }, POP_MS);
+
+    timers.current.set(id, timer);
+  }
+
+  function bubbleProps(
+    item: OrbitItem,
+    size: number,
+  ): React.ComponentProps<typeof OrbitBubble> {
+    const isPost = item.type === "post";
+    const isTopic = item.type === "subcategory" || item.type === "micro";
+
+    return {
+      item,
+      position: { x: 0, y: 0 },
+      size,
+      viewScale: Math.min(viewScale, 1),
+      centerColor: color,
+      carouselIndex,
+      isVisitedTopic: isTopic && visitedTopics.has(item.tag.toLowerCase()),
+      isVisitedPost: isPost && visitedPosts.has(item.post.id),
+      isDeepRead: isPost && deepReadPosts.has(item.post.id),
+      onBack,
+      onHome,
+      onPaginate: paginate,
+      onTopicClick: (label, tagColor) => onTopicClick({
+        label,
+        color: tagColor,
+        isFeed: false,
+      }),
+      onPostClick,
+      onContextMenuPost: openMenu,
+      onHoverEnter: (post, x, y) => {
+        if (timers.current.has(post.id)) return;
+        setHoveredPost(post);
+        hoverStart.current = Date.now();
+        setHoverPos({ x, y });
+      },
+      onHoverMove: (x, y) => setHoverPos({ x, y }),
+      onHoverLeave: () => {
+        if (hoveredPost && Date.now() - hoverStart.current > DEEP_READ_HOVER_MS) {
+          setDeepReadPosts((prev) => new Set(prev).add(hoveredPost.id));
+        }
+        setHoveredPost(null);
+      },
+    };
   }
 
   const centerLabel = selectedPost
@@ -236,6 +406,7 @@ export default function Constellation({
 
         <div className="bubble-center">
           {selectedPost && <Labels post={selectedPost} />}
+
           <div className="bubble-center-art">
             <CenterBubble
               key={selectedPost?.id ?? selectedTopic?.label}
@@ -260,94 +431,73 @@ export default function Constellation({
             <button
               type="button"
               className="bubble-more"
-              aria-label={`More actions for @${selectedPost.username}`}
+              aria-label={`more actions for @${selectedPost.username}`}
               onClick={(event) => {
                 const rect = event.currentTarget.getBoundingClientRect();
                 openMenu(selectedPost, rect.left, rect.bottom);
               }}
             >
-              More actions
+              more actions
             </button>
           )}
         </div>
 
-        {items.map((item, index) => {
-          const isPost = item.type === "post";
+        {controls.map((item, index) => {
           const isTopic = item.type === "subcategory" || item.type === "micro";
-          const media = isPost && !!(
-            item.post.image_url || item.post.audio_url || item.post.video_url
-          );
-          const size = isPost
-            ? Math.round(
-              Math.min(media ? 144 : 132, 100 + item.label.length * 0.25)
-              * Math.max(0.9, Math.min(viewScale, 1)),
-            )
-            : isTopic ? 106 : 84;
 
           return (
             <div
-              key={isPost ? `post-${item.post.id}` : `${item.type}-${item.label}-${index}`}
+              key={`${item.type}-${item.label}-${index}`}
               className="bubble-orbit-cell"
               data-kind={item.type}
             >
-              {isPost && <Labels post={item.post} />}
-
               <div className="bubble-orbit-art">
-                <OrbitBubble
-                  item={item}
-                  position={{ x: 0, y: 0 }}
-                  size={size}
-                  viewScale={Math.min(viewScale, 1)}
-                  centerColor={color}
-                  carouselIndex={carouselIndex}
-                  isVisitedTopic={isTopic && visitedTopics.has(item.tag.toLowerCase())}
-                  isVisitedPost={isPost && visitedPosts.has(item.post.id)}
-                  isDeepRead={isPost && deepReadPosts.has(item.post.id)}
-                  onBack={onBack}
-                  onHome={onHome}
-                  onPaginate={paginate}
-                  onTopicClick={(label, tagColor) => onTopicClick({
-                    label,
-                    color: tagColor,
-                    isFeed: false,
-                  })}
-                  onPostClick={onPostClick}
-                  onContextMenuPost={openMenu}
-                  onHoverEnter={(post, x, y) => {
-                    setHoveredPost(post);
-                    hoverStart.current = Date.now();
-                    setHoverPos({ x, y });
-                  }}
-                  onHoverMove={(x, y) => setHoverPos({ x, y })}
-                  onHoverLeave={() => {
-                    if (hoveredPost && Date.now() - hoverStart.current > DEEP_READ_HOVER_MS) {
-                      setDeepReadPosts((prev) => new Set(prev).add(hoveredPost.id));
-                    }
-                    setHoveredPost(null);
-                  }}
-                />
+                <OrbitBubble {...bubbleProps(item, isTopic ? 106 : 84)} />
               </div>
 
-              {isPost && (
-                <button
-                  type="button"
-                  className="bubble-more"
-                  aria-label={`More actions for @${item.post.username}`}
-                  onClick={(event) => {
-                    const rect = event.currentTarget.getBoundingClientRect();
-                    openMenu(item.post, rect.left, rect.bottom);
-                  }}
-                >
-                  More actions
-                </button>
-              )}
-
-              {!isPost && !isTopic && (
+              {!isTopic && (
                 <span className="bubble-control-caption" aria-hidden="true">
-                  {item.type === "balloon" ? "Overview" : item.label}
+                  {item.type === "balloon" ? "overview" : item.label.toLowerCase()}
                 </span>
               )}
             </div>
+          );
+        })}
+      </div>
+
+      <div
+        ref={postField}
+        className="floating-post-field"
+        role="group"
+        aria-label="post bubbles"
+        data-reduced={reduced}
+      >
+        {visible.map((post) => {
+          const media = !!(post.image_url || post.audio_url || post.video_url);
+          const size = Math.round(
+            Math.min(media ? 144 : 132, 100 + post.text.length * 0.25)
+              * Math.max(0.9, Math.min(viewScale, 1)),
+          );
+
+          const item: OrbitItem = {
+            type: "post",
+            label: post.text,
+            post,
+          };
+
+          return (
+            <FloatingPost
+              key={post.id}
+              post={post}
+              popping={popping.has(post.id)}
+              reduced={reduced}
+              register={register}
+              hold={hold}
+              onPop={pop}
+              onMore={openMenu}
+              labels={<Labels post={post} />}
+              bubbleProps={bubbleProps(item, size)}
+            />
           );
         })}
       </div>
@@ -358,21 +508,27 @@ export default function Constellation({
             <PinnedProfileBubble profilePic={profilePic} />
           </div>
         )}
+
         {start > 0 && (
           <button
             type="button"
             className="bubble-more"
             onClick={() => setPageStart(Math.max(0, start - capacity))}
           >
-            Previous posts
+            previous posts
           </button>
         )}
-        <span role="status">
+
+        <span role="status" className="bubble-feed-status">
           {loadingPosts
             ? "Loading posts..."
-            : available.length === 0
-              ? "No related posts yet."
+            : visible.length === 0
+              ? "no related posts yet."
               : ""}
+        </span>
+
+        <span className="bubble-sr-only" aria-live="polite" aria-atomic="true">
+          {announcement}
         </span>
       </div>
 

@@ -146,6 +146,142 @@ describe("BubblesFeedPage — Overview", () => {
       expect(screen.getByText("←")).toBeInTheDocument();
     });
   });
+
+  it("pops Music from its focused action and restores it from the overview", () => {
+    render(<BubblesFeedPage />);
+
+    const restoreName = "bring back popped topics";
+    const music = screen.getByRole("button", { name: "Music" });
+    const survivor = screen.getByRole("button", { name: "Science" });
+
+    expect(screen.queryByRole("button", { name: restoreName }))
+      .not.toBeInTheDocument();
+
+    act(() => music.focus());
+
+    const pop = screen.getByRole("button", { name: /^pop topic music$/i });
+    act(() => pop.focus());
+    fireEvent.click(pop);
+
+    expect(music.closest(".floating-topic"))
+      .toHaveAttribute("data-popping", "true");
+    expect(music).toBeDisabled();
+
+    expect(screen.getByRole("button", { name: restoreName }))
+      .toBeVisible();
+
+    advance(219);
+    expect(music).toBeInTheDocument();
+
+    advance(1);
+    expect(screen.queryByRole("button", { name: "Music" }))
+      .not.toBeInTheDocument();
+
+    advance(680);
+
+    const restore = screen.getByRole("button", { name: restoreName });
+    expect(restore).toBeVisible();
+    expect(restore).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Science" })).toBe(survivor);
+    expect(screen.queryByTestId("context-bar")).not.toBeInTheDocument();
+
+    fireEvent.click(restore);
+
+    const restored = screen.getByRole("button", { name: "Music" });
+    expect(restored).toBeVisible();
+    expect(restored).toBeEnabled();
+    expect(restored.closest(".floating-topic"))
+      .toHaveAttribute("data-popping", "false");
+
+    expect(screen.queryByRole("button", { name: restoreName }))
+      .not.toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Science" })).toBe(survivor);
+    expect(screen.getByText("Popped topics restored")).toBeInTheDocument();
+  });
+
+  it("restores multiple popped topics including keyboard dismissals", () => {
+    render(<BubblesFeedPage />);
+
+    const music = screen.getByRole("button", { name: "Music" });
+    const gaming = screen.getByRole("button", { name: "Gaming" });
+
+    act(() => music.focus());
+    fireEvent.keyDown(music, { key: "Delete" });
+    fireEvent.keyDown(music, { key: "Delete", repeat: true });
+
+    act(() => gaming.focus());
+    fireEvent.keyDown(gaming, { key: "Delete" });
+
+    advance(220);
+
+    expect(screen.queryByTitle("Music")).not.toBeInTheDocument();
+    expect(screen.queryByTitle("Gaming")).not.toBeInTheDocument();
+
+    const restore = screen.getByRole("button", {
+      name: "bring back popped topics",
+    });
+
+    fireEvent.click(restore);
+
+    expect(screen.getByRole("button", { name: "Music" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Gaming" })).toBeEnabled();
+
+    expect(screen.queryByRole("button", {
+      name: "bring back popped topics",
+    })).not.toBeInTheDocument();
+  });
+
+  it("cancels unfinished topic exits when restore is clicked immediately", () => {
+    render(<BubblesFeedPage />);
+
+    const music = screen.getByRole("button", { name: "Music" });
+    act(() => music.focus());
+
+    fireEvent.click(screen.getByRole("button", {
+      name: /^pop topic music$/i,
+    }));
+
+    advance(100);
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "bring back popped topics",
+    }));
+
+    advance(1000);
+
+    expect(screen.getByRole("button", { name: "Music" })).toBeEnabled();
+
+    expect(screen.getByTitle("Music").closest(".floating-topic"))
+      .toHaveAttribute("data-popping", "false");
+
+    expect(screen.queryByRole("button", {
+      name: "bring back popped topics",
+    })).not.toBeInTheDocument();
+  });
+
+  it("keeps popped topics dismissed across a visit to another topic", async () => {
+    setSearchPosts([]);
+    render(<BubblesFeedPage />);
+
+    const music = screen.getByRole("button", { name: "Music" });
+    act(() => music.focus());
+    fireEvent.keyDown(music, { key: "Delete" });
+    advance(220);
+
+    openTopic("Technology");
+
+    fireEvent.click(await screen.findByText("🎈"));
+    advance(400);
+
+    expect(screen.queryByTitle("Music")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "bring back popped topics",
+    }));
+
+    expect(screen.getByRole("button", { name: "Music" })).toBeVisible();
+  });
 });
 
 describe("BubblesFeedPage — Zoomed View", () => {
@@ -952,25 +1088,45 @@ describe("BubblesFeedPage — Zoomed View", () => {
     });
   });
 
-  it("preserves overview grid cells while zoomed", async () => {
+  it("preserves floating overview slots and their geometry while zoomed", async () => {
     render(<BubblesFeedPage />);
     const science = screen.getByTitle("Science");
     const slot = science.parentElement!;
-    expect(slot).toHaveClass("bubble-slot");
+
+    expect(slot).toHaveClass("bubble-slot", "floating-topic");
+
+    const diameter = slot.style.getPropertyValue("--bubble-diameter");
+
+    expect(diameter).toMatch(/^\d+(?:\.\d+)?px$/);
+    expect(parseFloat(diameter)).toBeGreaterThan(0);
+
+    expect(slot.style.transform).toMatch(
+      /^translate3d\([-\d.]+px,\s*[-\d.]+px,\s*0(?:px)?\)$/,
+    );
 
     openTopic();
 
     await waitFor(() => {
       expect(screen.getByTestId("context-bar")).toBeVisible();
       expect(science).not.toBeVisible();
-      expect(slot.style.getPropertyValue("--drift-x")).toMatch(/px$/);
-      expect(slot.style.getPropertyValue("--drift-y")).toMatch(/px$/);
+      expect(science.parentElement).toBe(slot);
+      expect(slot.style.getPropertyValue("--bubble-diameter")).toBe(diameter);
+      expect(slot.style.transform).toContain("translate3d");
     });
+
+    const pausedTransform = slot.style.transform;
+    advance(500);
+
+    expect(slot.style.transform).toBe(pausedTransform);
 
     fireEvent.click(screen.getByText("🎈"));
     advance(400);
+
     expect(screen.getByTitle("Science")).toBe(science);
+    expect(science.parentElement).toBe(slot);
     expect(science).toBeVisible();
+    expect(slot.style.getPropertyValue("--bubble-diameter")).toBe(diameter);
+    expect(slot.style.transform).toContain("translate3d");
   });
 });
 
