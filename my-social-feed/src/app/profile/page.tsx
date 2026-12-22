@@ -211,7 +211,7 @@ export default function ProfilePage() {
 
     return visible.length > 0 ? (
       <div className="rs-feed-list">
-        {visible.map(renderPost)}
+        {visible.map((post, index) => renderPost(post, index))}
       </div>
     ) : (
       <p>{emptyMessage}</p>

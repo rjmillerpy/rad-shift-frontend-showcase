@@ -390,6 +390,8 @@ function ResponseBarInstance({
   return (
     <div
       ref={root}
+      role="group"
+      aria-label="respond"
       className={styles.root}
       onKeyDown={handleKey}
     >

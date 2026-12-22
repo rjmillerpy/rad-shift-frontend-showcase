@@ -42,7 +42,16 @@ function truncateWords(text: string, maximum: number): string {
   if (text.length <= maximum) return text;
 
   const prefix = text.slice(0, maximum + 1);
-  const boundary = prefix.search(/\s+\S*$/);
+  // Start of the last run of whitespace, found by scanning back (a regex
+  // like /\s+\S*$/ backtracks badly on long runs of spaces).
+  let boundary = -1;
+  for (let i = prefix.length - 1; i >= 0; i -= 1) {
+    if (/\s/.test(prefix[i])) {
+      boundary = i;
+      while (boundary > 0 && /\s/.test(prefix[boundary - 1])) boundary -= 1;
+      break;
+    }
+  }
 
   if (boundary > 0) {
     return `${prefix.slice(0, boundary).trimEnd()}…`;

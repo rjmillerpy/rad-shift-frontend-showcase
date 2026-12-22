@@ -23,7 +23,7 @@ describe("HalfPicker", () => {
     for (const id of HAIRSTYLE_IDS) {
       const button = screen.getByTestId(`amble-swatch-left-hair-${id}`);
       const canvas = button.querySelector("canvas");
-      expect(canvas).toHaveAttribute("aria-hidden", "true");
+      expect(canvas?.closest("[aria-hidden=\"true\"]")).not.toBeNull();
       expect(canvas).toHaveStyle({
         width: "16px",
         height: "16px",
@@ -106,7 +106,7 @@ describe("HalfPicker", () => {
         expect(swatch).toHaveAccessibleName();
         expect(swatch).toHaveStyle({ minWidth: "44px", minHeight: "44px" });
         if (field === "accessory" || field === "facial_hair") {
-          expect(swatch.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
+          expect(swatch.querySelector("canvas")?.closest("[aria-hidden=\"true\"]")).not.toBeNull();
         } else {
           expect(swatch.querySelector("canvas")).toBeNull();
           expect(swatch.querySelector(".amble-swatch-color")).toBeInTheDocument();

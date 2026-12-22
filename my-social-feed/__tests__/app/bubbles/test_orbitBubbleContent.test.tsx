@@ -126,6 +126,12 @@ describe("buildBubbleVisual — posts", () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
+  it("cuts at the last word break, even after a long run of spaces", () => {
+    const text = "one two" + " ".repeat(5000) + "three";
+    renderContent(postItem({ text }), 130);
+    expect(screen.getByText("one two…")).toBeInTheDocument();
+  });
+
   it.each([
     [160, "12px"], [140, "12px"], [139, "11px"], [110, "11px"], [109, "10px"], [80, "10px"],
   ])("text post in a %ipx bubble uses a %s font", (size, fontSize) => {

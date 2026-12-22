@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   REPLY_INTENT_LABELS,
   type ReplyIntent,
@@ -42,6 +42,15 @@ export default function ReplyExtras({
   const [error, setError] = useState("");
 
   const parentRef = useRef<HTMLTextAreaElement>(null);
+  const linkRef = useRef<HTMLInputElement>(null);
+  const passageRef = useRef<HTMLTextAreaElement>(null);
+
+  // Opening the link or quote field moves focus into it; with the post's
+  // own text to pick from, the quote opens on that instead.
+  useEffect(() => {
+    if (mode === "link") linkRef.current?.focus();
+    else if (mode === "quote" && !parentText) passageRef.current?.focus();
+  }, [mode, parentText]);
   const focusRemove = useRef(false);
   const focusAddLink = useRef(false);
 
@@ -203,7 +212,7 @@ export default function ReplyExtras({
                       placeholder="https://"
                       maxLength={MAX_SOURCE_URL_LENGTH}
                       disabled={disabled}
-                      autoFocus
+                      ref={linkRef}
                       onChange={(event) => {
                         setUrl(event.target.value);
                         setError("");
@@ -277,7 +286,7 @@ export default function ReplyExtras({
                           : `${id}-count`
                       }
                       disabled={disabled}
-                      autoFocus={!parentText}
+                      ref={passageRef}
                       onChange={(event) => {
                         setQuote(event.target.value);
                         setError("");

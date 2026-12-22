@@ -53,19 +53,20 @@ function AttributeSwatch({
       }}
     >
       {preview ? (
-        <canvas
-          ref={canvas}
-          width={26}
-          height={26}
-          aria-hidden="true"
-          style={{
-            width: 16,
-            height: 16,
-            flexShrink: 0,
-            display: "block",
-            imageRendering: "pixelated",
-          }}
-        />
+        <span aria-hidden="true" style={{ display: "contents" }}>
+          <canvas
+            ref={canvas}
+            width={26}
+            height={26}
+            style={{
+              width: 16,
+              height: 16,
+              flexShrink: 0,
+              display: "block",
+              imageRendering: "pixelated",
+            }}
+          />
+        </span>
       ) : color && (
         <span
           className="amble-swatch-color"

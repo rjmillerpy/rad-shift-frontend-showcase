@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 
 import Link from "next/link";
 import { QuotedBrief } from "@/components/feedMode/BriefText";
@@ -70,6 +71,13 @@ export default function ForumPost({
   onReactionChange,
   onSaveForLater,
 }: ForumPostProps) {
+  const replyRef = useRef<HTMLTextAreaElement>(null);
+  const replyOpen = isReplying && canInteract;
+  // Opening the reply box moves focus into it.
+  useEffect(() => {
+    if (replyOpen) replyRef.current?.focus();
+  }, [replyOpen]);
+
   const postedAt = new Date(p.unix_timestamp * 1000);
   const { readingView } = useReadingSettings();
 
@@ -280,7 +288,7 @@ export default function ForumPost({
             placeholder="write your reply..."
             rows={3}
             disabled={replyBusy}
-            autoFocus
+            ref={replyRef}
           />
 
           {onReplyExtrasChange && (
