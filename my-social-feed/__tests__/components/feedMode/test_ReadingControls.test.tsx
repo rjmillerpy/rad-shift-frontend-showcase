@@ -44,6 +44,12 @@ jest.mock("next/link", () => function MockLink({
 
 jest.mock("@/components/FloatingButtons", () => () => null);
 
+const mockTrackMoment = jest.fn();
+jest.mock("@/lib/readingMoments", () => ({
+  trackMoment: (moment: string) => mockTrackMoment(moment),
+  flushMoments: jest.fn(),
+}));
+
 jest.mock("@/components/feedMode/SavedForLaterCard", () => () => null);
 
 const theme: ModeTheme = {
@@ -66,6 +72,7 @@ const feed: Feed = {
 
 beforeEach(() => {
   localStorage.clear();
+  mockTrackMoment.mockClear();
 });
 
 describe("StoppingPoint", () => {
@@ -75,6 +82,20 @@ describe("StoppingPoint", () => {
     const card = screen.getByRole("status");
     expect(card).toBeVisible();
     expect(card.style.transform).toBe("");
+  });
+
+  it("reports reaching it once, and what the reader chose there", () => {
+    const onMore = jest.fn();
+    render(<StoppingPoint count={20} onMore={onMore} />);
+    expect(mockTrackMoment.mock.calls).toEqual([["stop_reached"]]);
+
+    fireEvent.click(screen.getByRole("button", { name: "5 more" }));
+    expect(onMore).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "leave" }));
+    fireEvent.click(screen.getByRole("link", { name: "switch modes" }));
+    expect(mockTrackMoment.mock.calls.slice(1)).toEqual([
+      ["stop_more"], ["stop_left"], ["stop_left"],
+    ]);
   });
 });
 

@@ -11,6 +11,12 @@ jest.mock("@/components/FloatingButtons", () => ({ hideComposer }: any) => React
 
 import BlogReaderPage from "@/app/blog/[slug]/page";
 
+const mockTrackMoment = jest.fn();
+jest.mock("@/lib/readingMoments", () => ({
+  trackMoment: (moment: string) => mockTrackMoment(moment),
+  flushMoments: jest.fn(),
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
@@ -45,6 +51,23 @@ const mockPost = {
 };
 
 describe("BlogReaderPage", () => {
+  it("reports the read opened, and finished once its end scrolls into view", async () => {
+    let seen: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    const observe = jest.fn();
+    (window as any).IntersectionObserver = jest.fn((cb) => {
+      seen = cb;
+      return { observe, disconnect: jest.fn() };
+    });
+    mockedApi.get.mockResolvedValue({ data: { blog_post: mockPost } });
+    await act(async () => { render(<BlogReaderPage />); });
+    expect(mockTrackMoment.mock.calls).toEqual([["read_opened"]]);
+    expect(observe).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+
+    act(() => seen([{ isIntersecting: true }]));
+    expect(mockTrackMoment.mock.calls).toEqual([["read_opened"], ["read_finished"]]);
+    delete (window as any).IntersectionObserver;
+  });
+
   it("renders blog post title and content", async () => {
     mockedApi.get.mockResolvedValue({ data: { blog_post: mockPost } });
     await act(async () => { render(<BlogReaderPage />); });

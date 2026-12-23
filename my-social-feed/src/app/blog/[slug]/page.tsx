@@ -14,6 +14,7 @@ import FloatingButtons from "@/components/FloatingButtons";
 import { API_URL, DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
+import { useReadThrough } from "@/hooks/useReadThrough";
 
 interface BlogPost {
   id: number;
@@ -50,6 +51,7 @@ export default function BlogReaderPage() {
   const [loading, setLoading] = useState(true);
   const [readStart] = useState(Date.now());
   const viewRecorded = useRef(false);
+  const readEnd = useReadThrough<HTMLDivElement>(Boolean(post), String(slug ?? ""));
 
   useEffect(() => {
     if (!slug) return;
@@ -234,6 +236,7 @@ export default function BlogReaderPage() {
         <div className="rs-blog-prose">
           {renderContent()}
         </div>
+        <div ref={readEnd} aria-hidden="true" />
 
         {/* Footer ad */}
         {post.monetized && post.ad_placement !== "none" && (

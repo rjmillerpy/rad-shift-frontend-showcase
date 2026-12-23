@@ -3,6 +3,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { trackMoment } from "@/lib/readingMoments";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
 import styles from "./reading.module.css";
 
@@ -100,6 +102,10 @@ export function StoppingPoint({
   const router = useRouter();
   const reducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    trackMoment("stop_reached");
+  }, []);
+
   return (
     <motion.section
       initial={reducedMotion ? false : { opacity: 0, y: 5 }}
@@ -119,7 +125,10 @@ export function StoppingPoint({
         <button
           type="button"
           className={styles.equal}
-          onClick={onMore}
+          onClick={() => {
+            trackMoment("stop_more");
+            onMore();
+          }}
         >
           5 more
         </button>
@@ -127,12 +136,19 @@ export function StoppingPoint({
         <button
           type="button"
           className={styles.equal}
-          onClick={() => router.push("/")}
+          onClick={() => {
+            trackMoment("stop_left");
+            router.push("/");
+          }}
         >
           leave
         </button>
 
-        <Link href="/" className={styles.plain}>
+        <Link
+          href="/"
+          className={styles.plain}
+          onClick={() => trackMoment("stop_left")}
+        >
           switch modes
         </Link>
       </div>
