@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,7 +18,10 @@ import {
   TuneLink,
 } from "@/components/feedMode/ReadingControls";
 import SavedForLaterCard from "@/components/feedMode/SavedForLaterCard";
+import OtherSideCard, { useOtherSide } from "@/components/feedMode/OtherSideCard";
+import { otherSideAnchor } from "@/components/feedMode/OtherSideSlot";
 import readingStyles from "@/components/feedMode/reading.module.css";
+import { clipText as truncate } from "@/lib/clipText";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,10 +34,6 @@ import {
   POSTS_PER_PAGE,
 } from "./constants";
 import styles from "./agora.module.css";
-
-function truncate(text: string, cap: number): string {
-  return text.length > cap ? `${text.slice(0, cap)}…` : text;
-}
 
 function splitPreview(text: string) {
   const newline = text.indexOf("\n");
@@ -78,6 +77,16 @@ export default function AgoraPage() {
     atStoppingPoint,
     showFiveMore,
   } = useFeed(tab, POSTS_PER_PAGE);
+
+  const afterId = otherSideAnchor(posts, false, "/agora");
+  const { post: other, dismissed, dismiss } = useOtherSide(
+    afterId !== null && !error,
+    token,
+  );
+  const suggestion = afterId !== null && other && !error &&
+    !posts.some(post => post.id === other.id)
+    ? other
+    : null;
 
   useEffect(() => {
     setPage(0);
@@ -241,9 +250,8 @@ export default function AgoraPage() {
               const media = showsMedia(post);
               const replyCount = post.replies_count ?? 0;
 
-              return (
+              const row = (
                 <tr
-                  key={post.id}
                   data-testid={`post-row-${post.id}`}
                   className={styles.row}
                   onClick={(event) => {
@@ -348,6 +356,49 @@ export default function AgoraPage() {
                     </time>
                   </td>
                 </tr>
+              );
+
+              return (
+                <Fragment key={post.id}>
+                  {row}
+                  {postNum === 20 && post.id === afterId && suggestion && (
+                    <tr>
+                      <td colSpan={readingView ? 3 : 5}>
+                        <OtherSideCard
+                          key={suggestion.id}
+                          post={suggestion}
+                          dismissed={dismissed}
+                          dismiss={dismiss}
+                        >
+                          <Link
+                            href={`/agora/${suggestion.id}`}
+                            className={
+                              readingView
+                                ? `${styles.subject} ${readingStyles.readingSubject}`
+                                : styles.subject
+                            }
+                          >
+                            {suggestion.content_warning ? (
+                              <WarningLabel warning={suggestion.content_warning} />
+                            ) : suggestion.text ? (
+                              <BriefText
+                                post={suggestion}
+                                text={truncate(suggestion.text, LIST_ROW_PREVIEW_CHARS)}
+                              />
+                            ) : (
+                              "open post"
+                            )}
+                          </Link>
+                          <div className={`${styles.author} ${styles.suggestionAuthor}`}>
+                            <Link href={`/profile/${suggestion.username}`}>
+                              <span className="keep-case">{suggestion.username}</span>
+                            </Link>
+                          </div>
+                        </OtherSideCard>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>

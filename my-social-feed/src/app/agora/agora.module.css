@@ -221,6 +221,16 @@
   overflow-wrap:anywhere;
 }
 
+.author.suggestionAuthor {
+  text-align:left;
+  margin-top:4px;
+}
+
+.author.suggestionAuthor a {
+  flex-direction:row;
+  font-weight:400;
+}
+
 .stats>div {
   display:flex;
   flex-direction:column;

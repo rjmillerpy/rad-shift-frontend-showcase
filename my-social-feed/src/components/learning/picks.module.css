@@ -1,0 +1,230 @@
+.picks {
+  --ink: #192b2d;
+  --muted: #435956;
+  --accent: #104c42;
+  --surface: #f3f6f5;
+  --edge: #d3ddda;
+  color: var(--ink);
+  min-width: 0;
+  margin-block: 24px 12px;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.picks h1,
+.picks h2,
+.picks h3,
+.picks p {
+  color: inherit;
+  margin: 0;
+}
+
+.picks h1 {
+  font-size: 1.65rem;
+}
+
+.picks h2 {
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.picks h3 {
+  font-size: 1.42rem;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+
+.bar,
+.actions,
+.kind,
+.why,
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar,
+.actions {
+  flex-wrap: wrap;
+}
+
+.bar {
+  justify-content: space-between;
+  margin-block: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.card,
+.settings {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: linear-gradient(145deg, #fafbfa, #ecf0ee);
+  box-shadow:
+    inset 1px 1px 1px #fff,
+    0 2px 2px #203b3638,
+    0 5px 10px #203b3609;
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kind {
+  font-size: .875rem;
+  font-weight: 650;
+  letter-spacing: .025em;
+  color: var(--muted);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 148;
+  border: 1px solid #c0cec8;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.picks .why,
+.picks .note {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.why {
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.why svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.picks button,
+.picks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--accent);
+  font: inherit;
+  font-size: .925rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.picks .key,
+.picks .primary,
+.picks .like {
+  padding-inline: 16px;
+  text-decoration: none;
+  border-color: #cbd6d1;
+  background: linear-gradient(#fff, #edf1ef);
+  color: var(--ink);
+  box-shadow: inset 1px 1px #fff, 0 2px 3px #1c3e3838;
+}
+
+.picks .primary,
+.picks .like[aria-pressed="true"] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 1px #ffffff38, 0 2px 3px #173a3538;
+}
+
+.picks button:disabled {
+  cursor: wait;
+}
+
+.picks button:enabled:active {
+  box-shadow: inset 0 2px 3px #173a3538;
+}
+
+.picks :focus-visible {
+  outline: 3px solid #07594d;
+  outline-offset: 3px;
+}
+
+.body {
+  padding-top: 14px;
+  border-top: 1px solid #c8d3ce;
+}
+
+.body p {
+  white-space: pre-wrap;
+  margin-bottom: 12px;
+}
+
+.body .like {
+  margin-top: 10px;
+}
+
+.settings label {
+  min-height: 44px;
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.settings input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.settings p {
+  color: var(--muted);
+}
+
+.day {
+  margin-block: 26px;
+}
+
+.day h2 {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .picks h2 {
+    font-size: 1.125rem;
+  }
+
+  .picks h3 {
+    font-size: 1.25rem;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+}

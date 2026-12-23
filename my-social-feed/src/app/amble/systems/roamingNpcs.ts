@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { EntityAnchor, MapManifest } from "../data/schema";
+import { WAIT_EVENT, type Waiting } from "./favours";
 import { TILE_IDS } from "../data/tileset";
 import type { TileBounds } from "../data/townTypes";
 import {
@@ -138,6 +139,26 @@ export class RoamingNpcSystem {
   private readonly texturePrefix = `amble-roamers-${visualInstance++}`;
   private readonly textures = new Map<number, string>();
 
+  private waiting?: RoamerVisual;
+  private readonly wait = (event: Event) => {
+    const detail = (event as CustomEvent<Waiting>).detail;
+    this.waiting?.destroy();
+    this.waiting = undefined;
+    if (!detail) return;
+
+    const { walk, replace } = detail;
+    const index = this.roamers.findIndex(r => r.id === replace);
+    if (index >= 0) this.roamers.splice(index, 1)[0].gfx.destroy();
+
+    // A stationary, non-blocking resident. Never take over a venue's E prompt.
+    const { tileX, tileY } = walk.goal.position;
+    this.waiting = this.createVisual({
+      x: (tileX + .5) * this.tileWidth,
+      y: (tileY + .5) * this.tileHeight,
+      dx: 0, dy: 1, purposeful: false, colorArgb: walk.color,
+    });
+  };
+
   constructor(
     private scene: Phaser.Scene,
     map: MapManifest,
@@ -157,6 +178,10 @@ export class RoamingNpcSystem {
     this.mapWidthPx = map.width * map.tileWidth;
     this.mapHeightPx = map.height * map.tileHeight;
     this.ground = map.layers.ground;
+
+    if (typeof window !== "undefined") {
+      window.addEventListener(WAIT_EVENT, this.wait);
+    }
 
     this.doors = map.entities
       .filter((e) => !!e.interiorMapId)
@@ -237,12 +262,14 @@ export class RoamingNpcSystem {
       const tileX = Math.floor(r.x / this.tileWidth);
       const tileY = Math.floor(r.y / this.tileHeight);
 
-      entities.push({
+      const resident: EntityAnchor & { color: number } = {
         id: r.id,
         contentId: ROAMER_ANCHOR_ID,
         type: "npc",
         position: { tileX, tileY },
-      });
+        color: r.colorArgb,
+      };
+      entities.push(resident);
     }
 
     return entities;
@@ -813,6 +840,12 @@ export class RoamingNpcSystem {
   }
 
   destroyAll(): void {
+    if (typeof window !== "undefined") {
+      window.removeEventListener(WAIT_EVENT, this.wait);
+    }
+    this.waiting?.destroy();
+    this.waiting = undefined;
+
     for (const r of this.roamers) r.gfx.destroy();
 
     this.roamers = [];

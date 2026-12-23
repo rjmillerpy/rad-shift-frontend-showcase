@@ -1,4 +1,5 @@
 "use client";
+import { clipText } from "@/lib/clipText";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -359,7 +360,7 @@ function ConstellationView({
 
   const centerLabel = selectedPost
     ? selectedPost.text.length > 100
-      ? `${selectedPost.text.slice(0, 100)}…`
+      ? clipText(selectedPost.text, 100)
       : selectedPost.text
     : selectedTopic?.label || "";
 

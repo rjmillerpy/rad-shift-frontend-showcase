@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -30,12 +31,16 @@ import {
 import { EngagementProvider } from "./EngagementBar";
 import ReaderPost from "./ReaderPost";
 import Panel from "./Panel";
+import FavourRoom from "./FavourRoom";
+import { useFavours, type Speech } from "./useFavours";
+import styles from "./FavourRoom.module.css";
 
 type Result = Exclude<InteractionResult, { kind: "error" }>;
 
 type View =
   | { kind: "loading" }
   | { kind: "error" }
+  | { kind: "speech"; speech: Speech }
   | { kind: "result"; result: Result };
 
 type Position = {
@@ -68,6 +73,7 @@ function Dialogue() {
   const requestId = useRef(0);
   const loading = useRef(false);
   const body = useRef<HTMLDivElement>(null);
+  const speechId = useId();
 
   const close = useCallback(() => {
     requestId.current += 1;
@@ -188,6 +194,29 @@ function Dialogue() {
     void load(entity.current);
   }, [load]);
 
+  const showSpeech = useCallback((speech: Speech) => {
+    requestId.current++;
+    loading.current = false;
+    entity.current = null;
+    setExpanded(false);
+    setEncounter("mina");
+    setView({ kind: "speech", speech });
+    setSequence(n => n + 1);
+    window.dispatchEvent(new CustomEvent(DIALOGUE_OPEN_EVENT));
+  }, []);
+
+  const chat = useCallback((target: EntityAnchor) => {
+    entity.current = target;
+    setEncounter(entityName(target));
+    setExpanded(false);
+    window.dispatchEvent(new CustomEvent(DIALOGUE_OPEN_EVENT));
+    void load(target);
+  }, [load]);
+
+  const { offer, recall } = useFavours(showSpeech, close, chat);
+  const offerRef = useRef(offer);
+  useLayoutEffect(() => { offerRef.current = offer; });
+
   useEffect(() => {
     const onInteract = (event: Event) => {
       const target = (
@@ -196,12 +225,9 @@ function Dialogue() {
 
       if (!target) return;
 
-      entity.current = target;
-      setEncounter(entityName(target));
-      setExpanded(false);
+      if (target.contentId === "wanderer" && offerRef.current(target)) return;
 
-      window.dispatchEvent(new CustomEvent(DIALOGUE_OPEN_EVENT));
-      void load(target);
+      chat(target);
     };
 
     const unsubscribe = subscribeToReader(() => {
@@ -216,7 +242,7 @@ function Dialogue() {
       unsubscribe();
       window.removeEventListener(INTERACT_EVENT, onInteract);
     };
-  }, [load, close]);
+  }, [chat, close]);
 
   useLayoutEffect(() => {
     if (!body.current) return;
@@ -248,8 +274,15 @@ function Dialogue() {
     });
   };
 
-  if (!view) return null;
+  if (!view) {
+    return recall ? (
+      <button type="button" className={styles.recall} onClick={recall}>
+        ask mina
+      </button>
+    ) : null;
+  }
 
+  const speech = view.kind === "speech" ? view.speech : null;
   const result = view.kind === "result" ? view.result : null;
   const posts = result?.kind === "posts" ? result : null;
   const venue = result?.kind === "venue" ? result : null;
@@ -282,6 +315,8 @@ function Dialogue() {
       return;
     }
 
+    if (speech) return;
+
     if (event.key === "Enter") {
       event.preventDefault();
       if (venue) enter(venue.mode.key);
@@ -291,10 +326,11 @@ function Dialogue() {
 
   return (
     <Panel
-      title="Amble dialogue"
+      title={speech ? "mina" : "Amble dialogue"}
       testId="amble-dialogue-frame"
       customHeader
-      className={`amble-reader${expanded ? " is-expanded" : ""}`}
+      wide={Boolean(speech?.visit)}
+      className={`amble-reader${expanded ? " is-expanded" : ""}${speech?.visit ? ` ${styles.visit}` : ""}`}
       onClose={close}
       onShortcut={shortcut}
     >
@@ -322,9 +358,10 @@ function Dialogue() {
           <button
             type="button"
             data-testid="amble-dialogue-close"
+            style={speech ? { minWidth: 44, minHeight: 44 } : undefined}
             onClick={close}
           >
-            Close
+            {speech ? "close" : "Close"}
           </button>
         </div>
       </header>
@@ -335,10 +372,30 @@ function Dialogue() {
         tabIndex={0}
         data-initial-focus
         role="region"
-        aria-label="Reading area"
+        aria-label={speech ? "conversation with mina" : "Reading area"}
+        aria-describedby={speech ? speechId : undefined}
         aria-busy={view.kind === "loading"}
         data-testid="amble-dialogue-scroll"
       >
+        {speech && (
+          <>
+            <div className={styles.speech}>
+              <strong>mina</strong>
+              <p id={speechId} role="status" aria-live="polite" aria-atomic="true">
+                {speech.emphasis ? <mark>{speech.text}</mark> : speech.text}
+              </p>
+              {speech.visit && <FavourRoom visit={speech.visit} pick={speech.pick} />}
+              <div className={styles.choices}>
+                {speech.choices.map(({ label, select }) => (
+                  <button type="button" key={label} onClick={select}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
         {view.kind === "loading" && (
           <p role="status" data-testid="amble-dialogue-loading">
             Loading…
@@ -425,7 +482,7 @@ function Dialogue() {
         )}
       </div>
 
-      <footer className="amble-reader-bottom">
+      {!speech && <footer className="amble-reader-bottom">
         <div
           className="amble-reader-hint"
           data-testid="amble-dialogue-hint"
@@ -461,7 +518,7 @@ function Dialogue() {
             {venue.mode.emoji} {venue.venue.action}: {venue.mode.name}
           </button>
         )}
-      </footer>
+      </footer>}
     </Panel>
   );
 }

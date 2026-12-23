@@ -2,6 +2,7 @@
 import { AI_TAG, briefText, isAiLabelled } from "@/components/feedMode/postSafety";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "@/lib/api";
+import { clipText } from "@/lib/clipText";
 import type { Post } from "@/types/post";
 import type { LedgerRow, MediaKind, SheetKey, SortKey, TypeFilter } from "./types";
 import {
@@ -44,7 +45,7 @@ export function formatRelativeTime(unixSeconds: number): string {
 
 /** Truncate `s` with an ellipsis if it exceeds `max` characters. */
 export function truncateForCell(s: string, max: number): string {
-  return s.length > max ? s.slice(0, max) + "…" : s;
+  return clipText(s, max);
 }
 
 /** What the grid may show of a post's words: SFW-filtered, its content

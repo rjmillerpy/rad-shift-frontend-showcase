@@ -1,5 +1,6 @@
 "use client";
 
+import { clipText } from "@/lib/clipText";
 import { proxyIfNeeded } from "@/lib/utils";
 import { getBadgeLetter, getLinkCardTheme } from "@/lib/linkCardThemes";
 import type { PostLinkCard, PostSourceMetadata } from "@/types/post";
@@ -15,12 +16,6 @@ type Props = {
 const MAX_TITLE_CHARS = 140;
 const TITLE_OVERLAP_CHECK_CHARS = 60;
 const TITLE_OVERLAP_MIN_CHARS = 20;
-
-function truncateTitle(title: string) {
-  return title.length <= MAX_TITLE_CHARS
-    ? title
-    : `${title.slice(0, MAX_TITLE_CHARS).trimEnd()}…`;
-}
 
 function isTitleRedundantWithBody(title: string, body: string) {
   const start = (text: string) =>
@@ -63,7 +58,7 @@ export default function LinkCard({ linkCard, source, bodyText }: Props) {
         )}
 
         {title && !(description && isTitleRedundantWithBody(title, description)) && (
-          <p className="rs-preview-title keep-case">{truncateTitle(title)}</p>
+          <p className="rs-preview-title keep-case">{clipText(title, MAX_TITLE_CHARS)}</p>
         )}
 
         {description && <p className="rs-words keep-case">{description}</p>}

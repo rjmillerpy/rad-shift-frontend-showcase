@@ -1,0 +1,119 @@
+.visit:global(.amble-reader) {
+  height: auto;
+  min-height: 0;
+  max-height: calc(100dvh - 16px);
+  grid-template-rows: auto minmax(0, auto);
+}
+
+.visit :global(.amble-reader-scroll) {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: #9fb88c;
+}
+
+.room {
+  margin: 0;
+  min-width: 0;
+  border: 3px solid #304537;
+  background: #eee8cf;
+  color: #23382f;
+}
+
+.room figcaption {
+  padding: 4px 8px;
+  font: bold 14px monospace;
+}
+
+.floor svg {
+  display: block;
+  width: 100%;
+}
+
+.speech {
+  border: 5px double #304537;
+  padding: 12px;
+  background: #fffbe0;
+  color: #203d34;
+  font: 15px/1.45 monospace;
+}
+
+.speech > p {
+  margin: 0;
+}
+
+.speech > .pair {
+  margin-top: 10px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.speech .choices button,
+.recall {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid #304537;
+  border-radius: 2px;
+  background: #f6f0cf;
+  color: #203d34;
+  font: bold 14px monospace;
+}
+
+.speech .choices button:focus-visible,
+.recall:focus-visible {
+  outline: 3px solid #145d83;
+  outline-offset: 2px;
+}
+
+.recall {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+
+@media (max-width: 600px) {
+  .visit :global(.amble-reader-scroll) {
+    padding: 8px;
+  }
+
+  .visit .speech {
+    padding: 8px;
+  }
+
+  .pair {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .room {
+    border-width: 2px;
+  }
+
+  .room figcaption {
+    padding: 3px 4px;
+    font-size: 13px;
+  }
+
+  .visit .choices {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .visit .choices button {
+    flex: 1 0 auto;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}

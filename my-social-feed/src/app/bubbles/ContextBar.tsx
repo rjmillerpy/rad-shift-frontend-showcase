@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { clipText } from "@/lib/clipText";
 import type { NavHistoryEntry, TopicDef } from "./types";
 import type { Post } from "@/types/post";
 
@@ -15,9 +16,7 @@ type Props = {
 };
 
 function preview(post: Post, length: number) {
-  return post.text.length > length
-    ? `${post.text.slice(0, length)}…`
-    : post.text || `@${post.username}`;
+  return clipText(post.text, length) || `@${post.username}`;
 }
 
 export default function ContextBar({

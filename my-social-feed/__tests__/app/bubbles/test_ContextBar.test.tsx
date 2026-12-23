@@ -39,7 +39,7 @@ describe("ContextBar", () => {
 
   it("shows a truncated preview of the selected post instead of the topic", () => {
     renderBar({ selectedPost: makePost() });
-    expect(screen.getByText("A fairly long post about …")).toBeInTheDocument();
+    expect(screen.getByText("A fairly long post about…")).toBeInTheDocument();
     expect(screen.queryByText("Technology")).not.toBeInTheDocument();
   });
 
@@ -64,9 +64,9 @@ describe("ContextBar", () => {
     const bar = screen.getByTestId("context-bar");
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Science")).toBeInTheDocument();
-    expect(screen.getByText("Another long post ab…")).toBeInTheDocument();
+    expect(screen.getByText("Another long post…")).toBeInTheDocument();
     expect(bar.textContent?.match(/›/g)).toHaveLength(3);
-    expect(bar.textContent).toMatch(/Overview.*Science.*Another long post ab….*Technology/);
+    expect(bar.textContent).toMatch(/Overview.*Science.*Another long post….*Technology/);
   });
 
   it("renders no breadcrumb separators when there is no history", () => {

@@ -345,7 +345,17 @@ export function routeStep(
   start: TilePosition,
   goal: TilePosition,
 ): TilePosition | null {
-  if (sameTile(start, goal)) return goal;
+  const path = routePath(map, start, goal);
+  return path ? path[0] ?? goal : null;
+}
+
+/** Walkable steps, excluding the origin and any solid destination tile. */
+export function routePath(
+  map: WalkableMap,
+  start: TilePosition,
+  goal: TilePosition,
+): TilePosition[] | null {
+  if (sameTile(start, goal)) return [];
 
   const index = (p: TilePosition) => p.tileY * map.width + p.tileX;
   const previous = new Int32Array(map.width * map.height).fill(-1);
@@ -362,12 +372,15 @@ export function routeStep(
     if (distance === 0 || (distance === 1 &&
       isTileBlocked(map, goal.tileX, goal.tileY))) {
       let cursor = index(current);
-      if (cursor === origin) return goal;
-      while (previous[cursor] !== origin) cursor = previous[cursor];
-      return {
-        tileX: cursor % map.width,
-        tileY: Math.floor(cursor / map.width),
-      };
+      const path: TilePosition[] = [];
+      while (cursor !== origin) {
+        path.push({
+          tileX: cursor % map.width,
+          tileY: Math.floor(cursor / map.width),
+        });
+        cursor = previous[cursor];
+      }
+      return path.reverse();
     }
 
     for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {

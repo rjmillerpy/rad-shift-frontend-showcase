@@ -5,6 +5,7 @@ import { errorDetail } from "@/lib/apiError";
 import { when } from "@/lib/dates";
 import type { Chat, ChatMessage } from "@/types/group";
 import { linkButton, quiet, row } from "./styles";
+import s from "@/components/learning/groupLearning.module.css";
 
 export const MAX_CHAT_TEXT = 4000;
 const MENTION = /(^|\s)@(\S*)$/;
@@ -83,14 +84,25 @@ export default function Composer({ chat, replyTo, onClearReply, onSent }: Readon
               void send();
             }
           }}
-          style={{ flex: 1 }}
+          style={{ flex: 1, minWidth: 0 }}
         />
         <button type="submit" disabled={!ready}>{sending ? "Sending…" : "Send"}</button>
       </div>
-      <label style={quiet}>
-        Picture{" "}
-        <input ref={picker} type="file" accept="image/*" onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
+      <label className={s.picture}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" strokeWidth="1.8"
+          strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8" cy="9" r="1.5" />
+          <path d="m3 17 5-5 4 4 4-5 5 6" />
+        </svg>
+        add a picture
+        <input ref={picker} type="file" accept="image/*"
+          onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
       </label>
+      {image && <span role="status" className={`${s.pictureName} keep-case`}>
+        {image.name}
+      </span>}
       {error && <p role="alert">{error}</p>}
     </form>
   );

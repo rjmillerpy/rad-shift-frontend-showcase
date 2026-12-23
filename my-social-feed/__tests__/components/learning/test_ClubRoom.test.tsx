@@ -55,6 +55,7 @@ function setup(overrides: Partial<Chat> = {}) {
 }
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/groups/17");
   get.mockReset();
   mockUseChat.mockReset();
 });
@@ -116,5 +117,63 @@ describe("ClubRoom through ChatRoom", () => {
     fireEvent.click(screen.getByRole("button", { name: "People, rules and log" }));
     expect(screen.getByText("people and invite links")).toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
+  });
+});
+
+describe("ordinary group tabs", () => {
+  it("uses roving focus, arrow keys, Home and End with linkable tabs", async () => {
+    get.mockResolvedValueOnce({
+      data: { current: null, earlier: [], suggestions: [] },
+    }).mockResolvedValueOnce({ data: { boards: [] } });
+    setup();
+    const tabs = within(screen.getByRole("tablist", { name: "group chat" }));
+    const chatTab = tabs.getByRole("tab", { name: "chat" });
+    const monthTab = tabs.getByRole("tab", { name: "this month" });
+    const boardTab = tabs.getByRole("tab", { name: "board" });
+    expect(chatTab).toHaveAttribute("aria-selected", "true");
+    expect(monthTab).toHaveAttribute("tabindex", "-1");
+    chatTab.focus();
+    fireEvent.keyDown(chatTab, { key: "ArrowRight" });
+    expect(monthTab).toHaveFocus();
+    expect(monthTab).toHaveAttribute("aria-selected", "true");
+    expect(monthTab).toHaveAttribute("tabindex", "0");
+    expect(window.location.search).toBe("?tab=month");
+    const panel = screen.getByRole("tabpanel", { name: "this month" });
+    expect(monthTab).toHaveAttribute("aria-controls", panel.id);
+    expect(within(panel).getByText("existing messages")).toBeInTheDocument();
+    expect(within(panel).getByRole("textbox", { name: "Message Rivers & Streets" })).toBeInTheDocument();
+    await screen.findByText("nothing on this month yet");
+    fireEvent.keyDown(monthTab, { key: "End" });
+    expect(boardTab).toHaveFocus();
+    expect(window.location.search).toBe("?tab=board");
+    await screen.findByText(/no boards yet/);
+    expect(screen.queryByText("existing messages")).not.toBeInTheDocument();
+    fireEvent.keyDown(boardTab, { key: "ArrowRight" });
+    expect(chatTab).toHaveFocus();
+    expect(window.location.search).toBe("?tab=chat");
+    get.mockResolvedValueOnce({ data: { boards: [] } });
+    fireEvent.keyDown(chatTab, { key: "ArrowLeft" });
+    expect(boardTab).toHaveFocus();
+    await screen.findByText(/no boards yet/);
+    fireEvent.keyDown(boardTab, { key: "Home" });
+    expect(chatTab).toHaveFocus();
+  });
+
+  it("opens a linked board and preserves other query parameters", async () => {
+    window.history.replaceState(null, "", "/groups/17?from=inbox&tab=board");
+    get.mockResolvedValueOnce({ data: { boards: [] } });
+    setup();
+    await screen.findByText(/no boards yet/);
+    expect(screen.getByRole("tab", { name: "board" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "chat" }));
+    expect(window.location.search).toBe("?from=inbox&tab=chat");
+  });
+
+  it("keeps ordinary tabs out of reading clubs", async () => {
+    window.history.replaceState(null, "", "/groups/17?tab=board");
+    get.mockRejectedValueOnce({ response: { status: 404 } });
+    setup({ club_post_id: 42 });
+    expect(await screen.findByText("this post isn’t available.")).toBeInTheDocument();
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
   });
 });

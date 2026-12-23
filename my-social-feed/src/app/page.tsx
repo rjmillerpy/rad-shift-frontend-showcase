@@ -10,6 +10,7 @@ import { IconCap } from "@/components/softtouch/IconCap";
 import { Icon, type IconName } from "@/components/softtouch/Icon";
 import SocialCheckbox from "@/components/social/SocialCheckbox";
 import { BRAND_NAME } from "@/lib/brand";
+import HomePicks from "@/components/learning/HomePicks";
 
 const modeIcons: Record<string, IconName> = {
   bubbles: "bubbles",
@@ -100,6 +101,8 @@ export default function FeedChooserPage() {
             </Key>
           ))}
         </div>
+
+        {token && <HomePicks key={token} />}
 
         <nav className="rs-console-footer" aria-label="More pages">
           {token ? (

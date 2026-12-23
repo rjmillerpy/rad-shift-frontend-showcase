@@ -1,11 +1,12 @@
 "use client";
 import React, { useEffect, useRef } from "react";
+import { clipText } from "@/lib/clipText";
 import type { Dunk } from "@/types/dunk";
 
 export const DUNK_SHOW_MS = 7000;
 const PREVIEW_CHARS = 180;
 
-const clip = (text: string) => (text.length > PREVIEW_CHARS ? `${text.slice(0, PREVIEW_CHARS)}…` : text);
+const clip = (text: string) => clipText(text, PREVIEW_CHARS);
 
 // The ball drops onto the post and the post takes the hit. Without motion
 // (prefers-reduced-motion) the same scene stands still.

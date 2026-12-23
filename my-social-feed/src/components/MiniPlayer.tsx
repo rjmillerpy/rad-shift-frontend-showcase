@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { useGlobalAudio } from "@/hooks/useGlobalAudio";
+import { clipText } from "@/lib/clipText";
 import { formatMediaTime } from "@/lib/utils";
 
 const SEEK_STEP_SECONDS = 5; // arrow keys on the progress slider
@@ -16,10 +17,7 @@ export default function MiniPlayer() {
   if (!track) return null;
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
-  const displayText =
-    track.text.length > TRACK_TITLE_PREVIEW_CHARS
-      ? track.text.slice(0, TRACK_TITLE_PREVIEW_CHARS) + "\u2026"
-      : track.text;
+  const displayText = clipText(track.text, TRACK_TITLE_PREVIEW_CHARS);
 
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!duration) return;

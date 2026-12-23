@@ -19,7 +19,9 @@ test("Enter sends the text, picture and reply; shift+Enter doesn\x27t", async ()
   show(chatOf(), messageOf());
   type(" hi ");
   const file = new File(["x"], "a.png", { type: "image/png" });
-  fireEvent.change(screen.getByLabelText("Picture"), { target: { files: [file] } });
+  const picker = screen.getByLabelText("add a picture");
+  fireEvent.change(picker, { target: { files: [file] } });
+  expect(screen.getByText("a.png")).toBeInTheDocument();
   fireEvent.keyDown(screen.getByLabelText("Message pier"), { key: "Enter", shiftKey: true });
   expect(mockApi.post).not.toHaveBeenCalled();
   await act(async () => { fireEvent.keyDown(screen.getByLabelText("Message pier"), { key: "Enter" }); });
@@ -27,8 +29,21 @@ test("Enter sends the text, picture and reply; shift+Enter doesn\x27t", async ()
   expect(url).toBe("/groups/7/messages");
   expect([form.get("text"), form.get("reply_to"), form.get("image").name]).toEqual(["hi", "5", "a.png"]);
   expect(screen.getByLabelText("Message pier")).toHaveValue("");
+  expect(screen.queryByText("a.png")).not.toBeInTheDocument();
   expect(onSent).toHaveBeenCalled();
   expect(onClearReply).toHaveBeenCalled();
+});
+
+test("the picture label keeps a focusable native image picker", () => {
+  show();
+  const picker = screen.getByLabelText("add a picture");
+  expect(picker).toHaveAttribute("type", "file");
+  expect(picker).toHaveAttribute("accept", "image/*");
+  expect(picker).toHaveAccessibleName("add a picture");
+  expect(picker).not.toHaveAttribute("hidden");
+  expect(picker.tabIndex).toBe(0);
+  picker.focus();
+  expect(picker).toHaveFocus();
 });
 
 test("a refused message isn\x27t lost", async () => {

@@ -8,6 +8,7 @@ import Link from "next/link";
 import FloatingButtons from "@/components/FloatingButtons";
 import SlopModal from "@/components/SlopModal";
 import api from "@/lib/api";
+import { clipText as truncate } from "@/lib/clipText";
 import { normalizePost, normalizePosts } from "@/lib/postUtils";
 import { useAuth } from "@/hooks/useAuth";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
@@ -23,10 +24,6 @@ import {
   THREAD_TITLE_PREVIEW_CHARS,
 } from "../constants";
 import ForumPost from "./ForumPost";
-
-function truncate(text: string, cap: number): string {
-  return text.length > cap ? text.slice(0, cap) + "…" : text;
-}
 
 function applyReaction(
   post: Post,

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/lib/api";
+import { clipText } from "@/lib/clipText";
 import { accountOf } from "@/lib/session";
 import { normalizePosts } from "@/lib/postUtils";
 import { briefText } from "@/components/feedMode/postSafety";
@@ -113,12 +114,7 @@ function SavedSuggestion({
   const isPresent = useIsPresent();
   const [removing, setRemoving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const preview = briefText(
-    post,
-    post.text.length > 180
-      ? `${post.text.slice(0, 180)}…`
-      : post.text,
-  );
+  const preview = briefText(post, clipText(post.text, 180));
 
   async function keepSaved() {
     if (removing) return;

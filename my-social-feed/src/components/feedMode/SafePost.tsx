@@ -7,6 +7,7 @@ import PostActions from "@/components/PostActions";
 import WidgetEmbed from "@/components/WidgetEmbed";
 import { postActionState } from "@/components/postActionState";
 import WarningCover from "@/components/feedMode/WarningCover";
+import { OtherSideSlot } from "@/components/feedMode/OtherSideSlot";
 import { useSeen } from "@/hooks/useSeen";
 import type { usePostInteractions } from "@/hooks/usePostInteractions";
 import type { Post } from "@/types/post";
@@ -38,8 +39,9 @@ export default function SafePost({
   variant = "compact", children,
 }: Props) {
   const seenRef = useSeen(interactions.token ? post.id : null);
+  const slot = React.useContext(OtherSideSlot);
   // A plain block supplies an observable box without adding padding or margins.
-  return (
+  const ordinaryPost = (
     <div ref={seenRef} className="rs-safe-post">
       <AiLabelBadge label={post.ai_label} />
       <AutomatedBadge automated={post.automated} />
@@ -61,5 +63,14 @@ export default function SafePost({
         />
       )}
     </div>
+  );
+
+  if (slot?.afterId !== post.id) return ordinaryPost;
+
+  return (
+    <>
+      {ordinaryPost}
+      {slot.render(interactions)}
+    </>
   );
 }

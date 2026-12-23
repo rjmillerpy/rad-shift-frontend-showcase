@@ -1,6 +1,7 @@
 import type { CaseState } from "@/app/detective/caseStore";
-import type { AmblePost, EntityAnchor, EntityType } from "../data/schema";
+import type { AmblePost, EntityAnchor, EntityType, TilePosition } from "../data/schema";
 import { TOWN } from "../data/town";
+import { offerWalk } from "./favours";
 import { fetchEntityContent } from "../services/content";
 import { caseForTown, deskBrief, suspectAt, type BriefEntry } from "./detective";
 import { readerFeed, slotsNeeded, toAmblePost } from "./feedSlots";
@@ -105,6 +106,22 @@ const EMPTY_FALLBACKS: Record<EntityType, DialogueLine> = {
     text: "Nothing much to see right now.",
   },
 };
+
+/**
+ * Check before consuming a cached reader position. Ordinary conversation
+ * still goes through resolveInteraction with its original cursor.
+ */
+export function residentOffer(
+  entity: EntityAnchor,
+  position: TilePosition,
+  date = new Date(),
+) {
+  if (byId.has(entity.id) || entity.type !== "npc" ||
+      TOWN.detective?.witnesses.some(w => w.entityId === entity.id) ||
+      TOWN.feedSlots[entity.id] !== undefined || venueFor(entity.id)) return null;
+
+  return offerWalk(entity, position, date);
+}
 
 export async function resolveInteraction(
   entity: EntityAnchor,

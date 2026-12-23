@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import PostCard from "@/components/PostCard";
 import FloatingButtons from "@/components/FloatingButtons";
+import { clipText } from "@/lib/clipText";
 import { DEFAULT_AVATAR } from "@/lib/config";
 import { proxyIfNeeded } from "@/lib/utils";
 import { normalizePost } from "@/lib/postUtils";
@@ -187,7 +188,7 @@ function SearchContent() {
                         <div className="keep-case" style={{ fontWeight: "bold" }}>@{user.username}</div>
                         {user.bio && (
                           <div className="keep-case" style={{ fontSize: "13px", color: "#666", marginTop: "2px" }}>
-                            {user.bio.length > BIO_PREVIEW_CHARS ? user.bio.slice(0, BIO_PREVIEW_CHARS) + "\u2026" : user.bio}
+                            {clipText(user.bio, BIO_PREVIEW_CHARS)}
                           </div>
                         )}
                       </div>

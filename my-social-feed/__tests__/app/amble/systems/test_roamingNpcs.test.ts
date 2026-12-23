@@ -280,10 +280,15 @@ describe("RoamingNpcSystem", () => {
       id: `roamer-${created.indexOf(g)}`,
       contentId: "wanderer",
       type: "npc",
+      color: expect.any(Number),
       position: { tileX: Math.floor(g.x / TILE), tileY: Math.floor(g.y / TILE) },
     })));
     expect(new Set(anchors.map((a) => a.id)).size).toBe(anchors.length);
-    for (const a of anchors) expect(EntityAnchorSchema.parse(a)).toEqual(a);
+    for (const a of anchors) {
+      const { color, ...anchor }: typeof a & { color?: number } = a;
+      expect(color).toEqual(expect.any(Number));
+      expect(EntityAnchorSchema.parse(anchor)).toEqual(anchor);
+    }
 
     const ids = anchors.map((a) => a.id);
     tick(100, 1, nothingBlocked);

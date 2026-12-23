@@ -30,7 +30,7 @@ const ImageGallery = dynamic(() => import("@/components/ImageGallery"), {
   ssr: false,
 });
 
-type PostCardProps = {
+export type PostCardProps = {
   post: Post;
   changes?: PostChanges;
   index: number;

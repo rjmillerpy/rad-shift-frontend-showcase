@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import FloatingButtons from "@/components/FloatingButtons";
 import { FEED_TABS, type Feed, type FeedTab } from "@/hooks/useFeed";
+import { useAuth } from "@/hooks/useAuth";
 import { useReadingSettings } from "@/hooks/useReadingSettings";
 import {
   ReadingViewSwitch,
@@ -12,6 +13,10 @@ import {
 } from "./ReadingControls";
 import RecallCard from "./RecallCard";
 import SavedForLaterCard from "./SavedForLaterCard";
+import OtherSideCard, { useOtherSide } from "./OtherSideCard";
+import { OtherSideSlot, otherSideAnchor, type OtherSidePlacement } from "./OtherSideSlot";
+import SafePost from "./SafePost";
+import Link from "next/link";
 import styles from "./reading.module.css";
 
 export interface ModeTheme {
@@ -73,6 +78,39 @@ export default function ModeShell({
   const { readingView } = useReadingSettings();
   const reducedMotion = useReducedMotion();
   const markerId = React.useId();
+  const { token } = useAuth();
+  const path = typeof window === "undefined" ? "" : window.location.pathname;
+  const afterId = otherSideAnchor(
+    posts,
+    hideLoadMore,
+    `${path}/${settingsPath ?? ""}`,
+  );
+  const { post: other, dismissed, dismiss } = useOtherSide(
+    afterId !== null && !error,
+    token,
+  );
+  const placement: OtherSidePlacement | null = afterId !== null && other && !error &&
+    !posts.some(post => post.id === other.id)
+    ? {
+        afterId,
+        render: interactions => (
+          <OtherSideCard
+            key={other.id}
+            post={other}
+            dismissed={dismissed}
+            dismiss={dismiss}
+          >
+            <SafePost post={other} index={20} interactions={interactions}>
+              <Link href={`/post/${other.id}`} className="rs-words-link">
+                <p className="rs-words keep-case">
+                  {other.text || "open post"}
+                </p>
+              </Link>
+            </SafePost>
+          </OtherSideCard>
+        ),
+      }
+    : null;
 
   // Decks, queues and other self-managed modes need every fetched post.
   useEffect(() => {
@@ -232,7 +270,11 @@ export default function ModeShell({
               <div style={quiet}>{emptyText}</div>
             )}
 
-            {posts.length > 0 && children}
+            {posts.length > 0 && (
+              <OtherSideSlot.Provider value={placement}>
+                {children}
+              </OtherSideSlot.Provider>
+            )}
           </motion.div>
         </AnimatePresence>
 

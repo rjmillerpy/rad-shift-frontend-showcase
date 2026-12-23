@@ -3,13 +3,14 @@
  * follow the lower-case UI, with acronyms in capitals, while what the
  * author wrote (their words, their warning) keeps its case in a keep-case span.
  */
+import { clipText } from "@/lib/clipText";
 import type { Post } from "@/types/post";
 import { AI_TAG, WARNING_PREFIX, isAiLabelled } from "./postSafety";
 
 type Labelled = Pick<Post, "content_warning" | "ai_label">;
 
 function clip(text: string, limit?: number): string {
-  return limit !== undefined && text.length > limit ? `${text.slice(0, limit)}…` : text;
+  return limit === undefined ? text : clipText(text, limit);
 }
 
 /** "content warning: …" with the author's warning in its own case. */

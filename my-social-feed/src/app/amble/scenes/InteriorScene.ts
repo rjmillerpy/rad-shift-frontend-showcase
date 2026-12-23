@@ -23,6 +23,8 @@ import {
   type MovementKeys,
 } from "./sceneControls";
 import { isAvatarBoxBlocked } from "../systems/collision";
+import { props, ROOM_EVENT, visitRoom } from "../systems/favours";
+import { pixels } from "../systems/propArt";
 import {
   directionFromKeys,
   moveWithCollision,
@@ -123,6 +125,28 @@ export class InteriorScene extends Phaser.Scene {
 
     this.presentation = new WorldPresentation(this, room);
     this.presentTarget(room);
+
+    const decorations = visitRoom(room);
+    if (decorations) {
+      const art = this.add.graphics();
+      const size = Math.min(room.tileWidth, room.tileHeight) / 10;
+      for (const prop of props) {
+        const center = tileCenter(room, decorations.layout[prop]);
+        for (const pixel of pixels(prop)) {
+          art.fillStyle(pixel.color);
+          art.fillRect(
+            center.x + (pixel.x - 3.5) * size,
+            center.y + (pixel.y - 3) * size,
+            size, size,
+          );
+        }
+      }
+      if (decorations.visit) {
+        window.dispatchEvent(new CustomEvent(ROOM_EVENT, {
+          detail: decorations.visit,
+        }));
+      }
+    }
   }
 
   update(_time: number, deltaMs: number): void {

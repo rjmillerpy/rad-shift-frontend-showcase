@@ -1,7 +1,3 @@
-jest.mock("@/app/amble/data/town", () =>
-  jest.requireActual("@/app/amble/data/town"),
-);
-
 import { TILE_IDS as T } from "@/app/amble/data/tileset";
 import type { EntityAnchor } from "@/app/amble/data/schema";
 import { characterDepth } from "@/app/amble/rendering/worldModel";
@@ -56,6 +52,7 @@ describe("Walking residents", () => {
       id: "roamer-0",
       contentId: "wanderer",
       type: "npc",
+      color: expect.any(Number),
       position: tile(5, 1),
     }]);
 
