@@ -320,7 +320,7 @@ describe('AuthForm', () => {
       render(<AuthForm mode="signup" />);
       await userEvent.type(screen.getByPlaceholderText('Username'), 'newuser');
       fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
-      expect(await screen.findByRole('alert')).toHaveTextContent('13 and over');
+      expect(await screen.findByRole('alert')).toHaveTextContent('14 and over');
       expect(mockedApi.post).not.toHaveBeenCalled();
     });
 

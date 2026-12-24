@@ -1,20 +1,29 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import api from "@/lib/api";
 import { errorDetail } from "@/lib/apiError";
 import ReportButton from "@/components/ReportButton";
-import { proxyIfNeeded } from "@/lib/utils";
 import { when } from "@/lib/dates";
 import { isAdmin, outranks, type Chat, type ChatMessage } from "@/types/group";
 import type { Act } from "./ActDialog";
-import SharedPost from "./SharedPost";
+import { MessageBody } from "./MessagePreview";
 import { systemLine } from "./SystemLine";
+import { EventCard, PollCard } from "./ToolCards";
 import { linkButton, quiet } from "./styles";
+import layout from "./chatLayout.module.css";
 
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
 
-type Props = {
+export type MessageTools = {
+  readOnly?: boolean;
+  onThread?: (message: ChatMessage, trigger: HTMLButtonElement) => void;
+  openThread?: number;
+  pinned?: ReadonlySet<number>;
+  onPin?: (message: ChatMessage, on: boolean, trigger: HTMLButtonElement) => void;
+};
+
+type Props = MessageTools & {
   chat: Chat;
   message: ChatMessage;
   onReply: (message: ChatMessage) => void;
@@ -28,9 +37,18 @@ function placeholder(message: ChatMessage): string {
   return `Message removed. ${message.removed_rule ?? ""}`;
 }
 
-export default function MessageItem({ chat, message: m, onReply, onAct, onChanged }: Readonly<Props>) {
+export default function MessageItem({
+  chat, message: m, onReply, onAct, onChanged, readOnly,
+  onThread, openThread, pinned, onPin,
+}: Readonly<Props>) {
+  const [more, setMore] = useState(false);
   const [reacting, setReacting] = useState(false);
   const [error, setError] = useState("");
+  const [opening, setOpening] = useState(false);
+  const reactButton = useRef<HTMLButtonElement>(null);
+  const item = useRef<HTMLLIElement>(null);
+  const announcement = chat.kind === "announce" && !m.thread_of;
+  const poster = chat.members.find((p) => p.username === m.username)?.poster;
   const base = `/groups/${chat.id}/messages/${m.id}`;
 
   const run = async (call: () => Promise<unknown>) => {
@@ -44,8 +62,24 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
   };
   const react = (emoji: string, on: boolean) => {
     setReacting(false);
+    if (reacting) reactButton.current?.focus();
     void run(() => api.put(`${base}/reaction`, { emoji, on }));
   };
+
+  async function allowReplies() {
+    if (opening || !chat.i_post || m.thread || !announcement) return;
+    setOpening(true);
+    setError("");
+    try {
+      await api.put(`${base}/thread/open`);
+      item.current?.focus({ preventScroll: true });
+      onChanged();
+    } catch (e) {
+      setError(errorDetail(e, "couldn’t open this thread."));
+    } finally {
+      setOpening(false);
+    }
+  }
 
   if (m.kind === "system") {
     return <li style={{ ...quiet, textAlign: "center", margin: "10px 0" }}>{systemLine(m.text ?? "", [chat.name, ...chat.members.map((p) => p.username)])}</li>;
@@ -55,17 +89,32 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
 
   return (
     <li
+      ref={item}
       id={`message-${m.id}`}
-      style={{ margin: "10px 0", padding: 6, borderRadius: 8, background: m.mentions_me ? "#fff6d9" : undefined, textAlign: m.mine ? "right" : "left" }}
+      tabIndex={-1}
+      className={announcement ? `surface ${layout.message} ${layout.announcement}` : layout.message}
+      data-role={announcement ? "panel" : undefined}
+      data-mine={!announcement && m.mine}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !reacting || e.defaultPrevented) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setReacting(false);
+        reactButton.current?.focus();
+      }}
     >
       <div style={quiet}>
         {m.username && m.state !== "blocked" ? <Link href={`/profile/${encodeURIComponent(m.username)}`} className="keep-case" style={{ fontWeight: 700 }}>{m.username}</Link> : "Someone"}
+        {announcement && m.state === "ok" && poster &&
+          <span className={layout.poster}>poster</span>}
         {" · "}{when(m.created_at)}{m.from_before && " · from the earlier chat"}
       </div>
       {m.state !== "ok" ? (
-        <p style={{ ...quiet, fontStyle: "italic", margin: "4px 0" }}>
+        <p className={`surface ${layout.bubble} ${layout.unavailable}`}
+          data-role="panel"
+          style={{ ...quiet, fontStyle: "italic" }}>
           {placeholder(m)}{" "}
-          {m.state === "removed" && isAdmin(chat.my_role) && (
+          {!readOnly && m.state === "removed" && isAdmin(chat.my_role) && (
             <button type="button" style={linkButton} onClick={() => void run(() => api.post(`${base}/restore`))}>Put back</button>
           )}
         </p>
@@ -76,34 +125,82 @@ export default function MessageItem({ chat, message: m, onReply, onAct, onChange
               ↪ {m.reply_to.username ? <span className="keep-case">{m.reply_to.username}</span> : "Someone"}: {m.reply_to.text ? <span className="keep-case">{m.reply_to.text}</span> : "a message you can't see"}
             </a>
           )}
-          {m.text && (
-            <p className="keep-case" style={{ display: "inline-block", margin: "4px 0", padding: "6px 10px", borderRadius: 12, maxWidth: "85%", textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: m.mine ? "#2b6cb0" : "#eee", color: m.mine ? "#fff" : "#111" }}>
-              {m.text}
-            </p>
+          {m.kind === "poll" && m.poll ? (
+            <PollCard chatId={chat.id} message={m} poll={m.poll}
+              readOnly={readOnly} onChanged={onChanged} />
+          ) : m.kind === "event" && m.event ? (
+            <EventCard chatId={chat.id} message={m} event={m.event}
+              readOnly={readOnly} onChanged={onChanged} />
+          ) : (
+            <MessageBody message={m} />
           )}
-          {m.image_url && (
-            <div><img src={proxyIfNeeded(m.image_url)} crossOrigin="anonymous" alt={`Picture from ${m.username}`} style={{ maxWidth: "min(100%, 360px)", borderRadius: 10 }} /></div>
-          )}
-          {m.kind === "post" && (m.post
-            ? <div style={{ display: "flex", justifyContent: m.mine ? "flex-end" : "flex-start" }}><SharedPost post={m.post} /></div>
-            : <p style={quiet}>This post isn&apos;t available any more.</p>)}
-          <div>
+          <div className={layout.actions}>
             {m.reactions.map((r) => (
-              <button key={r.emoji} type="button" aria-pressed={r.mine} title={r.usernames.join(", ")} aria-label={`${r.emoji} ${r.count}, ${r.mine ? "take yours back" : "add yours"}`} onClick={() => react(r.emoji, !r.mine)} style={{ border: `1px solid ${r.mine ? "#2b6cb0" : "#ccc"}`, background: r.mine ? "#e3eefb" : "#fff", color: "#111", borderRadius: 12, padding: "1px 8px", marginRight: 4, cursor: "pointer" }}>
+              <button key={r.emoji} className={layout.reaction} type="button" disabled={readOnly} aria-pressed={r.mine} title={r.usernames.join(", ")} aria-label={`${r.emoji} ${r.count}, ${r.mine ? "take yours back" : "add yours"}`} onClick={() => react(r.emoji, !r.mine)}>
                 {r.emoji} {r.count}
               </button>
             ))}
-            <button type="button" style={linkButton} onClick={() => onReply(m)}>Reply</button>
-            <button type="button" style={linkButton} aria-expanded={reacting} onClick={() => setReacting((open) => !open)}>React</button>
-            {m.mine && <button type="button" style={linkButton} onClick={() => void run(() => api.delete(base))}>Delete</button>}
-            {!m.mine && m.username && outranks(chat.my_role, theirRole) && (
+            {!readOnly && <>
+              {!announcement && <button type="button" style={linkButton}
+                onClick={() => onReply(m)}>Reply</button>}
+              <button type="button" ref={reactButton} style={linkButton}
+                aria-expanded={reacting} onClick={() => setReacting((open) => !open)}>React</button>
+              {!announcement && onThread && !m.thread_of && !m.thread && (
+                <button type="button" style={linkButton}
+                  onClick={(e) => onThread(m, e.currentTarget)}>start a thread</button>
+              )}
+              {announcement && chat.i_post && !m.thread && poster !== false && (
+                <button type="button" style={linkButton} disabled={opening}
+                  onClick={() => void allowReplies()}>
+                  {opening ? "opening…" : "open a thread"}
+                </button>
+              )}
+            </>}
+            {!readOnly && m.mine && <button type="button" style={linkButton} onClick={() => void run(() => api.delete(base))}>Delete</button>}
+            {!readOnly && !m.mine && m.username && outranks(chat.my_role, theirRole) && (
               <button type="button" style={linkButton} onClick={() => onAct({ kind: "remove", username: m.username ?? "", messageId: m.id })}>Remove</button>
             )}
             {!m.mine && <ReportButton endpoint={`${base}/report`} subject="message" />}
+            {!readOnly && onPin && isAdmin(chat.my_role) && (
+              <span onKeyDown={(e) => {
+                if (more && e.key === "Escape") {
+                  e.stopPropagation();
+                  setMore(false);
+                  e.currentTarget.querySelector("button")?.focus();
+                }
+              }}>
+                <button type="button" aria-label={`more for message ${m.id}`}
+                  aria-expanded={more} onClick={() => setMore(!more)}>•••</button>
+                {more && <button type="button" onClick={(e) => {
+                  const trigger = e.currentTarget.previousElementSibling as HTMLButtonElement;
+                  setMore(false);
+                  trigger.focus();
+                  onPin(m, !pinned?.has(m.id), trigger);
+                }}>{pinned?.has(m.id) ? "unpin" : "pin"}</button>}
+              </span>
+            )}
           </div>
-          {reacting && QUICK_REACTIONS.map((emoji) => (
-            <button key={emoji} type="button" aria-label={`React ${emoji}`} onClick={() => react(emoji, true)} style={{ fontSize: 20, background: "none", border: "none", cursor: "pointer" }}>{emoji}</button>
-          ))}
+          {announcement && !m.thread && <small style={quiet}>reactions only</small>}
+          {onThread && !m.thread_of && m.thread && (
+            <button type="button" className={`surface ${layout.threadLink}`}
+              data-role="button" aria-expanded={openThread === m.id}
+              onClick={(e) => onThread(m, e.currentTarget)}>
+              {announcement
+                ? m.thread.closed ? "read closed thread" : "reply in thread"
+                : <>
+                  {m.thread.replies} {m.thread.replies === 1 ? "reply" : "replies"} ·{" "}
+                  {openThread === m.id ? "thread open" : "open thread"}
+                </>}
+            </button>
+          )}
+          {!readOnly && reacting && <div role="group" aria-label="reactions">
+            {QUICK_REACTIONS.map((emoji, index) => (
+              <button key={emoji} autoFocus={index === 0} type="button"
+                aria-label={`React ${emoji}`} onClick={() => react(emoji, true)}>
+                {emoji}
+              </button>
+            ))}
+          </div>}
         </>
       )}
       {readers.length > 0 && <div style={quiet}>Seen by <span className="keep-case">{readers.map((p) => p.username).join(", ")}</span></div>}

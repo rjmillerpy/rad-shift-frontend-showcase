@@ -3,11 +3,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import ThisMonth from "@/components/learning/ThisMonth";
 import BoardList from "@/components/learning/BoardList";
 import styles from "@/components/learning/groupLearning.module.css";
+import layout from "@/components/groups/chatLayout.module.css";
 import Link from "next/link";
 import FloatingButtons from "@/components/FloatingButtons";
 import AboutChat from "@/components/groups/AboutChat";
 import ActDialog, { type Act } from "@/components/groups/ActDialog";
 import Composer from "@/components/groups/Composer";
+import Conversation from "@/components/groups/Conversation";
 import MessageList from "@/components/groups/MessageList";
 import ClubRoom from "@/components/learning/ClubRoom";
 import { quiet } from "@/components/groups/styles";
@@ -26,7 +28,12 @@ function readTab() {
 }
 
 export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
-  const { chat, messages, hasMore, error, refresh, loadOlder } = useChat(chatId);
+  const [channel, setChannel] = useState(0);
+  const [selected, setSelected] = useState(0);
+  const activeChannel = selected === 0 ? channel : 0;
+  const { chat, messages, hasMore, error, refresh, loadOlder,
+    overview, revision, loading, toolsError } = useChat(chatId, activeChannel);
+  const restored = useRef<number | null>(null);
   const [about, setAbout] = useState(false);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [act, setAct] = useState<Act | null>(null);
@@ -34,9 +41,41 @@ export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
   const toggleAbout = () => setAbout((on) => !on);
   const postId = chat?.club_post_id;
   const club = typeof postId === "number";
-  const [selected, setSelected] = useState(0);
+  const announce = chat?.kind === "announce";
+  const count = chat?.member_count ?? chat?.members.length ?? 0;
   const tabId = useId();
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function chooseChannel(id: number) {
+    setChannel(id);
+    try {
+      window.localStorage.setItem(`radshift:group:${chatId}:channel`, String(id));
+    } catch {
+      // Private browsing can disable storage.
+    }
+  }
+
+  useEffect(() => {
+    if (announce) {
+      setChannel(0);
+      return;
+    }
+    if (!overview || chat?.id !== chatId) return;
+    const valid = (id: number) => overview.tools.channels &&
+      overview.channels.some((c) => c.id === id);
+    if (restored.current !== chatId) {
+      restored.current = chatId;
+      let saved = 0;
+      try {
+        saved = Number(window.localStorage.getItem(`radshift:group:${chatId}:channel`));
+      } catch {
+        // Continue in main chat.
+      }
+      setChannel(valid(saved) ? saved : 0);
+    } else if (channel && !valid(channel)) {
+      setChannel(0);
+    }
+  }, [overview, chat?.id, chatId, channel, announce]);
 
   useEffect(() => {
     function sync() {
@@ -72,39 +111,53 @@ export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
   }
 
   const content = chat && (about ? (
-    <AboutChat chat={chat} onAct={setAct} onChanged={changed} />
+    <AboutChat chat={chat} overview={overview} onAct={setAct} onChanged={changed} />
   ) : (
     <>
       {chat.older_messages_waiting && <p role="status" style={quiet}>Older messages are hidden: not everyone who came back agreed to show them.</p>}
-      <div className={!club && tabs[selected].key === "month" && messages.length === 0
-        ? styles.emptyMessages : undefined}>
-        <MessageList chat={chat} messages={messages} hasMore={hasMore} onOlder={() => void loadOlder()} onReply={setReplyTo} onAct={setAct} onChanged={changed} />
-      </div>
-      <Composer chat={chat} replyTo={replyTo} onClearReply={() => setReplyTo(null)} onSent={changed} />
+      {announce || club || tabs[selected].key === "chat" ? (
+        <Conversation key={chat.id} chat={chat} overview={overview}
+          channel={announce ? 0 : activeChannel} messages={messages} hasMore={hasMore}
+          loading={loading} revision={revision} onSelect={chooseChannel}
+          onOlder={() => void loadOlder()} onAct={setAct} onChanged={changed} />
+      ) : (
+        <>
+          <div className={messages.length === 0 ? styles.emptyMessages : undefined}>
+            <MessageList chat={chat} messages={messages} hasMore={hasMore}
+              onOlder={() => void loadOlder()} onReply={setReplyTo} onAct={setAct} onChanged={changed} />
+          </div>
+          <Composer chat={chat} replyTo={replyTo} onClearReply={() => setReplyTo(null)}
+            pollsEvents={overview?.tools.polls_events}
+            slow={overview?.slow_modes.find((mode) => mode.channel_id === 0)} onSent={changed} />
+        </>
+      )}
     </>
   ));
 
   return (
     <main style={{ padding: club ? 20 : 12, maxWidth: club ? 1120 : 1000, margin: "auto" }}>
       <FloatingButtons topOnly />
-      <p><Link href="/groups">← All group chats</Link></p>
+      <p className={layout.backRow}><Link href="/groups">← All group chats</Link></p>
       {error && <p role="alert">{error}</p>}
+      {toolsError && chat && <p style={quiet}>{toolsError}{" "}
+        <button type="button" onClick={changed}>try again</button></p>}
       {!chat && !error && <p>Loading…</p>}
       {!chat && error && <p>If an admin decided this, you can <Link href="/groups">start a chat of your own</Link>.</p>}
-      {chat && (club ? (
+      {chat && (club && !announce ? (
         <ClubRoom chat={chat} postId={postId} about={about} onToggleAbout={toggleAbout}>
           {content}
         </ClubRoom>
       ) : (
-        <section className={styles.sheet}>
+        <section className={`${styles.sheet} ${layout.chatSheet} ${layout.room}`}>
           <h1 className="keep-case" style={{ marginBottom: 4 }}>{chat.name}</h1>
-          <p className={styles.row} style={{ ...quiet, marginTop: 0 }}>
-            <span>{chat.members.length} {chat.members.length === 1 ? "person" : "people"} · not end-to-end encrypted</span>
+          <p className={`${styles.row} ${layout.chatMeta}`} style={{ ...quiet, marginTop: 0 }}>
+            <span>{announce && "announcements · "}{count.toLocaleString("en-US")} {count === 1 ? "person" : "people"} · not end-to-end encrypted</span>
             <button type="button" aria-expanded={about} onClick={toggleAbout}>
               {about ? "Back to messages" : "People, rules and log"}
             </button>
           </p>
-          <div className={styles.tabs} role="tablist" aria-label="group chat">
+          {announce ? content : <>
+          <div className={`${styles.tabs} ${layout.chatTabs}`} role="tablist" aria-label="group chat">
             {tabs.map(({ key, label }, index) => (
               <button
                 key={key}
@@ -136,6 +189,7 @@ export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
               )}
             </div>
           ))}
+          </>}
         </section>
       ))}
       {chat && act && <ActDialog chat={chat} act={act} onClose={() => setAct(null)} onDone={changed} />}

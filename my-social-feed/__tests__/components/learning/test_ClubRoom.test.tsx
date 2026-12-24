@@ -48,6 +48,10 @@ function setup(overrides: Partial<Chat> = {}) {
     messages: [],
     hasMore: false,
     error: "",
+    overview: null,
+    toolsError: "",
+    revision: 0,
+    loading: false,
     refresh: jest.fn(),
     loadOlder: jest.fn(),
   });

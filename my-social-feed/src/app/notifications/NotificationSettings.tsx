@@ -12,6 +12,7 @@ const LABELS: Record<NotificationKind, string> = {
   message_request: "Message requests",
   chat_invite: "Group chat invitations",
   chat_mention: "Mentions in group chats",
+  chat_event: "changes to events i answered",
 };
 
 /** Turn each kind of notification on or off. */

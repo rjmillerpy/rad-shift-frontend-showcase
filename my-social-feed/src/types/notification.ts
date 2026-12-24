@@ -6,6 +6,7 @@ export const NOTIFICATION_KINDS = [
   "message_request",
   "chat_invite",
   "chat_mention",
+  "chat_event",
 ] as const;
 
 /** These notices always arrive, independently of notification settings. */

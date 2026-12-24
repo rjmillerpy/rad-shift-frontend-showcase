@@ -112,7 +112,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
     submission.setError("");
 
     if (!login && !birthdate) {
-      setDateError("Enter your birthdate: RadShift is for people 13 and over.");
+      setDateError("Enter your birthdate: RadShift is for people 14 and over.");
       form.querySelector<HTMLInputElement>('[name="birthdate"]')?.focus();
       return;
     }
@@ -259,7 +259,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 onChange={() => setDateError("")}
               />
               <p className="rs-small" id={birthHint}>
-                Others see only an age range, never this date. You must be 13 or older; 18+ for anything with strangers.
+                Others see only an age range, never this date. You must be 14 or older; 18+ for anything with strangers.
               </p>
               <Feedback id={birthError} error={dateError} />
             </div>

@@ -1,0 +1,706 @@
+/* Finish and control colours come from the site's surfaces and learning module. */
+.room {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-transform: lowercase;
+}
+
+.room :is(button, summary, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+}
+
+.room label:has(input[type="checkbox"]),
+.room label:has(input[type="radio"]) {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.room summary {
+  cursor: pointer;
+  align-content: center;
+}
+
+.room :is(button, summary, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.room :is(h2, h3) {
+  margin-block: 0 8px;
+}
+
+.room h2 {
+  font-size: 1.15rem;
+}
+
+.room h3 {
+  font-size: 0.95rem;
+}
+
+.columns,
+.split,
+.withChannels {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.columns,
+.split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.withChannels {
+  grid-template-columns: minmax(160px, 22%) minmax(0, 1fr);
+}
+
+.column,
+.columns > *,
+.thread,
+.picker {
+  min-width: 0;
+}
+
+.channelList {
+  display: grid;
+  gap: 6px;
+}
+
+.channel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px;
+}
+
+.channel > button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.channel > details[open] {
+  grid-column: 1 / -1;
+}
+
+.channel summary {
+  list-style: none;
+  text-align: center;
+}
+
+.channel button[aria-current="true"] {
+  font-weight: 700;
+}
+
+.messageLog {
+  height: 55vh;
+  overflow-y: auto;
+  padding: 4px 6px 8px;
+  box-sizing: border-box;
+}
+
+.message {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 2px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.message[data-mine="true"] {
+  text-align: right;
+}
+
+/*
+ * Keep the site's surface texture. Supply the bevel and cast shadow
+ * explicitly so the learning module's flat item style cannot erase them.
+ */
+.announcement:global(.surface),
+.announcementForm:global(.surface),
+.review:global(.surface),
+.search:global(.surface),
+.message .bubble:global(.surface),
+.toolCard:global(.surface),
+.hostCard:global(.surface),
+.preview:global(.surface),
+.toolGrid > form:global(.surface),
+.fields label:global(.surface),
+.preview > div:global(.surface) {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--border-radius, 5px);
+  background-color: rgb(244 248 246 / 88%);
+  color: var(--foreground, #192624);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 98%),
+    inset -1px -1px 1px rgb(105 124 117 / 24%),
+    0 2px 1px rgb(42 57 53 / 23%),
+    0 4px 7px rgb(32 51 44 / 16%);
+}
+
+.message .bubble:global(.surface) {
+  display: inline-block;
+  vertical-align: top;
+  width: fit-content;
+  max-width: 85%;
+  margin: 5px 0 2px;
+  padding: 9px 13px;
+  text-align: left;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.message .bubble:global(.surface)[data-role="primary"] {
+  background-color: #104c40;
+  background-blend-mode: multiply;
+  color: #f7fffb;
+  box-shadow:
+    inset 1px 1px 1px rgb(169 226 201 / 38%),
+    inset -1px -1px 1px rgb(0 26 19 / 60%),
+    0 2px 1px rgb(0 31 24 / 42%),
+    0 4px 7px rgb(14 54 43 / 22%);
+}
+
+/* These surfaces have no .depth > .skin. Keep the shell's vein map
+   behind the content and vary the cut between neighbouring messages. */
+@media (forced-colors: none) {
+  :global(:root[data-material="marble"]) :is(
+    .bubble:where(:not(.announcement *)),
+    .announcement,
+    .review,
+    .review > [data-role="panel"],
+    .toolCard,
+    .hostCard,
+    .preview > div
+  ):global(.surface) {
+    --chat-vein-opacity: .18;
+    isolation: isolate;
+    color: #192624;
+    background: linear-gradient(145deg, #fff, #edf4f1 42%, #f9fbfa 64%, #e4ede9);
+    box-shadow:
+      inset 1px 1px 1px #fff,
+      inset -1px -1px 1px rgb(72 99 90 / 30%),
+      0 2px 1px rgb(42 57 53 / 23%),
+      0 4px 7px rgb(32 51 44 / 16%);
+
+    &:not(dialog) {
+      position: relative;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      background: var(--veins) var(--chat-cut, 50% 50%) / cover no-repeat;
+      opacity: var(--chat-vein-opacity);
+    }
+  }
+
+  :global(:root[data-material="marble"]) dialog.review:global(.surface) {
+    --chat-vein-opacity: .14;
+  }
+
+  .message:nth-child(3n + 1) { --chat-cut: 42% 60%; }
+  .message:nth-child(3n + 2) { --chat-cut: 58% 44%; }
+
+  :global(:root[data-material="marble"]) .bubble:global(.surface)[data-role="primary"]:where(:not(.announcement *)) {
+    --chat-vein-opacity: .16;
+    color: #f7fffb;
+    background: linear-gradient(145deg, #185b4b, #104c40 45%, #155447 66%, #0b3e35);
+    box-shadow:
+      inset 1px 1px 1px rgb(169 226 201 / 46%),
+      inset -1px -1px 1px rgb(0 26 19 / 60%),
+      0 2px 1px rgb(0 31 24 / 42%),
+      0 4px 7px rgb(14 54 43 / 22%);
+  }
+}
+
+.messageText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messageImage {
+  display: block;
+  max-width: min(100%, 360px);
+  height: auto;
+  border-radius: 4px;
+}
+
+.messageText + .messageImage,
+.messageText + .sharedPost {
+  margin-top: 8px;
+}
+
+.sharedPost {
+  color: var(--foreground, #192624);
+  text-align: left;
+  min-width: 0;
+}
+
+.unavailable {
+  font-style: italic;
+}
+
+/* Preserve the action buttons and their names in the accessibility tree. */
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.message[data-mine="true"] .actions {
+  justify-content: flex-end;
+}
+
+.message .actions button:not(.reaction) {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #285348;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.message .actions button:not(.reaction):is(:hover, :focus-visible) {
+  background: rgb(37 102 81 / 10%) !important;
+  color: #103f34;
+}
+
+.message .actions button:focus-visible {
+  outline: 2px solid #185c4a;
+  outline-offset: -2px;
+}
+
+.message .reaction {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.message .threadLink:global(.surface) {
+  min-height: 44px;
+  margin: 0 0 4px;
+  padding: 7px 12px;
+  color: #164d40;
+  font-size: 0.875rem;
+}
+
+.thread {
+  border-inline-start: 2px solid currentColor;
+}
+
+.thread .messageLog {
+  height: 36vh;
+}
+
+.picker > button.phone {
+  display: none !important;
+}
+
+@media (min-width: 721px) {
+  .withChannels:has(.split) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .withChannels:has(.split) > .picker {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .backRow {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .backRow > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .chatSheet:global(.surface),
+  section.chatSheet {
+    padding: 6px 12px 10px;
+  }
+
+  .chatSheet > h1 {
+    margin-block: 0 3px;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .chatSheet .chatMeta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 42%);
+    align-items: center;
+    gap: 6px;
+    margin-block: 0 4px;
+    line-height: 1.25;
+  }
+
+  .chatMeta > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .chatSheet .chatMeta > button,
+  .chatSheet .chatTabs > button {
+    min-height: 44px;
+    min-width: 44px;
+    margin: 0;
+    padding: 5px 7px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .chatSheet .chatTabs {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 6px;
+    margin-block: 0 4px;
+    padding-block: 0;
+  }
+
+  .chatSheet > [role="tabpanel"] {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .columns,
+  .withChannels,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .picker > button.phone {
+    display: block !important;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    margin: 0;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .picker > .channelList {
+    margin-top: 6px;
+  }
+
+  .column > .channelHeader {
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .channelHeader > h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .channelHeader button {
+    margin: 0;
+    min-height: 44px;
+    padding: 6px 9px;
+    font-size: 0.8125rem;
+  }
+
+  .messageLog {
+    height: clamp(180px, 100dvh - 420px, 52dvh);
+    padding: 16px 5px 6px;
+    scroll-padding-block-start: 16px;
+  }
+
+  .messageLog .actions,
+  .messageLog .actions button {
+    scroll-margin-block-start: 6px;
+  }
+
+  /* Soften partial rows when the log follows the newest message.
+     Keep keyboard focus and forced-colour rendering unobscured. */
+  @media (forced-colors: none) {
+    .messageLog:not(:focus-within) {
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px);
+      mask-image: linear-gradient(to bottom, transparent, #000 14px);
+    }
+  }
+
+  .message {
+    margin: 6px 0;
+  }
+
+  .message .bubble:global(.surface) {
+    max-width: 92%;
+  }
+
+  .channelList[data-open="false"],
+  .split > .column,
+  .withChannels:has(.split) > .picker {
+    display: none;
+  }
+
+  .thread {
+    width: 100%;
+    min-height: 70dvh;
+    border-inline-start: 0;
+  }
+
+  .thread .messageLog {
+    height: clamp(160px, 100dvh - 460px, 43dvh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .room * {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+.toolGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 16px;
+  margin-block: 10px;
+  text-align: left;
+}
+
+.toolGrid > *, .fields, .toolCard {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fields, .toolCard, .preview {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.fields :is(input:not([type="radio"]), select) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.toolCard:global(.surface) {
+  margin-block: 8px;
+  padding: 16px;
+  max-width: 32rem;
+  text-align: left;
+}
+
+.toolCard[data-mine="true"] {
+  margin-inline-start: auto;
+}
+
+.fields label:global(.surface) {
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.fields label:global(.surface):has(:checked) {
+  background-color: #dcebe4;
+  box-shadow: inset 1px 2px 4px rgb(25 66 51 / 25%);
+}
+
+.toolCard button[aria-pressed="true"], .fields label:has(:checked) {
+  background-color: #34785a24;
+  outline: 1px solid currentColor;
+  font-weight: bold;
+}
+
+.toolCard button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
+.note {
+  border-inline-start: 3px solid #286552;
+  padding: 10px;
+  font-size: .9rem;
+}
+
+.bar {
+  background: #61746840;
+  margin-top: 6px;
+}
+
+.bar > div {
+  height: 6px;
+  background: #286552;
+}
+
+.walk {
+  aspect-ratio: 3 / 1;
+  background: url("./walk.svg") center / cover;
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .preview { display: none; }
+}
+
+@media (forced-colors: active) {
+  .message .bubble:global(.surface),
+  .toolCard:global(.surface),
+  .hostCard:global(.surface),
+  .fields label:global(.surface) {
+    border: 1px solid CanvasText;
+  }
+}
+
+.announcement:global(.surface) {
+  margin-block: 12px;
+  padding: 16px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.announcement .bubble:global(.surface),
+.announcement .bubble:global(.surface)[data-role="primary"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-block: 10px;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+}
+
+.announcement .toolCard[data-mine="true"] {
+  margin-inline-start: 0;
+}
+
+.announcementForm:global(.surface) {
+  padding: 14px;
+  margin-block: 8px;
+}
+
+.announcementForm[hidden] {
+  display: none;
+}
+
+.announcementForm > div:has(textarea) {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.announcementForm textarea {
+  width: 100%;
+  min-height: 7rem;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.poster {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 3px 7px;
+  color: #174e40;
+  background-color: #dcebe4;
+  border-radius: var(--border-radius, 5px);
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.review:global(.surface) {
+  width: min(92vw, 32rem);
+  max-height: 85dvh;
+  padding: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+}
+
+.review[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.review:not([open]) {
+  display: none;
+}
+
+.review::backdrop {
+  background-color: rgb(17 35 29 / 36%);
+}
+
+.review .note p {
+  margin-block: 6px;
+}
+
+.search {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.search input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.room label:has(input[type="checkbox"]),
+.room label:has(input[type="radio"]),
+.room label:has(input[type="file"]),
+.room a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 8px;
+}
+
+.room textarea {
+  min-height: 44px;
+}
+
+@media (forced-colors: active) {
+  .announcement:global(.surface),
+  .review:global(.surface),
+  .poster {
+    border: 1px solid CanvasText;
+  }
+}

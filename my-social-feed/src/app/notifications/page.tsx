@@ -47,6 +47,16 @@ const VERBS = {
 function Line({ group }: Readonly<{ group: NotificationGroup }>) {
   const chat = group.group_chat_name;
 
+  if (group.kind === "chat_event") {
+    return (
+      <Link href={group.group_chat_id == null ? "/groups" : `/groups/${group.group_chat_id}`}
+        style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+        an event you answered changed: check your answer
+        {chat && <span className="keep-case">{" · "}{chat}</span>}
+      </Link>
+    );
+  }
+
   if (group.kind === "moderation") {
     return (
       <Link href="/standing">

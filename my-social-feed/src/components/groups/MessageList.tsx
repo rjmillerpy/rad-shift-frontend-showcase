@@ -2,12 +2,15 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Chat, ChatMessage } from "@/types/group";
 import type { Act } from "./ActDialog";
-import MessageItem from "./MessageItem";
+import MessageItem, { type MessageTools } from "./MessageItem";
+import layout from "./chatLayout.module.css";
 import { plainList, quiet } from "./styles";
 
 const NEAR_BOTTOM_PX = 120;
 
-type Props = {
+type Props = MessageTools & {
+  label?: string;
+  loading?: boolean;
   chat: Chat;
   messages: ChatMessage[];
   hasMore: boolean;
@@ -18,7 +21,9 @@ type Props = {
 };
 
 /** Newest at the bottom. Follows new messages unless you've scrolled up, and stays put when older ones load. */
-export default function MessageList({ chat, messages, hasMore, onOlder, ...actions }: Readonly<Props>) {
+export default function MessageList({
+  chat, messages, hasMore, onOlder, label = "Messages", loading, ...actions
+}: Readonly<Props>) {
   const box = useRef<HTMLDivElement>(null);
   const seen = useRef<{ first?: number; height: number; atBottom: boolean }>({ height: 0, atBottom: true });
 
@@ -38,9 +43,11 @@ export default function MessageList({ chat, messages, hasMore, onOlder, ...actio
   };
 
   return (
-    <div ref={box} onScroll={onScroll} tabIndex={0} role="log" aria-label="Messages" style={{ height: "55vh", overflowY: "auto" }}>
+    <div ref={box} onScroll={onScroll} tabIndex={0} role="log"
+      aria-label={label} aria-busy={loading} className={layout.messageLog}>
       {hasMore && <button type="button" onClick={onOlder}>Show older messages</button>}
-      {messages.length === 0 && <p style={quiet}>Nothing here yet. Say hello.</p>}
+      {loading && <p style={quiet}>loading…</p>}
+      {!loading && messages.length === 0 && <p style={quiet}>{actions.readOnly ? "nothing here." : "nothing here yet."}</p>}
       <ol style={plainList}>
         {messages.map((m) => <MessageItem key={m.id} chat={chat} message={m} {...actions} />)}
       </ol>

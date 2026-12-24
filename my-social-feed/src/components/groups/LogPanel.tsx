@@ -6,6 +6,19 @@ import { plainList, quiet } from "./styles";
 
 // What each logged action reads as (backend app/groups/*.py, log_action).
 const WORDS: Record<string, string> = {
+  poster: "gave posting access to",
+  poster_off: "took posting access away from",
+  tools: "changed the chat tools",
+  add_channel: "added a channel",
+  rename_channel: "renamed a channel",
+  archive_channel: "archived a channel",
+  restore_channel: "restored a channel",
+  slow_mode: "set slow mode",
+  slow_mode_off: "turned off slow mode",
+  pin: "pinned a message",
+  unpin: "unpinned a message",
+  close_thread: "closed a thread",
+  reopen_thread: "reopened a thread",
   ban: "banned", remove_member: "removed", unban: "lifted the ban on", confirm_permanent_ban: "agreed to a permanent ban of",
   mute: "muted", unmute: "unmuted", remove_message: "removed a message by", restore_message: "put back a message by",
   make_owner: "handed the chat to", make_member: "took the admin role from", change_rules: "changed the rules", rename: "renamed the chat",
