@@ -7,41 +7,65 @@
 
 /* Keep the lower bevel and cast shadow without a white perimeter. */
 @media (forced-colors: none) {
+  .room,
+  .chatSheet,
   .room:global(.surface),
-  .room :global(.surface) {
+  .room :global(.surface),
+  .chatSheet:global(.surface),
+  .chatSheet :global(.surface) {
     --edge: transparent;
     --edge-filter: none;
     --marble-bevel: transparent;
+    --marble-flash: transparent;
+    --key-light: none;
+    --panel-light: none;
     --key-reflect: inset 0 -4px 4px -2px #00000028;
     --panel-reflect: inset 0 -5px 5px -3px #00000022;
-    --sink: inset 2px 4px 6px -1px #344c423b;
+    --sink: inset 2px 4px 6px -1px #344c423b,
+      inset 0 -2px 3px -2px #20332c29;
     --well-light: linear-gradient(180deg, #55483b20, transparent 7px);
     --pressed-light: linear-gradient(180deg, #203e3326, transparent 8px);
   }
 
   .room:global(.surface) > :global(.depth) > :global(.skin),
-  .room :global(.surface) > :global(.depth) > :global(.skin) {
+  .room :global(.surface) > :global(.depth) > :global(.skin),
+  .chatSheet:global(.surface) > :global(.depth) > :global(.skin),
+  .chatSheet :global(.surface) > :global(.depth) > :global(.skin) {
     --edge: transparent;
     --edge-filter: none;
-    --plate: 0 2px 1px #2a39353b, 0 4px 7px #20332c29;
-    --lift: 0 2px 1px #2a39353b, 0 4px 7px #20332c29;
-    --sink: inset 2px 4px 6px -1px #344c423b;
-    border-color: transparent;
+    border: 0;
+    filter: none;
+    background-clip: padding-box;
   }
 
   .room:global(.surface) > :global(.depth) > :global(.skin)::before,
-  .room :global(.surface) > :global(.depth) > :global(.skin)::before {
+  .room :global(.surface) > :global(.depth) > :global(.skin)::before,
+  .chatSheet:global(.surface) > :global(.depth) > :global(.skin)::before,
+  .chatSheet :global(.surface) > :global(.depth) > :global(.skin)::before {
+    background-image: none;
     box-shadow: inset 0 -4px 4px -2px rgb(32 51 44 / 16%);
   }
 
-  .room :global(.surface):is([data-role="input"], :global(.is-down), :active)
+  :is(.room, .chatSheet) :global(.surface):is([data-role="input"], :global(.is-down), :active)
     > :global(.depth) > :global(.skin) {
-    box-shadow: inset 2px 4px 6px -1px rgb(52 76 66 / 23%);
+    box-shadow: var(--sink);
   }
 
-  .room :global(.surface):is([data-role="input"], :global(.is-down), :active)
+  :is(.room, .chatSheet) :global(.surface):is([data-role="input"], :global(.is-down), :active)
     > :global(.depth) > :global(.skin)::before {
+    background-image: var(--well-light);
     box-shadow: none;
+  }
+
+  /* The host border sits outside the inset shadow. Preserve its width. */
+  :is(.room, .chatSheet):global(.surface),
+  :is(.room, .chatSheet) :global(.surface) {
+    background-clip: padding-box;
+  }
+
+  :is(.room, .chatSheet) :global(.surface) > :global(.depth) {
+    --lift: 0 2px 1px #2a39353b, 0 4px 7px #20332c29;
+    --plate: 0 2px 1px #2a39353b, 0 4px 7px #20332c29;
   }
 }
 
@@ -262,14 +286,26 @@
   .message:nth-child(3n + 2) { --chat-cut: 58% 44%; }
 
   :global(:root[data-material="marble"]) .bubble:global(.surface)[data-role="primary"]:where(:not(.announcement *)) {
-    /* Even a solid black vein leaves a readable green beneath the text. */
-    --chat-vein-opacity: .375;
     color: #002b20;
-    background: linear-gradient(145deg, #d2f7e3, #b8f0d0 45%, #c8f5dc 66%, #b8f0d0);
+    background: linear-gradient(145deg, #dcfaea, #c8f8de 48%, #d2f9e6);
     box-shadow:
       inset -1px -1px 1px rgb(0 50 36 / 32%),
       0 2px 1px rgb(0 55 39 / 28%),
       0 4px 7px rgb(14 54 43 / 18%);
+
+    /* Composite the actual marble and veins together before blending.
+       One opacity limit bounds the darkest possible texture pixel. */
+    &::before {
+      background-image:
+        var(--veins, none),
+        var(--marble-silk),
+        var(--marble-cloud);
+      background-size: cover, var(--sample-size);
+      background-position: var(--chat-cut, 50% 50%);
+      background-repeat: no-repeat, repeat, repeat;
+      mix-blend-mode: difference;
+      opacity: .36;
+    }
   }
 }
 

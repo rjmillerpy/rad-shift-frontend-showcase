@@ -21,6 +21,29 @@
   box-sizing: border-box;
 }
 
+@media (forced-colors: none) {
+  .sheet,
+  .sheet :global(.surface) {
+    --marble-bevel: transparent;
+    --marble-flash: transparent;
+    --edge: transparent;
+    --edge-filter: none;
+    --key-light: none;
+    --panel-light: none;
+    --key-reflect: inset 0 -4px 4px -2px #00000028;
+    --panel-reflect: inset 0 -5px 5px -3px #00000022;
+    --sink: inset 2px 4px 6px -1px #344c423b,
+      inset 0 -2px 3px -2px #20332c29;
+    --well-light: linear-gradient(180deg, #55483b20, transparent 7px);
+    --pressed-light: linear-gradient(180deg, #203e3326, transparent 8px);
+  }
+
+  .sheet :global(.surface) > :global(.depth) > :global(.skin) {
+    border: 0;
+    filter: none;
+  }
+}
+
 .sheet :global(.keep-case),
 .sheet input,
 .sheet textarea,
@@ -302,6 +325,16 @@
   box-shadow: inset 0 2px 3px #1d393315;
   font: inherit;
   font-weight: 400;
+}
+
+@media (forced-colors: none) {
+  .sheet .form input:not([type="radio"]),
+  .sheet .form textarea,
+  .sheet .form select {
+    background-clip: padding-box;
+    background-image: var(--well-light);
+    box-shadow: var(--sink);
+  }
 }
 
 .form textarea {
@@ -811,5 +844,30 @@
     animation: none;
     transition: none;
     scroll-behavior: auto;
+  }
+}
+
+/* Last in the file so it wins over the base rules above (same specificity):
+   a transparent border would show a light line under the bottom bevel. */
+@media (forced-colors: none) {
+  /* A transparent border otherwise exposes the bright face below the bevel.
+     Retain the existing border dimensions and paint a dark lower edge. */
+  .sheet,
+  .sheet button,
+  .sheet .link,
+  .sheet .tile,
+  .sheet .week,
+  .sheet .picture {
+    background-clip: padding-box !important;
+    border-color: #c9d5d0;
+    border-bottom-color: #b7c8c1;
+  }
+
+  .sheet .week {
+    border-left-color: var(--green);
+  }
+
+  .tabs button[aria-selected="true"] {
+    border-color: #c4d8cf;
   }
 }
