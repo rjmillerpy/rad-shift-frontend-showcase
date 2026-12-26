@@ -240,7 +240,9 @@ describe("Component mount/unmount cycle performance", () => {
       }
     });
 
-    expect(elapsed).toBeLessThan(5000);
+    // The shared GitHub runner (with coverage) took 6-9 s here three runs in a row
+    // (2026-12-26) while this machine takes well under 5: CI gets twice the time.
+    expect(elapsed).toBeLessThan(process.env.CI ? 10_000 : 5000);
   });
 });
 

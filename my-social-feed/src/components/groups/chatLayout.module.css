@@ -194,7 +194,7 @@
 }
 
 .message .bubble:global(.surface)[data-role="primary"] {
-  background: #80c8a8;
+  background: #b8f0d0;
   color: #002b20;
   box-shadow:
     inset -1px -1px 1px rgb(0 50 36 / 32%),
@@ -262,9 +262,10 @@
   .message:nth-child(3n + 2) { --chat-cut: 58% 44%; }
 
   :global(:root[data-material="marble"]) .bubble:global(.surface)[data-role="primary"]:where(:not(.announcement *)) {
-    --chat-vein-opacity: .22;
+    /* Even a solid black vein leaves a readable green beneath the text. */
+    --chat-vein-opacity: .375;
     color: #002b20;
-    background: linear-gradient(145deg, #a4dfc3, #80c8a8 45%, #94d6b7 66%, #80c8a8);
+    background: linear-gradient(145deg, #d2f7e3, #b8f0d0 45%, #c8f5dc 66%, #b8f0d0);
     box-shadow:
       inset -1px -1px 1px rgb(0 50 36 / 32%),
       0 2px 1px rgb(0 55 39 / 28%),
