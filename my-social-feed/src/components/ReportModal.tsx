@@ -9,6 +9,7 @@ const REPORT_OPTIONS = [
   "Spam or Scam",
   "Impersonation",
   "Doxxing / Private Information",
+  "Pornography",
   "CSAM / Child Safety",
   "Self-Harm or Suicide",
   "Non-Consensual Intimate Images",

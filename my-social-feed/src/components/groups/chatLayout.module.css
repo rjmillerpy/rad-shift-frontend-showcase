@@ -5,6 +5,46 @@
   text-transform: lowercase;
 }
 
+/* Keep the lower bevel and cast shadow without a white perimeter. */
+@media (forced-colors: none) {
+  .room:global(.surface),
+  .room :global(.surface) {
+    --edge: transparent;
+    --edge-filter: none;
+    --marble-bevel: transparent;
+    --key-reflect: inset 0 -4px 4px -2px #00000028;
+    --panel-reflect: inset 0 -5px 5px -3px #00000022;
+    --sink: inset 2px 4px 6px -1px #344c423b;
+    --well-light: linear-gradient(180deg, #55483b20, transparent 7px);
+    --pressed-light: linear-gradient(180deg, #203e3326, transparent 8px);
+  }
+
+  .room:global(.surface) > :global(.depth) > :global(.skin),
+  .room :global(.surface) > :global(.depth) > :global(.skin) {
+    --edge: transparent;
+    --edge-filter: none;
+    --plate: 0 2px 1px #2a39353b, 0 4px 7px #20332c29;
+    --lift: 0 2px 1px #2a39353b, 0 4px 7px #20332c29;
+    --sink: inset 2px 4px 6px -1px #344c423b;
+    border-color: transparent;
+  }
+
+  .room:global(.surface) > :global(.depth) > :global(.skin)::before,
+  .room :global(.surface) > :global(.depth) > :global(.skin)::before {
+    box-shadow: inset 0 -4px 4px -2px rgb(32 51 44 / 16%);
+  }
+
+  .room :global(.surface):is([data-role="input"], :global(.is-down), :active)
+    > :global(.depth) > :global(.skin) {
+    box-shadow: inset 2px 4px 6px -1px rgb(52 76 66 / 23%);
+  }
+
+  .room :global(.surface):is([data-role="input"], :global(.is-down), :active)
+    > :global(.depth) > :global(.skin)::before {
+    box-shadow: none;
+  }
+}
+
 .room :is(button, summary, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) {
   min-height: 44px;
   min-width: 44px;
@@ -134,7 +174,6 @@
   background-color: rgb(244 248 246 / 88%);
   color: var(--foreground, #192624);
   box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 98%),
     inset -1px -1px 1px rgb(105 124 117 / 24%),
     0 2px 1px rgb(42 57 53 / 23%),
     0 4px 7px rgb(32 51 44 / 16%);
@@ -155,14 +194,27 @@
 }
 
 .message .bubble:global(.surface)[data-role="primary"] {
-  background-color: #104c40;
-  background-blend-mode: multiply;
-  color: #f7fffb;
+  background: #80c8a8;
+  color: #002b20;
   box-shadow:
-    inset 1px 1px 1px rgb(169 226 201 / 38%),
-    inset -1px -1px 1px rgb(0 26 19 / 60%),
-    0 2px 1px rgb(0 31 24 / 42%),
-    0 4px 7px rgb(14 54 43 / 22%);
+    inset -1px -1px 1px rgb(0 50 36 / 32%),
+    0 2px 1px rgb(0 55 39 / 28%),
+    0 4px 7px rgb(14 54 43 / 18%);
+}
+
+@media (forced-colors: none) {
+  .room .bubble:global(.surface)[data-role="primary"]:where(:not(.announcement *))
+    :is(a, a:visited, a:hover, a:active, small, time, :global(.meta),
+        [data-role="meta"], .sharedPost) {
+    color: #002b20;
+    opacity: 1;
+  }
+
+  .room .bubble:global(.surface)[data-role="primary"]:where(:not(.announcement *))
+    a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* These surfaces have no .depth > .skin. Keep the shell's vein map
@@ -182,7 +234,6 @@
     color: #192624;
     background: linear-gradient(145deg, #fff, #edf4f1 42%, #f9fbfa 64%, #e4ede9);
     box-shadow:
-      inset 1px 1px 1px #fff,
       inset -1px -1px 1px rgb(72 99 90 / 30%),
       0 2px 1px rgb(42 57 53 / 23%),
       0 4px 7px rgb(32 51 44 / 16%);
@@ -194,7 +245,7 @@
     &::before {
       content: "";
       position: absolute;
-      inset: 1px;
+      inset: 0;
       z-index: -1;
       pointer-events: none;
       border-radius: inherit;
@@ -211,14 +262,13 @@
   .message:nth-child(3n + 2) { --chat-cut: 58% 44%; }
 
   :global(:root[data-material="marble"]) .bubble:global(.surface)[data-role="primary"]:where(:not(.announcement *)) {
-    --chat-vein-opacity: .16;
-    color: #f7fffb;
-    background: linear-gradient(145deg, #185b4b, #104c40 45%, #155447 66%, #0b3e35);
+    --chat-vein-opacity: .22;
+    color: #002b20;
+    background: linear-gradient(145deg, #a4dfc3, #80c8a8 45%, #94d6b7 66%, #80c8a8);
     box-shadow:
-      inset 1px 1px 1px rgb(169 226 201 / 46%),
-      inset -1px -1px 1px rgb(0 26 19 / 60%),
-      0 2px 1px rgb(0 31 24 / 42%),
-      0 4px 7px rgb(14 54 43 / 22%);
+      inset -1px -1px 1px rgb(0 50 36 / 32%),
+      0 2px 1px rgb(0 55 39 / 28%),
+      0 4px 7px rgb(14 54 43 / 18%);
   }
 }
 
