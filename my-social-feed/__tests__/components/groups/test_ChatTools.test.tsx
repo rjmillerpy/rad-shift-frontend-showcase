@@ -20,6 +20,32 @@ beforeEach(() => {
   post.mockResolvedValue({ data: { id: 12 } });
 });
 
+test("widgets default to owners and admins and games are independently selectable", async () => {
+  render(<ChatTools chat={chatOf()} tools={tools} onChanged={jest.fn()} />);
+  expect(screen.queryByRole("radio")).toBeNull();
+  fireEvent.click(screen.getByRole("checkbox", { name: "widgets" }));
+  expect(screen.getByRole("radio", { name: "owners and admins" })).toBeChecked();
+  fireEvent.click(screen.getByRole("radio", { name: "everyone here" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "games" }));
+  await act(async () => { fireEvent.click(screen.getByText("save changes")); });
+  expect(put).toHaveBeenCalledWith("/groups/7/tools", {
+    ...tools, widgets: true, games: true, widgets_open: true,
+  });
+  expect(post).not.toHaveBeenCalled();
+});
+
+test("turning widgets off hides its permission choice and cancel restores it", async () => {
+  (api.get as jest.Mock).mockResolvedValue({ data: { widgets: [], can_manage: true } });
+  render(<ChatTools chat={chatOf()} tools={{ ...tools, widgets: true, widgets_open: true }}
+    onChanged={jest.fn()} />);
+  await screen.findByText("nothing archived.");
+  fireEvent.click(screen.getByRole("checkbox", { name: "widgets" }));
+  expect(screen.queryByRole("radio")).toBeNull();
+  fireEvent.click(screen.getByText("cancel"));
+  expect(screen.getByRole("radio", { name: "everyone here" })).toBeChecked();
+  expect(put).not.toHaveBeenCalled();
+});
+
 test("members never get the chat tools form", () => {
   render(<ChatTools chat={chatOf({ my_role: "member" })} tools={tools} onChanged={jest.fn()} />);
   expect(screen.queryByRole("form", { name: "chat tools" })).not.toBeInTheDocument();

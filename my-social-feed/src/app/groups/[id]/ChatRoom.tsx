@@ -10,6 +10,7 @@ import AboutChat from "@/components/groups/AboutChat";
 import ActDialog, { type Act } from "@/components/groups/ActDialog";
 import Composer from "@/components/groups/Composer";
 import Conversation from "@/components/groups/Conversation";
+import { useCatchUp } from "@/components/groups/CatchUpCard";
 import MessageList from "@/components/groups/MessageList";
 import ClubRoom from "@/components/learning/ClubRoom";
 import { quiet } from "@/components/groups/styles";
@@ -31,6 +32,7 @@ export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
   const [channel, setChannel] = useState(0);
   const [selected, setSelected] = useState(0);
   const activeChannel = selected === 0 ? channel : 0;
+  const { catchUp, dismiss } = useCatchUp(chatId);
   const { chat, messages, hasMore, error, refresh, loadOlder,
     overview, revision, loading, toolsError } = useChat(chatId, activeChannel);
   const restored = useRef<number | null>(null);
@@ -117,6 +119,7 @@ export default function ChatRoom({ chatId }: Readonly<{ chatId: number }>) {
       {chat.older_messages_waiting && <p role="status" style={quiet}>Older messages are hidden: not everyone who came back agreed to show them.</p>}
       {announce || club || tabs[selected].key === "chat" ? (
         <Conversation key={chat.id} chat={chat} overview={overview}
+          catchUp={catchUp} dismissCatchUp={dismiss}
           channel={announce ? 0 : activeChannel} messages={messages} hasMore={hasMore}
           loading={loading} revision={revision} onSelect={chooseChannel}
           onOlder={() => void loadOlder()} onAct={setAct} onChanged={changed} />

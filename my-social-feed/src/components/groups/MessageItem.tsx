@@ -10,6 +10,7 @@ import type { Act } from "./ActDialog";
 import { MessageBody } from "./MessagePreview";
 import { systemLine } from "./SystemLine";
 import { EventCard, PollCard } from "./ToolCards";
+import { GameCard } from "./Games";
 import { linkButton, quiet } from "./styles";
 import layout from "./chatLayout.module.css";
 
@@ -18,6 +19,7 @@ export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"
 export type MessageTools = {
   readOnly?: boolean;
   onThread?: (message: ChatMessage, trigger: HTMLButtonElement) => void;
+  onGame?: (message: ChatMessage, trigger: HTMLButtonElement) => void;
   openThread?: number;
   pinned?: ReadonlySet<number>;
   onPin?: (message: ChatMessage, on: boolean, trigger: HTMLButtonElement) => void;
@@ -39,7 +41,7 @@ function placeholder(message: ChatMessage): string {
 
 export default function MessageItem({
   chat, message: m, onReply, onAct, onChanged, readOnly,
-  onThread, openThread, pinned, onPin,
+  onThread, onGame, openThread, pinned, onPin,
 }: Readonly<Props>) {
   const [more, setMore] = useState(false);
   const [reacting, setReacting] = useState(false);
@@ -131,6 +133,9 @@ export default function MessageItem({
           ) : m.kind === "event" && m.event ? (
             <EventCard chatId={chat.id} message={m} event={m.event}
               readOnly={readOnly} onChanged={onChanged} />
+          ) : m.kind === "game" && m.game ? (
+            <GameCard game={m.game} mine={m.mine}
+              onOpen={onGame ? (button) => onGame(m, button) : undefined} />
           ) : (
             <MessageBody message={m} />
           )}

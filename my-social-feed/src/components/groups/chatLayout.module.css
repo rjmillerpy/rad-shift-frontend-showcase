@@ -394,6 +394,228 @@
   border-inline-start: 2px solid currentColor;
 }
 
+.sharedPanel:global(.surface) {
+  border: 0;
+  padding: clamp(12px, 2vw, 22px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sharedPanel :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-block-start: 6px;
+  font: inherit;
+}
+
+.sharedPanel textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.sharedPanel :is(form, fieldset, label, details),
+.widget,
+.tallyRow,
+.widgetRow {
+  min-width: 0;
+}
+
+.widget {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.widgetRow,
+.tallyRow:global(.surface) {
+  display: grid;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.widgetRow {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+
+.tallyRow:global(.surface) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 8px;
+}
+
+.widgetRow > label.widgetCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Override both the shared form field styling and the sheet's input minimums. */
+.widgetRow .widgetCheck input[type="checkbox"] {
+  appearance: auto;
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--green, #104f45);
+  cursor: inherit;
+}
+
+.widgetText {
+  min-width: 0;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: none) {
+  .widgetText > s {
+    color: #435855;
+  }
+
+  .widgetRow > label.widgetCheck,
+  .tallyRow:global(.surface),
+  .widgetActions button {
+    border-color: transparent;
+    background-clip: padding-box;
+  }
+}
+
+.widgetRow > .widgetEdit {
+  grid-column: 2 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+
+.widgetActions,
+.tallyControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.widgetActions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.widget .widgetActions button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+
+.tallyControls {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.widget .tallyControls button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+/* The widget can be narrow even in the desktop split view. */
+@container (max-width: 22rem) {
+  .widgetRow {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .widgetRow > .widgetActions {
+    grid-column: 2;
+  }
+
+  .tallyRow:global(.surface) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sharedPanel summary {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.letters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+
+.letter:global(.surface) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  border: 0;
+  border-radius: var(--border-radius, 5px);
+  color: #164d40;
+  background-color: #edf4f1;
+  box-shadow: inset -1px -1px 1px #48635a42,
+    0 2px 1px #2a39353b, 0 4px 7px #20332c29;
+}
+
+.letter u {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.gameCard {
+  text-align: left;
+  max-width: min(100%, 480px);
+}
+
+.gameCard[data-mine="true"] {
+  margin-inline-start: auto;
+}
+
+.catchUp {
+  max-width: 700px;
+  margin-block-end: 16px;
+}
+
+.catchUp a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: #164d40;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .letter:global(.surface),
+  .sharedPanel:global(.surface),
+  .widgetRow > label {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .catchUp a { color: LinkText; }
+}
+
 .thread .messageLog {
   height: 36vh;
 }

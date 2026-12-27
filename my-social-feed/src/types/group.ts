@@ -85,6 +85,61 @@ export type ChatTools = {
   threads: boolean;
   polls_events: boolean;
   pins: boolean;
+  widgets?: boolean;
+  games?: boolean;
+  widgets_open?: boolean;
+};
+
+export type Widget = {
+  id: number;
+  kind: "list" | "tally" | "note";
+  name: string;
+  version: number;
+  updated_by: string | null;
+  updated_at: number;
+  archived_at: number | null;
+  list?: { items: { id: string; text: string; done: boolean; rev: number }[] };
+  tally?: { counters: { id: string; label: string; count: number }[] };
+  note?: { text: string };
+};
+
+export type WidgetPage = { widgets: Widget[]; can_manage: boolean };
+
+export type WidgetEdit =
+  | { op: "add_item"; text: string }
+  | { op: "set_item"; item_id: string; rev: number; text?: string; done?: boolean }
+  | { op: "remove_item"; item_id: string }
+  | { op: "add_counter"; label: string }
+  | { op: "bump"; counter_id: string; by: 1 | -1 }
+  | { op: "remove_counter"; counter_id: string }
+  | { op: "set_text"; text: string; version: number };
+
+export type Game = {
+  id: number;
+  players: [string, string];
+  status: "on" | "ended";
+  word: string;
+  moves: { by: string; word: string | null; at: number }[];
+  turn: string | null;
+  my_turn: boolean;
+  ended_by: string | null;
+};
+
+export type GameInvitations = {
+  asked_me: { id: number; by: string; word: string; created_at: number }[];
+  mine: {
+    id: number; partner: string; status: "asked" | "declined"; created_at: number;
+  }[];
+};
+
+export type CatchUp = {
+  unread: number;
+  digest: null | {
+    pins: { message_id: number; username: string; text: string }[];
+    polls: { message_id: number; question: string; closes_at: number; closed: boolean }[];
+    events: { message_id: number; title: string; starts_at: number }[];
+    threads: { root_id: number; text: string; replies: number }[];
+  };
 };
 
 export type ChatChannel = {
@@ -142,7 +197,8 @@ export type ChatEvent = {
 
 export type ChatMessage = {
   id: number;
-  kind: "text" | "post" | "system" | "poll" | "event";
+  kind: "text" | "post" | "system" | "poll" | "event" | "game";
+  game?: Game | null;
   poll?: ChatPoll | null;
   event?: ChatEvent | null;
   state: "ok" | "deleted" | "removed" | "blocked";

@@ -13,6 +13,12 @@ jest.mock("@/lib/api", () => ({
 
 jest.mock("@/hooks/useChat", () => ({ useChat: jest.fn() }));
 jest.mock("@/components/FloatingButtons", () => () => null);
+// The catch-up digest (slice 3) has its own tests; here it would add a request.
+jest.mock("@/components/groups/CatchUpCard", () => ({
+  __esModule: true,
+  default: () => null,
+  useCatchUp: () => ({ catchUp: null, dismiss: () => undefined }),
+}));
 jest.mock("@/components/groups/ActDialog", () => () => null);
 jest.mock("@/components/groups/AboutChat", () => function AboutChat() { return <div>people and invite links</div>; });
 jest.mock("@/components/groups/MessageList", () => function MessageList() { return <div>existing messages</div>; });

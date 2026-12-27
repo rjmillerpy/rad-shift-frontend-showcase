@@ -19,6 +19,7 @@ type Props = {
   onClearReply: () => void; onSent: () => void;
   channel?: number; thread?: number; slow?: SlowMode;
   pollsEvents?: boolean;
+  onGame?: (trigger: HTMLButtonElement) => void;
   nextSend?: number | null; onWait?: (at: number | null) => void;
   initialDraft?: { text: string; image: File | null };
   onDraft?: (text: string, image: File | null) => void;
@@ -33,7 +34,7 @@ function localTime(unix: number) {
 /** Text, a picture, a reply and @mentions. */
 export default function Composer({
   chat, replyTo, onClearReply, onSent, channel = 0, thread, slow, nextSend, onWait,
-  initialDraft, onDraft, pollsEvents,
+  initialDraft, onDraft, pollsEvents, onGame,
 }: Readonly<Props>) {
   const announcement = chat.kind === "announce" && !thread;
   const [review, setReview] = useState<{
@@ -42,7 +43,7 @@ export default function Composer({
   const [more, setMore] = useState(false);
   const [tool, setTool] = useState<"poll" | "event" | null>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
-  const enabled = Boolean(pollsEvents && !thread);
+  const enabled = Boolean((pollsEvents || onGame) && !thread);
   const [text, setText] = useState(initialDraft?.text ?? "");
   const [image, setImage] = useState<File | null>(initialDraft?.image ?? null);
   useEffect(() => {
@@ -60,11 +61,9 @@ export default function Composer({
   const box = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    if (!enabled) {
-      setMore(false);
-      setTool(null);
-    }
-  }, [enabled]);
+    if (!enabled) setMore(false);
+    if (!enabled || !pollsEvents) setTool(null);
+  }, [enabled, pollsEvents]);
 
   function closeTool() {
     setTool(null);
@@ -153,7 +152,7 @@ export default function Composer({
           {localTime(next)}
         </time>
       </p>}
-      {enabled && tool && <ToolForm key={tool} kind={tool} chatId={chat.id}
+      {enabled && pollsEvents && tool && <ToolForm key={tool} kind={tool} chatId={chat.id}
         channel={channel} announce={announcement} close={closeTool}
         onWait={(at) => { setRetryAt(at); onWait?.(at); }}
         saved={() => {
@@ -161,7 +160,7 @@ export default function Composer({
           onWait?.(null);
           onSent();
         }} />}
-      <form hidden={enabled && tool !== null}
+      <form hidden={enabled && Boolean(pollsEvents) && tool !== null}
         className={announcement ? `surface ${s.tile} ${layout.announcementForm}` : undefined}
         data-role={announcement ? "panel" : undefined}
         onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -222,13 +221,17 @@ export default function Composer({
           aria-expanded={more} onClick={() => setMore(!more)}>more</button>
         {more && <div role="group" aria-label="more ways to post"
           className={`surface ${s.item} ${s.row}`} data-role="panel">
-          {(["poll", "event"] as const).map((kind) => (
+          {pollsEvents && (["poll", "event"] as const).map((kind) => (
             <button type="button" key={kind} disabled={sending}
               onClick={() => {
                 setMore(false);
                 setTool(kind);
               }}>{kind}</button>
           ))}
+          {onGame && <button type="button" disabled={sending} onClick={() => {
+            setMore(false);
+            if (moreButton.current) onGame(moreButton.current);
+          }}>start a game</button>}
         </div>}
       </div>}
       {image && <span role="status" className={`${s.pictureName} keep-case`}>
