@@ -1,0 +1,60 @@
+.page {
+  max-width: 640px;
+  margin: auto;
+  padding: 20px 20px 48px;
+  color: inherit;
+  line-height: 1.6;
+}
+
+.page > h1,
+.page > section > h2 {
+  margin: 0 0 12px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.page > h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.page > section {
+  margin-top: 32px;
+}
+
+.page > section > h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.page > section > p,
+.intro {
+  margin: 0;
+}
+
+.intro {
+  font-size: 1.0625rem;
+}
+
+.page > section > ul {
+  margin: 8px 0 0;
+  padding-inline-start: 24px;
+  list-style: disc;
+}
+
+.page > section > ul > li + li {
+  margin-top: 8px;
+}
+
+.page > section a,
+.support a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.support {
+  margin: 32px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}

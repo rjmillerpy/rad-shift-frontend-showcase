@@ -65,6 +65,7 @@ export interface QuotedPost {
   text: string;
   content_warning?: string | null;
   ai_label?: AiLabel | null;
+  blackpill?: boolean;
 }
 
 export interface MediaMetadata {
@@ -117,6 +118,7 @@ export interface Post {
   content_warning?: string | null;
   community_note?: CommunityNoteSummary | null;
   ai_label?: AiLabel | null;
+  blackpill?: boolean;
   zodiac_sign?: string | null;
   widget?: SharedWidget | null;
 }

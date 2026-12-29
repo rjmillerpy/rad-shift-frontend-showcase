@@ -1,4 +1,4 @@
-/** Moderators can only act by a rule, with a reason the person reads. */
+/** Enforcement requires a rule. Marking a post blackpill only requires a reason. */
 import React from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import api from "@/lib/api";
@@ -20,6 +20,43 @@ const fill = () => {
   fireEvent.change(screen.getByLabelText(/^Why/), { target: { value: "ads" } });
 };
 beforeEach(() => { jest.resetAllMocks(); serve(mockApi.get, {}); mockApi.post.mockResolvedValue({ data: {} }); });
+
+test("a post report offers Mark blackpill with guidance", async () => {
+  await show({ target_type: "post", target_id: 2 });
+  const button = screen.getByRole("button", { name: "Mark blackpill" });
+  expect(button).toHaveAttribute(
+    "title",
+    "Hide from feeds: a hopeless take on looks, dating or life. Not for people asking for help."
+  );
+});
+
+test("a user report does not offer Mark blackpill", async () => {
+  await show({ target_type: "user", target_id: 5 });
+  expect(screen.queryByRole("button", { name: "Mark blackpill" })).toBeNull();
+});
+
+test("a report without a post ID does not offer Mark blackpill", async () => {
+  await show({ target_type: "post", target_id: null });
+  expect(screen.queryByRole("button", { name: "Mark blackpill" })).toBeNull();
+});
+
+test("Mark blackpill submits a trimmed reason without a rule and calls onDone", async () => {
+  await show({ id: 17, target_type: "post", target_id: 2 });
+  await click("Mark blackpill");
+  expect(screen.queryByLabelText("Rule broken")).toBeNull();
+  expect(screen.getByRole("button", { name: "Mark blackpill" })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText(/^Why/), {
+    target: { value: "  Promotes hopelessness about dating.  " },
+  });
+  expect(onDone).not.toHaveBeenCalled();
+  await click("Mark blackpill");
+  expect(mockApi.post).toHaveBeenCalledTimes(1);
+  expect(mockApi.post).toHaveBeenCalledWith("/admin/review-report", { report_id: 17,
+    action: "mark_blackpill",
+    reason: "Promotes hopelessness about dating.",
+  });
+  expect(onDone).toHaveBeenCalledTimes(1);
+});
 
 test("no rule or no reason, no action", async () => {
   await show();

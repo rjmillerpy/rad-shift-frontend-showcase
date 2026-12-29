@@ -20,6 +20,7 @@ import PostSourceBadge from "@/components/PostSourceBadge";
 import LinkCard from "@/components/LinkCard";
 import CommunityNote from "@/components/CommunityNote";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import BlackpillBadge from "@/components/BlackpillBadge";
 import AutomatedBadge from "@/components/AutomatedBadge";
 import { useSeen } from "@/hooks/useSeen";
 import { proxyIfNeeded } from "@/lib/utils";
@@ -82,6 +83,7 @@ function PostCard({
       <Panel ref={seenRef} as="article" id={`post-${post.id}`} className="rs-post">
         <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
         <AiLabelBadge label={post.ai_label} />
+        <BlackpillBadge blackpill={post.blackpill} />
         <AutomatedBadge automated={post.automated} />
 
         <PostCover key={post.id} warning={post.content_warning}>

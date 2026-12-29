@@ -18,6 +18,18 @@ function fileReport() {
 }
 
 describe("ReportButton", () => {
+  it("offers blackpill as a report reason and submits it without details", async () => {
+    mockedApi.post.mockResolvedValue({ data: { status: "created" } });
+    const reason = "Blackpill (hopeless take on looks, dating or life)";
+    render(<ReportButton endpoint="/blog/12/report" subject="blog post" />);
+    fireEvent.click(screen.getByRole("button", { name: "Report blog post" }));
+    expect(screen.getByRole("option", { name: reason })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Reason" }), { target: { value: reason } });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Reported"));
+    expect(mockedApi.post).toHaveBeenCalledWith("/blog/12/report", { reason });
+  });
+
   it("sends the report to its endpoint and thanks the reader", async () => {
     mockedApi.post.mockResolvedValue({ data: { status: "created" } });
     fileReport();

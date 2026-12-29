@@ -329,6 +329,28 @@ describe('PostComposer', () => {
     expect(second.has('content_warning')).toBe(false);
   });
 
+  it('sends blackpill only when ticked and resets it after posting', async () => {
+    mockedApi.post.mockResolvedValue({ data: {} });
+    render(<PostComposer {...defaultProps} />);
+    const box = screen.getByRole('checkbox', { name: 'mark as blackpill' });
+    const text = screen.getByPlaceholderText('Write a post...');
+    expect(box).not.toBeChecked();
+
+    await userEvent.type(text, 'Marked post');
+    fireEvent.click(box);
+    fireEvent.click(screen.getByText('Post'));
+    await waitFor(() => expect(defaultProps.onPostCreated).toHaveBeenCalledTimes(1));
+    expect(box).not.toBeChecked();
+
+    await userEvent.type(text, 'Plain post');
+    fireEvent.click(screen.getByText('Post'));
+    await waitFor(() => expect(defaultProps.onPostCreated).toHaveBeenCalledTimes(2));
+
+    const [first, second] = mockedApi.post.mock.calls.map((call) => call[1] as FormData);
+    expect(first.getAll('blackpill')).toEqual(['true']);
+    expect(second.has('blackpill')).toBe(false);
+  });
+
   it('sends "made with AI" only when ticked, and unticks after posting', async () => {
     mockedApi.post.mockResolvedValue({ data: {} });
     render(<PostComposer {...defaultProps} />);

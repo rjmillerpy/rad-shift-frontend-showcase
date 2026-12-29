@@ -17,6 +17,27 @@ describe("QuotedPostPreview", () => {
     );
     expect(screen.getByText(fullText("Quoting @alice"))).toBeInTheDocument();
     expect(screen.getByText(/Short quote body\./)).toBeInTheDocument();
+    expect(screen.queryByText("marked blackpill")).not.toBeInTheDocument();
+  });
+
+  it("shows the blackpill badge inside a marked quote", () => {
+    render(
+      <QuotedPostPreview
+        quotedPost={{ id: 7, username: "alice", text: "Short quote body.", blackpill: true }}
+      />
+    );
+    expect(screen.getByText("marked blackpill").closest("p")).toHaveClass("rs-ai");
+    // The quote card is a link already: no link inside it (review, 12-29).
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("omits the blackpill badge when blackpill is false", () => {
+    render(
+      <QuotedPostPreview
+        quotedPost={{ id: 7, username: "alice", text: "Short quote body.", blackpill: false }}
+      />
+    );
+    expect(screen.queryByText("marked blackpill")).not.toBeInTheDocument();
   });
 
   it("truncates the body with ellipsis when longer than 160 chars", () => {
@@ -47,7 +68,8 @@ describe("QuotedPostPreview", () => {
   });
 
   it("shows a warned quote's warning, never its words, and tags AI", () => {
-    render(<QuotedPostPreview quotedPost={{ id: 7, username: "bob", text: "Hidden words", content_warning: "Spiders!", ai_label: "author" as const }} />);
+    render(<QuotedPostPreview quotedPost={{ id: 7, username: "bob", text: "Hidden words", content_warning: "Spiders!", ai_label: "author" as const, blackpill: true }} />);
+    expect(screen.getByText("marked blackpill")).toBeInTheDocument();
     expect(screen.getByText(fullText("❝[AI-generated] content warning: Spiders!❞"))).toBeInTheDocument();
     expect(screen.getByText("Spiders!")).toHaveClass("keep-case");
     expect(screen.getByText("[AI-generated]")).toHaveClass("keep-case");

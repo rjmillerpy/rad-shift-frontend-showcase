@@ -2,6 +2,7 @@
 import Acronyms from "@/components/Acronyms";
 import { UNSTYLED_BUTTON } from "@/lib/a11y";
 import { useState } from "react";
+import styles from "@/components/BlackpillControls.module.css";
 import Link from "next/link";
 import FloatingButtons from "@/components/FloatingButtons";
 import SettingsActions from "../SettingsActions";
@@ -32,6 +33,8 @@ interface AlgoSettings {
   sink_community_slop: boolean;
   // AI-labelled posts in ranked feeds (backend app/posts/slop.py).
   ai_content: "show" | "less" | "hide";
+  show_blackpill: boolean;
+  readonly blackpill_allowed: boolean;
 }
 
 const DEFAULTS: AlgoSettings = {
@@ -54,6 +57,8 @@ const DEFAULTS: AlgoSettings = {
   slop_threshold: 0,
   sink_community_slop: true,
   ai_content: "show",
+  show_blackpill: false,
+  blackpill_allowed: false,
 };
 
 const SLOP_FILTER_CHOICES: { value: SlopFilter; label: string }[] = [
@@ -72,9 +77,49 @@ const AI_CONTENT_CHOICES: { value: AlgoSettings["ai_content"]; label: string }[]
 ];
 
 export default function AlgoSettingsPage() {
-  const { token, settings, setSettings, loading, saving, saved, save, reset } = useSettings("algo", DEFAULTS);
+  const { token, settings, setSettings, loading, saving, saved, setSaved, save: saveSettings } =
+    useSettings("algo", DEFAULTS, {
+      toPayload: ({ blackpill_allowed, ...payload }) => ({
+        ...payload,
+        show_blackpill: blackpill_allowed === true && payload.show_blackpill === true,
+      }),
+      onSaveError: handleSaveError,
+    });
   const [categoryInput, setCategoryInput] = useState("");
   const [blockInput, setBlockInput] = useState("");
+  const [blackpillError, setBlackpillError] = useState("");
+  const [saveError, setSaveError] = useState("");
+
+  async function save() {
+    if (!token || saving) return;
+    setSaved(false);
+    setSaveError("");
+    setBlackpillError("");
+    await saveSettings();
+  }
+
+  function handleSaveError(error: unknown) {
+    const response = (error as {
+      response?: { status?: number; data?: { detail?: unknown } };
+    } | null)?.response;
+    const ageRestriction = "Only adults can choose to see blackpill posts.";
+    if (response?.status === 403 && settings.blackpill_allowed === true &&
+        response.data?.detail === ageRestriction) {
+      setSettings((prev) => ({ ...prev, show_blackpill: false }));
+      setBlackpillError(ageRestriction);
+    } else {
+      console.error("Error saving algorithm settings:", error);
+      setSaveError("couldn’t save your settings. please try again.");
+    }
+  }
+
+  function reset() {
+    if (saving) return;
+    setSettings((prev) => ({ ...DEFAULTS, blackpill_allowed: prev.blackpill_allowed }));
+    setSaved(false);
+    setBlackpillError("");
+    setSaveError("");
+  }
 
   const setWeight = (key: keyof AlgoSettings, value: number) => {
     setSettings((prev) => ({ ...prev, [key]: Math.round(value * 100) / 100 }));
@@ -221,6 +266,36 @@ export default function AlgoSettingsPage() {
         ))}
       </div>
 
+      {settings.blackpill_allowed === true && (
+        <div style={{ marginBottom: 16 }}>
+          <label className={styles.label}>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={settings.show_blackpill === true}
+              disabled={saving}
+              aria-describedby={blackpillError
+                ? "blackpill-hint blackpill-error"
+                : "blackpill-hint"}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setBlackpillError("");
+                setSaved(false);
+                setSettings((prev) => ({ ...prev, show_blackpill: checked }));
+              }}
+            />
+            show blackpill posts
+          </label>
+          <p id="blackpill-hint" className={styles.hint}>
+            posts pushing the view that looks, dating or life are hopeless. hidden unless you choose to see them.{" "}
+            <Link href="/rules/blackpill">What counts as blackpill</Link>
+          </p>
+          {blackpillError && (
+            <p id="blackpill-error" role="alert" className={styles.error}>{blackpillError}</p>
+          )}
+        </div>
+      )}
+
       <h3 style={{ fontSize: 16, marginBottom: 8, borderBottom: "1px solid #ddd", paddingBottom: 4, marginTop: 24 }}>Preferred Topics</h3>
       <p style={{ color: "#888", fontSize: 12, marginBottom: 8 }} data-testid="topics-note">
         A post&apos;s topics are its tags and #hashtags. Posts on these rank higher in your algo feed.
@@ -263,6 +338,7 @@ export default function AlgoSettingsPage() {
         ))}
       </div>
 
+      {saveError && <p role="alert" className={styles.error}>{saveError}</p>}
       <SettingsActions saving={saving} saved={saved} onSave={save} onReset={reset} saveColors={{ background: "#007bff", color: "#fff" }} />
     </div>
   );

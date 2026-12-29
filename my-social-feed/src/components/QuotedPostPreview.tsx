@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { QuotedPost } from "@/types/post";
+import BlackpillBadge from "@/components/BlackpillBadge";
 import { QuotedBrief } from "@/components/feedMode/BriefText";
 import { Surface } from "@/components/softtouch/Surface";
 
@@ -35,6 +36,7 @@ export default function QuotedPostPreview({
     >
       <Surface surfaceRole="well" className="rs-inset">
         <strong>Quoting <span className="keep-case">@{quotedPost.username}</span></strong>
+        <BlackpillBadge blackpill={quotedPost.blackpill} linked={false} />
         <div className="rs-quote-copy">❝<QuotedBrief quoted={quotedPost} limit={full ? undefined : QUOTE_TRUNCATE_AT} />❞</div>
       </Surface>
     </Link>

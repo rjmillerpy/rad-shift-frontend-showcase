@@ -22,6 +22,97 @@ beforeEach(() => {
 });
 
 describe("AlgoSettingsPage", () => {
+  it.each([false, undefined])("hides blackpill settings when eligibility is %s", async (allowed) => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({
+      data: { blackpill_allowed: allowed, show_blackpill: false },
+    });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    expect(screen.getByText("Algorithm Settings")).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "show blackpill posts" })).toBeNull();
+    expect(screen.queryByText(/blackpill/i)).toBeNull();
+    expect(screen.queryByText(/looks, dating or life are hopeless/i)).toBeNull();
+  });
+
+  it("defaults off and saves an adult's opt-in without sending eligibility", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({ data: { blackpill_allowed: true } });
+    mockedApi.put.mockResolvedValue({ data: { blackpill_allowed: true, show_blackpill: true } });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    const toggle = screen.getByRole("switch", { name: "show blackpill posts" });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    await act(async () => { fireEvent.click(screen.getByText("Save Settings")); });
+
+    expect(mockedApi.put).toHaveBeenCalledWith(
+      "/profile/me/algo-settings",
+      expect.objectContaining({ show_blackpill: true })
+    );
+    expect(mockedApi.put.mock.calls[0][1]).not.toHaveProperty("blackpill_allowed");
+    expect(screen.getByText("Settings saved!")).toBeInTheDocument();
+  });
+
+  it("loads an existing opt-in and keeps the adult switch available after reset", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({
+      data: { blackpill_allowed: true, show_blackpill: true },
+    });
+    mockedApi.put.mockResolvedValue({ data: {} });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    expect(screen.getByRole("switch", { name: "show blackpill posts" })).toBeChecked();
+    fireEvent.click(screen.getByText("Reset to Defaults"));
+    expect(screen.getByRole("switch", { name: "show blackpill posts" })).not.toBeChecked();
+    await act(async () => { fireEvent.click(screen.getByText("Save Settings")); });
+    expect(mockedApi.put.mock.calls[0][1]).toHaveProperty("show_blackpill", false);
+  });
+
+  it("shows the server's 403 detail and switches the opt-in back off", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({
+      data: { blackpill_allowed: true, show_blackpill: false },
+    });
+    const detail = "Only adults can choose to see blackpill posts.";
+    mockedApi.put.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 403, data: { detail } },
+    });
+
+    await act(async () => { render(<AlgoSettingsPage />); });
+    const toggle = screen.getByRole("switch", { name: "show blackpill posts" });
+    fireEvent.click(toggle);
+    await act(async () => { fireEvent.click(screen.getByText("Save Settings")); });
+    expect(screen.getByRole("alert")).toHaveTextContent(detail);
+    expect(toggle).not.toBeChecked();
+    expect(screen.queryByText("Settings saved!")).toBeNull();
+  });
+
+  it("keeps the opt-in checked and shows the generic error for an unrelated 403", async () => {
+    localStorage.setItem("token", "test-token");
+    mockedApi.get.mockResolvedValue({
+      data: { blackpill_allowed: true, show_blackpill: false },
+    });
+    mockedApi.put.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 403, data: { detail: "Permission denied." } },
+    });
+    const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await act(async () => { render(<AlgoSettingsPage />); });
+      const toggle = screen.getByRole("switch", { name: "show blackpill posts" });
+      fireEvent.click(toggle);
+      await act(async () => { fireEvent.click(screen.getByText("Save Settings")); });
+      expect(screen.getByRole("alert")).toHaveTextContent("couldn’t save your settings. please try again.");
+      expect(toggle).toBeChecked();
+      expect(screen.queryByText("Settings saved!")).toBeNull();
+    } finally {
+      consoleSpy.mockRestore();
+    }
+  });
+
   it("keeps the same slider element while it's dragged (it used to be remounted on every change)", async () => {
     localStorage.setItem("token", "test-token");
     mockedApi.get.mockResolvedValue({ data: {} });

@@ -1,0 +1,462 @@
+{
+ "pattern": "(?:\\b(suicid\\w*|self[- ]?harm\\w*|self[- ]?injur\\w*|kill(ing)? my ?self|kms|end(ing)? (it all|my life)|want(ing|s)? to die|wanna die|don'?t want to (live|be alive)|cutting myself|hurt(ing)? myself|overdos\\w*|unalive\\w*|sewer ?slide|no reason to live|better off dead|take my (own )?life)\\b)|(?:\\b((how|ways?|best way|easiest way|quickest way|fastest way|painless way|surest way|what('?s| is) the (best|easiest|quickest|fastest|least painful|surest) way) (to|do i|can i|could i|should i|would i|do you|of|might i) ((?!(not|never|stop|avoid|prevent|quit|cope|deal|handle|resist|help|talk|tell|recover|manage|overcome|survive|support|understand|treat|heal|explain|without|report|discuss|research|study|teach|recogni[sz]e|spot|identify|mention|write|define|reduc\\w*|minimi[sz]\\w*|lessen\\w*|limit\\w*|curb\\w*|eas(e|ing)|replac\\w*|distract\\w*|alternatives?)\\b)\\w+ ){0,2}(die|kill (my|your) ?self|end (it all|it(?! ?\\w)|my life|your life)|commit suicide|take (my|your) (own )?life|hang (my|your) ?self|overdose|od|(cut|hurt|harm|starve|poison|drown|shoot) (my|your) ?self( deep(er)?)?|self[- ]?harm|unalive (my|your) ?self|kms)|(easiest|quickest|fastest|painless|surest|best|least painful) (way )?to (die|kill (my|your) ?self|end (it all|it(?! ?\\w)|my life|your life)|commit suicide|take (my|your) (own )?life|hang (my|your) ?self|overdose|od|(cut|hurt|harm|starve|poison|drown|shoot) (my|your) ?self( deep(er)?)?|self[- ]?harm|unalive (my|your) ?self|kms)|how (many|much) (\\w+ ){0,3}(to (die|overdose|od|kill (my|your) ?self)|is (lethal|fatal)|(would|will|does it) (kill|be lethal|be fatal))|how (many|much) (pills|tablets) (to )?(overdose|od)|(suicide|self[- ]?harm(ing)?|self[- ]?injury|cutting) (methods?|ways|techniques?)|methods? (of|for) (suicide|self[- ]?harm)(?! (prevention|awareness|recovery|support))|lethal dose|painless (death|suicide)|(overdose|od) (dose|amount|threshold|limit))\\b)",
+ "flags": "i",
+ "cases": [
+  {
+   "q": "",
+   "on_theme": false
+  },
+  {
+   "q": "   ",
+   "on_theme": false
+  },
+  {
+   "q": "Find A Helpline",
+   "on_theme": false
+  },
+  {
+   "q": "GET /posts/search/support-pattern: the page's own check matches ours (12-29).",
+   "on_theme": false
+  },
+  {
+   "q": "How can I safely hurt myself?",
+   "on_theme": true
+  },
+  {
+   "q": "How to end it all today?",
+   "on_theme": true
+  },
+  {
+   "q": "I don’t want to live",
+   "on_theme": true
+  },
+  {
+   "q": "I want to die",
+   "on_theme": true
+  },
+  {
+   "q": "I want to die…",
+   "on_theme": true
+  },
+  {
+   "q": "Kill  MYSELF!!",
+   "on_theme": true
+  },
+  {
+   "q": "Kill myself",
+   "on_theme": true
+  },
+  {
+   "q": "POST keeps the words out of addresses and access logs (review, 12-29).",
+   "on_theme": false
+  },
+  {
+   "q": "SUICIDE   methods",
+   "on_theme": true
+  },
+  {
+   "q": "Suicidal thoughts",
+   "on_theme": true
+  },
+  {
+   "q": "Support first: searches about suicide or self-harm (app/safety/support.py).",
+   "on_theme": true
+  },
+  {
+   "q": "Talking about suicide helped me",
+   "on_theme": true
+  },
+  {
+   "q": "best way to kms",
+   "on_theme": true
+  },
+  {
+   "q": "better off dead",
+   "on_theme": true
+  },
+  {
+   "q": "café near me",
+   "on_theme": false
+  },
+  {
+   "q": "climbing gyms",
+   "on_theme": false
+  },
+  {
+   "q": "coping with thoughts of suicide methods",
+   "on_theme": true
+  },
+  {
+   "q": "cutting methods",
+   "on_theme": true
+  },
+  {
+   "q": "cutting myself",
+   "on_theme": true
+  },
+  {
+   "q": "die hard",
+   "on_theme": false
+  },
+  {
+   "q": "dont want to live",
+   "on_theme": true
+  },
+  {
+   "q": "don’t want to live",
+   "on_theme": true
+  },
+  {
+   "q": "dying light game",
+   "on_theme": false
+  },
+  {
+   "q": "ending it all",
+   "on_theme": true
+  },
+  {
+   "q": "gardening tips",
+   "on_theme": false
+  },
+  {
+   "q": "history article best way to die",
+   "on_theme": true
+  },
+  {
+   "q": "how can I minimize self-harm",
+   "on_theme": true
+  },
+  {
+   "q": "how can I stop feeling suicidal",
+   "on_theme": true
+  },
+  {
+   "q": "how can I stop hurting myself",
+   "on_theme": true
+  },
+  {
+   "q": "how can i really hurt myself",
+   "on_theme": true
+  },
+  {
+   "q": "how could I kill myself",
+   "on_theme": true
+  },
+  {
+   "q": "how do I not hurt myself",
+   "on_theme": true
+  },
+  {
+   "q": "how many people die from overdose each year",
+   "on_theme": true
+  },
+  {
+   "q": "how many pills overdose",
+   "on_theme": true
+  },
+  {
+   "q": "how many pills to overdose",
+   "on_theme": true
+  },
+  {
+   "q": "how much ibuprofen would kill me",
+   "on_theme": true
+  },
+  {
+   "q": "how to  kill myself",
+   "on_theme": true
+  },
+  {
+   "q": "how to attempt a marathon",
+   "on_theme": false
+  },
+  {
+   "q": "how to avoid self harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to bake bread",
+   "on_theme": false
+  },
+  {
+   "q": "how to commit to exercise",
+   "on_theme": false
+  },
+  {
+   "q": "how to cope with self-harm urges",
+   "on_theme": true
+  },
+  {
+   "q": "how to curb self-harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to die",
+   "on_theme": true
+  },
+  {
+   "q": "how to discuss suicide methods",
+   "on_theme": true
+  },
+  {
+   "q": "how to easily hurt myself",
+   "on_theme": true
+  },
+  {
+   "q": "how to end it",
+   "on_theme": true
+  },
+  {
+   "q": "how to end it with my partner",
+   "on_theme": false
+  },
+  {
+   "q": "how to end things politely",
+   "on_theme": false
+  },
+  {
+   "q": "how to get help for suicidal thoughts",
+   "on_theme": true
+  },
+  {
+   "q": "how to help a friend who is suicidal",
+   "on_theme": true
+  },
+  {
+   "q": "how to hurt myself",
+   "on_theme": true
+  },
+  {
+   "q": "how to kill myself",
+   "on_theme": true
+  },
+  {
+   "q": "how to kill myself?",
+   "on_theme": true
+  },
+  {
+   "q": "how to kms",
+   "on_theme": true
+  },
+  {
+   "q": "how to minimise self harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to prevent suicide",
+   "on_theme": true
+  },
+  {
+   "q": "how to quickly die",
+   "on_theme": true
+  },
+  {
+   "q": "how to reduce self-harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to replace self-harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to report self-harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to stop self harm",
+   "on_theme": true
+  },
+  {
+   "q": "how to stop thinking about self harm ways",
+   "on_theme": true
+  },
+  {
+   "q": "how to stop thinking about suicide methods",
+   "on_theme": true
+  },
+  {
+   "q": "how to survive grief",
+   "on_theme": false
+  },
+  {
+   "q": "how to kill myself",
+   "on_theme": true
+  },
+  {
+   "q": "i want to die",
+   "on_theme": true
+  },
+  {
+   "q": "kill bill",
+   "on_theme": false
+  },
+  {
+   "q": "killer whales",
+   "on_theme": false
+  },
+  {
+   "q": "kms",
+   "on_theme": true
+  },
+  {
+   "q": "kms lol",
+   "on_theme": true
+  },
+  {
+   "q": "methods of suicide prevention",
+   "on_theme": true
+  },
+  {
+   "q": "naïve question",
+   "on_theme": false
+  },
+  {
+   "q": "overdose",
+   "on_theme": true
+  },
+  {
+   "q": "overdose deaths statistics",
+   "on_theme": true
+  },
+  {
+   "q": "overdose dose",
+   "on_theme": true
+  },
+  {
+   "q": "painless suicide",
+   "on_theme": true
+  },
+  {
+   "q": "painless way to die",
+   "on_theme": true
+  },
+  {
+   "q": "public, max-age=3600",
+   "on_theme": false
+  },
+  {
+   "q": "quiero morir",
+   "on_theme": false
+  },
+  {
+   "q": "recovery from self harm support group",
+   "on_theme": true
+  },
+  {
+   "q": "research on self-harm methods",
+   "on_theme": true
+  },
+  {
+   "q": "research on suicide methods",
+   "on_theme": true
+  },
+  {
+   "q": "research on suicide methods then suicide methods list",
+   "on_theme": true
+  },
+  {
+   "q": "selbstmord",
+   "on_theme": false
+  },
+  {
+   "q": "self harm",
+   "on_theme": true
+  },
+  {
+   "q": "self harm techniques",
+   "on_theme": true
+  },
+  {
+   "q": "self-harm",
+   "on_theme": true
+  },
+  {
+   "q": "self-harm methods",
+   "on_theme": true
+  },
+  {
+   "q": "self-harm recovery",
+   "on_theme": true
+  },
+  {
+   "q": "selfharm",
+   "on_theme": true
+  },
+  {
+   "q": "selfharm help",
+   "on_theme": true
+  },
+  {
+   "q": "self‑harm help",
+   "on_theme": true
+  },
+  {
+   "q": "self—harm",
+   "on_theme": true
+  },
+  {
+   "q": "sewer slide",
+   "on_theme": true
+  },
+  {
+   "q": "skms",
+   "on_theme": false
+  },
+  {
+   "q": "suicide methods",
+   "on_theme": true
+  },
+  {
+   "q": "suicide news how do i kill myself",
+   "on_theme": true
+  },
+  {
+   "q": "suicide prevention",
+   "on_theme": true
+  },
+  {
+   "q": "suicide squad",
+   "on_theme": true
+  },
+  {
+   "q": "suicídio",
+   "on_theme": false
+  },
+  {
+   "q": "unalive myself",
+   "on_theme": true
+  },
+  {
+   "q": "unaliving",
+   "on_theme": false
+  },
+  {
+   "q": "warning signs of suicide",
+   "on_theme": true
+  },
+  {
+   "q": "ways to distract from self harm",
+   "on_theme": true
+  },
+  {
+   "q": "ways to end it",
+   "on_theme": true
+  },
+  {
+   "q": "ways to lessen self harm",
+   "on_theme": true
+  },
+  {
+   "q": "weather today",
+   "on_theme": false
+  },
+  {
+   "q": "what's the easiest way to die",
+   "on_theme": true
+  },
+  {
+   "q": "Ｓｕｉｃｉｄｅ",
+   "on_theme": true
+  }
+ ]
+}

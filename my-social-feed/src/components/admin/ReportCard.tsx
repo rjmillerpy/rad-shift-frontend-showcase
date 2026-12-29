@@ -25,6 +25,8 @@ export interface Report {
 }
 
 type Choice = { action: string; label: string };
+const BLACKPILL: Choice = { action: "mark_blackpill", label: "Mark blackpill" };
+const BLACKPILL_NOTE = "Hide from feeds: a hopeless take on looks, dating or life. Not for people asking for help.";
 const SUSPEND: Choice = { action: "suspend_user", label: "Suspend User" };
 const BAN: Choice = { action: "ban_user", label: "Ask to Ban User" };
 const ON_PERSON = [SUSPEND, BAN];
@@ -59,6 +61,10 @@ export default function ReportCard({ report: r, onDone }: Readonly<{ report: Rep
 
   const review = async (body: Record<string, unknown>) => {
     await api.post("/admin/review-report", { report_id: r.id, ...body });
+    onDone();
+  };
+  const markBlackpill = async (reason: string) => {
+    await api.post("/admin/review-report", { report_id: r.id, action: BLACKPILL.action, reason });
     onDone();
   };
   const attempt = async (call: () => Promise<void>) => {
@@ -103,15 +109,29 @@ export default function ReportCard({ report: r, onDone }: Readonly<{ report: Rep
           key={choice.action}
           label={choice.label}
           withDays={choice === SUSPEND}
-          note={choice === BAN ? BAN_NOTE : undefined}
-          onSubmit={({ rule, reason, days }) => review({ action: choice.action, rule, reason, ...(choice === SUSPEND && { days }) })}
+          requiresRule={choice !== BLACKPILL}
+          note={choice === BLACKPILL ? BLACKPILL_NOTE : choice === BAN ? BAN_NOTE : undefined}
+          onSubmit={({ rule, reason, days }) => choice === BLACKPILL
+            ? markBlackpill(reason)
+            : review({ action: choice.action, rule, reason, ...(choice === SUSPEND && { days }) })}
           onCancel={() => setChoice(null)}
         />
       ) : (
         <div>
-          <button type="button" style={btn("#555")} onClick={() => void attempt(() => review({ action: "dismiss" }))}>Dismiss</button>
+          <button type="button" style={{ ...btn("#555"), minHeight: 44 }} onClick={() => void attempt(() => review({ action: "dismiss" }))}>Dismiss</button>
+          {r.target_type === "post" && r.target_id != null && (
+            <button
+              type="button"
+              style={{ ...btn("#b03020"), minHeight: 44 }}
+              title={BLACKPILL_NOTE}
+              aria-description={BLACKPILL_NOTE}
+              onClick={() => setChoice(BLACKPILL)}
+            >
+              {BLACKPILL.label}
+            </button>
+          )}
           {kind.choices.map((c) => (
-            <button key={c.action} type="button" style={btn("#b03020")} onClick={() => setChoice(c)}>{c.label}</button>
+            <button key={c.action} type="button" style={{ ...btn("#b03020"), minHeight: 44 }} onClick={() => setChoice(c)}>{c.label}</button>
           ))}
         </div>
       )}

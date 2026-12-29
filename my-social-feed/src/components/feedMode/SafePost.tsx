@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import BlackpillBadge from "@/components/BlackpillBadge";
 import AutomatedBadge from "@/components/AutomatedBadge";
 import CommunityNote from "@/components/CommunityNote";
 import PostActions from "@/components/PostActions";
@@ -44,6 +45,7 @@ export default function SafePost({
   const ordinaryPost = (
     <div ref={seenRef} className="rs-safe-post">
       <AiLabelBadge label={post.ai_label} />
+      <BlackpillBadge blackpill={post.blackpill} />
       <AutomatedBadge automated={post.automated} />
       {/* Keyed by post: modes that swap posts in place must not carry a reveal over. */}
       <WarningCover key={`cover-${post.id}`} post={post} background={coverBackground}>

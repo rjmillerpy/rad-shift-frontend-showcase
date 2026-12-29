@@ -11,13 +11,14 @@ type Props = {
   label: string;
   /** Asks how many days, for a suspension. */
   withDays?: boolean;
+  requiresRule?: boolean;
   note?: string;
   onSubmit: (details: DecisionDetails) => Promise<void>;
   onCancel: () => void;
 };
 
-/** The rule that was broken and why, which the person reads. No rule, no action. */
-export default function DecisionForm({ label, withDays = false, note, onSubmit, onCancel }: Readonly<Props>) {
+/** A reason is always required. Enforcement actions also require a rule. */
+export default function DecisionForm({ label, withDays = false, requiresRule = true, note, onSubmit, onCancel }: Readonly<Props>) {
   const site = useSiteRules();
   const [rule, setRule] = useState("");
   const [reason, setReason] = useState("");
@@ -32,15 +33,19 @@ export default function DecisionForm({ label, withDays = false, note, onSubmit, 
   };
   return (
     <form aria-label={label} onSubmit={(e) => { e.preventDefault(); void submit(); }} style={{ marginTop: 12 }}>
-      {note && <p>{note}</p>}
-      <label>
-        Rule broken
-        <select style={input} value={rule} onChange={(e) => setRule(e.target.value)}>
-          <option value="">Choose a rule…</option>
-          {site?.rules.map((r) => <option key={r.key} value={r.key}>{r.title}: {r.text}</option>)}
-        </select>
-      </label>
-      <p>{site?.principle}</p>
+      {note && <p style={{ marginBottom: 8 }}>{note}</p>}
+      {requiresRule && (
+        <>
+          <label>
+            Rule broken
+            <select style={input} value={rule} onChange={(e) => setRule(e.target.value)}>
+              <option value="">Choose a rule…</option>
+              {site?.rules.map((r) => <option key={r.key} value={r.key}>{r.title}: {r.text}</option>)}
+            </select>
+          </label>
+          <p>{site?.principle}</p>
+        </>
+      )}
       {withDays && (
         <label>
           Days (up to {MAX_SUSPENSION_DAYS})
@@ -52,8 +57,8 @@ export default function DecisionForm({ label, withDays = false, note, onSubmit, 
         <textarea style={input} rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>
       {error && <p role="alert">{error}</p>}
-      <button type="submit" style={btn("#b03020")} disabled={!rule || !reason.trim()}>{label}</button>
-      <button type="button" style={btn("#555")} onClick={onCancel}>Cancel</button>
+      <button type="submit" style={{ ...btn("#b03020"), minHeight: 44 }} disabled={(requiresRule && !rule) || !reason.trim()}>{label}</button>
+      <button type="button" style={{ ...btn("#555"), minHeight: 44 }} onClick={onCancel}>Cancel</button>
     </form>
   );
 }

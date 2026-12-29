@@ -7,6 +7,7 @@ import PostCover from "@/components/social/PostCover";
 import EditablePostText from "@/components/social/EditablePostText";
 import usePostChanges, { type PostChanges } from "@/components/social/usePostChanges";
 import AiLabelBadge from "@/components/AiLabelBadge";
+import BlackpillBadge from "@/components/BlackpillBadge";
 import CommunityNote from "@/components/CommunityNote";
 import PostActions from "@/components/PostActions";
 import { ReactionNotesContext } from "@/components/ResponseBar";
@@ -54,6 +55,7 @@ export default function PostBody({
       <Panel as="article" id={`post-${post.id}`} className="rs-post rs-post-detail">
         <PostAuthor post={post} token={token} onFollowToggle={onFollowToggle} />
         <AiLabelBadge label={post.ai_label} />
+        <BlackpillBadge blackpill={post.blackpill} />
 
         <PostCover key={post.id} warning={post.content_warning}>
           <EditablePostText

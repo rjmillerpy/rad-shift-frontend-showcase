@@ -14,6 +14,7 @@ const REPORT_OPTIONS = [
   "Self-Harm or Suicide",
   "Non-Consensual Intimate Images",
   "Illegal Activity",
+  "Blackpill (hopeless take on looks, dating or life)",
   "Other",
 ] as const;
 

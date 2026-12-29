@@ -20,6 +20,11 @@ export default function RulesPage() {
           </div>
         ))}
       </dl>
+      <p style={{ margin: "16px 0 24px" }}>
+        <Link href="/rules/blackpill" className="text-inherit underline underline-offset-4">
+          What “blackpill” means, and how those posts are handled
+        </Link>
+      </p>
       <h2>What moderators must do</h2>
       <ul>
         <li>Tell you what they did and which rule it was for. Nothing is hidden from you quietly.</li>

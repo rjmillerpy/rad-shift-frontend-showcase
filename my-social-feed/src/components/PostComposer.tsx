@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useId, useState } from "react";
+import styles from "./BlackpillControls.module.css";
 import api from "@/lib/api";
 import type { Post } from "@/types/post";
 import FileUploader, { type UploadFile, getFileCategory } from "./FileUploader";
@@ -56,6 +58,8 @@ export default function PostComposer({
   const [location, setLocation] = useState("");
   const [contentWarning, setContentWarning] = useState("");
   const [madeWithAi, setMadeWithAi] = useState(false);
+  const [blackpill, setBlackpill] = useState(false);
+  const blackpillHintId = useId();
   const [busy, setBusy] = useState<"post" | "draft" | null>(null);
   const [error, setError] = useState("");
 
@@ -73,6 +77,7 @@ export default function PostComposer({
     data.append("is_draft", String(isDraft));
     if (contentWarning.trim()) data.append("content_warning", contentWarning.trim());
     if (madeWithAi) data.append("ai_generated", "true");
+    if (blackpill) data.append("blackpill", "true");
     if (quotePostId !== null) data.append("parent_post_id", String(quotePostId));
 
     setBusy(isDraft ? "draft" : "post");
@@ -90,6 +95,7 @@ export default function PostComposer({
       setLocation("");
       setContentWarning("");
       setMadeWithAi(false);
+      setBlackpill(false);
       setShowMetadata(false);
       onClearQuote();
 
@@ -158,6 +164,21 @@ export default function PostComposer({
         >
           Made with <span className="keep-case">AI</span> (adds an &quot;<span className="keep-case">AI-generated</span>&quot; label)
         </SocialCheckbox>
+
+        <div>
+          <SocialCheckbox
+            checked={blackpill}
+            onChange={(event) => setBlackpill(event.target.checked)}
+            disabled={Boolean(busy)}
+            aria-describedby={blackpillHintId}
+          >
+            mark as blackpill
+          </SocialCheckbox>
+          <p id={blackpillHintId} className={styles.hint}>
+            a hopeless take on looks, dating or life. it&apos;ll be hidden from people who haven&apos;t chosen to see it.{" "}
+            <Link href="/rules/blackpill">What counts as blackpill</Link>
+          </p>
+        </div>
 
         <div className="rs-row">
           <SocialButton

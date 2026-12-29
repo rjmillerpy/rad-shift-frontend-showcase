@@ -8,7 +8,14 @@ const SAVED_NOTICE_MS = 2000;
 /** Load, edit and save one settings document (/profile/me/<name>-settings).
     The server's values are merged over the page's defaults, so a setting
     added later still has a value for users who saved before it existed. */
-export function useSettings<T extends object>(name: string, defaults: T) {
+export function useSettings<T extends object>(
+  name: string,
+  defaults: T,
+  { toPayload, onSaveError }: {
+    toPayload?: (settings: T) => Partial<T>;
+    onSaveError?: (error: unknown) => void;
+  } = {},
+) {
   const { token } = useAuth();
   const path = `/profile/me/${name}-settings`;
   const [settings, setSettings] = useState<T>(defaults);
@@ -33,18 +40,19 @@ export function useSettings<T extends object>(name: string, defaults: T) {
     if (!token) return;
     setSaving(true);
     try {
-      const res = await api.put(path, settings);
+      const res = await api.put(path, toPayload ? toPayload(settings) : settings);
       setSettings({ ...defaults, ...res.data });
       setSaved(true);
       setTimeout(() => setSaved(false), SAVED_NOTICE_MS);
     } catch (e) {
-      console.error("Error saving %s settings:", name, e);
+      if (onSaveError) onSaveError(e);
+      else console.error("Error saving %s settings:", name, e);
     } finally {
       setSaving(false);
     }
-  }, [token, path, settings, defaults, name]);
+  }, [token, path, settings, defaults, name, toPayload, onSaveError]);
 
   const reset = useCallback(() => setSettings(defaults), [defaults]);
 
-  return { token, settings, setSettings, loading, saving, saved, save, reset };
+  return { token, settings, setSettings, loading, saving, saved, setSaved, save, reset };
 }
