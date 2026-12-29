@@ -31,6 +31,7 @@ export function loadSupportPattern(): Promise<RegExp | null> {
         const { pattern, flags } = res.data ?? {};
         // Anything but a non-empty pattern with flags "i" is no pattern at all.
         if (typeof pattern !== "string" || !pattern || flags !== "i") throw new Error("bad pattern");
+        // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - our own API's fixed pattern (support.py), tested ASCII-only with no Python-only syntax
         loaded = new RegExp(pattern, flags);
         loadedAt = Date.now();
         return loaded;
